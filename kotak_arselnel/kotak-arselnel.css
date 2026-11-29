@@ -4547,9 +4547,7 @@ body.cellquest-active #ar-container canvas {
   font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
-}
-
-color: #94a3b8;
+  color: #94a3b8;
 }
 
 .cq-status-dot {
@@ -9786,4 +9784,161 @@ button.hidden,
     font-size: 10.5px !important;
     padding: 4px 8px !important;
   }
+}
+
+
+/* ========================================================================== */
+/* PHASE 2.3: RESPONSIVE CELLQUEST HUD & MULTI-PANEL BAR (ZERO OVERLAP)       */
+/* Guarantees zero overlap across 390x844, 844x390, 768x1024, 1024x768,       */
+/* 1280x800, and 1920x1080 in both portrait and landscape orientations.       */
+/* ========================================================================== */
+.cq-hud-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  padding: max(8px, env(safe-area-inset-top, 8px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px)) !important;
+  height: auto !important;
+  min-height: 50px !important;
+  max-height: 56px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.cq-hud-left,
+.cq-hud-right {
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+
+.cq-hud-center {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.cq-hud-title-wrap {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.cq-hud-badge {
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  padding: 5px 12px !important;
+  font-size: 12.5px !important;
+  line-height: 1.2 !important;
+}
+
+.cq-hud-btn,
+#cq-btn-pov,
+#cq-btn-toggle-cam,
+#cq-hud-btn-back {
+  flex: 0 0 auto !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+.cq-hud-tracking-status {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+/* Multi-panel bar sits cleanly BELOW .cq-hud-header (header <= 56px) with clear gap */
+.ar-multi-panel-bar {
+  top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  z-index: 2400 !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 5px 12px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+
+/* Tablet & Compact Landscape (<= 1024px): keep status dot compact so header never crowds */
+@media (max-width: 1024px) {
+  .cq-hud-tracking-status .cq-status-text {
+    display: none !important;
+  }
+  .cq-hud-tracking-status {
+    width: 32px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  .cq-hud-btn,
+  #cq-btn-pov,
+  #cq-btn-toggle-cam,
+  #cq-hud-btn-back {
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* Mobile Portrait & Short Landscape (<= 768px or max-height: 460px) */
+@media (max-width: 768px), (max-height: 460px) {
+  .cq-hud-header {
+    padding: max(6px, env(safe-area-inset-top, 6px)) 8px 4px 8px !important;
+    min-height: 46px !important;
+    max-height: 50px !important;
+    gap: 5px !important;
+  }
+  .cq-hud-tracking-status {
+    display: none !important;
+  }
+  #cq-hud-btn-back .cq-btn-label,
+  #cq-btn-toggle-cam .cq-btn-label {
+    display: none !important;
+  }
+  #cq-hud-btn-back,
+  #cq-btn-toggle-cam {
+    width: 36px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  #cq-btn-pov {
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+  }
+  #cq-btn-pov .cq-pov-always-label {
+    display: inline !important;
+    font-size: 11px !important;
+  }
+  .cq-hud-badge {
+    font-size: 11.5px !important;
+    padding: 4px 9px !important;
+  }
+  .ar-multi-panel-bar {
+    top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 4px 10px !important;
+    min-height: 40px !important;
+  }
+}
+
+/* Strictly hide global .ar-top-hud whenever CellQuest 3D HUD is active (prevents double-header overlap on iPad/Desktop) */
+body.cellquest-active .ar-top-hud,
+.ar-top-hud.hidden {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }

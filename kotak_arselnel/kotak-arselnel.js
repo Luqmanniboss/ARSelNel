@@ -6814,6 +6814,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (scene || ARState.scene) this.scene = scene || ARState.scene;
       if (camera || ARState.camera) this.camera = camera || ARState.camera;
       if (renderer || ARState.renderer) this.renderer = renderer || ARState.renderer;
+      if (this.renderer && window.THREE) {
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 0.95;
+      }
       if (this.scene && this.camera && !this.scene.children.includes(this.camera)) {
         this.scene.add(this.camera);
       }
@@ -6846,21 +6851,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         cell.modelHolder.name = `CellQuestAR_ModelHolder_${cell.type}`;
         cell.rootGroup.add(cell.modelHolder);
 
-        // Pencahayaan studio khusus untuk sel ini
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 0.95);
-        cell.rootGroup.add(hemiLight);
-
-        const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.2);
-        dirLight1.position.set(3, 6, 5);
-        cell.rootGroup.add(dirLight1);
-
-        const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.75);
-        dirLight2.position.set(-4, -2, 4);
-        cell.rootGroup.add(dirLight2);
-
-        const pointFill = new THREE.PointLight(0xffffff, 0.65, 12);
-        pointFill.position.set(0, 0, 3.5);
-        cell.rootGroup.add(pointFill);
+        // Pencahayaan seimbang diuruskan sekali pada peringkat scene utama (mengelakkan pendedahan berlebihan)
 
         cell.hologramPedestal = createCellQuestHologramPedestal();
         if (cell.hologramPedestal && cell.hologramPedestal.group) {
@@ -7426,12 +7417,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       }
       const D = this.fixedScreenDepth || 2.8;
+      const peNow = this.camera && this.camera.projectionMatrix && this.camera.projectionMatrix.elements;
       const fovVRad = (((this.camera && this.camera.fov) ? this.camera.fov : 45) * Math.PI) / 180;
       const aspect = (this.camera && Number.isFinite(this.camera.aspect) && this.camera.aspect > 0)
         ? this.camera.aspect
         : ((typeof window !== 'undefined' && window.innerHeight > 0) ? (window.innerWidth / window.innerHeight) : 0.5);
-      const camHalfH = D * Math.tan(fovVRad / 2);
-      const camHalfW = camHalfH * aspect;
+      // Read exact frustum half-extents directly from projectionMatrix (handles MindAR calibrated matrices accurately)
+      const camHalfH = (peNow && Math.abs(peNow[5]) > 0.01) ? (D / Math.abs(peNow[5])) : (D * Math.tan(fovVRad / 2));
+      const camHalfW = (peNow && Math.abs(peNow[0]) > 0.01) ? (D / Math.abs(peNow[0])) : (camHalfH * aspect);
       return { D, camHalfW, camHalfH, aspect };
     },
 
@@ -8082,8 +8075,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             const ndcX = Math.max(-2.2, Math.min(2.2, rawNdcX));
             const ndcY = Math.max(-2.2, Math.min(2.2, rawNdcY));
 
+            const safeY = this.getSafeViewportYOffset(camHalfH);
             const posX = (ndcX * camHalfW) + cell.dragOffset.x;
-            const posY = (ndcY * camHalfH) + cell.dragOffset.y;
+            const posY = (ndcY * camHalfH) + safeY + cell.dragOffset.y;
             const posZ = -D;
 
             cell.rootGroup.position.set(posX, posY, posZ);
@@ -8428,6 +8422,44 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
     },
 
+    computeResponsiveTargetSize() {
+      const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1024;
+      const vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 768;
+      const { camHalfW, camHalfH } = this.ensurePOVFrustum();
+      // Derive actual screen frustum width from live viewport aspect (handles MindAR video-aspect overrides)
+      const viewHalfW = Math.min(camHalfW, camHalfH * (vw / Math.max(200, vh)));
+      const topSafePx = (vw <= 768 || vh <= 460) ? 100 : 112;
+      const botSafePx = vh <= 460 ? 44 : 56;
+      const usableFracY = Math.max(0.42, (vh - topSafePx - botSafePx) / Math.max(240, vh));
+      const usableH = (camHalfH * 2) * usableFracY;
+      const usableW = (viewHalfW * 2) * 0.78;
+      const minUsable = Math.min(usableW, usableH);
+      // Fit entire 3D bounding box (including tilted corners) comfortably inside the usable AR viewport
+      return Math.max(0.24, Math.min(0.90, minUsable * 0.58));
+    },
+
+    getSafeViewportYOffset(camHalfH) {
+      const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1024;
+      const vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 768;
+      const topSafePx = (vw <= 768 || vh <= 460) ? 100 : 112;
+      const botSafePx = vh <= 460 ? 44 : 56;
+      const offsetFrac = -((topSafePx - botSafePx) / (2 * Math.max(300, vh)));
+      return Math.max(-0.16, Math.min(0, offsetFrac * (camHalfH * 2)));
+    },
+
+    updateResponsiveFit() {
+      const targetSize = this.computeResponsiveTargetSize();
+      ['animal', 'plant'].forEach((type) => {
+        const cell = this.cells[type];
+        if (!cell || !cell.fitGroup || !cell.rawMaxDim || !cell.rawCenter) return;
+        const fit = targetSize / cell.rawMaxDim;
+        cell.fitGroup.scale.setScalar(fit);
+        cell.fitGroup.position.set(-cell.rawCenter.x * fit, -cell.rawCenter.y * fit, -cell.rawCenter.z * fit);
+        cell.baseFitScale = fit;
+      });
+      this.applyModelPosition();
+    },
+
     buildModel(cellType, gltfScene) {
       const targetHolder = (cellType === 'animal') ? this.animalHolder : this.plantHolder;
       if (!targetHolder) return;
@@ -8441,14 +8473,18 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
       const instance = gltfScene.clone(true);
 
-      // Auto-fit bounding box calculation
+      // Responsive bounding-box fitting based on usable viewport area & camera frustum
       const bounds = new THREE.Box3().setFromObject(instance);
       const size = bounds.getSize(new THREE.Vector3());
       const center = bounds.getCenter(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      // 📱 Saiz responsif: iPhone/mobile (<=768px) gunakan 0.72 unit agar muat selesa dalam ~60% lebar skrin potret
-      const isMobile = (typeof window !== 'undefined' && window.innerWidth <= 768);
-      const targetSize = isMobile ? 0.72 : 1.35;
+      const cellObj = this.cells[cellType];
+      if (cellObj) {
+        cellObj.rawSize = size.clone();
+        cellObj.rawCenter = center.clone();
+        cellObj.rawMaxDim = maxDim;
+      }
+      const targetSize = this.computeResponsiveTargetSize();
       const fit = targetSize / maxDim;
 
       this.currentBoundsStr = `[${size.x.toFixed(1)}, ${size.y.toFixed(1)}, ${size.z.toFixed(1)}]`;
@@ -8457,11 +8493,13 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const fitGroup = new THREE.Group();
       fitGroup.name = `CellQuest_${cellType}_Fit`;
       fitGroup.scale.setScalar(fit);
-      fitGroup.position.x = -center.x * fit;
-      fitGroup.position.y = -center.y * fit;
-      fitGroup.position.z = -center.z * fit + (size.z * fit * 0.5) + 0.08;
+      fitGroup.position.set(-center.x * fit, -center.y * fit, -center.z * fit);
       fitGroup.add(instance);
       targetHolder.add(fitGroup);
+      if (cellObj) {
+        cellObj.fitGroup = fitGroup;
+        cellObj.baseFitScale = fit;
+      }
 
       if (cellType === 'animal') {
         instance.traverse((node) => {
@@ -9861,12 +9899,22 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         ARState.camera.updateProjectionMatrix();
       }
 
-      // Add ambient and directional lights
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+      // Balanced studio lighting + ACESFilmic tone mapping (preserves original GLB colours & organelle contrast)
+      if (renderer) {
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.95;
+      }
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
       scene.add(ambientLight);
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
-      dirLight.position.set(0, 10, 10);
-      scene.add(dirLight);
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.55);
+      scene.add(hemiLight);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.75);
+      keyLight.position.set(4, 8, 6);
+      scene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.28);
+      fillLight.position.set(-5, -3, 4);
+      scene.add(fillLight);
 
       // Target 0 = VIDEO MARKER
       ARState.anchorVideo = ARState.mindarThree.addAnchor(0);
@@ -13517,6 +13565,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       clampPanelIntoViewport();
       adjustPOVBannerLayout();
       if (typeof CellQuestARController !== 'undefined') {
+        CellQuestARController.updateResponsiveFit();
         CellQuestARController.updateModelsLayout();
       }
       updateDiagnosticsData();
