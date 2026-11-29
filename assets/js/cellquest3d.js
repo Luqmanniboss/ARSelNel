@@ -27,6 +27,12 @@
       description: 'Nukleus mengandungi bahan genetik (DNA) dan mengawal seluruh aktiviti sel.',
       fact: 'Nukleus ialah antara struktur sel yang paling mudah diperhatikan menggunakan mikroskop cahaya makmal sekolah.'
     },
+    nucleolus: {
+      name: 'Nukleolus',
+      icon: '🔮',
+      description: 'Struktur padat di dalam nukleus yang bertanggungjawab menghasilkan ribosom untuk sintesis protein.',
+      fact: 'Nukleolus tidak mempunyai membran tersendiri dan kelihatan gelap di bawah mikroskop elektron.'
+    },
     mitochondria: {
       name: 'Mitokondrion',
       icon: '⚡',
@@ -123,16 +129,20 @@
   // 2. Laluan Model GLB Baharu
   const CELL_MODELS = {
     animal: '../models/animal_cell_final.glb',
-    plant: '../models/plantcellnew.glb'
+    plant: '../models/plant_cell_arselnel.glb'
   };
 
-  // Sync published 3D models from Supabase CMS
+  // Sync published 3D models from Supabase CMS (normalize legacy plant model URLs -> plant_cell_arselnel.glb)
   if (window.CMSAdapter && typeof window.CMSAdapter.getCellQuestModels === 'function') {
     window.CMSAdapter.getCellQuestModels({ activeOnly: true }).then(cmsModels => {
       if (Array.isArray(cmsModels)) {
         cmsModels.forEach(m => {
           if (m.cellType && m.modelUrl) {
-            CELL_MODELS[m.cellType] = m.modelUrl;
+            let resolvedUrl = m.modelUrl;
+            if (m.cellType === 'plant' && /plantcellnew\.glb|plant_cell\.glb/i.test(resolvedUrl)) {
+              resolvedUrl = '../models/plant_cell_arselnel.glb';
+            }
+            CELL_MODELS[m.cellType] = resolvedUrl;
           }
         });
       }
@@ -454,16 +464,54 @@
       });
 
     } else if (type === 'plant') {
-      // Model Sel Tumbuhan GLB (opaque, transparent, Labels)
+      // Pemetaan sahih daripada plant_cell_arselnel.glb / plant_cell_organelle_map.json
+      // Menerima HANYA status source_named, visual_verified, dan manual_verified!
+      const VERIFIED_PLANT_STATUSES = new Set(['source_named', 'visual_verified', 'manual_verified']);
+      const CANONICAL_PLANT_ORG_MAP = {
+        golgi_apparatus: 'golgi',
+        endoplasmic_reticulum: 'er',
+        mitochondrion: 'mitochondria',
+        nucleus: 'nucleus',
+        nucleolus: 'nucleolus',
+        cell_wall: 'wall',
+        cell_membrane: 'membrane',
+        cytoplasm: 'cytoplasm',
+        vacuole: 'vacuole',
+        chloroplast: 'chloroplast',
+        ribosome: 'ribosome'
+      };
+      const VERIFIED_PLANT_NODE_MAP = {
+        golgi_apparatus_001: 'golgi',
+        golgi_apparatus_002: 'golgi',
+        endoplasmic_reticulum_002: 'er',
+        mitochondrion_001: 'mitochondria',
+        mitochondrion_002: 'mitochondria',
+        mitochondrion_003: 'mitochondria',
+        mitochondrion_004: 'mitochondria',
+        mitochondrion_005: 'mitochondria'
+      };
+
+      const resolveVerifiedPlantOrg = (meshNode) => {
+        for (let p = meshNode; p && p !== instance.parent; p = p.parent) {
+          const ud = p.userData || {};
+          if (VERIFIED_PLANT_STATUSES.has(ud.identificationStatus) && ud.organelleId) {
+            const mapped = CANONICAL_PLANT_ORG_MAP[ud.organelleId];
+            if (mapped) return { id: mapped, status: ud.identificationStatus, nodeName: p.name };
+          }
+          if (p.name && VERIFIED_PLANT_NODE_MAP[p.name]) {
+            return { id: VERIFIED_PLANT_NODE_MAP[p.name], status: 'source_named', nodeName: p.name };
+          }
+          if (ud.identificationStatus && !VERIFIED_PLANT_STATUSES.has(ud.identificationStatus)) {
+            return { id: '', status: ud.identificationStatus, nodeName: p.name };
+          }
+        }
+        return { id: '', status: 'unidentified', nodeName: meshNode.name || '' };
+      };
+
       instance.traverse(node => {
         if (!node.isMesh) return;
 
-        node.userData = {
-          ...node.userData,
-          assetShared: true,
-          sourceMeshName: node.name,
-          pickable: true
-        };
+        const resolved = resolveVerifiedPlantOrg(node);
 
         const cloneMat = matInst => {
           const c = matInst.clone();
@@ -473,51 +521,32 @@
         };
         node.material = Array.isArray(node.material) ? node.material.map(cloneMat) : cloneMat(node.material);
 
-        if (node.name === 'Labels') {
-          activePlantLabelsMesh = node;
-          node.visible = false; // Sembunyikan label bahasa Inggeris terbina Blender bagi mengelakkan pertindihan teks dengan label KSSM Bahasa Melayu
-        } else if (node.name === 'transparent') {
-          activeCutawayMeshes.push(node);
-          if (node.material) {
-            node.material.transparent = true;
-            node.material.opacity = cutaway ? 0.32 : 0.85;
-          }
-        }
+        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        node.userData = {
+          ...node.userData,
+          id: resolved.id,
+          identificationStatus: resolved.status,
+          sourceMeshName: resolved.nodeName || node.name,
+          pickable: !!resolved.id,
+          advanced: resolved.id === 'er' || resolved.id === 'golgi' || resolved.id === 'ribosome',
+          baseEmissive: materials.map(m => (m && m.emissive ? m.emissive.getHex() : 0)),
+          baseEmissiveIntensity: materials.map(m => (m && typeof m.emissiveIntensity === 'number' ? m.emissiveIntensity : 0))
+        };
 
         objects.push(node);
       });
 
       setLabelAnchors();
-
-      // Bina Hotspot & Titik Raycast Interaktif untuk Sel Tumbuhan
-      PLANT_HOTSPOTS.forEach(spot => {
-        const hitGeo = new THREE.SphereGeometry(spot.radius, 16, 12);
-        const hitMat = new THREE.MeshBasicMaterial({
-          color: colors[spot.id] || 0x10b981,
-          transparent: true,
-          opacity: 0.001, // Halimunan semasa biasa, peka sentuhan/klik
-          depthWrite: false
-        });
-        const hitMesh = new THREE.Mesh(hitGeo, hitMat);
-        hitMesh.position.set(...spot.pos);
-        hitMesh.userData = {
-          id: spot.id,
-          pickable: true,
-          advanced: !!spot.advanced,
-          role: 'plantHotspot',
-          baseEmissive: 0,
-          baseEmissiveIntensity: 0
-        };
-        root.add(hitMesh);
-        objects.push(hitMesh);
-
-        // Selaraskan posisi label HTML
-        if (labels[spot.id]) {
-          labels[spot.id].position.set(...spot.pos);
-        }
-      });
-
       root.updateMatrixWorld(true);
+
+      // Kemas kini kedudukan label HANYA bagi organel yang disahkan (source_named)
+      Object.entries(labels).forEach(([id, labelData]) => {
+        const group = objects.filter(mesh => mesh.userData.id === id);
+        if (!group.length) return;
+        const box = new THREE.Box3();
+        group.forEach(mesh => box.expandByObject(mesh));
+        box.getCenter(labelData.position);
+      });
     }
   }
 
@@ -925,27 +954,22 @@
     const hits = raycaster.intersectObjects(pickables, false);
 
     if (hits.length > 0) {
-      const topHit = hits[0];
-      if (topHit.object.userData.id) {
-        select(topHit.object.userData.id);
-      } else if (cell === 'plant') {
-        // Jika klik pada mesh sel tumbuhan (opaque/transparent), cari hotspot terdekat dengan titik persilangan
-        const hitPoint = topHit.point;
-        let nearestId = 'membrane';
-        let nearestDist = Infinity;
-
-        PLANT_HOTSPOTS.forEach(spot => {
-          const sPos = new THREE.Vector3(...spot.pos);
-          const d = hitPoint.distanceTo(sPos);
-          if (d < nearestDist) {
-            nearestDist = d;
-            nearestId = spot.id;
-          }
-        });
-
-        if (nearestId) {
-          select(nearestId);
+      const STRUCTURAL_CONTAINERS = new Set(['wall', 'membrane', 'cytoplasm']);
+      let chosen = hits[0];
+      if (hits.length > 1) {
+        const firstMat = Array.isArray(chosen.object.material) ? chosen.object.material[0] : chosen.object.material;
+        const firstTransparent = !!(firstMat && (firstMat.transparent || (typeof firstMat.opacity === 'number' && firstMat.opacity < 0.95)));
+        if (firstTransparent || STRUCTURAL_CONTAINERS.has(chosen.object.userData.id)) {
+          const internalHit = hits.find(h =>
+            h.object.userData.id &&
+            !STRUCTURAL_CONTAINERS.has(h.object.userData.id) &&
+            (h.distance - chosen.distance) <= 1.2
+          );
+          if (internalHit) chosen = internalHit;
         }
+      }
+      if (chosen.object.userData.id) {
+        select(chosen.object.userData.id);
       }
     }
   });

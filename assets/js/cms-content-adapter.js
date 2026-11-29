@@ -379,8 +379,8 @@
       {
         id: 'plant_cell',
         cellType: 'plant',
-        name: 'Model 3D Sel Tumbuhan Blender GLB',
-        modelUrl: '../models/plantcellnew.glb',
+        name: 'Model 3D Sel Tumbuhan ARSelNel GLB',
+        modelUrl: '../models/plant_cell_arselnel.glb',
         format: 'GLB',
         meshMappings: {},
         isActive: true
@@ -1534,7 +1534,7 @@
         id: modelData.id || `model_${Date.now()}`,
         cellType: modelData.cellType || 'animal',
         name: modelData.name || (modelData.cellType === 'animal' ? 'Model Sel Haiwan' : 'Model Sel Tumbuhan'),
-        modelUrl: modelData.modelUrl || (modelData.cellType === 'animal' ? '../models/animal_cell_final.glb' : '../models/plantcellnew.glb'),
+        modelUrl: (modelData.cellType === 'plant' && /plantcellnew\.glb|plant_cell\.glb/i.test(modelData.modelUrl || '')) ? '../models/plant_cell_arselnel.glb' : (modelData.modelUrl || (modelData.cellType === 'animal' ? '../models/animal_cell_final.glb' : '../models/plant_cell_arselnel.glb')),
         format: modelData.format || 'GLB',
         meshMappings: modelData.meshMappings || {},
         isActive: modelData.isActive !== false,

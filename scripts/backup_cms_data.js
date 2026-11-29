@@ -244,7 +244,7 @@ const SEED_AR_MODELS = [
     id: 'ar_2',
     name: 'Model 3D Sel Tumbuhan Berlapis',
     markerId: 'MARKER-PLANT-02',
-    fileUrl: '../models/plantcellnew.glb',
+    fileUrl: '../models/plant_cell_arselnel.glb',
     format: 'GLB 3D Model',
     color: '#0a844f',
     hotspots: 'Kloroplas hijau menyerap foton cahaya. Dinding selulosa memberi sokongan mekanikal.',

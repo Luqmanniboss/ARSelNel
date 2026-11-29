@@ -3052,8 +3052,8 @@
       stationNumber: 8,
       stationId: 'stn-8-comparison',
       label: 'Sel Tumbuhan',
-      url: '../models/plantcellnew.glb',
-      fallbackUrl: '../models/plant_cell.glb',
+      url: '../models/plant_cell_arselnel.glb',
+      fallbackUrl: '../models/plant_cell_arselnel.glb',
       targetSize3D: 0.76,
       targetSizeARWorld: 0.88,
       targetSizePreview: 0.98,
@@ -3211,7 +3211,7 @@
     if (!m) return m;
     let c = m.clone();
 
-    // Tukar MeshBasicMaterial (contoh: KHR_materials_unlit pada plantcellnew.glb) kepada MeshStandardMaterial
+    // Tukar MeshBasicMaterial (contoh: KHR_materials_unlit pada model GLB lama) kepada MeshStandardMaterial
     // supaya model mempunyai kedalaman pencahayaan 3D (bukan flat) dan sokongan emissive lembut
     if (!c.isMeshStandardMaterial || c.type !== 'MeshStandardMaterial') {
       const upgraded = new THREE.MeshStandardMaterial({
@@ -3375,23 +3375,9 @@
         c.roughness = 0.52;
       }
     } else if (key === 'plant') {
-      // Stesen 8 — Sel Tumbuhan (plantcellnew.glb): Hijau terang & struktur dalaman jelas tanpa bahagian hitam
-      if (matName.includes('37')) {
-        c.color.setHex(0x4ade80);
-        c.emissive.setHex(0x14532d);
-        c.emissiveIntensity = 0.12;
-        c.roughness = 0.50;
-      } else if (matName.includes('36')) {
-        c.color.setHex(0xfef08a);
-        c.emissive.setHex(0x065f46);
-        c.emissiveIntensity = 0.10;
-        c.roughness = 0.48;
-      } else {
-        c.color.setHex(0x22c55e);
-        c.emissive.setHex(0x14532d);
-        c.emissiveIntensity = 0.12;
-        c.roughness = 0.48;
-      }
+      // Stesen 8 — Sel Tumbuhan (plant_cell_arselnel.glb): Kekalkan warna, tekstur & bahan asal GLB
+      if (typeof c.roughness === 'number' && c.roughness < 0.25) c.roughness = 0.42;
+      c.side = THREE.DoubleSide;
     } else if (key === 'animal') {
       // Stesen 8 — Sel Haiwan (animal_cell_final.glb, termasuk Jasad Golgi merah jambu / ungu lembut)
       if (c.roughness < 0.35) c.roughness = 0.48;
@@ -8852,7 +8838,7 @@
 
   const CELL_MODELS = {
     animal: '../models/animal_cell_final.glb',
-    plant: '../models/plantcellnew.glb'
+    plant: '../models/plant_cell_arselnel.glb'
   };
 
   const cachedGltfScenes = {

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARSelNel Dev Tool — Plant Cell Organelle Inspector</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0b0f17;
+      color: #e2e8f0;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    #sidebar {
+      width: 380px;
+      background: #111827;
+      border-right: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    #sidebar header {
+      padding: 12px 14px;
+      border-bottom: 1px solid #1f2937;
+      background: #0f172a;
+    }
+    #sidebar header h1 { font-size: 15px; font-weight: 700; color: #34d399; }
+    #sidebar header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .controls {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    input, select, button {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    input, select { flex: 1; min-width: 0; }
+    button { cursor: pointer; font-weight: 600; transition: background 0.15s; }
+    button:hover { background: #334155; }
+    button.primary { background: #059669; border-color: #10b981; color: #fff; }
+    button.primary:hover { background: #047857; }
+    button.accent { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    button.warn { background: #b45309; border-color: #d97706; color: #fff; }
+    #mesh-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .mesh-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-bottom: 3px;
+    }
+    .mesh-item:hover { background: #1e293b; }
+    .mesh-item.selected { background: #1e3a5f; border-color: #38bdf8; }
+    .mesh-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: monospace; font-size: 11px; }
+    .badge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .badge.source_named { background: #065f46; color: #6ee7b7; }
+    .badge.visual_verified { background: #1d4ed8; color: #93c5fd; }
+    .badge.manual_verified { background: #0e7490; color: #67e8f9; }
+    .badge.candidate { background: #78350f; color: #fcd34d; }
+    .badge.needs_review { background: #7f1d1d; color: #fca5a5; }
+    .badge.unidentified { background: #334155; color: #cbd5e1; }
+    #inspector-detail {
+      border-top: 1px solid #1f2937;
+      padding: 10px 14px;
+      background: #0f172a;
+      max-height: 44vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kv { display: grid; grid-template-columns: 95px 1fr; gap: 3px 8px; font-size: 11px; }
+    .kv .k { color: #94a3b8; }
+    .kv .v { color: #f8fafc; font-family: monospace; word-break: break-all; }
+    #viewport { flex: 1; position: relative; background: #0b0f17; }
+    #canvas-host { width: 100%; height: 100%; }
+    #hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      pointer-events: none;
+      max-width: 520px;
+    }
+    #hud-top .title { font-weight: 700; color: #38bdf8; font-size: 13px; }
+    #hud-top .sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    body.capture-mode #sidebar { display: none; }
+    body.capture-mode #hud-top { font-size: 14px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <header>
+      <h1>DEV ONLY — Plant Cell Organelle Inspector</h1>
+      <p>models/plant_cell_arselnel.glb • Not linked to student UI</p>
+    </header>
+    <div class="controls">
+      <div class="row">
+        <input id="search-input" type="text" placeholder="Filter by mesh name, originalName, material..." />
+      </div>
+      <div class="row">
+        <select id="filter-status">
+          <option value="all">All Statuses</option>
+          <option value="source_named">source_named</option>
+          <option value="visual_verified">visual_verified</option>
+          <option value="manual_verified">manual_verified</option>
+          <option value="candidate">candidate</option>
+          <option value="needs_review">needs_review</option>
+          <option value="unidentified">unidentified</option>
+        </select>
+        <select id="filter-material">
+          <option value="all">All Materials</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="btn-show-all">Show All</button>
+        <button id="btn-isolate">Isolate</button>
+        <button id="btn-context">Context Ghost</button>
+        <button id="btn-highlight" class="warn">Highlight</button>
+        <button id="btn-select-mat">Select Same Mat</button>
+      </div>
+      <div class="row">
+        <button id="btn-cam-front">Front-Top</button>
+        <button id="btn-cam-top">Top</button>
+        <button id="btn-cam-side">Side</button>
+        <button id="btn-cam-back">Back-Top</button>
+        <button id="btn-export" class="primary">Export JSON</button>
+      </div>
+    </div>
+    <div id="mesh-list"></div>
+    <div id="inspector-detail">
+      <div class="kv" id="detail-kv">
+        <div class="k">Selected</div><div class="v">None (click mesh in 3D or list)</div>
+      </div>
+      <div class="row">
+        <select id="assign-organelle">
+          <option value="">-- organelleId --</option>
+          <option value="cell_wall">cell_wall (Dinding sel)</option>
+          <option value="cell_membrane">cell_membrane (Membran sel)</option>
+          <option value="cytoplasm">cytoplasm (Sitoplasma)</option>
+          <option value="vacuole">vacuole (Vakuol)</option>
+          <option value="nucleus">nucleus (Nukleus)</option>
+          <option value="nucleolus">nucleolus (Nukleolus)</option>
+          <option value="chloroplast">chloroplast (Kloroplas)</option>
+          <option value="mitochondrion">mitochondrion (Mitokondrion)</option>
+          <option value="golgi_apparatus">golgi_apparatus (Jasad Golgi)</option>
+          <option value="endoplasmic_reticulum">endoplasmic_reticulum (Retikulum Endoplasma)</option>
+          <option value="ribosome">ribosome (Ribosom)</option>
+          <option value="lysosome">lysosome (Lisosom)</option>
+        </select>
+        <select id="assign-status">
+          <option value="visual_verified">visual_verified</option>
+          <option value="manual_verified">manual_verified</option>
+          <option value="source_named">source_named</option>
+          <option value="candidate">candidate</option>
+          <option value="needs_review">needs_review</option>
+          <option value="unidentified">unidentified</option>
+        </select>
+        <button id="btn-apply-assign" class="accent">Assign</button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="viewport">
+    <div id="canvas-host"></div>
+    <div id="hud-top">
+      <div class="title" id="hud-title">Loading plant_cell_arselnel.glb...</div>
+      <div class="sub" id="hud-sub">Drag to orbit • Scroll to zoom • Click mesh to inspect</div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const host = document.getElementById('canvas-host');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b0f17);
+
+      const camera = new THREE.PerspectiveCamera(42, host.clientWidth / host.clientHeight, 0.01, 200);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(host.clientWidth, host.clientHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      host.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 0.75);
+      scene.add(hemi);
+      const dir1 = new THREE.DirectionalLight(0xffffff, 0.9);
+      dir1.position.set(5, 8, 6);
+      scene.add(dir1);
+      const dir2 = new THREE.DirectionalLight(0xdbeafe, 0.5);
+      dir2.position.set(-6, -4, -5);
+      scene.add(dir2);
+
+      // Orbit state
+      const orbit = { theta: 0.75, phi: 0.95, radius: 3.4, target: new THREE.Vector3(0, 0, 0) };
+      function updateCamera() {
+        const sinP = Math.sin(orbit.phi);
+        camera.position.set(
+          orbit.target.x + orbit.radius * sinP * Math.sin(orbit.theta),
+          orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+          orbit.target.z + orbit.radius * sinP * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.target);
+      }
+      updateCamera();
+
+      let dragging = false, lastX = 0, lastY = 0, moved = 0;
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY; moved = 0;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        orbit.theta -= dx * 0.008;
+        orbit.phi = Math.max(0.08, Math.min(Math.PI - 0.08, orbit.phi - dy * 0.008));
+        updateCamera();
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      renderer.domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        orbit.radius = Math.max(0.6, Math.min(12, orbit.radius * (1 + e.deltaY * 0.001)));
+        updateCamera();
+      }, { passive: false });
+
+      const meshRecords = [];
+      let selectedSet = new Set();
+      let highlightOn = false;
+      let contextGhostOn = false;
+      let modelRoot = null;
+      let cellBBox = new THREE.Box3();
+      let cellSize = new THREE.Vector3(1, 1, 1);
+      let rawMapJson = null;
+
+      const highlightMat = new THREE.MeshStandardMaterial({
+        color: 0xff00aa,
+        emissive: 0xff0088,
+        emissiveIntensity: 0.65,
+        roughness: 0.35,
+        side: THREE.DoubleSide
+      });
+      const ghostMat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        transparent: true,
+        opacity: 0.14,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+
+      function restoreMaterials() {
+        meshRecords.forEach(r => {
+          r.mesh.material = r.origMaterial;
+        });
+      }
+
+      function applyVisualMode() {
+        restoreMaterials();
+        if (contextGhostOn && selectedSet.size > 0) {
+          meshRecords.forEach(r => {
+            r.mesh.visible = true;
+            if (selectedSet.has(r.nodeName)) {
+              r.mesh.material = highlightOn ? highlightMat : r.origMaterial;
+            } else {
+              r.mesh.material = ghostMat;
+            }
+          });
+        } else if (highlightOn && selectedSet.size > 0) {
+          meshRecords.forEach(r => {
+            if (selectedSet.has(r.nodeName)) r.mesh.material = highlightMat;
+          });
+        }
+      }
+
+      function renderDetail() {
+        const kv = document.getElementById('detail-kv');
+        if (selectedSet.size === 0) {
+          kv.innerHTML = '<div class="k">Selected</div><div class="v">None</div>';
+          return;
+        }
+        const first = meshRecords.find(r => selectedSet.has(r.nodeName));
+        if (!first) return;
+        const b = first.worldBox;
+        const sz = b.getSize(new THREE.Vector3());
+        const ctr = b.getCenter(new THREE.Vector3());
+        const rel = new THREE.Vector3(
+          (sz.x / cellSize.x) * 100,
+          (sz.y / cellSize.y) * 100,
+          (sz.z / cellSize.z) * 100
+        );
+        const m = Array.isArray(first.origMaterial) ? first.origMaterial[0] : first.origMaterial;
+        const hex = m && m.color ? '#' + m.color.getHexString() : 'n/a';
+        kv.innerHTML = `
+          <div class="k">Selected Count</div><div class="v">${selectedSet.size} mesh(es)</div>
+          <div class="k">nodeName</div><div class="v">${first.nodeName}</div>
+          <div class="k">originalName</div><div class="v">${first.originalName}</div>
+          <div class="k">Status</div><div class="v">${first.identificationStatus}</div>
+          <div class="k">organelleId</div><div class="v">${first.organelleId || '(none)'}</div>
+          <div class="k">candidateId</div><div class="v">${first.candidateOrganelleId || '(none)'}</div>
+          <div class="k">Material</div><div class="v">${first.materialName} (${hex}, opacity:${m ? m.opacity.toFixed(2) : '?'}, transparent:${m ? !!m.transparent : false}, map:${m && m.map ? 'yes' : 'no'})</div>
+          <div class="k">Triangles</div><div class="v">${first.triangles}</div>
+          <div class="k">BBox Center</div><div class="v">[${ctr.x.toFixed(3)}, ${ctr.y.toFixed(3)}, ${ctr.z.toFixed(3)}]</div>
+          <div class="k">BBox Size</div><div class="v">[${sz.x.toFixed(3)}, ${sz.y.toFixed(3)}, ${sz.z.toFixed(3)}] (${rel.x.toFixed(1)}% x ${rel.y.toFixed(1)}% x ${rel.z.toFixed(1)}%)</div>
+          <div class="k">Parent</div><div class="v">${first.parentName}</div>
+        `;
+        document.getElementById('assign-organelle').value = first.organelleId || first.candidateOrganelleId || '';
+        document.getElementById('assign-status').value = first.identificationStatus || 'visual_verified';
+      }
+
+      function renderList() {
+        const listEl = document.getElementById('mesh-list');
+        const q = (document.getElementById('search-input').value || '').toLowerCase();
+        const st = document.getElementById('filter-status').value;
+        const matF = document.getElementById('filter-material').value;
+        listEl.innerHTML = '';
+        meshRecords.forEach(r => {
+          if (st !== 'all' && r.identificationStatus !== st) return;
+          if (matF !== 'all' && r.materialName !== matF) return;
+          const hay = `${r.nodeName} ${r.originalName} ${r.materialName} ${r.organelleId} ${r.candidateOrganelleId}`.toLowerCase();
+          if (q && !hay.includes(q)) return;
+
+          const row = document.createElement('div');
+          row.className = 'mesh-item' + (selectedSet.has(r.nodeName) ? ' selected' : '');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = r.mesh.visible;
+          cb.style.flex = '0 0 auto';
+          cb.addEventListener('click', (e) => { e.stopPropagation(); r.mesh.visible = cb.checked; });
+          const span = document.createElement('span');
+          span.className = 'name';
+          span.textContent = `${r.nodeName} (${r.originalName})`;
+          const badge = document.createElement('span');
+          badge.className = `badge ${r.identificationStatus}`;
+          badge.textContent = r.organelleId || r.identificationStatus;
+          row.append(cb, span, badge);
+          row.addEventListener('click', (e) => {
+            if (!e.shiftKey) selectedSet.clear();
+            selectedSet.add(r.nodeName);
+            applyVisualMode();
+            renderList();
+            renderDetail();
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      const raycaster = new THREE.Raycaster();
+      renderer.domElement.addEventListener('click', (e) => {
+        if (moved > 6 || !modelRoot) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        const mouse = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        raycaster.setFromCamera(mouse, camera);
+        const visibleMeshes = meshRecords.filter(r => r.mesh.visible).map(r => r.mesh);
+        const hits = raycaster.intersectObjects(visibleMeshes, false);
+        if (hits.length > 0) {
+          const hitMesh = hits[0].object;
+          const rec = meshRecords.find(r => r.mesh === hitMesh);
+          if (rec) {
+            if (!e.shiftKey) selectedSet.clear();
+            selectedSet.add(rec.nodeName);
+            applyVisualMode();
+            renderList();
+            renderDetail();
+          }
+        }
+      });
+
+      document.getElementById('search-input').addEventListener('input', renderList);
+      document.getElementById('filter-status').addEventListener('change', renderList);
+      document.getElementById('filter-material').addEventListener('change', renderList);
+
+      document.getElementById('btn-show-all').addEventListener('click', () => {
+        contextGhostOn = false; highlightOn = false;
+        meshRecords.forEach(r => { r.mesh.visible = true; });
+        applyVisualMode(); renderList();
+      });
+      document.getElementById('btn-isolate').addEventListener('click', () => {
+        if (selectedSet.size === 0) return;
+        contextGhostOn = false;
+        meshRecords.forEach(r => { r.mesh.visible = selectedSet.has(r.nodeName); });
+        applyVisualMode(); renderList();
+      });
+      document.getElementById('btn-context').addEventListener('click', () => {
+        contextGhostOn = !contextGhostOn;
+        applyVisualMode(); renderList();
+      });
+      document.getElementById('btn-highlight').addEventListener('click', () => {
+        highlightOn = !highlightOn;
+        applyVisualMode();
+      });
+      document.getElementById('btn-select-mat').addEventListener('click', () => {
+        const first = meshRecords.find(r => selectedSet.has(r.nodeName));
+        if (!first) return;
+        meshRecords.filter(r => r.materialName === first.materialName).forEach(r => selectedSet.add(r.nodeName));
+        applyVisualMode(); renderList(); renderDetail();
+      });
+      document.getElementById('btn-cam-front').addEventListener('click', () => { orbit.theta = 0.72; orbit.phi = 0.92; orbit.radius = 3.2; updateCamera(); });
+      document.getElementById('btn-cam-top').addEventListener('click', () => { orbit.theta = 0.01; orbit.phi = 0.12; orbit.radius = 3.2; updateCamera(); });
+      document.getElementById('btn-cam-side').addEventListener('click', () => { orbit.theta = 1.57; orbit.phi = 1.48; orbit.radius = 3.2; updateCamera(); });
+      document.getElementById('btn-cam-back').addEventListener('click', () => { orbit.theta = -2.35; orbit.phi = 0.95; orbit.radius = 3.2; updateCamera(); });
+
+      document.getElementById('btn-apply-assign').addEventListener('click', () => {
+        const org = document.getElementById('assign-organelle').value;
+        const st = document.getElementById('assign-status').value;
+        meshRecords.forEach(r => {
+          if (selectedSet.has(r.nodeName)) {
+            r.organelleId = org;
+            r.identificationStatus = st;
+          }
+        });
+        renderList(); renderDetail();
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const out = JSON.parse(JSON.stringify(rawMapJson || { cellType: 'plant', nodes: [] }));
+        const byName = {};
+        meshRecords.forEach(r => { byName[r.nodeName] = r; });
+        out.nodes = (out.nodes || []).map(n => {
+          const r = byName[n.nodeName];
+          if (!r) return n;
+          return { ...n, organelleId: r.organelleId || null, identificationStatus: r.identificationStatus };
+        });
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'plant_cell_organelle_map.updated.json';
+        a.click();
+      });
+
+      // Load map JSON + GLB
+      Promise.all([
+        fetch('../models/plant_cell_organelle_map.json').then(r => r.json()).catch(() => null),
+        new Promise((resolve, reject) => {
+          const loader = new THREE.GLTFLoader();
+          loader.load('../models/plant_cell_arselnel.glb', resolve, undefined, reject);
+        })
+      ]).then(([mapJson, gltf]) => {
+        rawMapJson = mapJson;
+        modelRoot = gltf.scene;
+        const box = new THREE.Box3().setFromObject(modelRoot);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 2.0 / maxDim;
+        modelRoot.scale.setScalar(scale);
+        modelRoot.position.sub(center.multiplyScalar(scale));
+        scene.add(modelRoot);
+        modelRoot.updateMatrixWorld(true);
+
+        cellBBox = new THREE.Box3().setFromObject(modelRoot);
+        cellSize = cellBBox.getSize(new THREE.Vector3());
+
+        const matNames = new Set();
+        modelRoot.traverse(obj => {
+          if (!obj.isMesh) return;
+          const ud = obj.userData || {};
+          const m = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+          if (m) m.side = THREE.DoubleSide;
+          const matName = (m && m.name) ? m.name : '(unnamed)';
+          matNames.add(matName);
+          const worldBox = new THREE.Box3().setFromObject(obj);
+          const geo = obj.geometry;
+          const tris = geo.index ? Math.round(geo.index.count / 3) : (geo.attributes.position ? Math.round(geo.attributes.position.count / 3) : 0);
+          meshRecords.push({
+            mesh: obj,
+            origMaterial: obj.material,
+            nodeName: obj.name || '(unnamed)',
+            originalName: ud.originalName || '',
+            organelleId: ud.organelleId || '',
+            candidateOrganelleId: ud.candidateOrganelleId || '',
+            identificationStatus: ud.identificationStatus || 'unidentified',
+            materialName: matName,
+            triangles: tris,
+            parentName: obj.parent ? obj.parent.name : 'ROOT',
+            worldBox
+          });
+        });
+
+        const matSel = document.getElementById('filter-material');
+        [...matNames].sort().forEach(mn => {
+          const opt = document.createElement('option');
+          opt.value = mn; opt.textContent = mn;
+          matSel.appendChild(opt);
+        });
+
+        document.getElementById('hud-title').textContent = `Loaded ${meshRecords.length} meshes`;
+        renderList();
+        window.__INSPECTOR_READY__ = true;
+      }).catch(err => {
+        document.getElementById('hud-title').textContent = 'Load Error: ' + err.message;
+        console.error(err);
+      });
+
+      // Programmatic API for automated visual inspection & screenshot capture
+      window.__INSPECTOR__ = {
+        setCaptureMode(on) {
+          document.body.classList.toggle('capture-mode', !!on);
+          camera.aspect = host.clientWidth / host.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(host.clientWidth, host.clientHeight);
+        },
+        setHud(title, sub) {
+          document.getElementById('hud-title').textContent = title || '';
+          document.getElementById('hud-sub').textContent = sub || '';
+        },
+        setCamera(theta, phi, radius, tx = 0, ty = 0, tz = 0) {
+          orbit.theta = theta; orbit.phi = phi; orbit.radius = radius;
+          orbit.target.set(tx, ty, tz);
+          updateCamera();
+          renderer.render(scene, camera);
+        },
+        showAll() {
+          selectedSet.clear(); contextGhostOn = false; highlightOn = false;
+          meshRecords.forEach(r => { r.mesh.visible = true; });
+          applyVisualMode();
+          renderer.render(scene, camera);
+        },
+        isolateNames(names, useHighlight = false) {
+          selectedSet = new Set(names);
+          contextGhostOn = false;
+          highlightOn = !!useHighlight;
+          meshRecords.forEach(r => { r.mesh.visible = selectedSet.has(r.nodeName); });
+          applyVisualMode();
+          renderer.render(scene, camera);
+        },
+        contextNames(names, useHighlight = true) {
+          selectedSet = new Set(names);
+          contextGhostOn = true;
+          highlightOn = !!useHighlight;
+          meshRecords.forEach(r => { r.mesh.visible = true; });
+          applyVisualMode();
+          renderer.render(scene, camera);
+        },
+        getMetrics() {
+          return meshRecords.map(r => {
+            const sz = r.worldBox.getSize(new THREE.Vector3());
+            const ctr = r.worldBox.getCenter(new THREE.Vector3());
+            const min = r.worldBox.min, max = r.worldBox.max;
+            const m = Array.isArray(r.origMaterial) ? r.origMaterial[0] : r.origMaterial;
+            return {
+              nodeName: r.nodeName,
+              originalName: r.originalName,
+              identificationStatus: r.identificationStatus,
+              organelleId: r.organelleId,
+              candidateOrganelleId: r.candidateOrganelleId,
+              materialName: r.materialName,
+              colorHex: m && m.color ? '#' + m.color.getHexString() : '',
+              opacity: m ? Number(m.opacity.toFixed(2)) : 1,
+              transparent: m ? !!m.transparent : false,
+              hasMap: !!(m && m.map),
+              triangles: r.triangles,
+              center: [Number(ctr.x.toFixed(3)), Number(ctr.y.toFixed(3)), Number(ctr.z.toFixed(3))],
+              size: [Number(sz.x.toFixed(3)), Number(sz.y.toFixed(3)), Number(sz.z.toFixed(3))],
+              relPct: [
+                Number(((sz.x / cellSize.x) * 100).toFixed(1)),
+                Number(((sz.y / cellSize.y) * 100).toFixed(1)),
+                Number(((sz.z / cellSize.z) * 100).toFixed(1))
+              ],
+              min: [Number(min.x.toFixed(3)), Number(min.y.toFixed(3)), Number(min.z.toFixed(3))],
+              max: [Number(max.x.toFixed(3)), Number(max.y.toFixed(3)), Number(max.z.toFixed(3))]
+            };
+          });
+        }
+      };
+
+      function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = host.clientWidth / host.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(host.clientWidth, host.clientHeight);
+      });
+    })();
+  </script>
+</body>
+</html>

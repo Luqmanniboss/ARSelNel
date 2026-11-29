@@ -967,7 +967,7 @@ function init3DPreview() {
 function changePreviewModel(modelType) {
   let modelPath = '../models/animal_cell_final.glb';
   if (modelType === 'plant') {
-    modelPath = '../models/plantcellnew.glb';
+    modelPath = '../models/plant_cell_arselnel.glb';
   } else if (modelType === 'animal') {
     modelPath = '../models/animal_cell_final.glb';
   } else {
@@ -1124,7 +1124,7 @@ function renderARSettingsTab() {
 
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
           <span class="text-xs font-bold text-slate-800 block">Penanda Sel Tumbuhan (Marker Plant)</span>
-          <p class="text-xs text-slate-500">Penanda bagi model <code>models/plantcellnew.glb</code>. Murid boleh mengimbas rajah buku teks mukasurat 52.</p>
+          <p class="text-xs text-slate-500">Penanda bagi model <code>models/plant_cell_arselnel.glb</code>. Murid boleh mengimbas rajah buku teks mukasurat 52.</p>
           <div class="pt-2 flex items-center gap-2">
             <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Aktif Dalam Kamera</span>
             <span class="font-mono text-xs text-slate-500">MARKER-PLANT-01</span>

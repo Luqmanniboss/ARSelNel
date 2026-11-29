@@ -1,0 +1,1406 @@
+{
+  "notes": "Only source_named entries are supported by original names. Candidate entries are unverified hypotheses; do not enable educational labels until visually validated. Source labels for centrosome and lysosome need biological review. Unidentified meshes must not be guessed.",
+  "nodes": [
+    {
+      "nodeName": "golgi_apparatus_001",
+      "cellType": "plant",
+      "organelleId": "golgi_apparatus",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "Golgi cisimcigi002__0",
+      "sourceNodeIndex": 5
+    },
+    {
+      "nodeName": "candidate_cell_wall_001",
+      "cellType": "plant",
+      "organelleId": "cell_wall",
+      "candidateOrganelleId": "cell_wall",
+      "identificationStatus": "visual_verified",
+      "originalName": "Box008_07 - Defaults_0",
+      "sourceNodeIndex": 7
+    },
+    {
+      "nodeName": "unidentified_001",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus003_08 - Default_0",
+      "sourceNodeIndex": 9
+    },
+    {
+      "nodeName": "unidentified_002",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere010__0",
+      "sourceNodeIndex": 11
+    },
+    {
+      "nodeName": "candidate_endoplasmic_reticulum_001",
+      "cellType": "plant",
+      "organelleId": "endoplasmic_reticulum",
+      "candidateOrganelleId": "endoplasmic_reticulum",
+      "identificationStatus": "visual_verified",
+      "originalName": "Object011_19 - Default_0",
+      "sourceNodeIndex": 13
+    },
+    {
+      "nodeName": "unidentified_003",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere001__0",
+      "sourceNodeIndex": 15
+    },
+    {
+      "nodeName": "unidentified_004",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere002__0",
+      "sourceNodeIndex": 17
+    },
+    {
+      "nodeName": "unidentified_005",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere004__0",
+      "sourceNodeIndex": 19
+    },
+    {
+      "nodeName": "unidentified_006",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Object007__0",
+      "sourceNodeIndex": 21
+    },
+    {
+      "nodeName": "unidentified_007",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Object006__0",
+      "sourceNodeIndex": 23
+    },
+    {
+      "nodeName": "endoplasmic_reticulum_002",
+      "cellType": "plant",
+      "organelleId": "endoplasmic_reticulum",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "Endoplazmik retikulum_19 - Default_0",
+      "sourceNodeIndex": 25
+    },
+    {
+      "nodeName": "mitochondrion_001",
+      "cellType": "plant",
+      "organelleId": "mitochondrion",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "Mitakondri_D����_Membran012_20 - Default_0",
+      "sourceNodeIndex": 27
+    },
+    {
+      "nodeName": "unidentified_008",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus004_08 - Default_0",
+      "sourceNodeIndex": 29
+    },
+    {
+      "nodeName": "unidentified_009",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Box018_10 - Defaultss_0",
+      "sourceNodeIndex": 31
+    },
+    {
+      "nodeName": "unidentified_010",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere029__0",
+      "sourceNodeIndex": 33
+    },
+    {
+      "nodeName": "unidentified_011",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere028__0",
+      "sourceNodeIndex": 35
+    },
+    {
+      "nodeName": "unidentified_012",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere027__0",
+      "sourceNodeIndex": 37
+    },
+    {
+      "nodeName": "unidentified_013",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Object013__0",
+      "sourceNodeIndex": 39
+    },
+    {
+      "nodeName": "unidentified_014",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Object015_15 - Default_0",
+      "sourceNodeIndex": 41
+    },
+    {
+      "nodeName": "unidentified_015",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Object014_14 - Default_0",
+      "sourceNodeIndex": 43
+    },
+    {
+      "nodeName": "candidate_cell_membrane_001",
+      "cellType": "plant",
+      "organelleId": "cell_membrane",
+      "candidateOrganelleId": "cell_membrane",
+      "identificationStatus": "visual_verified",
+      "originalName": "Object028_07 - Default_0",
+      "sourceNodeIndex": 45
+    },
+    {
+      "nodeName": "candidate_vacuole_001",
+      "cellType": "plant",
+      "organelleId": "vacuole",
+      "candidateOrganelleId": "vacuole",
+      "identificationStatus": "visual_verified",
+      "originalName": "Box021_13 - Default_0",
+      "sourceNodeIndex": 47
+    },
+    {
+      "nodeName": "centrosome_source_label_001",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sentrozom_1_15 - Default_0",
+      "sourceNodeIndex": 50
+    },
+    {
+      "nodeName": "centrosome_source_label_002",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sentrozom_1_16 - Default_0",
+      "sourceNodeIndex": 51
+    },
+    {
+      "nodeName": "centrosome_source_label_003",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sentrozom_1_Ribozom_0",
+      "sourceNodeIndex": 52
+    },
+    {
+      "nodeName": "golgi_apparatus_002",
+      "cellType": "plant",
+      "organelleId": "golgi_apparatus",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "golgi sivisi_03 - Default_0",
+      "sourceNodeIndex": 54
+    },
+    {
+      "nodeName": "centrosome_source_label_004",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sentrozom2_15 - Default_0",
+      "sourceNodeIndex": 57
+    },
+    {
+      "nodeName": "centrosome_source_label_005",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sentrozom2_16 - Default_0",
+      "sourceNodeIndex": 58
+    },
+    {
+      "nodeName": "centrosome_source_label_006",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sentrozom2_Ribozom_0",
+      "sourceNodeIndex": 59
+    },
+    {
+      "nodeName": "mitochondrion_002",
+      "cellType": "plant",
+      "organelleId": "mitochondrion",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "Mitakondri_D����_Membran004_20 - Default_0",
+      "sourceNodeIndex": 61
+    },
+    {
+      "nodeName": "unidentified_016",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus001_08 - Default_0",
+      "sourceNodeIndex": 63
+    },
+    {
+      "nodeName": "unidentified_017",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus006_08 - Default_0",
+      "sourceNodeIndex": 65
+    },
+    {
+      "nodeName": "unidentified_018",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus007_08 - Default_0",
+      "sourceNodeIndex": 67
+    },
+    {
+      "nodeName": "unidentified_019",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus008_08 - Default_0",
+      "sourceNodeIndex": 69
+    },
+    {
+      "nodeName": "unidentified_020",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus009_08 - Default_0",
+      "sourceNodeIndex": 71
+    },
+    {
+      "nodeName": "unidentified_021",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus002_08 - Default_0",
+      "sourceNodeIndex": 73
+    },
+    {
+      "nodeName": "unidentified_022",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Torus005_08 - Default_0",
+      "sourceNodeIndex": 75
+    },
+    {
+      "nodeName": "lysosome_source_label_001",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sphere031_lizozom_0",
+      "sourceNodeIndex": 77
+    },
+    {
+      "nodeName": "unidentified_023",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "unidentified",
+      "originalName": "Sphere033_Material #2597_0",
+      "sourceNodeIndex": 79
+    },
+    {
+      "nodeName": "unidentified_024",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Box017_10 - Defaultss_0",
+      "sourceNodeIndex": 81
+    },
+    {
+      "nodeName": "unidentified_025",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Box013_10 - Defaultss_0",
+      "sourceNodeIndex": 83
+    },
+    {
+      "nodeName": "lysosome_source_label_002",
+      "cellType": "plant",
+      "organelleId": null,
+      "candidateOrganelleId": null,
+      "identificationStatus": "needs_review",
+      "originalName": "Sphere032_lizozom_0",
+      "sourceNodeIndex": 85
+    },
+    {
+      "nodeName": "unidentified_026",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder217_06 - Default_0",
+      "sourceNodeIndex": 88
+    },
+    {
+      "nodeName": "unidentified_027",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder218_06 - Default_0",
+      "sourceNodeIndex": 90
+    },
+    {
+      "nodeName": "unidentified_028",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder219_06 - Default_0",
+      "sourceNodeIndex": 92
+    },
+    {
+      "nodeName": "unidentified_029",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder221_06 - Default_0",
+      "sourceNodeIndex": 94
+    },
+    {
+      "nodeName": "unidentified_030",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder177_06 - Default_0",
+      "sourceNodeIndex": 96
+    },
+    {
+      "nodeName": "unidentified_031",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder199_06 - Default_0",
+      "sourceNodeIndex": 98
+    },
+    {
+      "nodeName": "unidentified_032",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder222_06 - Default_0",
+      "sourceNodeIndex": 100
+    },
+    {
+      "nodeName": "unidentified_033",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder223_06 - Default_0",
+      "sourceNodeIndex": 102
+    },
+    {
+      "nodeName": "unidentified_034",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder224_06 - Default_0",
+      "sourceNodeIndex": 104
+    },
+    {
+      "nodeName": "unidentified_035",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder192_06 - Default_0",
+      "sourceNodeIndex": 106
+    },
+    {
+      "nodeName": "unidentified_036",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder187_06 - Default_0",
+      "sourceNodeIndex": 108
+    },
+    {
+      "nodeName": "unidentified_037",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder186_06 - Default_0",
+      "sourceNodeIndex": 110
+    },
+    {
+      "nodeName": "unidentified_038",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder207_06 - Default_0",
+      "sourceNodeIndex": 112
+    },
+    {
+      "nodeName": "unidentified_039",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder198_06 - Default_0",
+      "sourceNodeIndex": 114
+    },
+    {
+      "nodeName": "unidentified_040",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder191_06 - Default_0",
+      "sourceNodeIndex": 116
+    },
+    {
+      "nodeName": "unidentified_041",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder209_06 - Default_0",
+      "sourceNodeIndex": 118
+    },
+    {
+      "nodeName": "unidentified_042",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Object027_05 - Default_0",
+      "sourceNodeIndex": 120
+    },
+    {
+      "nodeName": "unidentified_043",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder181_06 - Default_0",
+      "sourceNodeIndex": 122
+    },
+    {
+      "nodeName": "unidentified_044",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder182_06 - Default_0",
+      "sourceNodeIndex": 124
+    },
+    {
+      "nodeName": "unidentified_045",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder184_06 - Default_0",
+      "sourceNodeIndex": 126
+    },
+    {
+      "nodeName": "unidentified_046",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder185_06 - Default_0",
+      "sourceNodeIndex": 128
+    },
+    {
+      "nodeName": "unidentified_047",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder188_06 - Default_0",
+      "sourceNodeIndex": 130
+    },
+    {
+      "nodeName": "unidentified_048",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Box019_10 - Defaultss_0",
+      "sourceNodeIndex": 132
+    },
+    {
+      "nodeName": "unidentified_049",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Box020_12 - Default_0",
+      "sourceNodeIndex": 134
+    },
+    {
+      "nodeName": "unidentified_050",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder201_06 - Default_0",
+      "sourceNodeIndex": 136
+    },
+    {
+      "nodeName": "unidentified_051",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder206_06 - Default_0",
+      "sourceNodeIndex": 138
+    },
+    {
+      "nodeName": "unidentified_052",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder210_06 - Default_0",
+      "sourceNodeIndex": 140
+    },
+    {
+      "nodeName": "unidentified_053",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder200_06 - Default_0",
+      "sourceNodeIndex": 142
+    },
+    {
+      "nodeName": "unidentified_054",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder190_06 - Default_0",
+      "sourceNodeIndex": 144
+    },
+    {
+      "nodeName": "unidentified_055",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder216_06 - Default_0",
+      "sourceNodeIndex": 146
+    },
+    {
+      "nodeName": "unidentified_056",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder183_06 - Default_0",
+      "sourceNodeIndex": 148
+    },
+    {
+      "nodeName": "unidentified_057",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder220_06 - Default_0",
+      "sourceNodeIndex": 150
+    },
+    {
+      "nodeName": "unidentified_058",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder180_06 - Default_0",
+      "sourceNodeIndex": 152
+    },
+    {
+      "nodeName": "unidentified_059",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder208_06 - Default_0",
+      "sourceNodeIndex": 154
+    },
+    {
+      "nodeName": "unidentified_060",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder178_06 - Default_0",
+      "sourceNodeIndex": 156
+    },
+    {
+      "nodeName": "unidentified_061",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder204_06 - Default_0",
+      "sourceNodeIndex": 158
+    },
+    {
+      "nodeName": "unidentified_062",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder176_06 - Default_0",
+      "sourceNodeIndex": 160
+    },
+    {
+      "nodeName": "unidentified_063",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder179_06 - Default_0",
+      "sourceNodeIndex": 162
+    },
+    {
+      "nodeName": "unidentified_064",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder189_06 - Default_0",
+      "sourceNodeIndex": 164
+    },
+    {
+      "nodeName": "unidentified_065",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder202_06 - Default_0",
+      "sourceNodeIndex": 166
+    },
+    {
+      "nodeName": "unidentified_066",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder203_06 - Default_0",
+      "sourceNodeIndex": 168
+    },
+    {
+      "nodeName": "unidentified_067",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder205_06 - Default_0",
+      "sourceNodeIndex": 170
+    },
+    {
+      "nodeName": "unidentified_068",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder193_06 - Default_0",
+      "sourceNodeIndex": 172
+    },
+    {
+      "nodeName": "unidentified_069",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder194_06 - Default_0",
+      "sourceNodeIndex": 174
+    },
+    {
+      "nodeName": "unidentified_070",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder196_06 - Default_0",
+      "sourceNodeIndex": 176
+    },
+    {
+      "nodeName": "unidentified_071",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder197_06 - Default_0",
+      "sourceNodeIndex": 178
+    },
+    {
+      "nodeName": "unidentified_072",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder211_06 - Default_0",
+      "sourceNodeIndex": 180
+    },
+    {
+      "nodeName": "unidentified_073",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder212_06 - Default_0",
+      "sourceNodeIndex": 182
+    },
+    {
+      "nodeName": "unidentified_074",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder175_12 - Default_0",
+      "sourceNodeIndex": 184
+    },
+    {
+      "nodeName": "unidentified_075",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder195_06 - Default_0",
+      "sourceNodeIndex": 186
+    },
+    {
+      "nodeName": "unidentified_076",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder213_06 - Default_0",
+      "sourceNodeIndex": 188
+    },
+    {
+      "nodeName": "unidentified_077",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder214_06 - Default_0",
+      "sourceNodeIndex": 190
+    },
+    {
+      "nodeName": "unidentified_078",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder215_06 - Default_0",
+      "sourceNodeIndex": 192
+    },
+    {
+      "nodeName": "candidate_nucleolus_001",
+      "cellType": "plant",
+      "organelleId": "nucleolus",
+      "candidateOrganelleId": "nucleolus",
+      "identificationStatus": "visual_verified",
+      "originalName": "Sphere026_04 - Default_0",
+      "sourceNodeIndex": 195
+    },
+    {
+      "nodeName": "candidate_nucleus_component_001",
+      "cellType": "plant",
+      "organelleId": "nucleus",
+      "candidateOrganelleId": "nucleus_component",
+      "identificationStatus": "visual_verified",
+      "originalName": "Object_Material #2592_0",
+      "sourceNodeIndex": 197
+    },
+    {
+      "nodeName": "candidate_nucleus_001",
+      "cellType": "plant",
+      "organelleId": "nucleus",
+      "candidateOrganelleId": "nucleus",
+      "identificationStatus": "visual_verified",
+      "originalName": "Sphere009_Material #2591_0",
+      "sourceNodeIndex": 199
+    },
+    {
+      "nodeName": "mitochondrion_003",
+      "cellType": "plant",
+      "organelleId": "mitochondrion",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "Mitakondri_s��v��s��002_22 - Default_0",
+      "sourceNodeIndex": 202
+    },
+    {
+      "nodeName": "mitochondrion_004",
+      "cellType": "plant",
+      "organelleId": "mitochondrion",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "Mitakondri_i��_Membran007_21 - Default_0",
+      "sourceNodeIndex": 204
+    },
+    {
+      "nodeName": "mitochondrion_005",
+      "cellType": "plant",
+      "organelleId": "mitochondrion",
+      "candidateOrganelleId": null,
+      "identificationStatus": "source_named",
+      "originalName": "Mitakondri_D����_Membran007_20 - Default_0",
+      "sourceNodeIndex": 206
+    },
+    {
+      "nodeName": "unidentified_079",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder106_06 - Default_0",
+      "sourceNodeIndex": 209
+    },
+    {
+      "nodeName": "unidentified_080",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder171_06 - Default_0",
+      "sourceNodeIndex": 211
+    },
+    {
+      "nodeName": "unidentified_081",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder134_06 - Default_0",
+      "sourceNodeIndex": 213
+    },
+    {
+      "nodeName": "unidentified_082",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder173_06 - Default_0",
+      "sourceNodeIndex": 215
+    },
+    {
+      "nodeName": "unidentified_083",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder093_06 - Default_0",
+      "sourceNodeIndex": 217
+    },
+    {
+      "nodeName": "unidentified_084",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder072_06 - Default_0",
+      "sourceNodeIndex": 219
+    },
+    {
+      "nodeName": "unidentified_085",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder073_06 - Default_0",
+      "sourceNodeIndex": 221
+    },
+    {
+      "nodeName": "unidentified_086",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder114_06 - Default_0",
+      "sourceNodeIndex": 223
+    },
+    {
+      "nodeName": "unidentified_087",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder115_06 - Default_0",
+      "sourceNodeIndex": 225
+    },
+    {
+      "nodeName": "unidentified_088",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder108_06 - Default_0",
+      "sourceNodeIndex": 227
+    },
+    {
+      "nodeName": "unidentified_089",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder127_06 - Default_0",
+      "sourceNodeIndex": 229
+    },
+    {
+      "nodeName": "unidentified_090",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder078_06 - Default_0",
+      "sourceNodeIndex": 231
+    },
+    {
+      "nodeName": "unidentified_091",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder135_06 - Default_0",
+      "sourceNodeIndex": 233
+    },
+    {
+      "nodeName": "unidentified_092",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder137_06 - Default_0",
+      "sourceNodeIndex": 235
+    },
+    {
+      "nodeName": "unidentified_093",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder149_06 - Default_0",
+      "sourceNodeIndex": 237
+    },
+    {
+      "nodeName": "unidentified_094",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder150_06 - Default_0",
+      "sourceNodeIndex": 239
+    },
+    {
+      "nodeName": "unidentified_095",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder136_06 - Default_0",
+      "sourceNodeIndex": 241
+    },
+    {
+      "nodeName": "unidentified_096",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder111_06 - Default_0",
+      "sourceNodeIndex": 243
+    },
+    {
+      "nodeName": "unidentified_097",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder066_06 - Default_0",
+      "sourceNodeIndex": 245
+    },
+    {
+      "nodeName": "unidentified_098",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder069_06 - Default_0",
+      "sourceNodeIndex": 247
+    },
+    {
+      "nodeName": "unidentified_099",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder068_06 - Default_0",
+      "sourceNodeIndex": 249
+    },
+    {
+      "nodeName": "unidentified_100",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder080_06 - Default_0",
+      "sourceNodeIndex": 251
+    },
+    {
+      "nodeName": "unidentified_101",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder092_06 - Default_0",
+      "sourceNodeIndex": 253
+    },
+    {
+      "nodeName": "unidentified_102",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder113_06 - Default_0",
+      "sourceNodeIndex": 255
+    },
+    {
+      "nodeName": "unidentified_103",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder116_06 - Default_0",
+      "sourceNodeIndex": 257
+    },
+    {
+      "nodeName": "unidentified_104",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Box022_10 - Defaultss_0",
+      "sourceNodeIndex": 259
+    },
+    {
+      "nodeName": "candidate_cytoplasm_001",
+      "cellType": "plant",
+      "organelleId": "cytoplasm",
+      "candidateOrganelleId": "cytoplasm",
+      "identificationStatus": "visual_verified",
+      "originalName": "Object029_Material #2612_0",
+      "sourceNodeIndex": 261
+    },
+    {
+      "nodeName": "unidentified_105",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Box002_12 - Default_0",
+      "sourceNodeIndex": 263
+    },
+    {
+      "nodeName": "unidentified_106",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder064_12 - Default_0",
+      "sourceNodeIndex": 265
+    },
+    {
+      "nodeName": "unidentified_107",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder148_06 - Default_0",
+      "sourceNodeIndex": 267
+    },
+    {
+      "nodeName": "unidentified_108",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder153_06 - Default_0",
+      "sourceNodeIndex": 269
+    },
+    {
+      "nodeName": "unidentified_109",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder166_06 - Default_0",
+      "sourceNodeIndex": 271
+    },
+    {
+      "nodeName": "unidentified_110",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder133_06 - Default_0",
+      "sourceNodeIndex": 273
+    },
+    {
+      "nodeName": "unidentified_111",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder172_06 - Default_0",
+      "sourceNodeIndex": 275
+    },
+    {
+      "nodeName": "unidentified_112",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder174_06 - Default_0",
+      "sourceNodeIndex": 277
+    },
+    {
+      "nodeName": "unidentified_113",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Object005_05 - Default_0",
+      "sourceNodeIndex": 279
+    },
+    {
+      "nodeName": "unidentified_114",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder076_06 - Default_0",
+      "sourceNodeIndex": 281
+    },
+    {
+      "nodeName": "unidentified_115",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder121_06 - Default_0",
+      "sourceNodeIndex": 283
+    },
+    {
+      "nodeName": "unidentified_116",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder107_06 - Default_0",
+      "sourceNodeIndex": 285
+    },
+    {
+      "nodeName": "unidentified_117",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder162_06 - Default_0",
+      "sourceNodeIndex": 287
+    },
+    {
+      "nodeName": "unidentified_118",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder120_06 - Default_0",
+      "sourceNodeIndex": 289
+    },
+    {
+      "nodeName": "unidentified_119",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder154_06 - Default_0",
+      "sourceNodeIndex": 291
+    },
+    {
+      "nodeName": "unidentified_120",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder067_06 - Default_0",
+      "sourceNodeIndex": 293
+    },
+    {
+      "nodeName": "unidentified_121",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder139_06 - Default_0",
+      "sourceNodeIndex": 295
+    },
+    {
+      "nodeName": "unidentified_122",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder128_06 - Default_0",
+      "sourceNodeIndex": 297
+    },
+    {
+      "nodeName": "unidentified_123",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder165_06 - Default_0",
+      "sourceNodeIndex": 299
+    },
+    {
+      "nodeName": "unidentified_124",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder169_06 - Default_0",
+      "sourceNodeIndex": 301
+    },
+    {
+      "nodeName": "unidentified_125",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder094_06 - Default_0",
+      "sourceNodeIndex": 303
+    },
+    {
+      "nodeName": "unidentified_126",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder126_06 - Default_0",
+      "sourceNodeIndex": 305
+    },
+    {
+      "nodeName": "unidentified_127",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder079_06 - Default_0",
+      "sourceNodeIndex": 307
+    },
+    {
+      "nodeName": "unidentified_128",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder122_06 - Default_0",
+      "sourceNodeIndex": 309
+    },
+    {
+      "nodeName": "unidentified_129",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder129_06 - Default_0",
+      "sourceNodeIndex": 311
+    },
+    {
+      "nodeName": "unidentified_130",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder071_06 - Default_0",
+      "sourceNodeIndex": 313
+    },
+    {
+      "nodeName": "unidentified_131",
+      "cellType": "plant",
+      "organelleId": "chloroplast",
+      "candidateOrganelleId": null,
+      "identificationStatus": "visual_verified",
+      "originalName": "Cylinder164_06 - Default_0",
+      "sourceNodeIndex": 315
+    }
+  ],
+  "phase2AuditDate": "2026-11-29",
+  "verifiedStatuses": [
+    "source_named",
+    "visual_verified",
+    "manual_verified"
+  ]
+}

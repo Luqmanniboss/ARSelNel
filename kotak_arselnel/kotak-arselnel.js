@@ -6546,6 +6546,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       analogy: 'Nukleus seperti pusat kawalan atau ibu pejabat sel yang menyelaraskan semua aktiviti.',
       fact: 'Nukleus menyimpan maklumat genetik (DNA) yang diwarisi daripada induk kepada anak.'
     },
+    nucleolus: {
+      name: 'Nukleolus',
+      icon: '🔮',
+      category: 'Tapak Pembentukan Ribosom',
+      description: 'Struktur tumpat di dalam nukleus yang menghasilkan komponen ribosom (rRNA) untuk sintesis protein.',
+      analogy: 'Seperti bengkel khusus di dalam ibu pejabat yang membina mesin pencetak protein (ribosom).',
+      fact: 'Nukleolus tidak mempunyai membran tersendiri dan kelihatan gelap di bawah mikroskop elektron.'
+    },
     mitochondria: {
       name: 'Mitokondrion',
       icon: '⚡',
@@ -7041,22 +7049,50 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const hits = this.raycaster.intersectObjects(testHolders, true);
 
       if (hits.length > 0) {
-        let hitObject = hits[0].object;
-        let detectedCellType = null;
-        let organelleId = null;
+        const resolveHitMeta = (hit) => {
+          let organelleId = null;
+          let detectedCellType = null;
+          let pickable = false;
+          for (let obj = hit.object; obj && obj !== this.modelHolder; obj = obj.parent) {
+            if (!organelleId && obj.userData && obj.userData.id) {
+              organelleId = obj.userData.id;
+              pickable = obj.userData.pickable !== false;
+            }
+            if (!detectedCellType && obj.userData && obj.userData.cellType) {
+              detectedCellType = obj.userData.cellType;
+            }
+            if (!detectedCellType) {
+              if (obj === this.animalHolder) detectedCellType = 'animal';
+              if (obj === this.plantHolder) detectedCellType = 'plant';
+            }
+          }
+          const mat = hit.object && hit.object.material
+            ? (Array.isArray(hit.object.material) ? hit.object.material[0] : hit.object.material)
+            : null;
+          const isTransparent = !!(mat && (mat.transparent || (typeof mat.opacity === 'number' && mat.opacity < 0.95)));
+          return { hit, organelleId, detectedCellType, pickable, isTransparent };
+        };
 
-        for (let obj = hitObject; obj && obj !== this.modelHolder; obj = obj.parent) {
-          if (!organelleId && obj.userData && obj.userData.id) {
-            organelleId = obj.userData.id;
-          }
-          if (!detectedCellType && obj.userData && obj.userData.cellType) {
-            detectedCellType = obj.userData.cellType;
-          }
-          if (!detectedCellType) {
-            if (obj === this.animalHolder) detectedCellType = 'animal';
-            if (obj === this.plantHolder) detectedCellType = 'plant';
+        const STRUCTURAL_CONTAINER_IDS = new Set(['wall', 'membrane', 'cytoplasm']);
+        const resolvedHits = hits.map(resolveHitMeta);
+        const verifiedHits = resolvedHits.filter(h => h.pickable && h.organelleId && CELLQUEST_ORGANELLES[h.organelleId]);
+
+        let chosen = verifiedHits[0] || resolvedHits[0];
+        if (verifiedHits.length > 1) {
+          const first = verifiedHits[0];
+          // If ray first hits a transparent mesh or large container (wall/membrane/cytoplasm),
+          // prioritize an internal organelle directly behind it along the same ray.
+          if (first.isTransparent || STRUCTURAL_CONTAINER_IDS.has(first.organelleId)) {
+            const internalHit = verifiedHits.find(h =>
+              !STRUCTURAL_CONTAINER_IDS.has(h.organelleId) &&
+              (h.hit.distance - first.hit.distance) <= 0.65
+            );
+            if (internalHit) chosen = internalHit;
           }
         }
+
+        let detectedCellType = chosen.detectedCellType;
+        let organelleId = (chosen.pickable && chosen.organelleId) ? chosen.organelleId : null;
 
         if (!detectedCellType) {
           detectedCellType = (this.displayMode === 'plant') ? 'plant' : 'animal';
@@ -8152,11 +8188,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (DOM.cqSpinnerText) {
         DOM.cqSpinnerText.textContent = cellType === 'animal' 
           ? 'Memuatkan Model 3D Sel Haiwan (2.8 MB)...' 
-          : 'Memuatkan Model 3D Sel Tumbuhan (9.6 MB)...';
+          : 'Memuatkan Model 3D Sel Tumbuhan (12.8 MB)...';
       }
       updateDiagnosticsData();
 
-      const modelUrl = cellType === 'animal' ? '/models/animal_cell_final.glb' : '/models/plantcellnew.glb';
+      const modelUrl = cellType === 'animal' ? '/models/animal_cell_final.glb' : '/models/plant_cell_arselnel.glb';
       console.log(`[CellQuestAR] Memuatkan GLB: ${modelUrl}`);
 
       if (window.THREE && typeof THREE.GLTFLoader === 'function') {
@@ -8277,13 +8313,57 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         this.hasLoadedAnimal = true;
 
       } else if (cellType === 'plant') {
+        // Authoritative verified mapping from plant_cell_organelle_map.json & GLB extras
+        // Accepts ONLY source_named, visual_verified, and manual_verified statuses!
+        const VERIFIED_PLANT_STATUSES = new Set(['source_named', 'visual_verified', 'manual_verified']);
+        const CANONICAL_PLANT_ORG_MAP = {
+          golgi_apparatus: 'golgi',
+          endoplasmic_reticulum: 'er',
+          mitochondrion: 'mitochondria',
+          nucleus: 'nucleus',
+          nucleolus: 'nucleolus',
+          cell_wall: 'wall',
+          cell_membrane: 'membrane',
+          cytoplasm: 'cytoplasm',
+          vacuole: 'vacuole',
+          chloroplast: 'chloroplast',
+          ribosome: 'ribosome'
+        };
+        const VERIFIED_PLANT_NODE_MAP = {
+          golgi_apparatus_001: 'golgi',
+          golgi_apparatus_002: 'golgi',
+          endoplasmic_reticulum_002: 'er',
+          mitochondrion_001: 'mitochondria',
+          mitochondrion_002: 'mitochondria',
+          mitochondrion_003: 'mitochondria',
+          mitochondrion_004: 'mitochondria',
+          mitochondrion_005: 'mitochondria'
+        };
+
+        const resolveVerifiedPlantOrganelle = (meshNode) => {
+          for (let p = meshNode; p && p !== instance.parent; p = p.parent) {
+            const ud = p.userData || {};
+            if (VERIFIED_PLANT_STATUSES.has(ud.identificationStatus) && ud.organelleId) {
+              const mapped = CANONICAL_PLANT_ORG_MAP[ud.organelleId];
+              if (mapped) return { id: mapped, status: ud.identificationStatus, nodeName: p.name };
+            }
+            if (p.name && VERIFIED_PLANT_NODE_MAP[p.name]) {
+              return { id: VERIFIED_PLANT_NODE_MAP[p.name], status: 'source_named', nodeName: p.name };
+            }
+            if (ud.identificationStatus && !VERIFIED_PLANT_STATUSES.has(ud.identificationStatus)) {
+              return { id: '', status: ud.identificationStatus, nodeName: p.name };
+            }
+          }
+          return { id: '', status: 'unidentified', nodeName: meshNode.name || '' };
+        };
+
         instance.traverse((node) => {
           if (!node.isMesh) return;
           node.frustumCulled = false;
 
-          if (node.name === 'Labels') {
-            node.visible = false;
-          }
+          const resolved = resolveVerifiedPlantOrganelle(node);
+
+          // Preserve original materials, colours & textures; clone only for reversible highlight
           if (node.material) {
             const cloneMat = (m) => {
               const c = m.clone();
@@ -8293,30 +8373,25 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             };
             node.material = Array.isArray(node.material) ? node.material.map(cloneMat) : cloneMat(node.material);
           }
-          node.userData = { ...node.userData, cellType: 'plant', pickable: true };
-          this.interactiveObjects.push(node);
-        });
 
-        PLANT_HOTSPOTS.forEach((spot) => {
-          const hitGeo = new THREE.SphereGeometry(spot.radius * 0.85, 14, 10);
-          const hitMat = new THREE.MeshBasicMaterial({
-            color: 0x10b981,
-            transparent: true,
-            opacity: 0.001,
-            depthWrite: false
-          });
-          const hitMesh = new THREE.Mesh(hitGeo, hitMat);
-          hitMesh.position.set(spot.pos[0], spot.pos[1], spot.pos[2]);
-          hitMesh.userData = { id: spot.id, cellType: 'plant', pickable: true };
-          hitMesh.frustumCulled = false;
-          instance.add(hitMesh);
-          this.interactiveObjects.push(hitMesh);
+          const materials = node.material ? (Array.isArray(node.material) ? node.material : [node.material]) : [];
+          node.userData = {
+            ...node.userData,
+            id: resolved.id,
+            identificationStatus: resolved.status,
+            sourceNodeName: resolved.nodeName,
+            cellType: 'plant',
+            pickable: !!resolved.id,
+            baseEmissive: materials.map(m => (m && m.emissive ? m.emissive.getHex() : 0)),
+            baseEmissiveIntensity: materials.map(m => (m && typeof m.emissiveIntensity === 'number' ? m.emissiveIntensity : 0))
+          };
+
+          this.interactiveObjects.push(node);
         });
 
         this.plantHighlightRing = this.createHighlightRing('plant');
         if (this.plantHighlightRing) targetHolder.add(this.plantHighlightRing);
-        this.plantLabelsGroup = this.createLabelsGroup('plant');
-        if (this.plantLabelsGroup) targetHolder.add(this.plantLabelsGroup);
+        this.plantLabelsGroup = null; // No permanent floating labels on the 3D plant cell model
         this.hasLoadedPlant = true;
       }
 
@@ -8470,8 +8545,24 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const org = CELLQUEST_ORGANELLES[id];
       if (!org) return;
 
+      // Remove highlight from any previously selected organelle before highlighting the new one
+      this.clearSelection();
+
       this.selectedOrganelleId = id;
       this.selectedOrganelleCell = cellType || this.selectedCell;
+
+      // Apply immediate non-destructive highlight to all meshes belonging to this verified organelle
+      this.interactiveObjects.forEach((m) => {
+        if (m.userData && m.userData.id === id && (!cellType || m.userData.cellType === cellType)) {
+          const materials = Array.isArray(m.material) ? m.material : [m.material];
+          materials.forEach((mat) => {
+            if (mat && mat.emissive) {
+              mat.emissive.setHex(0xffd166);
+              mat.emissiveIntensity = 0.65;
+            }
+          });
+        }
+      });
 
       if (DOM.cqCardIcon) DOM.cqCardIcon.textContent = org.icon;
       const typeBadge = cellType ? (cellType === 'animal' ? ' (Sel Haiwan)' : ' (Sel Tumbuhan)') : '';
@@ -8601,11 +8692,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       });
 
-      // Emissive pulse on selected organelle
+      // Emissive pulse on selected organelle (strictly scoped to the selected cell)
       if (this.selectedOrganelleId) {
         const pulse = 0.5 + 0.4 * Math.sin(time * 0.006);
         this.interactiveObjects.forEach((m) => {
-          if (m.userData.id === this.selectedOrganelleId) {
+          if (m.userData && m.userData.id === this.selectedOrganelleId && (!this.selectedOrganelleCell || m.userData.cellType === this.selectedOrganelleCell)) {
             const materials = Array.isArray(m.material) ? m.material : [m.material];
             materials.forEach((mat) => {
               if (mat && mat.emissive) {
