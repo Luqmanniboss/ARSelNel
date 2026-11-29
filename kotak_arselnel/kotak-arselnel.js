@@ -671,6 +671,8 @@
     DOM.cqViewSim = DOM.cqCompareViewSim;
     DOM.cqBtnRotate = document.getElementById('cq-btn-rotate');
     DOM.cqBtnDrag = document.getElementById('cq-btn-drag');
+    DOM.cqDragIcon = document.getElementById('cq-drag-icon');
+    DOM.cqDragLabel = document.getElementById('cq-drag-label');
     DOM.cqBtnPin = document.getElementById('cq-btn-pin');
     DOM.cqPinIcon = document.getElementById('cq-pin-icon');
     DOM.cqPinLabel = document.getElementById('cq-pin-label');
@@ -6967,16 +6969,18 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
           if (moved > 5) {
             if (this.touchMode === 'DRAG') {
-              const fov = (this.camera && this.camera.fov) ? this.camera.fov : 36;
-              const currentDepth = this.fixedScreenDepth || 2.8;
-              const pxPerUnit = window.innerHeight / (2 * currentDepth * Math.tan((fov * Math.PI / 180) / 2));
-              const totalDx = totalDxPx / (pxPerUnit || 350);
-              const totalDy = -totalDyPx / (pxPerUnit || 350);
+              const { camHalfW, camHalfH } = this.ensurePOVFrustum();
+              const viewW = Math.max(200, window.innerWidth || 1024);
+              const viewH = Math.max(200, window.innerHeight || 768);
+              const totalDx = (totalDxPx / viewW) * (camHalfW * 2);
+              const totalDy = -(totalDyPx / viewH) * (camHalfH * 2);
 
-              const maxDragX = 1.8;
-              const maxDragY = 1.4;
+              const maxDragX = Math.max(0.45, camHalfW * 0.85);
+              const maxDragY = Math.max(0.35, camHalfH * 0.78);
               targetState.dragOffset.x = Math.max(-maxDragX, Math.min(maxDragX, targetState.dragStartOffset.x + totalDx));
               targetState.dragOffset.y = Math.max(-maxDragY, Math.min(maxDragY, targetState.dragStartOffset.y + totalDy));
+              targetState.hasUserPosition = true;
+              this.applyModelPosition();
               this.updateModelsLayout();
               this.lastPointerEventStr = `drag (${this.selectedCell}: ${targetState.dragOffset.x.toFixed(2)}, ${targetState.dragOffset.y.toFixed(2)})`;
             } else {
@@ -7196,6 +7200,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       cell.povAnchorQuat = null;
       cell.povAnchorWorldVector = null;
       cell.lockedWithoutSensor = false;
+      cell.hasUserPosition = false;
       cell.dragOffset.set(0, 0);
       cell.dragOffset.set(0, 0);
 
@@ -7264,18 +7269,46 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     setTouchMode(mode) {
       this.touchMode = mode;
+      const isDrag = (mode === 'DRAG');
       if (DOM.cqBtnRotate) DOM.cqBtnRotate.classList.toggle('is-active', mode === 'ROTATE');
       if (DOM.cqBtnDrag) {
-        DOM.cqBtnDrag.classList.toggle('is-active', mode === 'DRAG');
-        DOM.cqBtnDrag.classList.toggle('is-dragging', mode === 'DRAG');
+        DOM.cqBtnDrag.classList.toggle('is-active', isDrag);
+        DOM.cqBtnDrag.classList.toggle('is-dragging', isDrag);
       }
-      if (mode === 'ROTATE') {
-        showToast('🔄 Mod Putar Aktif (Leret 1 jari untuk pusing 360°)', 1500);
-      } else if (mode === 'DRAG') {
-        showToast('✥ Mod Seret Aktif (Leret 1 jari untuk anjak kedudukan)', 1500);
+      if (DOM.cqDragIcon) DOM.cqDragIcon.textContent = isDrag ? 'check' : 'open_with';
+      if (DOM.cqDragLabel) DOM.cqDragLabel.textContent = isDrag ? 'Selesai Alih' : 'Alih Kedudukan';
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.toggle('cq-drag-mode', isDrag);
       }
     },
 
+    toggleDragMode() {
+      const next = (this.touchMode === 'DRAG') ? 'ROTATE' : 'DRAG';
+      this.setTouchMode(next);
+      const cell = this.getCell();
+      if (next === 'DRAG') {
+        showToast(`✋ Alih Kedudukan (${cell.label}): Seret model ke kiri, kanan, atas atau bawah.`, 2400);
+      } else {
+        showToast(`✅ Kedudukan ${cell.label} disimpan. Mod putar 3D aktif.`, 1800);
+      }
+      return next;
+    },
+
+    repositionCellByPixels(cellType, dxPx, dyPx) {
+      const cell = this.getCell(cellType);
+      if (!cell) return;
+      const { camHalfW, camHalfH } = this.ensurePOVFrustum();
+      const viewW = Math.max(200, window.innerWidth || 1024);
+      const viewH = Math.max(200, window.innerHeight || 768);
+      const dx = (dxPx / viewW) * (camHalfW * 2);
+      const dy = -(dyPx / viewH) * (camHalfH * 2);
+      const maxDragX = Math.max(0.45, camHalfW * 0.85);
+      const maxDragY = Math.max(0.35, camHalfH * 0.78);
+      cell.dragOffset.x = Math.max(-maxDragX, Math.min(maxDragX, cell.dragOffset.x + dx));
+      cell.dragOffset.y = Math.max(-maxDragY, Math.min(maxDragY, cell.dragOffset.y + dy));
+      cell.hasUserPosition = true;
+      this.applyModelPosition();
+    },
     toggleRotate() {
       if (this.touchMode !== 'ROTATE') {
         this.setTouchMode('ROTATE');
@@ -7429,7 +7462,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     },
 
     captureVisiblePoseBeforeLock(cell) {
-      if (!cell || !cell.rootGroup || !this.camera || !window.THREE) return;
+      if (!cell || !cell.rootGroup || !this.camera || !window.THREE || cell.hasUserPosition) return;
       if (cell.spatialMode !== 'MARKER_MODE') return;
       if (cell.trackingState !== 'MARKER_TRACKED' || !cell.anchorGroup || !cell.anchorGroup.visible) return;
       try {
@@ -13335,7 +13368,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       DOM.cqBtnDrag.addEventListener('click', (e) => {
         e.stopPropagation();
         if (typeof CellQuestARController !== 'undefined') {
-          CellQuestARController.setTouchMode('DRAG');
+          CellQuestARController.toggleDragMode();
         }
       });
     }

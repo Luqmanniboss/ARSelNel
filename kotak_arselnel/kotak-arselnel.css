@@ -4327,6 +4327,9 @@ body.cellquest-active #ar-container canvas {
 }
 
 @media (max-width: 480px) {
+  .cq-hud-title-wrap { width: 100% !important; display: flex !important; justify-content: center !important; }
+  .cq-hud-badge { display: block !important; max-width: 100% !important; padding: 4px 7px !important; font-size: 11px !important; }
+  #cq-hud-cell-name { display: block !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
   .cellquest-selection-grid {
     grid-template-columns: 1fr;
   }
@@ -9942,3 +9945,58 @@ body.cellquest-active .ar-top-hud,
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* ========================================================================== */
+/* PHASE 2.4: COMPACT ALIH KEDUDUKAN CONTROL FOR FLEXIBLE 3D REPOSITIONING    */
+/* ========================================================================== */
+#cq-btn-drag {
+  flex: 0 0 auto !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background: rgba(15, 23, 42, 0.84) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  color: #e0f2fe !important;
+}
+#cq-btn-drag.is-dragging {
+  background: #0284c7 !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35) !important;
+}
+body.cq-drag-mode canvas {
+  cursor: move !important;
+}
+@media (max-width: 768px), (max-height: 460px) {
+  #cq-btn-drag .cq-btn-label {
+    display: none !important;
+  }
+  #cq-btn-drag {
+    width: 36px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .cq-hud-tracking-status { display: none !important; }
+  .cq-hud-badge { max-width: 100% !important; min-width: 0 !important; flex-shrink: 1 !important; }
+}
+@media (max-width: 480px) {
+  .cq-hud-badge .cq-pulse-icon { display: none !important; }
+  #cq-btn-pov { padding: 0 8px !important; font-size: 11px !important; }
+}
+
+.cq-hud-left, .cq-hud-center, .cq-hud-right { position: static !important; transform: none !important; left: auto !important; right: auto !important; }
+
+@media (max-width: 480px) {
+  .cq-hud-title-wrap { width: 100% !important; min-width: 0 !important; display: flex !important; justify-content: center !important; overflow: hidden !important; }
+  .cq-hud-badge { display: block !important; max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; padding: 4px 7px !important; font-size: 11px !important; box-sizing: border-box !important; }
+  #cq-hud-cell-name { display: block !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+}
+
+.cq-hud-title-wrap { max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; }
+.cq-hud-badge { max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; box-sizing: border-box !important; }
