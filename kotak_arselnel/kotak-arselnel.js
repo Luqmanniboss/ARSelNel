@@ -5083,25 +5083,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       return;
     }
 
-    // Fasa 4E-E.3: Target 6 = Marker AR Orientasi Dunia (Lightweight Intro Panel)
+    // Phase 2.8: Target 6 (AR Orientasi Dunia / CellQuest Adventure) permanently removed
     if (targetIndex === 6 || moduleName === 'orientasi') {
-      if (typeof GameSessionManager !== 'undefined' && GameSessionManager.isGameActive()) {
-        return;
-      }
-      const now6 = Date.now();
-      if (ARState.markerCooldown && ARState.markerCooldown.orientasi && now6 < ARState.markerCooldown.orientasi) {
-        return;
-      }
-      ARState.targetVisible = true;
-      ARState.currentMarkerIndex = 6;
-      ARState.lastDetectedTarget = 6;
-      if (DOM.diagMarkerStatus) {
-        DOM.diagMarkerStatus.textContent = 'Sasaran 6 Dikesan (AR Orientasi Dunia)';
-        DOM.diagMarkerStatus.className = 'v ok';
-      }
-      hideScannerDelayedTips();
-      showPostDetectionGuide('orientasi_dunia');
-      openOrientasiDuniaIntroPanel();
       return;
     }
 
@@ -10059,36 +10042,21 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       ARState.anchorCellQuestPlant = ARState.mindarThree.addAnchor(4);
       // Target 5 = JELAJAH 3D (MAKMAL EKSPLORASI 3D INTRO PANEL)
       ARState.anchorJelajah3D = ARState.mindarThree.addAnchor(5);
-      // Target 6 = AR ORIENTASI DUNIA (MISI JELAJAH DUNIA SEL INTRO PANEL)
-      ARState.anchorOrientasiDunia = ARState.mindarThree.addAnchor(6);
-      // Target 7 = SELBOT AI (PANEL PERBUALAN SELBOT AI TERAPUNG - FASA 4F)
-      ARState.anchorSelbot = ARState.mindarThree.addAnchor(7);
+      // Target 6 (AR Orientasi Dunia) & Target 7 (SelBot AI) permanently deactivated; Indexes 0..5 retained intact
       if (DOM.diagMarkerMindStatus) {
-        DOM.diagMarkerMindStatus.textContent = '6 Sasaran Aktif';
+        DOM.diagMarkerMindStatus.textContent = '5 Sasaran Aktif';
         DOM.diagMarkerMindStatus.className = 'v ok';
       }
       if (ARState.anchorJelajah3D) {
         ARState.anchorJelajah3D.onTargetFound = () => {
           if (GameSessionManager.isGameActive()) return;
-          console.info('[KotakAR] MindAR Target 5 (Jelajah 3D) FOUND');
+          console.info('[KotakAR] MindAR Target 5 (Makmal Sel 3D) FOUND');
           clearTimeout(ARState.hysteresisTimer);
           handleTargetFound(5, 'jelajah3d');
         };
         ARState.anchorJelajah3D.onTargetLost = () => {
           if (GameSessionManager.isGameActive()) return;
-          console.info('[KotakAR] MindAR Target 5 (Jelajah 3D) LOST');
-        };
-      }
-      if (ARState.anchorOrientasiDunia) {
-        ARState.anchorOrientasiDunia.onTargetFound = () => {
-          if (GameSessionManager.isGameActive()) return;
-          console.info('[KotakAR] MindAR Target 6 (AR Orientasi Dunia) FOUND');
-          clearTimeout(ARState.hysteresisTimer);
-          handleTargetFound(6, 'orientasi');
-        };
-        ARState.anchorOrientasiDunia.onTargetLost = () => {
-          if (GameSessionManager.isGameActive()) return;
-          console.info('[KotakAR] MindAR Target 6 (AR Orientasi Dunia) LOST');
+          console.info('[KotakAR] MindAR Target 5 (Makmal Sel 3D) LOST');
         };
       }
       // FASA PEMBERSIHAN KOTAK ARSELNEL: Target 7 (SelBot AI) dinyahaktifkan sepenuhnya
@@ -12709,7 +12677,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   /**
    * Fasa 4E-E.1: Jelajah 3D — Makmal Eksplorasi 3D Integration Lifecycle
    */
-  const JELAJAH_3D_ROUTE = '/cellquest/adventure.html?mode=3d&from=kotak';
+  const JELAJAH_3D_ROUTE = '/cellquest/code.html';
 
   function openJelajah3DIntroPanel() {
     const backdrop = DOM.jelajah3dIntroBackdrop || document.getElementById('jelajah3d-marker-intro-backdrop');
@@ -12799,7 +12767,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     ARState.pendingExternalRoute = JELAJAH_3D_ROUTE;
     const modalTitle = document.getElementById('jelajah3d-modal-title');
     const modalDesc = document.getElementById('jelajah3d-modal-desc');
-    if (modalTitle) modalTitle.textContent = 'Buka Misi Jelajah Dunia Sel (3D)?';
+    if (modalTitle) modalTitle.textContent = 'Buka Makmal Sel (3D)?';
     if (modalDesc) modalDesc.textContent = 'Kamera AR dan overlay aktif semasa akan ditutup sebentar supaya Makmal Eksplorasi 3D berjalan lancar. Anda boleh kembali ke Kotak ARSELNEL pada bila-bila masa.';
     if (DOM.btnJelajah3dConfirm) DOM.btnJelajah3dConfirm.textContent = 'Mula Jelajah 3D';
 
@@ -12812,57 +12780,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     return true;
   }
 
-  /**
-   * Fasa 4E-E.3: Integrasi AR Orientasi Dunia (Target Index 6 & Butang HUD)
-   */
-  const ORIENTASI_DUNIA_ROUTE = '/cellquest/adventure.html?mode=camera-ar&from=kotak';
-
-  function openOrientasiDuniaIntroPanel() {
-    ARState.orientasiIntroOpen = true;
-    const backdrop = DOM.orientasiMarkerIntroBackdrop || document.getElementById('orientasi-dunia-marker-intro-backdrop');
-    if (backdrop) {
-      backdrop.classList.remove('hidden');
-    }
-  }
-
-  function closeOrientasiDuniaIntroPanel() {
-    ARState.orientasiIntroOpen = false;
-    const backdrop = DOM.orientasiMarkerIntroBackdrop || document.getElementById('orientasi-dunia-marker-intro-backdrop');
-    if (backdrop) {
-      backdrop.classList.add('hidden');
-    }
-    if (ARState.isScanningForAdd) {
-      cancelAddPanelScan();
-    }
-  }
-
-  function startOrientasiDuniaFromIntroPanel() {
-    closeOrientasiDuniaIntroPanel();
-    return launchOrientasiDunia(false);
-  }
-
-  function confirmLaunchOrientasiDunia() {
-    closeOrientasiDuniaIntroPanel();
-    ARState.pendingExternalRoute = ORIENTASI_DUNIA_ROUTE;
-    confirmLaunchJelajah3D();
-  }
-
-  function launchOrientasiDunia(forceImmediate = false) {
-    ARState.pendingExternalRoute = ORIENTASI_DUNIA_ROUTE;
-    const modalTitle = document.getElementById('jelajah3d-modal-title');
-    const modalDesc = document.getElementById('jelajah3d-modal-desc');
-    if (modalTitle) modalTitle.textContent = 'Buka AR Orientasi Dunia — Misi Jelajah Dunia Sel?';
-    if (modalDesc) modalDesc.textContent = 'Kamera MindAR dan overlay aktif semasa akan ditutup supaya AR Orientasi Dunia (Smart Radar, 8 Stesen Organel & Peti Harta Karun GLB) dapat menggunakan kamera dan sensor orientasi sepenuhnya.';
-    if (DOM.btnJelajah3dConfirm) DOM.btnJelajah3dConfirm.textContent = 'Mula AR Orientasi Dunia';
-
-    const hasActiveOverlays = !!(ARState.activePanels && ARState.activePanels.size > 0);
-    if (!forceImmediate && hasActiveOverlays && DOM.jelajah3dModalBackdrop) {
-      showJelajah3DConfirmDialog();
-      return false;
-    }
-    confirmLaunchOrientasiDunia();
-    return true;
-  }
+  // Phase 2.8: AR Orientasi Dunia / CellQuest Adventure removed; Makmal Sel (/cellquest/code.html) is the retained 3D lab.
 
   /**
    * Fasa 4D-B: CellQuest 3D Placeholder Choice Handler
@@ -13639,40 +13557,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       });
     }
 
-    // Fasa 4E-E.3: AR Orientasi Dunia HUD Button & Marker Intro Panel Listeners (Target Index 6)
-    const btnLaunchOrientasi = document.getElementById('btn-launch-orientasi-dunia');
-    if (btnLaunchOrientasi) {
-      btnLaunchOrientasi.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openOrientasiDuniaIntroPanel();
-      });
-    }
-
-    const btnOrientasiStart = document.getElementById('btn-orientasi-intro-start');
-    if (btnOrientasiStart) {
-      btnOrientasiStart.addEventListener('click', (e) => {
-        e.stopPropagation();
-        startOrientasiDuniaFromIntroPanel();
-      });
-    }
-
-    const btnOrientasiClose = document.getElementById('btn-orientasi-intro-close');
-    if (btnOrientasiClose) {
-      btnOrientasiClose.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeOrientasiDuniaIntroPanel();
-      });
-    }
-
-    const orientasiBackdrop = document.getElementById('orientasi-dunia-marker-intro-backdrop');
-    if (orientasiBackdrop) {
-      orientasiBackdrop.addEventListener('click', (e) => {
-        if (e.target === orientasiBackdrop) {
-          closeOrientasiDuniaIntroPanel();
-        }
-      });
-    }
+    // Phase 2.8: Target Index 6 (AR Orientasi Dunia) listeners removed
 
     // Fasa 4D-D.2: CellQuest POV Setup Banner Listeners
     if (DOM.cqBtnPovAnchor) {
@@ -14467,13 +14352,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     openJelajah3DIntroPanel,
     closeJelajah3DIntroPanel,
     startJelajah3DFromIntroPanel,
-    // Fasa 4E-E.3 AR Orientasi Dunia Integration Exports
-    launchOrientasiDunia,
-    confirmLaunchOrientasiDunia,
-    openOrientasiDuniaIntroPanel,
-    closeOrientasiDuniaIntroPanel,
-    startOrientasiDuniaFromIntroPanel,
-    ORIENTASI_DUNIA_ROUTE,
+    // Phase 2.8: AR Orientasi Dunia exports removed
     cleanupSession,
     JELAJAH_3D_ROUTE,
     // Fasa 4E-F.1 Onboarding & Guidance Exports

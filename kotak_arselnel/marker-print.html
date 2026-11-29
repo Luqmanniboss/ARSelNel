@@ -295,13 +295,9 @@
       <span class="material-symbols-outlined" style="font-size:18px;">explore</span>
       <span>5. Makmal 3D</span>
     </button>
-    <button type="button" class="tab-btn tab-haiwan" id="btn-show-orientasi" onclick="showMarker('orientasi')">
-      <span class="material-symbols-outlined" style="font-size:18px;">public</span>
-      <span>6. AR Orientasi Dunia</span>
-    </button>
     <button type="button" class="tab-btn" id="btn-show-all" onclick="showMarker('all')">
       <span class="material-symbols-outlined" style="font-size:18px;">grid_view</span>
-      <span>Papar Semua (6 Marker)</span>
+      <span>Papar Semua (5 Marker)</span>
     </button>
   </div>
 
@@ -359,17 +355,8 @@
     <div class="marker-frame frame-nota" id="card-jelajah3d" style="display:none;">
       <img src="assets/markers/marker-jelajah3d.png" alt="Kotak ARSELNEL - Marker 6 Jelajah 3D (Makmal Eksplorasi 3D)" />
       <div class="marker-specs">
-        <span style="color:#0d9488;">★ MUKA 6: JELAJAH 3D • MAKMAL EKSPLORASI 3D</span>
+        <span style="color:#0d9488;">★ MUKA 6: MAKMAL EKSPLORASI 3D</span>
         <span>INDEX 5 • 20 × 20 CM</span>
-      </div>
-    </div>
-
-    <!-- MARKER 6: AR ORIENTASI DUNIA -->
-    <div class="marker-frame frame-haiwan" id="card-orientasi" style="display:none;">
-      <img src="assets/markers/marker-orientasi-dunia.png" alt="Kotak ARSELNEL - Marker 7 AR Orientasi Dunia (Misi Jelajah Dunia Sel)" />
-      <div class="marker-specs">
-        <span style="color:#0284c7;">★ MUKA 7: AR ORIENTASI DUNIA • MISI JELAJAH DUNIA SEL</span>
-        <span>INDEX 6 • 20 × 20 CM</span>
       </div>
     </div>
   </div>
@@ -387,7 +374,6 @@
       <li><strong>Muka 4 (Sel Haiwan 3D - Biru/Sian):</strong> Memaparkan model 3D Sel Haiwan secara automatik (Target Index 3).</li>
       <li><strong>Muka 5 (Sel Tumbuhan 3D - Zamrud/Hijau):</strong> Memaparkan model 3D Sel Tumbuhan secara automatik (Target Index 4).</li>
       <li><strong>Muka 6 (Makmal Eksplorasi 3D):</strong> Memaparkan stesen makmal 3D interaktif sains sel (Target Index 5).</li>
-      <li><strong>Muka 7 (AR Orientasi Dunia):</strong> Memaparkan Misi Jelajah Dunia Sel berorientasi radar 360° (Target Index 6).</li>
       <li><strong>Pertukaran Modul &amp; Multi-Panel:</strong> Kamera boleh menambah modul secara bertahap melalui butang `+ Tambah Imbasan Baharu` tanpa meruntuhkan panel lain yang telah dikunci POV.</li>
     </ol>
   </div>
@@ -399,13 +385,11 @@
       const h = document.getElementById('card-haiwan');
       const t = document.getElementById('card-tumbuhan');
       const j = document.getElementById('card-jelajah3d');
-      const o = document.getElementById('card-orientasi');
       const btnV = document.getElementById('btn-show-video');
       const btnN = document.getElementById('btn-show-nota');
       const btnH = document.getElementById('btn-show-haiwan');
       const btnT = document.getElementById('btn-show-tumbuhan');
       const btnJ = document.getElementById('btn-show-jelajah3d');
-      const btnO = document.getElementById('btn-show-orientasi');
       const btnA = document.getElementById('btn-show-all');
 
       btnV.className = 'tab-btn tab-video';
@@ -413,17 +397,15 @@
       btnH.className = 'tab-btn tab-haiwan';
       btnT.className = 'tab-btn tab-tumbuhan';
       if (btnJ) btnJ.className = 'tab-btn tab-nota';
-      if (btnO) btnO.className = 'tab-btn tab-haiwan';
       btnA.className = 'tab-btn';
 
-      const cards = { video: v, nota: n, haiwan: h, tumbuhan: t, jelajah3d: j, orientasi: o };
+      const cards = { video: v, nota: n, haiwan: h, tumbuhan: t, jelajah3d: j };
       const btns = {
         video: [btnV, 'tab-btn active tab-video'],
         nota: [btnN, 'tab-btn active tab-nota'],
         haiwan: [btnH, 'tab-btn active tab-haiwan'],
         tumbuhan: [btnT, 'tab-btn active tab-tumbuhan'],
-        jelajah3d: [btnJ, 'tab-btn active tab-nota'],
-        orientasi: [btnO, 'tab-btn active tab-haiwan']
+        jelajah3d: [btnJ, 'tab-btn active tab-nota']
       };
 
       if (type !== 'all' && cards[type]) {

@@ -77,20 +77,6 @@
       image: '../kotak_arselnel/assets/markers/marker-jelajah3d.png',
       size: '20 × 20 CM',
       description: 'Imbas untuk meneroka stesen makmal 3D berinteraktif bagi mengenal pasti instrumen mikroskop dan preparasi slaid sains.'
-    },
-    {
-      id: 'marker-orientasi-dunia',
-      targetIndex: 6,
-      muka: 'Muka 7',
-      title: 'AR Orientasi Dunia • Misi Jelajah',
-      category: 'Spasial Radar',
-      categoryColor: '#9333EA',
-      categoryBg: '#F3E8FF',
-      categoryBorder: '#D8B4FE',
-      icon: 'public',
-      image: '../kotak_arselnel/assets/markers/marker-orientasi-dunia.png',
-      size: '20 × 20 CM',
-      description: 'Imbas untuk memulakan Misi Jelajah Dunia Sel 360° menggunakan sensor kompas dan radar untuk mencari 8 stesen organel fizikal.'
     }
   ];
 

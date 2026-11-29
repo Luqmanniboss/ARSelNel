@@ -331,8 +331,8 @@
           desc: 'Tekan "Cetak Kad Dipilih (A4)" untuk mencetak kad pada kertas. Anda juga boleh memaparkan marker di skrin laptop lain melalui pautan Cetak Marker!'
         },
         {
-          title: 'Kenali 6 Marker Aktif Rasmi:',
-          desc: '• Muka 1 (Index 0): Video Pembelajaran<br>• Muka 2 (Index 1): Nota Interaktif Slaid KSSM<br>• Muka 4 (Index 3): Model 3D Sel Haiwan Hologram<br>• Muka 5 (Index 4): Model 3D Sel Tumbuhan Hologram<br>• Muka 6 (Index 5): Makmal Eksplorasi 3D Maya<br>• Muka 7 (Index 6): AR Orientasi Dunia — Misi Jelajah Radar'
+          title: 'Kenali 5 Marker Aktif Rasmi:',
+          desc: '• Muka 1 (Index 0): Video Pembelajaran<br>• Muka 2 (Index 1): Nota Interaktif Slaid KSSM<br>• Muka 4 (Index 3): Model 3D Sel Haiwan Hologram<br>• Muka 5 (Index 4): Model 3D Sel Tumbuhan Hologram<br>• Muka 6 (Index 5): Makmal Eksplorasi 3D Maya'
         },
         {
           title: 'Buka Pengimbas Kotak ARSELNEL',

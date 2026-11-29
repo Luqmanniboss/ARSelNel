@@ -292,12 +292,11 @@ function delay(ms) {
     assert('T15', 'Buka Kamera memulihkan aliran kamera dan menukar label ke Tutup Kamera', t15 && t15.ok, JSON.stringify(t15));
 
     // -------------------------------------------------------------------------
-    // T17: Physical marker routes for Jelajah 3D (5) & Orientasi (6) still work
+    // T17: Physical marker route for Makmal Sel 3D (Target 5) works & Target 6 (AR Orientasi Dunia) removed
     // -------------------------------------------------------------------------
     const t17 = await cdp.eval(`
       (() => {
         const m5 = MARKER_REGISTRY[5] && MARKER_REGISTRY[5].module === 'jelajah3d';
-        const m6 = MARKER_REGISTRY[6] && MARKER_REGISTRY[6].module === 'orientasi';
         ARState.markerCooldown = {};
         handleTargetFound(5);
         const j3dBackdrop = document.getElementById('jelajah3d-marker-intro-backdrop');
@@ -307,13 +306,12 @@ function delay(ms) {
         ARState.markerCooldown = {};
         handleTargetFound(6);
         const oriBackdrop = document.getElementById('orientasi-dunia-marker-intro-backdrop');
-        const oriOpened = oriBackdrop && !oriBackdrop.classList.contains('hidden');
-        if (oriBackdrop) oriBackdrop.classList.add('hidden');
+        const oriRemoved = !oriBackdrop;
         ARState.markerCooldown = {};
-        return { ok: !!(m5 && m6 && j3dOpened && oriOpened), m5, m6, j3dOpened, oriOpened };
+        return { ok: !!(m5 && j3dOpened && oriRemoved), m5, j3dOpened, oriRemoved };
       })()
     `);
-    assert('T17', 'Laluan kad penanda fizikal (Target 5 Jelajah 3D & Target 6 AR Orientasi Dunia) masih berfungsi utuh', t17 && t17.ok, JSON.stringify(t17));
+    assert('T17', 'Laluan kad penanda fizikal (Target 5 Makmal Sel) berfungsi & Target 6 (AR Orientasi Dunia) dibuang', t17 && t17.ok, JSON.stringify(t17));
 
     // -------------------------------------------------------------------------
     // T1: Animal marker (Target 3) displays Animal ONLY

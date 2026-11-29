@@ -122,7 +122,6 @@ const delay = (ms) => new Promise(r => setTimeout(r, ms));
   const activeFiles = [
     'kotak_arselnel/kotak-arselnel.js',
     'assets/js/cellquest3d.js',
-    'assets/js/cellquest-adventure.js',
     'assets/js/admin-portal.js',
     'admin_dashboard/code.html',
     'paparan_model_ar/code.html'
