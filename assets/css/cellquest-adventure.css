@@ -3877,3 +3877,254 @@ body.ar-world-active .cq-ar-single-instruction.discovered {
   box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25) !important;
 }
 
+
+
+/* ==============================================================================
+   PHASE 2.7: TWO-STEP QUIZ CONFIRMATION, WELCOME-BACK RESUME, RESTART DIALOG
+   & UNOBTRUSIVE AUTO-SAVE INDICATOR
+   ============================================================================== */
+
+.cq-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cq-quiz-opt {
+  min-height: 48px;
+  padding: 12px 14px;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.cq-quiz-opt.selected {
+  border-color: #2563eb !important;
+  background: rgba(37, 99, 235, 0.12) !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28) !important;
+  transform: translateY(-1px);
+}
+
+.cq-quiz-opt.selected .cq-opt-letter {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+
+.cq-quiz-submit-wrap {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+  display: flex;
+  justify-content: stretch;
+}
+
+.cq-quiz-submit-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+  transition: opacity 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.cq-quiz-submit-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  background: #64748b;
+}
+
+.cq-quiz-submit-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.cq-feedback-next-wrap {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Unobtrusive Auto-Save Status Pill */
+.cq-save-status-pill {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  z-index: 12000;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.25s ease;
+}
+
+.cq-save-status-pill[hidden] {
+  display: none !important;
+}
+
+.cq-save-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.cq-save-status-pill.is-saving .cq-save-dot {
+  background: #f59e0b;
+}
+
+.cq-save-status-pill.is-local .cq-save-dot {
+  background: #38bdf8;
+}
+
+/* Welcome-Back Resume Modal & Voluntary Restart Confirmation Modal */
+#cq-resume-modal,
+#cq-restart-confirm-modal {
+  z-index: 14000;
+}
+
+.cq-resume-card,
+.cq-restart-card {
+  width: min(calc(100vw - 24px), 440px) !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 22px 20px !important;
+  border-radius: 22px !important;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.cq-resume-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.cq-resume-title,
+.cq-restart-title {
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.cq-resume-subtitle,
+.cq-restart-desc {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.cq-resume-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.cq-resume-stat {
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 12px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cq-resume-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.cq-resume-stat-val {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  overflow-wrap: break-word;
+}
+
+.cq-resume-actions,
+.cq-restart-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.cq-resume-btn-primary,
+.cq-resume-btn-secondary,
+.cq-restart-btn-confirm,
+.cq-restart-btn-cancel {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.cq-restart-icon {
+  font-size: 36px;
+  margin-bottom: 6px;
+}
+
+.cq-btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+}
+
+@media (max-height: 460px) {
+  .cq-resume-card,
+  .cq-restart-card {
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 14px 16px !important;
+  }
+  .cq-resume-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .cq-resume-actions,
+  .cq-restart-actions {
+    flex-direction: row;
+  }
+}

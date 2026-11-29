@@ -254,6 +254,15 @@
     timerInterval: null,
     durationSeconds: 0,
     attemptsCount: {},
+    sessionId: 'cqa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    currentStationId: null,
+    exploredOrganelles: new Set(),
+    selectedAnswers: {},
+    submittedAnswers: {},
+    answerRecords: {},
+    starsCollected: 0,
+    isSubmittingQuiz: false,
+    lastSavedAt: null,
     isPaused: false,
     isCompleted: false,
     mode: '3d', // '3d' | 'camera-ar' | 'ar'
@@ -696,10 +705,434 @@
   // INITIALIZATION & SETUP
   // ==============================================================================
 
+  // ==============================================================================
+  // PHASE 2.7: AUTO-SAVE, RESUME, VOLUNTARY RESTART & RECOVERY ENGINE
+  // ==============================================================================
+  const SAVE_SCHEMA_VERSION = 1;
+  const SAVE_ACTIVITY_ID = 'cellquest-adventure-session';
+  let saveIndicatorTimer = null;
+  let pendingResumeSnapshot = null;
+  let periodicSaveInterval = null;
+
+  function getPersistenceUserKey() {
+    if (State.user && State.user.id) return String(State.user.id);
+    try {
+      if (window.AuthGuard && typeof window.AuthGuard.getUser === 'function') {
+        const u = window.AuthGuard.getUser();
+        if (u && u.id) return String(u.id);
+      }
+    } catch (_) {}
+    return 'guest';
+  }
+
+  function getLocalSaveKey(userKey) {
+    return 'arselnel_cq_adventure_save_v1_' + (userKey || getPersistenceUserKey());
+  }
+
+  function showSaveStatusIndicator(stateType, text) {
+    const pill = document.getElementById('cq-save-status-pill');
+    const txt = document.getElementById('cq-save-status-text');
+    if (!pill || !txt) return;
+    pill.classList.remove('is-saving', 'is-local');
+    if (stateType === 'saving') pill.classList.add('is-saving');
+    else if (stateType === 'local') pill.classList.add('is-local');
+    txt.textContent = text;
+    pill.hidden = false;
+    if (saveIndicatorTimer) clearTimeout(saveIndicatorTimer);
+    if (stateType !== 'saving') {
+      saveIndicatorTimer = setTimeout(() => {
+        pill.hidden = true;
+      }, 2600);
+    }
+  }
+
+  function getStationByIdOrNumber(idOrNum) {
+    if (!State.stations || !State.stations.length) return null;
+    if (typeof idOrNum === 'string') {
+      const byId = State.stations.find(s => s.id === idOrNum);
+      if (byId) return byId;
+    }
+    const num = Number(idOrNum);
+    if (Number.isFinite(num) && num > 0) {
+      return State.stations.find(s => s.number === num) || null;
+    }
+    return null;
+  }
+
+  function buildAdventureSaveSnapshot() {
+    const completedNumbers = Array.from(State.completedStations || []).sort((a, b) => a - b);
+    const completedStationIds = completedNumbers
+      .map(n => {
+        const s = State.stations.find(st => st.number === n);
+        return s ? s.id : ('stn-' + n);
+      });
+    const unlockedStationIds = State.stations.map(s => s.id);
+    const activeStn = (State.activeStationIndex >= 0 && State.stations[State.activeStationIndex])
+      ? State.stations[State.activeStationIndex]
+      : (State.currentStationId ? getStationByIdOrNumber(State.currentStationId) : null);
+    const nextUnfinished = State.stations.find(s => !State.completedStations.has(s.number)) || null;
+    const currentStn = activeStn || nextUnfinished || null;
+    const starsCollected = completedNumbers.length + (State.treasureHuntCompletedCount || 0);
+    State.starsCollected = starsCollected;
+    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    State.lastSavedAt = nowIso;
+
+    return {
+      schemaVersion: SAVE_SCHEMA_VERSION,
+      sessionId: State.sessionId,
+      userKey: getPersistenceUserKey(),
+      mode: State.mode || '3d',
+      currentStationId: activeStn ? activeStn.id : (currentStn ? currentStn.id : null),
+      currentStationNumber: activeStn ? activeStn.number : (currentStn ? currentStn.number : null),
+      hasOpenStationModal: !!(DOM.stationModal && DOM.stationModal.classList.contains('open') && activeStn),
+      currentQuestionId: activeStn ? activeStn.id : (currentStn ? currentStn.id : null),
+      completedStationIds,
+      completedStationNumbers: completedNumbers,
+      unlockedStationIds,
+      exploredOrganelles: Array.from(State.exploredOrganelles || []),
+      selectedAnswers: { ...(State.selectedAnswers || {}) },
+      submittedAnswers: { ...(State.submittedAnswers || {}) },
+      answerRecords: JSON.parse(JSON.stringify(State.answerRecords || {})),
+      starsCollected,
+      score: Number(State.score) || 0,
+      attemptsCount: { ...(State.attemptsCount || {}) },
+      achievements: {
+        cellCoreActivated: !!State.cellCoreActivated,
+        cellCoreChamberUnlocked: !!State.cellCoreChamberUnlocked,
+        treasureHuntUnlocked: !!State.treasureHuntUnlocked,
+        treasureHuntCompleted: !!State.treasureHuntCompleted,
+        treasureHuntCompletedCount: Number(State.treasureHuntCompletedCount) || 0
+      },
+      elapsedActiveSeconds: Number(State.durationSeconds) || 0,
+      isCompleted: !!State.isCompleted,
+      lastSavedAt: nowIso,
+      lastSavedMs: nowMs
+    };
+  }
+
+  function hasMeaningfulProgress(snap) {
+    if (!snap || typeof snap !== 'object') return false;
+    if (snap.isCompleted) return false;
+    const done = Array.isArray(snap.completedStationIds) ? snap.completedStationIds.length : 0;
+    const selCount = snap.selectedAnswers ? Object.keys(snap.selectedAnswers).length : 0;
+    const subCount = snap.submittedAnswers ? Object.keys(snap.submittedAnswers).length : 0;
+    const explored = Array.isArray(snap.exploredOrganelles) ? snap.exploredOrganelles.length : 0;
+    return done > 0 || selCount > 0 || subCount > 0 || explored > 0 || (Number(snap.score) || 0) > 0 || !!snap.hasOpenStationModal;
+  }
+
+  function parseAndValidateSave(raw) {
+    if (!raw) return null;
+    try {
+      const parsed = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+      if (!parsed || typeof parsed !== 'object') return null;
+      if (Number(parsed.schemaVersion) !== SAVE_SCHEMA_VERSION) return null;
+      if (!parsed.sessionId || !Array.isArray(parsed.completedStationIds)) return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function readLocalAdventureSave() {
+    try {
+      const key = getLocalSaveKey();
+      const raw = localStorage.getItem(key);
+      const valid = parseAndValidateSave(raw);
+      if (raw && !valid) {
+        // Safely discard corrupted save payload
+        localStorage.removeItem(key);
+      }
+      return valid;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearActiveAdventureSave() {
+    try {
+      localStorage.removeItem(getLocalSaveKey());
+    } catch (_) {}
+    // Also mark cleared in Supabase if authenticated
+    try {
+      const isAuth = !!(window.AuthGuard && window.AuthGuard.getUser && window.AuthGuard.getUser() &&
+        (window.AuthGuard.getUser().authProvider === 'supabase' || window.AuthGuard.getUser().authProvider === 'google'));
+      if (isAuth && window.ARSupabase && typeof window.ARSupabase.saveProgress === 'function') {
+        window.ARSupabase.saveProgress(SAVE_ACTIVITY_ID, 0, {
+          schemaVersion: SAVE_SCHEMA_VERSION,
+          sessionId: State.sessionId,
+          cleared: true,
+          lastSavedAt: new Date().toISOString(),
+          lastSavedMs: Date.now()
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function saveAdventureProgress(reason = 'auto', opts = {}) {
+    const snap = buildAdventureSaveSnapshot();
+    const quiet = !!opts.quiet;
+    if (!quiet) showSaveStatusIndicator('saving', 'Menyimpan...');
+
+    let localSaved = false;
+    try {
+      localStorage.setItem(getLocalSaveKey(), JSON.stringify(snap));
+      localSaved = true;
+    } catch (err) {
+      console.warn('[CellQuestAdventure] localStorage save failed:', err);
+    }
+
+    const total = Math.max(1, State.stations.length);
+    const pct = Math.round((snap.completedStationIds.length / total) * 100);
+
+    // Sync to Supabase learning_progress (RLS per authenticated user_id) when authenticated
+    let syncedCloud = false;
+    try {
+      const appUser = (window.AuthGuard && typeof window.AuthGuard.getUser === 'function') ? window.AuthGuard.getUser() : null;
+      const isAuth = !!(appUser && (appUser.authProvider === 'supabase' || appUser.authProvider === 'google'));
+      if (isAuth && window.ARSupabase && typeof window.ARSupabase.saveProgress === 'function' && navigator.onLine !== false) {
+        syncedCloud = true;
+        window.ARSupabase.saveProgress(SAVE_ACTIVITY_ID, pct, snap)
+          .then(() => {
+            if (!quiet) showSaveStatusIndicator('saved', 'Kemajuan disimpan');
+          })
+          .catch(() => {
+            if (!quiet && localSaved) showSaveStatusIndicator('local', 'Disimpan pada peranti');
+          });
+      }
+    } catch (_) {}
+
+    if (!syncedCloud && localSaved && !quiet) {
+      showSaveStatusIndicator('local', 'Disimpan pada peranti');
+    }
+    return { saved: localSaved, snapshot: snap, reason };
+  }
+
+  async function loadBestSavedAdventureSession() {
+    let localSnap = readLocalAdventureSave();
+    let remoteSnap = null;
+    try {
+      const appUser = (window.AuthGuard && typeof window.AuthGuard.getUser === 'function') ? window.AuthGuard.getUser() : null;
+      const isAuth = !!(appUser && (appUser.authProvider === 'supabase' || appUser.authProvider === 'google'));
+      if (isAuth && window.ARSupabase && window.ARSupabase.ready && navigator.onLine !== false) {
+        const st = await window.ARSupabase.ready;
+        if (st && st.client) {
+          const { data: authData } = await st.client.auth.getUser();
+          if (authData && authData.user && authData.user.id === appUser.id) {
+            const { data } = await st.client
+              .from('learning_progress')
+              .select('result_data, updated_at')
+              .eq('user_id', authData.user.id)
+              .eq('activity_id', SAVE_ACTIVITY_ID)
+              .maybeSingle();
+            if (data && data.result_data && !data.result_data.cleared) {
+              remoteSnap = parseAndValidateSave(data.result_data);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Never let stale data overwrite newer progress: pick strictly newer lastSavedMs
+    let best = localSnap;
+    if (remoteSnap && (!localSnap || (Number(remoteSnap.lastSavedMs) || 0) > (Number(localSnap.lastSavedMs) || 0))) {
+      best = remoteSnap;
+      try { localStorage.setItem(getLocalSaveKey(), JSON.stringify(best)); } catch (_) {}
+    }
+    return hasMeaningfulProgress(best) ? best : null;
+  }
+
+  function formatSavedRelativeTime(isoStr) {
+    if (!isoStr) return 'Baru sahaja';
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+    if (diffSec < 60) return 'Baru sahaja';
+    const mins = Math.floor(diffSec / 60);
+    if (mins < 60) return mins + ' minit lalu';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + ' jam lalu';
+    return new Date(isoStr).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' });
+  }
+
+  function showResumeAdventureModal(saved) {
+    pendingResumeSnapshot = saved;
+    const modal = document.getElementById('cq-resume-modal');
+    if (!modal) return;
+    const total = Math.max(1, State.stations.length);
+    const doneCount = Array.isArray(saved.completedStationIds) ? saved.completedStationIds.length : 0;
+    const pct = Math.round((doneCount / total) * 100);
+    const curStn = getStationByIdOrNumber(saved.currentStationId || saved.currentStationNumber) ||
+      State.stations.find(s => !saved.completedStationIds.includes(s.id)) ||
+      State.stations[0];
+
+    const elComp = document.getElementById('cq-resume-completed');
+    const elPct = document.getElementById('cq-resume-percent');
+    const elCurStn = document.getElementById('cq-resume-current-station');
+    const elCurQ = document.getElementById('cq-resume-current-question');
+    const elStars = document.getElementById('cq-resume-stars');
+    const elSaved = document.getElementById('cq-resume-last-saved');
+
+    if (elComp) elComp.textContent = doneCount + ' / ' + total;
+    if (elPct) elPct.textContent = pct + '%';
+    if (elCurStn) elCurStn.textContent = curStn ? ('Stesen ' + curStn.number + ': ' + curStn.title) : 'Stesen 1';
+    if (elCurQ) elCurQ.textContent = curStn ? ('Soalan ' + curStn.number) : 'Soalan 1';
+    if (elStars) elStars.textContent = '⭐ ' + (saved.starsCollected || doneCount) + ' • ' + (saved.score || 0) + ' Mata';
+    if (elSaved) elSaved.textContent = formatSavedRelativeTime(saved.lastSavedAt);
+
+    modal.classList.add('open');
+  }
+
+  function hideResumeAdventureModal() {
+    const modal = document.getElementById('cq-resume-modal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function applySavedProgressToState(saved) {
+    if (!saved) return;
+    State.sessionId = saved.sessionId || State.sessionId;
+    State.completedStations = new Set();
+    const resolvedIds = Array.isArray(saved.completedStationIds) ? saved.completedStationIds : [];
+    resolvedIds.forEach(sid => {
+      const st = getStationByIdOrNumber(sid);
+      if (st) State.completedStations.add(st.number);
+    });
+    if (Array.isArray(saved.completedStationNumbers)) {
+      saved.completedStationNumbers.forEach(n => {
+        if (Number.isFinite(Number(n))) State.completedStations.add(Number(n));
+      });
+    }
+    State.score = Number(saved.score) || 0;
+    State.starsCollected = Number(saved.starsCollected) || State.completedStations.size;
+    State.durationSeconds = Number(saved.elapsedActiveSeconds) || 0;
+    State.attemptsCount = { ...(saved.attemptsCount || {}) };
+    State.exploredOrganelles = new Set(Array.isArray(saved.exploredOrganelles) ? saved.exploredOrganelles : []);
+    State.selectedAnswers = { ...(saved.selectedAnswers || {}) };
+    State.submittedAnswers = { ...(saved.submittedAnswers || {}) };
+    State.answerRecords = JSON.parse(JSON.stringify(saved.answerRecords || {}));
+    State.currentStationId = saved.currentStationId || null;
+    State.isCompleted = !!saved.isCompleted;
+    if (saved.achievements) {
+      State.cellCoreActivated = !!saved.achievements.cellCoreActivated;
+      State.cellCoreChamberUnlocked = !!saved.achievements.cellCoreChamberUnlocked;
+      State.treasureHuntUnlocked = !!saved.achievements.treasureHuntUnlocked;
+      State.treasureHuntCompleted = !!saved.achievements.treasureHuntCompleted;
+      State.treasureHuntCompletedCount = Number(saved.achievements.treasureHuntCompletedCount) || 0;
+    }
+
+    // Re-apply visual station completions (mini badges + 3D beacons)
+    buildMiniBadgeStrip();
+    State.completedStations.forEach(num => {
+      markStationCompleted(num, { silentSave: true });
+    });
+    if (State.completedStations.size >= 8) {
+      unlockExitDoor();
+    }
+    updateHUD();
+  }
+
+  function resumeSavedAdventure(savedOverride) {
+    const saved = savedOverride || pendingResumeSnapshot || readLocalAdventureSave();
+    hideResumeAdventureModal();
+    if (!saved) return false;
+
+    applySavedProgressToState(saved);
+
+    // Launch saved mode cleanly on user click gesture (camera/orientation safely initialized fresh)
+    const targetMode = (saved.mode === 'camera-ar' || saved.mode === 'marker-ar') ? saved.mode : '3d';
+    if (typeof closeScienceLabLobby === 'function') closeScienceLabLobby();
+    launchMode(targetMode);
+
+    // Restore exact active station / question (e.g., Question 6) with any unsubmitted selection intact!
+    const targetStn = getStationByIdOrNumber(saved.currentStationId || saved.currentStationNumber);
+    if (targetStn) {
+      const idx = State.stations.findIndex(s => s.id === targetStn.id);
+      if (idx >= 0) {
+        const shouldOpen = !!saved.hasOpenStationModal || (saved.selectedAnswers && saved.selectedAnswers[targetStn.id] !== undefined) || !State.completedStations.has(targetStn.number);
+        if (shouldOpen) {
+          setTimeout(() => openStationModal(idx), 120);
+        }
+      }
+    }
+    saveAdventureProgress('resumed', { quiet: true });
+    return true;
+  }
+
+  function openRestartConfirmDialog() {
+    const modal = document.getElementById('cq-restart-confirm-modal');
+    if (modal) modal.classList.add('open');
+  }
+
+  function closeRestartConfirmDialog() {
+    const modal = document.getElementById('cq-restart-confirm-modal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function bindAdventurePersistenceEvents() {
+    const btnResume = document.getElementById('cq-btn-resume-adventure');
+    const btnResumeRestart = document.getElementById('cq-btn-resume-restart');
+    const btnConfirmRestart = document.getElementById('cq-btn-confirm-restart');
+    const btnCancelRestart = document.getElementById('cq-btn-cancel-restart');
+
+    if (btnResume) {
+      btnResume.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resumeSavedAdventure(pendingResumeSnapshot);
+      });
+    }
+    if (btnResumeRestart) {
+      btnResumeRestart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openRestartConfirmDialog();
+      });
+    }
+    if (btnCancelRestart) {
+      btnCancelRestart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeRestartConfirmDialog();
+      });
+    }
+    if (btnConfirmRestart) {
+      btnConfirmRestart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeRestartConfirmDialog();
+        hideResumeAdventureModal();
+        pendingResumeSnapshot = null;
+        restartGame({ confirmed: true });
+      });
+    }
+
+    // Mobile-reliable lifecycle auto-save (never rely on beforeunload alone!)
+    window.addEventListener('pagehide', () => {
+      if (hasMeaningfulProgress(buildAdventureSaveSnapshot())) {
+        saveAdventureProgress('pagehide', { quiet: true });
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && hasMeaningfulProgress(buildAdventureSaveSnapshot())) {
+        saveAdventureProgress('visibility_hidden', { quiet: true });
+      }
+    });
+    window.addEventListener('online', () => {
+      if (window.ARSupabase && typeof window.ARSupabase.retryPending === 'function') {
+        window.ARSupabase.retryPending().catch(() => {});
+      }
+      if (hasMeaningfulProgress(buildAdventureSaveSnapshot())) {
+        saveAdventureProgress('network_restored', { quiet: false });
+      }
+    });
+
+    if (periodicSaveInterval) clearInterval(periodicSaveInterval);
+    periodicSaveInterval = setInterval(() => {
+      if (!State.isPaused && !State.isCompleted && hasMeaningfulProgress(buildAdventureSaveSnapshot())) {
+        saveAdventureProgress('periodic', { quiet: true });
+      }
+    }, 15000);
+  }
+
   async function init() {
     cacheDOM();
     SoundFX.init();
     bindEvents();
+    bindAdventurePersistenceEvents();
     loadUser();
     await loadCMSStations();
     setupThree();
@@ -713,6 +1146,10 @@
 
     bindModALifecycleHandlers();
     updateSensorDiagnosticsUI();
+
+    // Check for an unfinished saved adventure session BEFORE starting fresh
+    const savedSession = await loadBestSavedAdventureSession();
+
     // Check URL search params for direct mode launch (e.g. ?mode=3d, ?mode=camera-ar, ?mode=marker-ar, ?mode=how)
     const urlParams = new URLSearchParams(window.location.search);
     const modeParam = urlParams.get('mode');
@@ -727,6 +1164,11 @@
     } else {
       // DEFAULT ALIRAN BAHARU: Masuk ke Lobi Makmal Sains (Zero Camera Request)
       openScienceLabLobby();
+    }
+
+    // Show Welcome-Back Resume Panel if unfinished saved progress exists (never auto-opens camera)
+    if (savedSession) {
+      showResumeAdventureModal(savedSession);
     }
   }
 
@@ -6122,7 +6564,7 @@
       antialias: true,
       alpha: true
     });
-    previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     previewRenderer.outputEncoding = THREE.sRGBEncoding;
     previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     previewRenderer.toneMappingExposure = 1.35;
@@ -6133,6 +6575,7 @@
         crashDiagState.webglEvents.previewLost += 1;
         recordDiagEvent('preview_webgl_context_lost', { activeStation: State.activeStationIndex });
         persistDiagSnapshotOnIncident('preview_webglcontextlost');
+        saveAdventureProgress('preview_webglcontextlost', { quiet: true });
       });
       previewRenderer.domElement.addEventListener('webglcontextrestored', () => {
         crashDiagState.webglEvents.previewRestored += 1;
@@ -6370,7 +6813,11 @@
   function openStationModal(index) {
     State.activeStationIndex = index;
     const stn = State.stations[index];
-    recordDiagEvent('open_station_modal', { stationNumber: stn ? stn.number : index + 1, stationId: stn ? stn.id : '' });
+    if (!stn) return;
+    State.currentStationId = stn.id;
+    State.exploredOrganelles.add(stn.id);
+    State.isSubmittingQuiz = false;
+    recordDiagEvent('open_station_modal', { stationNumber: stn.number, stationId: stn.id });
 
     DOM.stationModal.style.setProperty('--current-color', stn.color);
     DOM.stationNumberChip.textContent = `STESEN ${stn.number} • ${stn.organelle.toUpperCase()}`;
@@ -6389,14 +6836,13 @@
 
     DOM.quizQuestion.textContent = stn.question;
     renderQuizOptions(stn);
-
-    DOM.quizFeedback.style.display = 'none';
     DOM.stationModal.classList.add('open');
 
     // Update 3D Interactive Preview Box SELEPAS modal dibuka supaya saiz kanvas > 0 dan gelung animasi berjalan
     updateStationPreview(stn);
     startStationPreviewLoop();
 
+    saveAdventureProgress('enter_station', { quiet: true });
     SoundFX.interact();
   }
 
@@ -6407,6 +6853,8 @@
     cancelAnimationFrame(previewAnimId);
     isPreviewLoopActive = false;
     State.activeStationIndex = -1;
+    State.isSubmittingQuiz = false;
+    saveAdventureProgress('close_station_modal', { quiet: true });
 
     // Fasa A.4: Pastikan strim video kamera diteruskan semula jika dihentikan oleh WebKit iPad
     if ((State.mode === 'camera-ar' || State.mode === 'marker-ar') && DOM.cameraFeed && cameraStream) {
@@ -6425,98 +6873,261 @@
     }
   }
 
+  function selectQuizOption(stn, optIdx) {
+    if (!stn || State.isSubmittingQuiz) return;
+    if (State.submittedAnswers[stn.id] !== undefined) return; // Already submitted (retry required to change)
+    if (typeof optIdx !== 'number' || optIdx < 0 || optIdx >= stn.options.length) return;
+
+    State.selectedAnswers[stn.id] = optIdx;
+    const allBtns = DOM.quizOptions.querySelectorAll('.cq-quiz-opt');
+    allBtns.forEach((b, idx) => {
+      const isSel = (idx === optIdx);
+      b.classList.toggle('selected', isSel);
+      b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    });
+
+    const submitBtn = document.getElementById('quiz-submit-btn');
+    if (submitBtn) {
+      submitBtn.disabled = false;
+    }
+
+    // Persist unsubmitted selection immediately (never evaluates or counts attempt yet!)
+    saveAdventureProgress('select_answer', { quiet: true });
+  }
+
   function renderQuizOptions(stn) {
     DOM.quizOptions.innerHTML = '';
     const letters = ['A', 'B', 'C', 'D'];
+    const alreadySubmitted = State.submittedAnswers[stn.id] !== undefined;
+    const alreadyCompleted = State.completedStations.has(stn.number);
+    const savedSelected = State.selectedAnswers[stn.id];
+    const submittedIdx = State.submittedAnswers[stn.id];
 
     stn.options.forEach((optText, optIdx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cq-quiz-opt';
+      btn.dataset.optionIndex = String(optIdx);
+      btn.dataset.stationId = stn.id;
+      btn.setAttribute('aria-pressed', savedSelected === optIdx ? 'true' : 'false');
       btn.innerHTML = `<span class="cq-opt-letter">${letters[optIdx]}</span><span>${optText.replace(/^[A-D]\.\s*/, '')}</span>`;
-      btn.addEventListener('click', () => handleQuizAnswer(stn, optIdx, btn));
+
+      if (alreadySubmitted || alreadyCompleted) {
+        btn.disabled = true;
+        if (optIdx === stn.correct && (alreadyCompleted || submittedIdx !== undefined)) {
+          btn.classList.add('correct');
+        }
+        if (submittedIdx === optIdx && optIdx !== stn.correct) {
+          btn.classList.add('incorrect');
+        }
+      } else {
+        if (savedSelected === optIdx) {
+          btn.classList.add('selected');
+        }
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectQuizOption(stn, optIdx);
+        });
+      }
       DOM.quizOptions.appendChild(btn);
     });
-  }
 
-  function handleQuizAnswer(stn, selectedIdx, optBtn) {
-    recordDiagEvent('station_quiz_answer', { stationNumber: stn ? stn.number : -1, selectedIdx });
-    // Disable all options after clicking
-    const allBtns = DOM.quizOptions.querySelectorAll('.cq-quiz-opt');
-    allBtns.forEach(b => b.disabled = true);
-
-    State.attemptsCount[stn.number] = (State.attemptsCount[stn.number] || 0) + 1;
-    const attemptNum = State.attemptsCount[stn.number];
-
-    const isCorrect = selectedIdx === stn.correct;
-
-    if (isCorrect) {
-      optBtn.classList.add('correct');
-      SoundFX.correct();
-
-      // Points calculation: 1st try = 100, 2nd try = 70, 3rd+ = 50
-      let points = 50;
-      if (attemptNum === 1) points = 100;
-      else if (attemptNum === 2) points = 70;
-
-      if (!State.completedStations.has(stn.number)) {
-        State.completedStations.add(stn.number);
-        State.score += points;
-        markStationCompleted(stn.number);
-      }
-
-      DOM.quizFeedback.className = 'cq-feedback-box correct';
-      DOM.quizFeedback.innerHTML = `
-        <strong>🎉 TAHNIAH! JAWAPAN TEPAT!</strong>
-        <p style="margin-top: 6px;">${stn.explanation}</p>
-        <div class="cq-feedback-badge-reward">
-          <span style="font-size: 24px;">🎖️</span>
-          <span>+${points} Mata Diperoleh! Lencana Stesen ${stn.number} Diterima!</span>
-        </div>
-      `;
-      DOM.quizFeedback.style.display = 'block';
-
-      // Check if all 8 stations completed!
-      if (State.completedStations.size === 8) {
-        unlockExitDoor();
-      }
-    } else {
-      optBtn.classList.add('incorrect');
-      SoundFX.incorrect();
-
-      // Highlight correct button
-      if (allBtns[stn.correct]) {
-        allBtns[stn.correct].classList.add('correct');
-      }
-
-      DOM.quizFeedback.className = 'cq-feedback-box incorrect';
-      DOM.quizFeedback.innerHTML = `
-        <strong>❌ KURANG TEPAT, SILA BACA PENERANGAN DI BAWAH:</strong>
-        <p style="margin-top: 6px;">${stn.explanation}</p>
-        <div style="margin-top: 10px;">
-          <button type="button" class="cq-btn-secondary" id="retry-question-btn" style="padding: 6px 14px; font-size: 13px;">
-            🔄 Cuba Semula Soalan
-          </button>
-        </div>
-      `;
-      DOM.quizFeedback.style.display = 'block';
-
-      const retryBtn = document.getElementById('retry-question-btn');
-      if (retryBtn) {
-        retryBtn.addEventListener('click', () => {
-          renderQuizOptions(stn);
-          DOM.quizFeedback.style.display = 'none';
-        });
+    const submitWrap = document.getElementById('quiz-submit-wrap');
+    const submitBtn = document.getElementById('quiz-submit-btn');
+    if (submitWrap && submitBtn) {
+      // Replace onclick cleanly to prevent stale event listeners from evaluating another question
+      submitBtn.onclick = null;
+      if (alreadyCompleted || alreadySubmitted) {
+        submitWrap.style.display = 'none';
+        submitBtn.disabled = true;
+      } else {
+        submitWrap.style.display = 'flex';
+        submitBtn.disabled = (savedSelected === undefined || savedSelected === null);
+        submitBtn.onclick = (e) => {
+          e.stopPropagation();
+          submitQuizAnswer(stn);
+        };
       }
     }
 
-    updateHUD();
+    // Restore feedback state if station was already completed or submitted
+    if (alreadyCompleted) {
+      const rec = State.answerRecords[stn.id];
+      const earnedPts = rec && rec.points ? rec.points : 100;
+      DOM.quizFeedback.className = 'cq-feedback-box correct';
+      DOM.quizFeedback.innerHTML = `
+        <strong>🎉 Tahniah! Jawapan anda betul.</strong>
+        <p style="margin-top: 6px;">${stn.explanation}</p>
+        <div class="cq-feedback-badge-reward">
+          <span style="font-size: 22px;">🎖️</span>
+          <span>Stesen ${stn.number} telah diselesaikan (${earnedPts} Mata direkodkan).</span>
+        </div>
+      `;
+      DOM.quizFeedback.style.display = 'block';
+    } else if (alreadySubmitted && submittedIdx !== stn.correct) {
+      renderIncorrectFeedback(stn);
+    } else {
+      DOM.quizFeedback.style.display = 'none';
+    }
+  }
+
+  function renderIncorrectFeedback(stn) {
+    DOM.quizFeedback.className = 'cq-feedback-box incorrect';
+    DOM.quizFeedback.innerHTML = `
+      <strong>❌ Jawapan anda kurang tepat.</strong>
+      <p style="margin-top: 6px;">${stn.explanation}</p>
+      <div class="cq-feedback-next-wrap">
+        <button type="button" class="cq-btn-secondary" id="retry-question-btn" style="padding: 8px 16px; font-size: 13.5px; min-height: 42px;">
+          🔄 Cuba Lagi
+        </button>
+      </div>
+    `;
+    DOM.quizFeedback.style.display = 'block';
+
+    const retryBtn = document.getElementById('retry-question-btn');
+    if (retryBtn) {
+      retryBtn.onclick = (e) => {
+        e.stopPropagation();
+        delete State.selectedAnswers[stn.id];
+        delete State.submittedAnswers[stn.id];
+        State.isSubmittingQuiz = false;
+        renderQuizOptions(stn);
+        DOM.quizFeedback.style.display = 'none';
+        saveAdventureProgress('retry_question', { quiet: true });
+      };
+    }
+  }
+
+  function submitQuizAnswer(stn) {
+    if (!stn) return;
+    // Guard against double-tap, duplicate submission, or stale station
+    if (State.isSubmittingQuiz) return;
+    if (State.submittedAnswers[stn.id] !== undefined) return;
+    const selectedIdx = State.selectedAnswers[stn.id];
+    if (selectedIdx === undefined || selectedIdx === null) return;
+
+    State.isSubmittingQuiz = true;
+    try {
+      recordDiagEvent('station_quiz_answer', { stationNumber: stn.number, selectedIdx });
+
+      const allBtns = DOM.quizOptions.querySelectorAll('.cq-quiz-opt');
+      allBtns.forEach(b => { b.disabled = true; b.classList.remove('selected'); });
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      const submitWrap = document.getElementById('quiz-submit-wrap');
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitWrap) submitWrap.style.display = 'none';
+
+      State.attemptsCount[stn.number] = (State.attemptsCount[stn.number] || 0) + 1;
+      const attemptNum = State.attemptsCount[stn.number];
+      State.submittedAnswers[stn.id] = selectedIdx;
+
+      const isCorrect = (selectedIdx === stn.correct);
+      const optBtn = allBtns[selectedIdx];
+
+      if (isCorrect) {
+        if (optBtn) optBtn.classList.add('correct');
+        SoundFX.correct();
+
+        // Points calculation: 1st try = 100, 2nd try = 70, 3rd+ = 50 (awarded ONCE — zero duplicate scoring!)
+        let points = 50;
+        if (attemptNum === 1) points = 100;
+        else if (attemptNum === 2) points = 70;
+
+        let awardedNow = false;
+        if (!State.completedStations.has(stn.number)) {
+          State.completedStations.add(stn.number);
+          State.score += points;
+          State.starsCollected = State.completedStations.size + (State.treasureHuntCompletedCount || 0);
+          markStationCompleted(stn.number, { silentSave: true });
+          awardedNow = true;
+        }
+
+        State.answerRecords[stn.id] = {
+          stationId: stn.id,
+          stationNumber: stn.number,
+          selectedIdx,
+          isCorrect: true,
+          points: awardedNow ? points : (State.answerRecords[stn.id]?.points || points),
+          attempts: attemptNum,
+          submittedAt: new Date().toISOString()
+        };
+
+        const nextIdx = (typeof findNextUncompletedStation === 'function')
+          ? findNextUncompletedStation(State.activeStationIndex)
+          : State.stations.findIndex(s => !State.completedStations.has(s.number));
+        const hasNext = (typeof nextIdx === 'number' && nextIdx >= 0 && nextIdx < State.stations.length);
+        const nextBtnLabel = hasNext ? 'Soalan Seterusnya' : 'Teruskan';
+
+        DOM.quizFeedback.className = 'cq-feedback-box correct';
+        DOM.quizFeedback.innerHTML = `
+          <strong>🎉 Tahniah! Jawapan anda betul.</strong>
+          <p style="margin-top: 6px;">${stn.explanation}</p>
+          <div class="cq-feedback-badge-reward">
+            <span style="font-size: 24px;">🎖️</span>
+            <span>${awardedNow ? ('+' + points + ' Mata Diperoleh! Lencana Stesen ' + stn.number + ' Diterima!') : ('Stesen ' + stn.number + ' telah diselesaikan.')}</span>
+          </div>
+          <div class="cq-feedback-next-wrap">
+            <button type="button" class="cq-btn-primary" id="quiz-continue-btn" style="padding: 9px 16px; font-size: 13.5px; min-height: 44px;">
+              <span>${nextBtnLabel}</span>
+              <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+            </button>
+          </div>
+        `;
+        DOM.quizFeedback.style.display = 'block';
+
+        const continueBtn = document.getElementById('quiz-continue-btn');
+        if (continueBtn) {
+          continueBtn.onclick = (e) => {
+            e.stopPropagation();
+            closeStationModal();
+          };
+        }
+
+        if (State.completedStations.size === 8) {
+          unlockExitDoor();
+        }
+      } else {
+        if (optBtn) optBtn.classList.add('incorrect');
+        SoundFX.incorrect();
+
+        if (allBtns[stn.correct]) {
+          allBtns[stn.correct].classList.add('correct');
+        }
+
+        State.answerRecords[stn.id] = {
+          stationId: stn.id,
+          stationNumber: stn.number,
+          selectedIdx,
+          isCorrect: false,
+          points: 0,
+          attempts: attemptNum,
+          submittedAt: new Date().toISOString()
+        };
+
+        renderIncorrectFeedback(stn);
+      }
+
+      updateHUD();
+      saveAdventureProgress(isCorrect ? 'station_completed' : 'answer_submitted', { quiet: false });
+    } finally {
+      State.isSubmittingQuiz = false;
+    }
+  }
+
+  // Backward-compatible alias for any external callers
+  function handleQuizAnswer(stn, selectedIdx) {
+    selectQuizOption(stn, selectedIdx);
+    submitQuizAnswer(stn);
   }
 
   // Station completed visual feedback in 3D world, AR mini lab & HUD
-  function markStationCompleted(stationNumber) {
+  function markStationCompleted(stationNumber, opts = {}) {
     State.completedStations.add(stationNumber);
     State.lastCompletedStationNumber = stationNumber;
+    State.starsCollected = State.completedStations.size + (State.treasureHuntCompletedCount || 0);
+    if (!opts.silentSave) {
+      saveAdventureProgress('mark_station_completed', { quiet: true });
+    }
     const stnMesh = stationMeshes.find(s => s.data.number === stationNumber);
     if (stnMesh) {
       stnMesh.halo.material.color.setHex(0x10b981);
@@ -6812,13 +7423,30 @@
     DOM.victoryModal.classList.remove('open');
   }
 
-  function restartGame() {
+  function restartGame(opts = {}) {
+    if (!opts || opts.confirmed !== true) {
+      // Voluntary restart from mid-adventure asks confirmation unless already confirmed or post-victory
+      if (hasMeaningfulProgress(buildAdventureSaveSnapshot()) && !State.isCompleted) {
+        openRestartConfirmDialog();
+        return;
+      }
+    }
+    State.sessionId = 'cqa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     State.completedStations.clear();
     State.score = 0;
+    State.starsCollected = 0;
     State.durationSeconds = 0;
     State.attemptsCount = {};
+    State.exploredOrganelles = new Set();
+    State.selectedAnswers = {};
+    State.submittedAnswers = {};
+    State.answerRecords = {};
+    State.currentStationId = null;
+    State.activeStationIndex = -1;
+    State.isSubmittingQuiz = false;
     State.isCompleted = false;
     State.lastCompletedStationNumber = null;
+    clearActiveAdventureSave();
 
     // Reset Misi Akhir: Treasure Hunt ARSELNel
     State.treasureHuntUnlocked = false;
@@ -8051,6 +8679,7 @@
         crashDiagState.webglEvents.mainLost += 1;
         recordDiagEvent('main_webgl_context_lost', { mode: State.mode, completedStations: State.completedStations.size });
         persistDiagSnapshotOnIncident('main_webglcontextlost');
+        saveAdventureProgress('main_webglcontextlost', { quiet: true });
         logARDiagnostic('WEBGL', 'context_lost', {
           mode: State.mode,
           completedStations: State.completedStations.size,
@@ -8551,6 +9180,9 @@
 
   async function confirmExitToCellQuest(e, forceRedirect = false) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (hasMeaningfulProgress(buildAdventureSaveSnapshot())) {
+      saveAdventureProgress('leave_adventure', { quiet: true });
+    }
     if (DOM.exitConfirmModal) {
       DOM.exitConfirmModal.classList.remove('open');
     }
@@ -8593,6 +9225,9 @@
 
   async function returnToKotakARSELNEL(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (hasMeaningfulProgress(buildAdventureSaveSnapshot())) {
+      saveAdventureProgress('return_kotak', { quiet: true });
+    }
     if (DOM.exitConfirmModal) {
       DOM.exitConfirmModal.classList.remove('open');
     }
@@ -13499,6 +14134,31 @@
       active: isLobbyActive,
       user: State.user,
       completedCount: State.completedStations ? State.completedStations.size : 0
+    }),
+    getPersistenceSnapshot: () => buildAdventureSaveSnapshot(),
+    readLocalSave: () => readLocalAdventureSave(),
+    saveNow: (reason) => saveAdventureProgress(reason || 'manual'),
+    resumeSavedSession: (snap) => resumeSavedAdventure(snap),
+    openRestartConfirm: () => openRestartConfirmDialog(),
+    closeRestartConfirm: () => closeRestartConfirmDialog(),
+    selectQuizOption: (idx) => {
+      const stn = State.stations[State.activeStationIndex];
+      if (stn) selectQuizOption(stn, idx);
+    },
+    submitQuizAnswer: () => {
+      const stn = State.stations[State.activeStationIndex];
+      if (stn) submitQuizAnswer(stn);
+    },
+    getStateSummary: () => ({
+      sessionId: State.sessionId,
+      score: State.score,
+      starsCollected: State.starsCollected,
+      completedStations: Array.from(State.completedStations || []),
+      currentStationId: State.currentStationId,
+      activeStationIndex: State.activeStationIndex,
+      selectedAnswers: { ...(State.selectedAnswers || {}) },
+      submittedAnswers: { ...(State.submittedAnswers || {}) },
+      attemptsCount: { ...(State.attemptsCount || {}) }
     })
   };
   window.CellQuestTestAPI = window.CellQuestAR;

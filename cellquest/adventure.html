@@ -869,6 +869,13 @@
           <!-- Populated dynamically via JS -->
         </div>
 
+        <div class="cq-quiz-submit-wrap" id="quiz-submit-wrap">
+          <button type="button" class="cq-quiz-submit-btn" id="quiz-submit-btn" disabled>
+            <span class="material-symbols-outlined" style="font-size:18px">send</span>
+            <span>Hantar Jawapan</span>
+          </button>
+        </div>
+
         <div class="cq-feedback-box" id="quiz-feedback" style="display:none">
           <!-- Feedback rendered dynamically -->
         </div>
@@ -1386,6 +1393,76 @@
         <button type="button" class="cq-ar-tool-btn" id="ar-larger-btn">＋ Besarkan</button>
         <button type="button" class="cq-ar-tool-btn" id="ar-rotate-btn">⟳ Putar 45°</button>
         <button type="button" class="cq-ar-tool-btn" id="ar-reposition-btn">🔄 Alih Semula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2.7: Unobtrusive Auto-Save Status Indicator -->
+  <div class="cq-save-status-pill" id="cq-save-status-pill" role="status" aria-live="polite" hidden>
+    <span class="cq-save-dot" id="cq-save-dot" aria-hidden="true"></span>
+    <span id="cq-save-status-text">Disimpan pada peranti</span>
+  </div>
+
+  <!-- Phase 2.7: Welcome-Back Resume Adventure Modal -->
+  <div class="cq-modal-backdrop" id="cq-resume-modal" role="dialog" aria-modal="true" aria-labelledby="cq-resume-title">
+    <div class="cq-modal cq-resume-card">
+      <div class="cq-resume-badge">🧭 PENGEMBARAAN DISIMPAN</div>
+      <h2 class="cq-resume-title" id="cq-resume-title">Selamat Kembali!</h2>
+      <p class="cq-resume-subtitle">Kemajuan pengembaraan anda telah disimpan.</p>
+
+      <div class="cq-resume-stats-grid" id="cq-resume-stats">
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Stesen Selesai</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-completed">0 / 8</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Kemajuan</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-percent">0%</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Stesen Semasa</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-current-station">Stesen 1</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Soalan Semasa</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-current-question">Soalan 1</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Bintang &amp; Skor</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-stars">⭐ 0 • 0 Mata</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Terakhir Disimpan</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-last-saved">Baru sahaja</strong>
+        </div>
+      </div>
+
+      <div class="cq-resume-actions">
+        <button type="button" class="cq-btn-primary cq-resume-btn-primary" id="cq-btn-resume-adventure">
+          <span class="material-symbols-outlined" style="font-size:20px">play_arrow</span>
+          <span>Sambung Pengembaraan</span>
+        </button>
+        <button type="button" class="cq-btn-secondary cq-resume-btn-secondary" id="cq-btn-resume-restart">
+          <span class="material-symbols-outlined" style="font-size:18px">restart_alt</span>
+          <span>Mula Semula</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2.7: Voluntary Restart Confirmation Dialog -->
+  <div class="cq-modal-backdrop" id="cq-restart-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cq-restart-title">
+    <div class="cq-modal cq-restart-card">
+      <div class="cq-restart-icon" aria-hidden="true">⚠️</div>
+      <h2 class="cq-restart-title" id="cq-restart-title">Mulakan semula pengembaraan?</h2>
+      <p class="cq-restart-desc">Kemajuan pengembaraan semasa akan dikosongkan dan anda akan bermula dari Stesen 1.</p>
+      <div class="cq-restart-actions">
+        <button type="button" class="cq-btn-danger cq-restart-btn-confirm" id="cq-btn-confirm-restart">
+          Ya, Mulakan Semula
+        </button>
+        <button type="button" class="cq-btn-secondary cq-restart-btn-cancel" id="cq-btn-cancel-restart">
+          Batal
+        </button>
       </div>
     </div>
   </div>
