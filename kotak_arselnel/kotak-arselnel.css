@@ -4867,10 +4867,10 @@ body.has-pov-setup #pov-offscreen-pointer,
 
 @media (max-width: 768px) {
   .cq-pov-setup-banner {
-    top: calc(var(--cq-pov-setup-top, 185px) + env(safe-area-inset-top, 0px)) !important;
+    top: calc(var(--cq-pov-setup-top, 16px) + env(safe-area-inset-top, 0px)) !important;
     width: calc(100vw - 24px) !important;
     max-width: 380px !important;
-    padding: 12px 14px !important;
+    padding: 10px 14px !important;
     border-radius: 16px !important;
     box-sizing: border-box !important;
   }

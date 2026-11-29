@@ -5517,16 +5517,12 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   function adjustPOVBannerLayout() {
     if (!DOM.cqPovSetupBanner || DOM.cqPovSetupBanner.classList.contains('hidden')) return;
     const multiBar = DOM.arMultiPanelBar;
-    let topPx = 76;
+    const isMobile = window.innerWidth <= 768;
+    let topPx = isMobile ? 16 : 20;
     if (multiBar && !multiBar.classList.contains('hidden')) {
       const rect = multiBar.getBoundingClientRect();
-      const isMobile = window.innerWidth <= 768;
-      const minTopWithMultiBar = isMobile ? 122 : 120;
-      const calculatedTop = (rect && rect.bottom > 0) ? Math.round(rect.bottom + 10) : minTopWithMultiBar;
-      topPx = Math.max(minTopWithMultiBar, calculatedTop);
-    } else {
-      const isMobile = window.innerWidth <= 768;
-      topPx = isMobile ? 68 : 76;
+      const calculatedTop = (rect && rect.bottom > 0) ? Math.round(rect.bottom + 8) : (isMobile ? 64 : 68);
+      topPx = Math.max(isMobile ? 56 : 60, calculatedTop);
     }
     DOM.cqPovSetupBanner.style.setProperty('--cq-pov-setup-top', `${topPx}px`);
     DOM.cqPovSetupBanner.style.top = `${topPx}px`;
@@ -6893,9 +6889,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const activePointers = new Map();
       let pinchStartDist = 0;
       let pinchStartScale = 1.0;
-      let dragFrustum = null;
-      let capturedTarget = null;
-      let capturedPointerId = null;
 
       const isHUDElement = (el) => {
         if (!el || typeof el.closest !== 'function') return false;
@@ -6916,38 +6909,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         );
       };
 
-      const finishActiveDrag = (cell) => {
-        if (!cell || !cell.isDragging) return;
-        // Rebase targetDragOffset & dragOffset seamlessly onto live gyro NDC so releasing NEVER jumps
-        if (cell.spatialMode === 'POV_LOCKED' && cell.dragFrozenNdc && dragFrustum) {
-          const liveNdc = this.computeCellLiveNdc(cell);
-          if (liveNdc && liveNdc.isInFront) {
-            const deltaX = (cell.dragFrozenNdc.x - liveNdc.ndcX) * dragFrustum.camHalfW;
-            const deltaY = (cell.dragFrozenNdc.y - liveNdc.ndcY) * dragFrustum.camHalfH;
-            const maxDragX = Math.max(0.45, dragFrustum.camHalfW * 0.92);
-            const maxDragY = Math.max(0.35, dragFrustum.camHalfH * 0.85);
-            const rebasedX = Math.max(-maxDragX, Math.min(maxDragX, cell.targetDragOffset.x + deltaX));
-            const rebasedY = Math.max(-maxDragY, Math.min(maxDragY, cell.targetDragOffset.y + deltaY));
-            cell.targetDragOffset.set(rebasedX, rebasedY);
-            cell.dragOffset.set(rebasedX, rebasedY);
-          } else {
-            cell.dragOffset.copy(cell.targetDragOffset);
-          }
-        } else {
-          cell.dragOffset.copy(cell.targetDragOffset);
-        }
-        cell.isDragging = false;
-        cell.dragFrozenNdc = null;
-      };
-
-      const releaseCapture = () => {
-        if (capturedTarget && capturedPointerId !== null && typeof capturedTarget.releasePointerCapture === 'function') {
-          try { capturedTarget.releasePointerCapture(capturedPointerId); } catch (_) {}
-        }
-        capturedTarget = null;
-        capturedPointerId = null;
-      };
-
       window.addEventListener('pointerdown', (e) => {
         if (!this.isActive) return;
         if (isHUDElement(e.target)) return;
@@ -6957,50 +6918,16 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           y: e.clientY,
           startX: e.clientX,
           startY: e.clientY,
-          dragAnchorX: e.clientX,
-          dragAnchorY: e.clientY,
           dragStarted: false,
           time: performance.now()
         });
-
-        // Pointer capture on canvas/target prevents losing fast touch drags on mobile Safari/Chrome
-        if (activePointers.size === 1 && e.target && typeof e.target.setPointerCapture === 'function') {
-          try {
-            e.target.setPointerCapture(e.pointerId);
-            capturedTarget = e.target;
-            capturedPointerId = e.pointerId;
-          } catch (_) {}
-        }
 
         this.isPointerDown = true;
         this.lastMove = { x: e.clientX, y: e.clientY };
 
         const targetState = this.cellState && this.cellState[this.selectedCell];
-        if (targetState) {
-          targetState.dragStartOffset = { x: targetState.dragOffset.x, y: targetState.dragOffset.y };
-          targetState.targetDragOffset.copy(targetState.dragOffset);
-        }
-
-        if (this.touchMode === 'DRAG') {
-          if (targetState) {
-            targetState.isDragging = true;
-            if (targetState.spatialMode === 'POV_LOCKED') {
-              const liveNdc = this.computeCellLiveNdc(targetState);
-              targetState.dragFrozenNdc = liveNdc && liveNdc.isInFront ? { x: liveNdc.ndcX, y: liveNdc.ndcY } : { x: 0, y: 0 };
-            }
-            this.hideOffscreenPointerCached();
-          }
-          const { camHalfW, camHalfH } = this.ensurePOVFrustum();
-          dragFrustum = {
-            camHalfW,
-            camHalfH,
-            viewW: Math.max(200, window.innerWidth || 1024),
-            viewH: Math.max(200, window.innerHeight || 768)
-          };
-        }
 
         if (activePointers.size === 2) {
-          if (targetState && targetState.isDragging) finishActiveDrag(targetState);
           const pts = Array.from(activePointers.values());
           pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           pinchStartScale = targetState ? targetState.scale : 1.0;
@@ -7038,55 +6965,18 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
           if (!ptr.dragStarted && moved > 6) {
             ptr.dragStarted = true;
-            // Record exact threshold-crossing coordinate so drag starts at 0px delta (zero initial jump!)
-            ptr.dragAnchorX = e.clientX;
-            ptr.dragAnchorY = e.clientY;
-            targetState.dragStartOffset = { x: targetState.dragOffset.x, y: targetState.dragOffset.y };
-            if (this.touchMode === 'DRAG') {
-              targetState.isDragging = true;
-              // Snapshot current gyro NDC so wrist micro-jitter never fights the user's finger during drag
-              if (targetState.spatialMode === 'POV_LOCKED' && !targetState.dragFrozenNdc) {
-                const liveNdc = this.computeCellLiveNdc(targetState);
-                targetState.dragFrozenNdc = liveNdc && liveNdc.isInFront
-                  ? { x: liveNdc.ndcX, y: liveNdc.ndcY }
-                  : { x: 0, y: 0 };
-              }
-              if (!dragFrustum) {
-                const { camHalfW, camHalfH } = this.ensurePOVFrustum();
-                dragFrustum = {
-                  camHalfW,
-                  camHalfH,
-                  viewW: Math.max(200, window.innerWidth || 1024),
-                  viewH: Math.max(200, window.innerHeight || 768)
-                };
-              }
-            }
           }
 
           if (ptr.dragStarted) {
-            if (this.touchMode === 'DRAG' && dragFrustum) {
-              // Lightweight pointer handler: ONLY compute desired targetDragOffset (applied smoothly in RAF!)
-              const totalDxPx = e.clientX - ptr.dragAnchorX;
-              const totalDyPx = e.clientY - ptr.dragAnchorY;
-              const totalDx = (totalDxPx / dragFrustum.viewW) * (dragFrustum.camHalfW * 2);
-              const totalDy = -(totalDyPx / dragFrustum.viewH) * (dragFrustum.camHalfH * 2);
-
-              const maxDragX = Math.max(0.45, dragFrustum.camHalfW * 0.85);
-              const maxDragY = Math.max(0.35, dragFrustum.camHalfH * 0.78);
-              targetState.targetDragOffset.x = Math.max(-maxDragX, Math.min(maxDragX, targetState.dragStartOffset.x + totalDx));
-              targetState.targetDragOffset.y = Math.max(-maxDragY, Math.min(maxDragY, targetState.dragStartOffset.y + totalDy));
-              targetState.hasUserPosition = true;
-            } else {
-              // ROTATE mode: 1-finger orbit rotation on the currently selected model
-              const dx = e.clientX - this.lastMove.x;
-              const dy = e.clientY - this.lastMove.y;
-              targetState.rotation.y += dx * 0.01;
-              targetState.rotation.x = Math.max(-Math.PI * 0.45, Math.min(Math.PI * 0.45, targetState.rotation.x + dy * 0.01));
-              const holder = (this.selectedCell === 'animal') ? this.animalHolder : this.plantHolder;
-              if (holder) {
-                holder.rotation.y = targetState.rotation.y;
-                holder.rotation.x = targetState.rotation.x;
-              }
+            // 1-finger touch is strictly 3D model rotation; spatial placement uses device orientation (POV_SETUP)
+            const dx = e.clientX - this.lastMove.x;
+            const dy = e.clientY - this.lastMove.y;
+            targetState.rotation.y += dx * 0.01;
+            targetState.rotation.x = Math.max(-Math.PI * 0.45, Math.min(Math.PI * 0.45, targetState.rotation.x + dy * 0.01));
+            const holder = (this.selectedCell === 'animal') ? this.animalHolder : this.plantHolder;
+            if (holder) {
+              holder.rotation.y = targetState.rotation.y;
+              holder.rotation.x = targetState.rotation.x;
             }
             if (e.cancelable) e.preventDefault();
           }
@@ -7097,7 +6987,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const handlePointerEnd = (e) => {
         if (!this.isActive) return;
         const ptr = activePointers.get(e.pointerId);
-        const targetState = this.cellState && this.cellState[this.selectedCell];
         if (ptr) {
           const totalMoved = Math.hypot(e.clientX - ptr.startX, e.clientY - ptr.startY);
           const duration = performance.now() - ptr.time;
@@ -7109,30 +6998,17 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           activePointers.delete(e.pointerId);
         }
         if (activePointers.size === 0) {
-          if (targetState && targetState.isDragging) {
-            finishActiveDrag(targetState);
-            this.applyModelPosition();
-          }
-          releaseCapture();
           this.isPointerDown = false;
           pinchStartDist = 0;
-          dragFrustum = null;
         }
       };
 
       window.addEventListener('pointerup', handlePointerEnd, { passive: true });
       window.addEventListener('pointercancel', (e) => {
-        const targetState = this.cellState && this.cellState[this.selectedCell];
         activePointers.delete(e.pointerId);
         if (activePointers.size === 0) {
-          if (targetState && targetState.isDragging) {
-            finishActiveDrag(targetState);
-            this.applyModelPosition();
-          }
-          releaseCapture();
           this.isPointerDown = false;
           pinchStartDist = 0;
-          dragFrustum = null;
         }
       }, { passive: true });
 
@@ -7377,48 +7253,29 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     // Fasa 4D-D.1: Spatial Modes & Interaction Handlers
     // ─────────────────────────────────────────────────────────────
 
-    setTouchMode(mode) {
-      this.touchMode = mode;
-      const isDrag = (mode === 'DRAG');
-      if (DOM.cqBtnRotate) DOM.cqBtnRotate.classList.toggle('is-active', mode === 'ROTATE');
-      if (DOM.cqBtnDrag) {
-        DOM.cqBtnDrag.classList.toggle('is-active', isDrag);
-        DOM.cqBtnDrag.classList.toggle('is-dragging', isDrag);
-      }
-      if (DOM.cqDragIcon) DOM.cqDragIcon.textContent = isDrag ? 'check' : 'open_with';
-      if (DOM.cqDragLabel) DOM.cqDragLabel.textContent = isDrag ? 'Selesai Alih' : 'Alih Kedudukan';
+    setTouchMode() {
+      // Touch is permanently ROTATE (1-finger orbit rotation, 2-finger pinch zoom, tap organelle selection).
+      // Spatial repositioning is exclusively device orientation-based (POV_SETUP -> POV_LOCKED).
+      this.touchMode = 'ROTATE';
+      if (DOM.cqBtnRotate) DOM.cqBtnRotate.classList.add('is-active');
       if (typeof document !== 'undefined' && document.body) {
-        document.body.classList.toggle('cq-drag-mode', isDrag);
+        document.body.classList.remove('cq-drag-mode');
       }
     },
 
-    toggleDragMode() {
-      const next = (this.touchMode === 'DRAG') ? 'ROTATE' : 'DRAG';
-      this.setTouchMode(next);
-      const cell = this.getCell();
-      if (next === 'DRAG') {
-        showToast(`✋ Alih Kedudukan (${cell.label}): Seret model ke kiri, kanan, atas atau bawah.`, 2400);
-      } else {
-        showToast(`✅ Kedudukan ${cell.label} disimpan. Mod putar 3D aktif.`, 1800);
-      }
-      return next;
-    },
-
-    repositionCellByPixels(cellType, dxPx, dyPx) {
+    async toggleOrientationPlacement(cellType) {
       const cell = this.getCell(cellType);
-      if (!cell) return;
-      const { camHalfW, camHalfH } = this.ensurePOVFrustum();
-      const viewW = Math.max(200, window.innerWidth || 1024);
-      const viewH = Math.max(200, window.innerHeight || 768);
-      const dx = (dxPx / viewW) * (camHalfW * 2);
-      const dy = -(dyPx / viewH) * (camHalfH * 2);
-      const maxDragX = Math.max(0.45, camHalfW * 0.85);
-      const maxDragY = Math.max(0.35, camHalfH * 0.78);
-      cell.dragOffset.x = Math.max(-maxDragX, Math.min(maxDragX, cell.dragOffset.x + dx));
-      cell.dragOffset.y = Math.max(-maxDragY, Math.min(maxDragY, cell.dragOffset.y + dy));
-      if (cell.targetDragOffset) cell.targetDragOffset.copy(cell.dragOffset);
-      cell.hasUserPosition = true;
-      this.applyModelPosition();
+      if (!cell) return null;
+      if (cell.spatialMode === 'POV_SETUP') {
+        this.anchorPOVAtCurrentHeading(cell.type);
+        return 'POV_LOCKED';
+      }
+      await this.startPOVSetup(cell.type);
+      return 'POV_SETUP';
+    },
+
+    async toggleDragMode(cellType) {
+      return this.toggleOrientationPlacement(cellType);
     },
     toggleRotate() {
       if (this.touchMode !== 'ROTATE') {
@@ -7635,8 +7492,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const cell = this.cells[type];
       if (!cell) return;
 
-      // 1. Preserve current visible screen position/scale/rotation before detaching from marker
-      this.captureVisiblePoseBeforeLock(cell);
+      // 1. Keep manual scale/rotation intact and center directional anchor cleanly (zero screen-space drag drift)
+      cell.dragOffset.set(0, 0);
+      if (cell.targetDragOffset) cell.targetDragOffset.set(0, 0);
       cell.previousModeBeforePOV = cell.spatialMode;
 
       // 2. Ensure camera frustum & scene attachment are valid for 3D POV rendering
@@ -7718,20 +7576,34 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const type = (cellType === 'plant' || cellType === 'animal') ? cellType : this.focusedCell;
       this.focusedCell = type;
       const cell = this.cells[type];
-      cell.previousModeBeforePOV = cell.spatialMode;
+      if (!cell) return;
 
-      // 🛡️ Ensure camera near plane is 0.05 so frustum never clips at 2.8 units
-      if (this.camera && this.camera.near > 0.05) {
-        this.camera.near = 0.05;
-        this.camera.updateProjectionMatrix();
+      const wasLocked = (cell.spatialMode === 'POV_LOCKED');
+      cell.previousModeBeforePOV = cell.spatialMode;
+      if (wasLocked) {
+        cell.previousAnchorQuat = cell.povAnchorQuat ? cell.povAnchorQuat.clone() : null;
+        cell.previousAnchorWorldVector = cell.povAnchorWorldVector ? cell.povAnchorWorldVector.clone() : null;
+        cell.previousAnchorHeading = cell.povAnchorHeading ? { ...cell.povAnchorHeading } : null;
+      } else {
+        cell.previousAnchorQuat = null;
+        cell.previousAnchorWorldVector = null;
+        cell.previousAnchorHeading = null;
       }
 
-      // Attach ONLY this cell's rootGroup to camera while user is aiming
+      // Clear any residual offset so model follows phone viewing direction smoothly and centers identically to POV_LOCKED
+      cell.dragOffset.set(0, 0);
+      if (cell.targetDragOffset) cell.targetDragOffset.set(0, 0);
+
+      // Ensure camera frustum & scene attachment are valid for 3D POV placement (also fixes MindAR near=10)
+      const { D, camHalfH } = this.ensurePOVFrustum();
+      const safeY = this.getSafeViewportYOffset(camHalfH);
+
+      // Attach ONLY this cell's rootGroup to camera while user physically aims the phone
       if (this.camera && cell.rootGroup && cell.rootGroup.parent !== this.camera) {
         this.camera.add(cell.rootGroup);
       }
       if (cell.rootGroup) {
-        cell.rootGroup.position.set(0, 0, -this.fixedScreenDepth);
+        cell.rootGroup.position.set(0, safeY, -D);
         cell.rootGroup.rotation.set(0, 0, 0);
         cell.rootGroup.scale.set(1, 1, 1);
         cell.rootGroup.visible = true;
@@ -7740,10 +7612,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (cell.hologramPedestal && cell.hologramPedestal.group) {
         cell.hologramPedestal.group.visible = false;
       }
-      if (DOM.povOffscreenPointer) DOM.povOffscreenPointer.classList.add('hidden');
+      this.hideOffscreenPointerCached();
 
       cell.spatialMode = 'POV_SETUP';
       cell.isActive = true;
+      cell.isVisible = true;
       if (typeof document !== 'undefined' && document.body) {
         document.body.classList.add('has-pov-setup');
       }
@@ -7753,18 +7626,15 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (DOM.cqHintPill) {
         DOM.cqHintPill.classList.add('hidden');
       }
-      if (DOM.povOffscreenPointer) {
-        DOM.povOffscreenPointer.classList.add('hidden');
-      }
 
-      // 🛡️ CRITICAL: Activate central POV sensor subsystem
+      // Activate central POV sensor subsystem
       ARState.pov.active = true;
       initThreeHelpers();
       setupPOVSensorListeners();
       startPOVRenderLoop();
 
       if (DOM.cqPovSetupTitle) {
-        DOM.cqPovSetupTitle.textContent = `Kunci Pandangan: ${cell.label}`;
+        DOM.cqPovSetupTitle.textContent = wasLocked ? `Alih Arah: ${cell.label}` : `Kunci Pandangan: ${cell.label}`;
       }
       if (DOM.cqPovSetupBanner) {
         DOM.cqPovSetupBanner.classList.remove('hidden');
@@ -7793,7 +7663,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
       updateMultiPanelUI();
       maybeShowPOVInteractiveGuide();
-      showToast(`🧭 ${cell.label}: Halakan peranti ke arah pilihan dan tekan "Letak di Arah Ini"`, 2500);
+      showToast(`🎯 ${cell.label}: Halakan peranti ke arah pilihan dan tekan "Letak di Arah Ini"`, 2500);
 
       await this.ensureSensorPermission();
     },
@@ -7802,16 +7672,29 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const type = (cellType === 'plant' || cellType === 'animal') ? cellType : this.focusedCell;
       this.focusedCell = type;
       const cell = this.cells[type];
+      if (!cell) return;
       if (cell.spatialMode !== 'POV_SETUP' && cell.spatialMode !== 'POV_LOCKED') {
         cell.previousModeBeforePOV = cell.spatialMode;
       }
 
-      // 🛡️ CRITICAL: Ensure central POV state is active
+      this.ensurePOVFrustum();
+      if (this.camera && cell.rootGroup && cell.rootGroup.parent !== this.camera) {
+        this.camera.add(cell.rootGroup);
+      }
+
+      // Ensure central POV state is active
       ARState.pov.active = true;
       ARState.pov.isAnchored = true;
       initThreeHelpers();
       setupPOVSensorListeners();
       startPOVRenderLoop();
+
+      // Clear residual drag offset so anchor is 100% pure 3DoF orientation (matches Notes & Video)
+      cell.dragOffset.set(0, 0);
+      if (cell.targetDragOffset) cell.targetDragOffset.set(0, 0);
+      cell.previousAnchorQuat = null;
+      cell.previousAnchorWorldVector = null;
+      cell.previousAnchorHeading = null;
 
       // Save independent 3DoF orientation anchor ONLY for this cell
       cell.lockedWithoutSensor = !(ARState.pov.hasSensor || ARState.pov.isSimulated);
@@ -7866,12 +7749,13 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       this.applyModelPosition();
       this.updateHUDModeUI();
       updateDiagnosticsData();
-      showToast(`🧭 ${cell.label} dikunci (3DoF)! Pusingkan peranti untuk meneroka.`, 2200);
+      showToast(`🧭 ${cell.label} dikunci pada arah ${Math.round(cell.povAnchorHeading.yaw)}°!`, 2200);
     },
 
     cancelPOVSetup(cellType) {
       const type = (cellType === 'plant' || cellType === 'animal') ? cellType : this.focusedCell;
       const cell = this.cells[type];
+      if (!cell) return;
 
       if (typeof document !== 'undefined' && document.body) {
         document.body.classList.remove('has-pov-setup');
@@ -7883,7 +7767,34 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         DOM.cqHintPill.classList.remove('hidden');
       }
       if (DOM.cqPovSetupBanner) DOM.cqPovSetupBanner.classList.add('hidden');
-      if (DOM.povOffscreenPointer) DOM.povOffscreenPointer.classList.add('hidden');
+      this.hideOffscreenPointerCached();
+
+      // If user was repositioning an already POV_LOCKED cell, restore its prior 3DoF anchor seamlessly!
+      if (cell.previousModeBeforePOV === 'POV_LOCKED' && cell.previousAnchorWorldVector) {
+        cell.spatialMode = 'POV_LOCKED';
+        cell.povAnchorQuat = cell.previousAnchorQuat ? cell.previousAnchorQuat.clone() : cell.povAnchorQuat;
+        cell.povAnchorWorldVector = cell.previousAnchorWorldVector.clone();
+        cell.povAnchorHeading = cell.previousAnchorHeading ? { ...cell.previousAnchorHeading } : cell.povAnchorHeading;
+        cell.previousAnchorQuat = null;
+        cell.previousAnchorWorldVector = null;
+        cell.previousAnchorHeading = null;
+
+        if (typeof SpatialPanelManager !== 'undefined') {
+          const pCell = SpatialPanelManager.getPanel(cell.panelId);
+          if (pCell) {
+            pCell.placementMode = 'POV_LOCKED';
+            pCell.isLocked = true;
+            pCell.anchorWorldVector = cell.povAnchorWorldVector.clone();
+            pCell.referenceQuaternion = cell.povAnchorQuat ? cell.povAnchorQuat.clone() : null;
+          }
+        }
+        updateMultiPanelUI();
+        this.applyModelPosition();
+        this.updateHUDModeUI();
+        updateDiagnosticsData();
+        showToast(`Pengalihan arah ${cell.label} dibatalkan. Kedudukan asal dikekalkan.`, 1600);
+        return;
+      }
 
       cell.spatialMode = 'MARKER_MODE';
       if (typeof SpatialPanelManager !== 'undefined') {
@@ -8084,7 +7995,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (DOM.cqPinIcon) DOM.cqPinIcon.textContent = isPinned ? 'keep_off' : 'push_pin';
       if (DOM.cqPinLabel) DOM.cqPinLabel.textContent = isPinned ? 'Nyahsemat' : 'Semat Model';
 
-      // Butang Kunci POV
+      // Butang Kunci POV & Alih Arah (Orientasi Peranti - setara Nota & Video)
       const isPOVLocked = (this.spatialMode === 'POV_LOCKED');
       const isPOVSetup = (this.spatialMode === 'POV_SETUP');
       if (DOM.cqBtnPOV) {
@@ -8096,6 +8007,18 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
       if (DOM.cqPovLabel) {
         DOM.cqPovLabel.textContent = isPOVLocked ? 'Keluar Pandangan' : (isPOVSetup ? 'Batal' : 'Kunci Pandangan');
+      }
+      if (DOM.cqBtnDrag) {
+        DOM.cqBtnDrag.classList.toggle('is-active', isPOVSetup);
+        DOM.cqBtnDrag.classList.remove('is-dragging');
+      }
+      if (DOM.cqDragIcon) {
+        DOM.cqDragIcon.textContent = isPOVSetup ? 'my_location' : 'screen_rotation';
+      }
+      if (DOM.cqDragLabel) {
+        DOM.cqDragLabel.textContent = isPOVSetup
+          ? 'Letak di Arah Ini'
+          : (isPOVLocked ? 'Alih / Letak Semula' : 'Alih Arah');
       }
 
       // Status Badge
@@ -8162,10 +8085,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     applyModelPosition() {
       const { D, camHalfW, camHalfH } = this.ensurePOVFrustum();
-      const isMobile = (typeof window !== 'undefined' && window.innerWidth <= 768);
       const safeY = this.getSafeViewportYOffset(camHalfH);
       let focusedOffscreenData = null;
-      let anyDragging = false;
 
       for (let i = 0; i < 2; i++) {
         const type = i === 0 ? 'animal' : 'plant';
@@ -8177,17 +8098,15 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           cell.isVisible = false;
           continue;
         }
-        if (cell.isDragging) anyDragging = true;
 
         if (cell.spatialMode === 'SCREEN_PINNED' || cell.spatialMode === 'POV_SETUP') {
           if (this.camera && cell.rootGroup.parent !== this.camera) {
             this.camera.add(cell.rootGroup);
           }
-          const yOffset = (cell.spatialMode === 'POV_SETUP' && isMobile) ? -0.22 : 0;
-          const povSetupScale = (cell.spatialMode === 'POV_SETUP' && isMobile) ? 0.85 : 1;
-          cell.rootGroup.position.set(cell.dragOffset.x, cell.dragOffset.y + yOffset, -D);
+          // Identical (0, safeY, -D) & scale 1.0 as POV_LOCKED at anchor heading => ZERO jump on confirmation!
+          cell.rootGroup.position.set(0, safeY, -D);
           cell.rootGroup.rotation.set(0, 0, 0);
-          cell.rootGroup.scale.setScalar(povSetupScale);
+          cell.rootGroup.scale.set(1, 1, 1);
           cell.rootGroup.visible = true;
           cell.isVisible = true;
           cell.frustumStatus = (cell.spatialMode === 'POV_SETUP') ? 'Dalam Skrin (Menghalakan)' : 'Dalam Skrin (Disemat)';
@@ -8199,7 +8118,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             this.camera.add(cell.rootGroup);
           }
 
-          if (!cell.isDragging && cell.lockedWithoutSensor && (ARState.pov.hasSensor || ARState.pov.isSimulated) && ARState.pov.currentQuaternion && window.THREE) {
+          if (cell.lockedWithoutSensor && (ARState.pov.hasSensor || ARState.pov.isSimulated) && ARState.pov.currentQuaternion && window.THREE) {
             cell.povAnchorQuat = ARState.pov.currentQuaternion.clone();
             cell.povAnchorWorldVector = new THREE.Vector3(0, 0, -1).applyQuaternion(cell.povAnchorQuat);
             cell.povAnchorHeading = {
@@ -8210,21 +8129,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           }
 
           let ndcX = 0, ndcY = 0, deltaYaw = 0, deltaPitch = 0, isInFront = true, vCamX = 0;
-          if (cell.isDragging && cell.dragFrozenNdc) {
-            // Freeze gyro projection while user is actively dragging so wrist jitter never fights the finger
-            ndcX = cell.dragFrozenNdc.x;
-            ndcY = cell.dragFrozenNdc.y;
-            isInFront = true;
-          } else {
-            const live = this.computeCellLiveNdc(cell);
-            if (live) {
-              ndcX = live.ndcX;
-              ndcY = live.ndcY;
-              deltaYaw = live.deltaYaw;
-              deltaPitch = live.deltaPitch;
-              isInFront = live.isInFront;
-              vCamX = live.vCam.x;
-            }
+          const live = this.computeCellLiveNdc(cell);
+          if (live) {
+            ndcX = live.ndcX;
+            ndcY = live.ndcY;
+            deltaYaw = live.deltaYaw;
+            deltaPitch = live.deltaPitch;
+            isInFront = live.isInFront;
+            vCamX = live.vCam.x;
           }
 
           cell.lastDeltaYaw = deltaYaw;
@@ -8236,8 +8148,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           }
 
           if (isInFront) {
-            const posX = (ndcX * camHalfW) + cell.dragOffset.x;
-            const posY = (ndcY * camHalfH) + safeY + cell.dragOffset.y;
+            const posX = ndcX * camHalfW;
+            const posY = (ndcY * camHalfH) + safeY;
             cell.rootGroup.position.set(posX, posY, -D);
             cell.rootGroup.rotation.set(0, 0, 0);
             cell.rootGroup.scale.set(1, 1, 1);
@@ -8246,10 +8158,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             cell.frustumStatus = 'Dalam Skrin (Pandangan 3DoF)';
 
             if (type === this.focusedCell && isCellQuestModuleId(ARState.activeModule)) {
-              // Effective screen-space NDC including manual dragOffset determines whether indicator is actually needed
-              const effNdcX = camHalfW > 0.001 ? (posX / camHalfW) : 0;
-              const effNdcY = camHalfH > 0.001 ? (posY / camHalfH) : 0;
-              const effOffscreen = Math.abs(effNdcX) > 1.15 || Math.abs(effNdcY) > 1.15;
+              const effOffscreen = Math.abs(ndcX) > 1.12 || Math.abs(ndcY) > 1.12;
               focusedOffscreenData = { deltaYaw, deltaPitch, vCamX, isInFront, effOffscreen };
             }
           } else {
@@ -8292,7 +8201,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
 
       const focusedCellObj = this.getCell();
-      if (!anyDragging && focusedOffscreenData && focusedCellObj.spatialMode === 'POV_LOCKED' && (!DOM.cqPovSetupBanner || DOM.cqPovSetupBanner.classList.contains('hidden'))) {
+      if (focusedOffscreenData && focusedCellObj.spatialMode === 'POV_LOCKED' && (!DOM.cqPovSetupBanner || DOM.cqPovSetupBanner.classList.contains('hidden'))) {
         this.updateOffscreenPointer(
           focusedOffscreenData.deltaYaw,
           focusedOffscreenData.deltaPitch,
@@ -9052,29 +8961,12 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       this._lastUpdateTime = now;
       this._lastMindarTick = now;
 
-      // Frame-rate-independent exponential damping for smooth, responsive, zero-overshoot 3D drag (lambda = 28/s)
-      const dragAlpha = 1 - Math.exp(-28 * dt);
-      for (let i = 0; i < 2; i++) {
-        const c = i === 0 ? this.cells.animal : this.cells.plant;
-        if (c && c.isActive && c.targetDragOffset) {
-          const dx = c.targetDragOffset.x - c.dragOffset.x;
-          const dy = c.targetDragOffset.y - c.dragOffset.y;
-          if ((dx * dx + dy * dy) < 0.000001) {
-            c.dragOffset.x = c.targetDragOffset.x;
-            c.dragOffset.y = c.targetDragOffset.y;
-          } else {
-            c.dragOffset.x += dx * dragAlpha;
-            c.dragOffset.y += dy * dragAlpha;
-          }
-        }
-      }
-
       const anyInPOV = (this.cells.animal.spatialMode === 'POV_LOCKED' || this.cells.animal.spatialMode === 'POV_SETUP' ||
         this.cells.plant.spatialMode === 'POV_LOCKED' || this.cells.plant.spatialMode === 'POV_SETUP');
 
       if (anyInPOV) {
         initThreeHelpers();
-        updateSmoothedQuaternion();
+        updateSmoothedQuaternion(dt);
         updatePOVHeadingFromQuaternion();
       }
 
@@ -11438,7 +11330,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   /**
    * Quaternion SLERP filter with micro-jitter deadband
    */
-  function updateSmoothedQuaternion() {
+  function updateSmoothedQuaternion(dtSec) {
     if (!ARState.pov.targetQuaternion) return;
 
     if (!ARState.pov.currentQuaternion) {
@@ -11452,8 +11344,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     // Deadband for tiny sensor noise (< 0.12 deg)
     if (angleDeg > 0.12) {
-      // Dynamic interpolation: faster response for fast head turns, smooth for gentle pans
-      const t = Math.min(0.75, Math.max(0.20, angleDeg * 0.05));
+      const dt = (Number.isFinite(dtSec) && dtSec > 0) ? Math.min(0.05, Math.max(0.004, dtSec)) : 0.016;
+      // Frame-rate-independent exponential SLERP: snappy on fast turns, smooth on gentle pans (60Hz & 120Hz consistent)
+      const lambda = Math.min(36, Math.max(14, angleDeg * 1.6));
+      const t = Math.min(0.85, 1 - Math.exp(-lambda * dt));
       ARState.pov.currentQuaternion.slerp(ARState.pov.targetQuaternion, t);
     }
   }
@@ -13510,12 +13404,29 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       });
     }
 
-    // Fasa 4D-D: Mod Seret (Drag & Reposition) Listener
+    // Revised Phase 2.5: Alih Arah (Device Orientation-Based Placement) Listener
     if (DOM.cqBtnDrag) {
       DOM.cqBtnDrag.addEventListener('click', (e) => {
         e.stopPropagation();
+        // Synchronous iOS Safari user-gesture gyroscope permission request
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            DeviceOrientationEvent.requestPermission().then((state) => {
+              if (state === 'granted') {
+                ARState.pov.permissionGranted = true;
+                ARState.pov.listenersAttached = false;
+                setupPOVSensorListeners();
+                if (typeof CellQuestARController !== 'undefined') {
+                  CellQuestARController.updatePOVBannerSensorStatus();
+                }
+              }
+            }).catch((err) => {
+              console.warn('[CellQuestAR] DeviceOrientation permission error:', err);
+            });
+          } catch (err) {}
+        }
         if (typeof CellQuestARController !== 'undefined') {
-          CellQuestARController.toggleDragMode();
+          CellQuestARController.toggleOrientationPlacement();
         }
       });
     }
