@@ -14,16 +14,16 @@
     camera: null,
     anchor: null,
     hologramGroup: null,
-    
+
     // Tracking & Hysteresis
     isTracking: false,
     lostTimeout: null,
     HYSTERESIS_DELAY: 2200, // ms debounce before hiding panel to prevent flicker on real mobile camera
-    
+
     // Content Data
     videos: [],
     activeVideo: null,
-    
+
     // Interpolation (LERP) coordinates for smooth floating panel
     targetScreenX: window.innerWidth / 2,
     targetScreenY: window.innerHeight / 2,
@@ -861,15 +861,15 @@
               cancelAnimationFrame(ARState.pov.rafId);
               ARState.pov.rafId = null;
             }
-          } catch (_) {}
+          } catch (_) { }
           this.recoverCameraSession();
         }
       });
 
       window.addEventListener('pagehide', () => {
         console.log('[ARRecovery] pagehide event fired, cleaning up session & POV sensors');
-        try { cleanupPOVListeners(); } catch (_) {}
-        try { cleanupSession(); } catch (_) {}
+        try { cleanupPOVListeners(); } catch (_) { }
+        try { cleanupSession(); } catch (_) { }
       });
 
       // 2. Tab visibility changes (waking back up)
@@ -941,7 +941,7 @@
    * Menyediakan state terasing, pengurusan visibiliti, saiz, dan mod penempatan.
    * ==============================================================================
    */
-    const SpatialPanelManager = {
+  const SpatialPanelManager = {
     panels: new Map(),
     activePanelId: 'video',
 
@@ -2265,7 +2265,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     // Cancel any in-flight render task to prevent collision
     if (ARState._pdfRenderTask) {
-      try { ARState._pdfRenderTask.cancel(); } catch (_) {}
+      try { ARState._pdfRenderTask.cancel(); } catch (_) { }
       ARState._pdfRenderTask = null;
     }
 
@@ -2490,7 +2490,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (!preserveZoom) ARState.noteZoom = 1.0;
     ARState.currentNotePage = 1;
 
-    const isPdf = note.contentType === 'pdf' || 
+    const isPdf = note.contentType === 'pdf' ||
       (note.sourceUrl && note.sourceUrl.toLowerCase().endsWith('.pdf')) ||
       (note.storagePath && note.storagePath.toLowerCase().endsWith('.pdf'));
 
@@ -2543,7 +2543,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     updateNoteHeaderAndBadges(note);
 
-    const isPdf = note.contentType === 'pdf' || 
+    const isPdf = note.contentType === 'pdf' ||
       (note.sourceUrl && note.sourceUrl.toLowerCase().endsWith('.pdf')) ||
       (note.storagePath && note.storagePath.toLowerCase().endsWith('.pdf'));
 
@@ -2587,7 +2587,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (DOM.povNotaZoomText) DOM.povNotaZoomText.textContent = pct;
 
     const note = ARState.activeNote;
-    const isPdf = note && (note.contentType === 'pdf' || 
+    const isPdf = note && (note.contentType === 'pdf' ||
       (note.sourceUrl && note.sourceUrl.toLowerCase().endsWith('.pdf')) ||
       (note.storagePath && note.storagePath.toLowerCase().endsWith('.pdf')));
 
@@ -2626,7 +2626,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const note = ARState.activeNote;
     if (!note) return;
 
-    const isPdf = note.contentType === 'pdf' || 
+    const isPdf = note.contentType === 'pdf' ||
       (note.sourceUrl && note.sourceUrl.toLowerCase().endsWith('.pdf')) ||
       (note.storagePath && note.storagePath.toLowerCase().endsWith('.pdf'));
 
@@ -2683,7 +2683,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             rawQuizzes = parsed.filter(q => q.publicationStatus === 'published' || !q.publicationStatus);
           }
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     // 3. Fallback to demo quizzes storage cache if active
@@ -2696,7 +2696,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             rawQuizzes = parsedDemo.filter(q => q.publicationStatus === 'published' || !q.publicationStatus);
           }
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     if (Array.isArray(rawQuizzes) && rawQuizzes.length > 0) {
@@ -3036,11 +3036,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const sep = game.route.includes('?') ? '&' : '?';
     const embeddedUrl = `${game.route}${sep}from=kotak_ar&embedded=true`;
 
-    const isPOV = (ARState.systemMode === SYSTEM_MODES.POV || 
-                   ARState.systemMode === SYSTEM_MODES.POV_SETUP || 
-                   ARState.systemMode === SYSTEM_MODES.POV_LOCKED ||
-                   (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.isPanelVisible('kuiz')) ||
-                   (DOM.povPanelKuiz && !DOM.povPanelKuiz.classList.contains('hidden')));
+    const isPOV = (ARState.systemMode === SYSTEM_MODES.POV ||
+      ARState.systemMode === SYSTEM_MODES.POV_SETUP ||
+      ARState.systemMode === SYSTEM_MODES.POV_LOCKED ||
+      (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.isPanelVisible('kuiz')) ||
+      (DOM.povPanelKuiz && !DOM.povPanelKuiz.classList.contains('hidden')));
 
     if (isPOV) {
       // Setup POV embedded game view
@@ -3140,11 +3140,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
    * Fasa 4C.4: Double-Tap & Button Panel Maximize (Safe Responsive Scaling)
    */
   function toggleMaximizePanel() {
-    const isPOV = (ARState.systemMode === SYSTEM_MODES.POV || 
-                   ARState.systemMode === SYSTEM_MODES.POV_SETUP || 
-                   ARState.systemMode === SYSTEM_MODES.POV_LOCKED ||
-                   (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.isPanelVisible('kuiz')) ||
-                   (DOM.povPanelKuiz && !DOM.povPanelKuiz.classList.contains('hidden')));
+    const isPOV = (ARState.systemMode === SYSTEM_MODES.POV ||
+      ARState.systemMode === SYSTEM_MODES.POV_SETUP ||
+      ARState.systemMode === SYSTEM_MODES.POV_LOCKED ||
+      (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.isPanelVisible('kuiz')) ||
+      (DOM.povPanelKuiz && !DOM.povPanelKuiz.classList.contains('hidden')));
     const targetCard = isPOV ? DOM.povCard : DOM.floatingCard;
     if (!targetCard) return;
 
@@ -3249,7 +3249,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     try {
       if (ARState.cameraStream) {
         ARState.cameraStream.getTracks().forEach(track => {
-          try { track.stop(); } catch (err) {}
+          try { track.stop(); } catch (err) { }
         });
         ARState.cameraStream = null;
       }
@@ -3264,7 +3264,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (ARState.pov && ARState.pov.orientationHandler) {
       try {
         window.removeEventListener('deviceorientation', ARState.pov.orientationHandler);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // 4. Navigate directly
@@ -3608,7 +3608,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             const subs = JSON.parse(localStorage.getItem('arselnel_quiz_submissions') || '[]');
             subs.push(attemptRecord);
             localStorage.setItem('arselnel_quiz_submissions', JSON.stringify(subs));
-          } catch (_) {}
+          } catch (_) { }
         }
       } catch (err) {
         console.warn('[KotakAR] Ralat menyimpan percubaan kuiz:', err);
@@ -4159,7 +4159,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         this.scrollToBottom(feedEl);
         try {
           inputEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        } catch (_) {}
+        } catch (_) { }
       }, 220);
     },
 
@@ -4185,7 +4185,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           await window.SelBotConversationService.init();
           this.supabaseClient = window.SelBotConversationService.supabaseClient;
           const uid = window.SelBotConversationService.currentUserId;
-          
+
           if (uid && uid !== 'guest') {
             if (ARState.selbot.currentUserId && ARState.selbot.currentUserId !== uid) {
               this.clearSensitiveSessionState();
@@ -4232,7 +4232,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               const { data: sessData } = await this.supabaseClient.auth.getSession();
               authUser = sessData?.session?.user || null;
             }
-          } catch (_) {}
+          } catch (_) { }
         }
 
         // Fasa 4F.1: Secondary fallback to AuthGuard / localStorage if Supabase network call is pending
@@ -4246,7 +4246,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               if (stored && stored.id && stored.id !== 'guest') {
                 authUser = stored;
               }
-            } catch (_) {}
+            } catch (_) { }
           }
         }
 
@@ -4291,7 +4291,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     clearSensitiveSessionState() {
       const prevUser = ARState.selbot.currentUserId;
       if (prevUser) {
-        try { sessionStorage.removeItem(`arselnel_active_conv_${prevUser}`); } catch (_) {}
+        try { sessionStorage.removeItem(`arselnel_active_conv_${prevUser}`); } catch (_) { }
       }
       ARState.selbot.currentUserId = null;
       ARState.selbot.activeConversationId = null;
@@ -4414,7 +4414,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       ARState.selbot.activeConversationId = convId;
       try {
         sessionStorage.setItem(`arselnel_active_conv_${uid}`, convId);
-      } catch (_) {}
+      } catch (_) { }
 
       this.renderConversationLists();
 
@@ -4454,7 +4454,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       ARState.selbot.activeConversationId = null;
       ARState.selbot.conversationHistory = [];
       if (uid) {
-        try { sessionStorage.removeItem(`arselnel_active_conv_${uid}`); } catch (_) {}
+        try { sessionStorage.removeItem(`arselnel_active_conv_${uid}`); } catch (_) { }
       }
       this.resetToWelcomeUI();
       this.renderConversationLists();
@@ -4710,7 +4710,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           if (!newConvErr && newConv) {
             targetConvId = newConv.id;
             ARState.selbot.activeConversationId = newConv.id;
-            try { sessionStorage.setItem(`arselnel_active_conv_${requestUserId}`, targetConvId); } catch (_) {}
+            try { sessionStorage.setItem(`arselnel_active_conv_${requestUserId}`, targetConvId); } catch (_) { }
             ARState.selbot.conversations.unshift(newConv);
             this.renderConversationLists();
           }
@@ -4741,7 +4741,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         try {
           const { data: sessionData } = await this.supabaseClient.auth.getSession();
           userToken = sessionData?.session?.access_token || '';
-        } catch (_) {}
+        } catch (_) { }
       }
 
       const controller = new AbortController();
@@ -4775,9 +4775,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         if (response.ok && (data.success || data.reply)) {
           const replyText = data.reply || 'Maaf, saya tidak menerima respons yang lengkap.';
           const modelBadge = data.provider === 'google-gemini' ? 'Gemini AI' :
-                             data.provider === 'openai' ? 'GPT-4o Mini' :
-                             data.provider === 'groq' ? 'Groq Llama' :
-                             'Kurikulum Sains T1';
+            data.provider === 'openai' ? 'GPT-4o Mini' :
+              data.provider === 'groq' ? 'Groq Llama' :
+                'Kurikulum Sains T1';
 
           ARState.selbot.conversationHistory.push({ role: 'user', content: cleanVal });
           ARState.selbot.conversationHistory.push({ role: 'assistant', content: replyText });
@@ -4833,8 +4833,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
                 .update({ updated_at: new Date().toISOString() })
                 .eq('id', targetConvId)
                 .eq('user_id', requestUserId)
-                .then(() => {})
-                .catch(() => {});
+                .then(() => { })
+                .catch(() => { });
             }
           }
         } else {
@@ -4899,7 +4899,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       `;
       if (DOM.btnCancelScan) DOM.btnCancelScan.classList.remove('hidden');
       showToast('Arahkan kamera ke kad AR seterusnya (cth: Nota) untuk menambah panel.');
-      
+
       // Semak jika marker seterusnya sudah berada dalam pandangan kamera
       checkCurrentlyVisibleAnchors();
     } else {
@@ -5636,15 +5636,15 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   function isPanelLockedOrPinned(panelId) {
     if (panelId === 'cellquest-animal') {
       return (typeof CellQuestARController !== 'undefined' &&
-              CellQuestARController.cells &&
-              CellQuestARController.cells.animal.isActive &&
-              (CellQuestARController.cells.animal.spatialMode === 'POV_LOCKED' || CellQuestARController.cells.animal.spatialMode === 'SCREEN_PINNED'));
+        CellQuestARController.cells &&
+        CellQuestARController.cells.animal.isActive &&
+        (CellQuestARController.cells.animal.spatialMode === 'POV_LOCKED' || CellQuestARController.cells.animal.spatialMode === 'SCREEN_PINNED'));
     }
     if (panelId === 'cellquest-plant') {
       return (typeof CellQuestARController !== 'undefined' &&
-              CellQuestARController.cells &&
-              CellQuestARController.cells.plant.isActive &&
-              (CellQuestARController.cells.plant.spatialMode === 'POV_LOCKED' || CellQuestARController.cells.plant.spatialMode === 'SCREEN_PINNED'));
+        CellQuestARController.cells &&
+        CellQuestARController.cells.plant.isActive &&
+        (CellQuestARController.cells.plant.spatialMode === 'POV_LOCKED' || CellQuestARController.cells.plant.spatialMode === 'SCREEN_PINNED'));
     }
     if (panelId === 'cellquest') {
       return isPanelLockedOrPinned('cellquest-animal') || isPanelLockedOrPinned('cellquest-plant');
@@ -7330,8 +7330,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (this.spatialMode === 'POV_LOCKED' || this.spatialMode === 'POV_SETUP') {
         const anyPanelPOV = (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.panels)
           ? Array.from(SpatialPanelManager.panels.values()).some(
-              p => p.isVisible && (p.placementMode === 'POV_SETUP' || p.placementMode === 'POV_LOCKED')
-            )
+            p => p.isVisible && (p.placementMode === 'POV_SETUP' || p.placementMode === 'POV_LOCKED')
+          )
           : false;
         if (!anyPanelPOV) {
           ARState.pov.active = false;
@@ -7768,8 +7768,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
       const anyPanelPOV = (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.panels)
         ? Array.from(SpatialPanelManager.panels.values()).some(
-            p => p.isVisible && (p.placementMode === 'POV_SETUP' || p.placementMode === 'POV_LOCKED')
-          )
+          p => p.isVisible && (p.placementMode === 'POV_SETUP' || p.placementMode === 'POV_LOCKED')
+        )
         : false;
       const anyCellPOV = this.cells.animal.spatialMode === 'POV_LOCKED' || this.cells.plant.spatialMode === 'POV_LOCKED';
       if (!anyPanelPOV && !anyCellPOV && ARState.cameraActive) {
@@ -7827,8 +7827,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
       const anyPanelPOV = (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.panels)
         ? Array.from(SpatialPanelManager.panels.values()).some(
-            p => p.isVisible && (p.placementMode === 'POV_SETUP' || p.placementMode === 'POV_LOCKED')
-          )
+          p => p.isVisible && (p.placementMode === 'POV_SETUP' || p.placementMode === 'POV_LOCKED')
+        )
         : false;
       const anyCellPOV = this.cells.animal.spatialMode === 'POV_LOCKED' || this.cells.plant.spatialMode === 'POV_LOCKED';
       if (!anyPanelPOV && !anyCellPOV && ARState.cameraActive) {
@@ -8381,8 +8381,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       this.glbLoadStatus = 'Memuatkan (0%)...';
       if (DOM.cqLoadingSpinner) DOM.cqLoadingSpinner.classList.remove('hidden');
       if (DOM.cqSpinnerText) {
-        DOM.cqSpinnerText.textContent = cellType === 'animal' 
-          ? 'Memuatkan Model 3D Sel Haiwan (2.8 MB)...' 
+        DOM.cqSpinnerText.textContent = cellType === 'animal'
+          ? 'Memuatkan Model 3D Sel Haiwan (2.8 MB)...'
           : 'Memuatkan Model 3D Sel Tumbuhan (12.8 MB)...';
       }
       updateDiagnosticsData();
@@ -8856,7 +8856,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (!this.isActive) return;
 
       const anyInPOV = (this.cells.animal.spatialMode === 'POV_LOCKED' || this.cells.animal.spatialMode === 'POV_SETUP' ||
-                        this.cells.plant.spatialMode === 'POV_LOCKED' || this.cells.plant.spatialMode === 'POV_SETUP');
+        this.cells.plant.spatialMode === 'POV_LOCKED' || this.cells.plant.spatialMode === 'POV_SETUP');
 
       if (anyInPOV) {
         initThreeHelpers();
@@ -8915,10 +8915,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const lineGeo = new THREE.BufferGeometry();
     const s = 0.52;
     const vertices = new Float32Array([
-      -s, -s, 0,   s, -s, 0,
-       s, -s, 0,   s,  s, 0,
-       s,  s, 0,  -s,  s, 0,
-      -s,  s, 0,  -s, -s, 0
+      -s, -s, 0, s, -s, 0,
+      s, -s, 0, s, s, 0,
+      s, s, 0, -s, s, 0,
+      -s, s, 0, -s, -s, 0
     ]);
     lineGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
     const lineMat = new THREE.LineBasicMaterial({
@@ -8935,11 +8935,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const bracketGeo = new THREE.BufferGeometry();
     const bVerts = new Float32Array([
       // Top-left
-      -s, s - cs, 0, -s, s, 0,  -s, s, 0, -s + cs, s, 0,
+      -s, s - cs, 0, -s, s, 0, -s, s, 0, -s + cs, s, 0,
       // Top-right
-       s - cs, s, 0,  s, s, 0,   s, s, 0,  s, s - cs, 0,
+      s - cs, s, 0, s, s, 0, s, s, 0, s, s - cs, 0,
       // Bottom-right
-       s, -s + cs, 0,  s, -s, 0,  s, -s, 0,  s - cs, -s, 0,
+      s, -s + cs, 0, s, -s, 0, s, -s, 0, s - cs, -s, 0,
       // Bottom-left
       -s + cs, -s, 0, -s, -s, 0, -s, -s, 0, -s, -s + cs, 0
     ]);
@@ -8987,10 +8987,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     // 1. Neon blue square frame
     const lineGeo = new THREE.BufferGeometry();
     const vertices = new Float32Array([
-      -s, -s, 0.01,   s, -s, 0.01,
-       s, -s, 0.01,   s,  s, 0.01,
-       s,  s, 0.01,  -s,  s, 0.01,
-      -s,  s, 0.01,  -s, -s, 0.01
+      -s, -s, 0.01, s, -s, 0.01,
+      s, -s, 0.01, s, s, 0.01,
+      s, s, 0.01, -s, s, 0.01,
+      -s, s, 0.01, -s, -s, 0.01
     ]);
     lineGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
     const lineMat = new THREE.LineBasicMaterial({
@@ -9006,9 +9006,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const cs = 0.12;
     const bracketGeo = new THREE.BufferGeometry();
     const bVerts = new Float32Array([
-      -s, s - cs, 0.015, -s, s, 0.015,  -s, s, 0.015, -s + cs, s, 0.015,
-       s - cs, s, 0.015,  s, s, 0.015,   s, s, 0.015,  s, s - cs, 0.015,
-       s, -s + cs, 0.015,  s, -s, 0.015,  s, -s, 0.015,  s - cs, -s, 0.015,
+      -s, s - cs, 0.015, -s, s, 0.015, -s, s, 0.015, -s + cs, s, 0.015,
+      s - cs, s, 0.015, s, s, 0.015, s, s, 0.015, s, s - cs, 0.015,
+      s, -s + cs, 0.015, s, -s, 0.015, s, -s, 0.015, s - cs, -s, 0.015,
       -s + cs, -s, 0.015, -s, -s, 0.015, -s, -s, 0.015, -s, -s + cs, 0.015
     ]);
     bracketGeo.setAttribute('position', new THREE.BufferAttribute(bVerts, 3));
@@ -9595,7 +9595,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (ARState.renderer) {
       try {
         ARState.renderer.setAnimationLoop(null);
-      } catch (e) {}
+      } catch (e) { }
     }
     if (DOM.container) {
       const videos = DOM.container.querySelectorAll('video');
@@ -9606,19 +9606,19 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             v.srcObject.getTracks().forEach((track) => track.stop());
           }
           v.srcObject = null;
-        } catch (e) {}
+        } catch (e) { }
       });
     }
     if (ARState.cameraStream && typeof ARState.cameraStream.getTracks === 'function') {
       try {
         ARState.cameraStream.getTracks().forEach((track) => track.stop());
-      } catch (e) {}
+      } catch (e) { }
       ARState.cameraStream = null;
     }
     if (ARState.mindarThree) {
       try {
         ARState.mindarThree.stop();
-      } catch (e) {}
+      } catch (e) { }
       ARState.mindarThree = null;
     }
     if (DOM.container) {
@@ -9634,10 +9634,43 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     ARState.isTracking = false;
   }
 
+  // Dev-only initialization diagnostics (accessible via DevTools: window.__ARSELNEL_INIT_DIAG__)
+  const INIT_DIAG = {
+    stage: 'IDLE',
+    startedAt: 0,
+    durationMs: 0,
+    cameraPermission: 'unknown',
+    videoReady: false,
+    mindarStatus: 'idle',
+    assetStatus: 'idle',
+    webglSupported: null,
+    errors: [],
+    setStage(stage, extra = {}) {
+      this.stage = stage;
+      if (stage === 'DOM_READY' || !this.startedAt) this.startedAt = Date.now();
+      this.durationMs = Date.now() - this.startedAt;
+      Object.assign(this, extra);
+      if (typeof window !== 'undefined') window.__ARSELNEL_INIT_DIAG__ = this;
+    },
+    recordError(err, source = 'init') {
+      const msg = (err && err.message) ? err.message : String(err || 'Unknown error');
+      this.errors.push({ time: Date.now(), source, code: (err && (err.code || err.name)) || '', message: msg });
+      if (this.errors.length > 20) this.errors.shift();
+      this.durationMs = this.startedAt ? (Date.now() - this.startedAt) : 0;
+      if (typeof window !== 'undefined') window.__ARSELNEL_INIT_DIAG__ = this;
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.__ARSELNEL_INIT_DIAG__ = INIT_DIAG;
+    window.addEventListener('error', (ev) => INIT_DIAG.recordError(ev.error || ev.message, 'window.error'));
+    window.addEventListener('unhandledrejection', (ev) => INIT_DIAG.recordError(ev.reason, 'unhandledrejection'));
+  }
+
   /**
    * Start MindAR with camera permission check, timeout protection & secure context handling
    */
   async function startMindARTracking() {
+    INIT_DIAG.setStage('CHECKING_SECURE_CONTEXT', { mindarStatus: 'starting' });
     const isLocal = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
     if (!window.isSecureContext && !isLocal) {
       const err = new Error('Pelayar telefon memerlukan HTTPS untuk menggunakan kamera WebAR.');
@@ -9654,29 +9687,37 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (DOM.loadingDesc) {
       DOM.loadingDesc.innerHTML = 'Memohon akses kamera... Sila klik <strong>"Allow / Benarkan"</strong> pada tetingkap pelayar jika dipaparkan.';
     }
+    INIT_DIAG.setStage('REQUESTING_CAMERA', { cameraPermission: 'prompting' });
 
+    const timeoutMs = (ARState && Number.isFinite(ARState.initTimeoutMs) && ARState.initTimeoutMs > 0)
+      ? ARState.initTimeoutMs
+      : 15000;
     let timeoutTimer = null;
     const timeoutPromise = new Promise((_, reject) => {
       timeoutTimer = setTimeout(() => {
-        const tErr = new Error('Kamera mengambil masa terlalu lama untuk membalas atau kebenaran belum dibenarkan.');
+        const tErr = new Error('Kamera atau enjin AR mengambil masa terlalu lama untuk dimulakan. Sila semak kebenaran kamera dan cuba lagi.');
         tErr.code = 'CAMERA_TIMEOUT';
         reject(tErr);
-      }, 12000);
+      }, timeoutMs);
     });
 
     try {
+      INIT_DIAG.setStage('STARTING_MINDAR');
       await Promise.race([
         ARState.mindarThree.start(),
         timeoutPromise
       ]);
 
+      INIT_DIAG.setStage('WAITING_VIDEO', { cameraPermission: 'granted' });
       // 🛡️ Safari iPadOS Safeguards: Force video playback attributes and ensure stream plays
       const videoEl = DOM.container ? DOM.container.querySelector('video') : null;
       if (videoEl) {
         videoEl.setAttribute('playsinline', '');
         videoEl.setAttribute('webkit-playsinline', '');
+        videoEl.setAttribute('autoplay', '');
         videoEl.muted = true;
         videoEl.style.zIndex = '1';
+        if (videoEl.srcObject) ARState.cameraStream = videoEl.srcObject;
         if (videoEl.paused) {
           try {
             await videoEl.play();
@@ -9685,7 +9726,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             console.warn('[KotakAR] video.play() amaran:', pErr);
           }
         }
+        INIT_DIAG.videoReady = !videoEl.paused || videoEl.readyState >= 2;
       }
+      INIT_DIAG.setStage('READY', { mindarStatus: 'running' });
       ARState.lastErrorMsg = null;
     } catch (startErr) {
       let normalized = startErr;
@@ -9695,7 +9738,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       } else if (typeof normalized === 'string') {
         normalized = new Error(normalized);
       }
+      if (normalized.name === 'NotAllowedError' || normalized.code === 'NotAllowedError') {
+        INIT_DIAG.cameraPermission = 'denied';
+      }
+      INIT_DIAG.setStage('FAILED', { mindarStatus: 'failed' });
+      INIT_DIAG.recordError(normalized, 'startMindARTracking');
       ARState.lastErrorMsg = normalized.message;
+      // Clean up any partial stream/instance on failure or timeout so retry starts fresh
+      try { cleanupSession(); } catch (_) {}
       throw normalized;
     } finally {
       if (timeoutTimer) clearTimeout(timeoutTimer);
@@ -9719,310 +9769,352 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       cleanupSession();
       ARState.lastErrorMsg = null;
 
-    if (!window.MINDAR || !window.MINDAR.IMAGE || !window.MINDAR.IMAGE.MindARThree) {
-      throw new Error('Pustaka MindAR Three.js tidak ditemui. Sila semak sambungan internet.');
+      if (!window.MINDAR || !window.MINDAR.IMAGE || !window.MINDAR.IMAGE.MindARThree) {
+        throw new Error('Pustaka MindAR Three.js tidak ditemui. Sila semak sambungan internet.');
+      }
+
+      // Ensure THREE is globally mapped from MindAR
+      if (!window.THREE && window.MINDAR.IMAGE.THREE) {
+        window.THREE = window.MINDAR.IMAGE.THREE;
+      }
+      const THREE = window.THREE;
+
+      const markerMindUrl = getMarkerMindUrl();
+      console.log('[KotakAR] Menggunakan fail marker:', markerMindUrl);
+
+    // Pre-flight check marker .mind asset reachability (with 8s timeout) so 404/network issues surface clearly
+    INIT_DIAG.setStage('CHECKING_MARKER_ASSET', { assetStatus: 'checking' });
+    if (DOM.loadingDesc) {
+      DOM.loadingDesc.textContent = 'Memeriksa fail sasaran AR & menyediakan enjin MindAR...';
     }
-
-    // Ensure THREE is globally mapped from MindAR
-    if (!window.THREE && window.MINDAR.IMAGE.THREE) {
-      window.THREE = window.MINDAR.IMAGE.THREE;
-    }
-    const THREE = window.THREE;
-
-    const markerMindUrl = getMarkerMindUrl();
-    console.log('[KotakAR] Menggunakan fail marker:', markerMindUrl);
-
-    ARState.mindarThree = new window.MINDAR.IMAGE.MindARThree({
-      container: DOM.container,
-      imageTargetSrc: markerMindUrl,
-      maxTrack: 1,
-      uiLoading: 'no',
-      uiScanning: 'no',
-      filterMinCF: 0.001,
-      filterBeta: 1000,
-      warmupTolerance: 5,
-      missTolerance: 5
-    });
-
-    const { renderer, scene, camera } = ARState.mindarThree;
-    ARState.renderer = renderer;
-    ARState.scene = scene;
-    ARState.camera = camera;
-
-    // Fasa 4D-D.1: Ensure camera is explicitly added to Three.js scene so pinned/screen children render
-    if (!scene.children.includes(camera)) {
-      scene.add(camera);
-    }
-
-    // 🛡️ Fasa 4D-D.1: Hook resize() to ensure camera.near is ALWAYS 0.1 (never clipped at 10.0)
-    const origMindARResize = ARState.mindarThree.resize.bind(ARState.mindarThree);
-    ARState.mindarThree.resize = function() {
+    if (typeof fetch === 'function') {
       try {
-        origMindARResize();
-      } catch (e) {}
+        const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const tId = ac ? setTimeout(() => ac.abort(), 8000) : null;
+        const resp = await fetch(markerMindUrl, { method: 'HEAD', cache: 'no-store', signal: ac ? ac.signal : undefined });
+        if (tId) clearTimeout(tId);
+        if (resp && !resp.ok && resp.status !== 405) {
+          const mErr = new Error(`Fail sasaran kad AR tidak ditemui (HTTP ${resp.status}). Sila cuba lagi.`);
+          mErr.code = 'MARKER_ASSET_MISSING';
+          INIT_DIAG.setStage('FAILED', { assetStatus: `HTTP_${resp.status}` });
+          throw mErr;
+        }
+        INIT_DIAG.assetStatus = 'ok';
+      } catch (fetchErr) {
+        if (fetchErr && fetchErr.code === 'MARKER_ASSET_MISSING') throw fetchErr;
+        // Network abort or HEAD blocked -> log and let MindAR attempt GET directly
+        console.warn('[KotakAR] Semakan awal marker .mind amaran:', fetchErr);
+        INIT_DIAG.assetStatus = 'head_fallback';
+      }
+    }
+
+    // Check WebGL availability before creating MindARThree
+    try {
+      const testCanvas = document.createElement('canvas');
+      const glCtx = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+      INIT_DIAG.webglSupported = !!glCtx;
+      if (!glCtx) {
+        const glErr = new Error('Pelayar ini tidak dapat memulakan konteks WebGL 3D. Sila tutup tab lain dan cuba lagi.');
+        glErr.code = 'WEBGL_UNAVAILABLE';
+        throw glErr;
+      }
+    } catch (glCheckErr) {
+      if (glCheckErr && glCheckErr.code === 'WEBGL_UNAVAILABLE') throw glCheckErr;
+    }
+
+    INIT_DIAG.setStage('CREATING_MINDAR');
+      ARState.mindarThree = new window.MINDAR.IMAGE.MindARThree({
+        container: DOM.container,
+        imageTargetSrc: markerMindUrl,
+        maxTrack: 1,
+        uiLoading: 'no',
+        uiScanning: 'no',
+        filterMinCF: 0.001,
+        filterBeta: 1000,
+        warmupTolerance: 5,
+        missTolerance: 5
+      });
+
+      const { renderer, scene, camera } = ARState.mindarThree;
+      ARState.renderer = renderer;
+      ARState.scene = scene;
+      ARState.camera = camera;
+
+      // Fasa 4D-D.1: Ensure camera is explicitly added to Three.js scene so pinned/screen children render
+      if (!scene.children.includes(camera)) {
+        scene.add(camera);
+      }
+
+      // 🛡️ Fasa 4D-D.1: Hook resize() to ensure camera.near is ALWAYS 0.1 (never clipped at 10.0)
+      const origMindARResize = ARState.mindarThree.resize.bind(ARState.mindarThree);
+      ARState.mindarThree.resize = function () {
+        try {
+          origMindARResize();
+        } catch (e) { }
+        if (ARState.camera && ARState.camera.near > 0.1) {
+          ARState.camera.near = 0.1;
+          ARState.camera.updateProjectionMatrix();
+        }
+      };
       if (ARState.camera && ARState.camera.near > 0.1) {
         ARState.camera.near = 0.1;
         ARState.camera.updateProjectionMatrix();
       }
-    };
-    if (ARState.camera && ARState.camera.near > 0.1) {
-      ARState.camera.near = 0.1;
-      ARState.camera.updateProjectionMatrix();
-    }
 
-    // Add ambient and directional lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
-    dirLight.position.set(0, 10, 10);
-    scene.add(dirLight);
+      // Add ambient and directional lights
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+      dirLight.position.set(0, 10, 10);
+      scene.add(dirLight);
 
-    // Target 0 = VIDEO MARKER
-    ARState.anchorVideo = ARState.mindarThree.addAnchor(0);
-    // Target 1 = NOTA MARKER
-    ARState.anchorNota = ARState.mindarThree.addAnchor(1);
-    // Target 2 = KUIZ & PERMAINAN MARKER
-    ARState.anchorKuiz = ARState.mindarThree.addAnchor(2);
-    // Target 3 = SEL HAIWAN (CELLQUEST 3D)
-    ARState.anchorCellQuestAnimal = ARState.mindarThree.addAnchor(3);
-    // Target 4 = SEL TUMBUHAN (CELLQUEST 3D)
-    ARState.anchorCellQuestPlant = ARState.mindarThree.addAnchor(4);
-    // Target 5 = JELAJAH 3D (MAKMAL EKSPLORASI 3D INTRO PANEL)
-    ARState.anchorJelajah3D = ARState.mindarThree.addAnchor(5);
-    // Target 6 = AR ORIENTASI DUNIA (MISI JELAJAH DUNIA SEL INTRO PANEL)
-    ARState.anchorOrientasiDunia = ARState.mindarThree.addAnchor(6);
-    // Target 7 = SELBOT AI (PANEL PERBUALAN SELBOT AI TERAPUNG - FASA 4F)
-    ARState.anchorSelbot = ARState.mindarThree.addAnchor(7);
-    if (DOM.diagMarkerMindStatus) {
-      DOM.diagMarkerMindStatus.textContent = '6 Sasaran Aktif';
-      DOM.diagMarkerMindStatus.className = 'v ok';
-    }
-    if (ARState.anchorJelajah3D) {
-      ARState.anchorJelajah3D.onTargetFound = () => {
-        if (GameSessionManager.isGameActive()) return;
-        console.info('[KotakAR] MindAR Target 5 (Jelajah 3D) FOUND');
-        clearTimeout(ARState.hysteresisTimer);
-        handleTargetFound(5, 'jelajah3d');
-      };
-      ARState.anchorJelajah3D.onTargetLost = () => {
-        if (GameSessionManager.isGameActive()) return;
-        console.info('[KotakAR] MindAR Target 5 (Jelajah 3D) LOST');
-      };
-    }
-    if (ARState.anchorOrientasiDunia) {
-      ARState.anchorOrientasiDunia.onTargetFound = () => {
-        if (GameSessionManager.isGameActive()) return;
-        console.info('[KotakAR] MindAR Target 6 (AR Orientasi Dunia) FOUND');
-        clearTimeout(ARState.hysteresisTimer);
-        handleTargetFound(6, 'orientasi');
-      };
-      ARState.anchorOrientasiDunia.onTargetLost = () => {
-        if (GameSessionManager.isGameActive()) return;
-        console.info('[KotakAR] MindAR Target 6 (AR Orientasi Dunia) LOST');
-      };
-    }
-    // FASA PEMBERSIHAN KOTAK ARSELNEL: Target 7 (SelBot AI) dinyahaktifkan sepenuhnya
-    if (ARState.anchorSelbot) {
-      ARState.anchorSelbot.onTargetFound = () => {};
-      ARState.anchorSelbot.onTargetLost = () => {};
-    }
-    // Rujukan anchor CellQuest aktif semasa (lalai: Sel Haiwan)
-    ARState.anchorCellQuest = ARState.anchorCellQuestAnimal;
-
-    // Fasa 4D-C: Initialize CellQuest 3D Controller on Anchor 3
-    if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.init === 'function') {
-      CellQuestARController.init(ARState.scene, ARState.anchorCellQuest.group, ARState.camera, ARState.renderer);
-    }
-
-    // Default primary anchor pointer
-    ARState.anchor = ARState.activeModule === 'nota' ? ARState.anchorNota : (ARState.activeModule === 'cellquest' ? ARState.anchorCellQuest : ARState.anchorVideo);
-
-    ARState.hologramGroup = create3DHologramBase();
-    if (ARState.hologramGroup && ARState.hologramGroup.group) {
-      ARState.anchorVideo.group.add(ARState.hologramGroup.group);
-    }
-
-    // Target 0 (Video) Found Event
-    ARState.anchorVideo.onTargetFound = () => {
-      // 🛡️ ISOLATION: If a game session is active, ignore other markers to prevent interruption
-      if (GameSessionManager.isGameActive()) {
-        console.log('[KotakAR] 🛡️ Permainan aktif, pengesanan Marker Video diabaikan.');
-        return;
+      // Target 0 = VIDEO MARKER
+      ARState.anchorVideo = ARState.mindarThree.addAnchor(0);
+      // Target 1 = NOTA MARKER
+      ARState.anchorNota = ARState.mindarThree.addAnchor(1);
+      // Target 2 = KUIZ & PERMAINAN MARKER
+      ARState.anchorKuiz = ARState.mindarThree.addAnchor(2);
+      // Target 3 = SEL HAIWAN (CELLQUEST 3D)
+      ARState.anchorCellQuestAnimal = ARState.mindarThree.addAnchor(3);
+      // Target 4 = SEL TUMBUHAN (CELLQUEST 3D)
+      ARState.anchorCellQuestPlant = ARState.mindarThree.addAnchor(4);
+      // Target 5 = JELAJAH 3D (MAKMAL EKSPLORASI 3D INTRO PANEL)
+      ARState.anchorJelajah3D = ARState.mindarThree.addAnchor(5);
+      // Target 6 = AR ORIENTASI DUNIA (MISI JELAJAH DUNIA SEL INTRO PANEL)
+      ARState.anchorOrientasiDunia = ARState.mindarThree.addAnchor(6);
+      // Target 7 = SELBOT AI (PANEL PERBUALAN SELBOT AI TERAPUNG - FASA 4F)
+      ARState.anchorSelbot = ARState.mindarThree.addAnchor(7);
+      if (DOM.diagMarkerMindStatus) {
+        DOM.diagMarkerMindStatus.textContent = '6 Sasaran Aktif';
+        DOM.diagMarkerMindStatus.className = 'v ok';
       }
-      handleTargetFound(0, 'video');
-    };
+      if (ARState.anchorJelajah3D) {
+        ARState.anchorJelajah3D.onTargetFound = () => {
+          if (GameSessionManager.isGameActive()) return;
+          console.info('[KotakAR] MindAR Target 5 (Jelajah 3D) FOUND');
+          clearTimeout(ARState.hysteresisTimer);
+          handleTargetFound(5, 'jelajah3d');
+        };
+        ARState.anchorJelajah3D.onTargetLost = () => {
+          if (GameSessionManager.isGameActive()) return;
+          console.info('[KotakAR] MindAR Target 5 (Jelajah 3D) LOST');
+        };
+      }
+      if (ARState.anchorOrientasiDunia) {
+        ARState.anchorOrientasiDunia.onTargetFound = () => {
+          if (GameSessionManager.isGameActive()) return;
+          console.info('[KotakAR] MindAR Target 6 (AR Orientasi Dunia) FOUND');
+          clearTimeout(ARState.hysteresisTimer);
+          handleTargetFound(6, 'orientasi');
+        };
+        ARState.anchorOrientasiDunia.onTargetLost = () => {
+          if (GameSessionManager.isGameActive()) return;
+          console.info('[KotakAR] MindAR Target 6 (AR Orientasi Dunia) LOST');
+        };
+      }
+      // FASA PEMBERSIHAN KOTAK ARSELNEL: Target 7 (SelBot AI) dinyahaktifkan sepenuhnya
+      if (ARState.anchorSelbot) {
+        ARState.anchorSelbot.onTargetFound = () => { };
+        ARState.anchorSelbot.onTargetLost = () => { };
+      }
+      // Rujukan anchor CellQuest aktif semasa (lalai: Sel Haiwan)
+      ARState.anchorCellQuest = ARState.anchorCellQuestAnimal;
 
-    // Target 0 (Video) Lost Event with Debounce Hysteresis
-    ARState.anchorVideo.onTargetLost = () => {
-      console.log('[KotakAR] ⏳ Marker Video hilang dari pandangan...');
-      clearTimeout(ARState.lostTimeout);
-      if (ARState.markerCooldown) ARState.markerCooldown['video'] = 0;
+      // Fasa 4D-C: Initialize CellQuest 3D Controller on Anchor 3
+      if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.init === 'function') {
+        CellQuestARController.init(ARState.scene, ARState.anchorCellQuest.group, ARState.camera, ARState.renderer);
+      }
 
-      ARState.lostTimeout = setTimeout(() => {
-        if (ARState.activeModule === 'video') {
-          ARState.isTracking = false;
-          console.log('[KotakAR] Marker Video disahkan hilang.');
+      // Default primary anchor pointer
+      ARState.anchor = ARState.activeModule === 'nota' ? ARState.anchorNota : (ARState.activeModule === 'cellquest' ? ARState.anchorCellQuest : ARState.anchorVideo);
 
-          if (ARSessionRecoveryManager && typeof ARSessionRecoveryManager.setState === 'function') {
-            ARSessionRecoveryManager.setState(ARSessionRecoveryManager.State.SCANNING);
-          }
+      ARState.hologramGroup = create3DHologramBase();
+      if (ARState.hologramGroup && ARState.hologramGroup.group) {
+        ARState.anchorVideo.group.add(ARState.hologramGroup.group);
+      }
 
-          const pVid = (typeof SpatialPanelManager !== 'undefined') ? SpatialPanelManager.getPanel('video') : null;
-          const modeVid = pVid ? pVid.placementMode : (ARState.isPinned ? 'SCREEN_PINNED' : 'MARKER_FOLLOW');
-          const isPovActive = (ARState.systemMode === SYSTEM_MODES.POV_SETUP || ARState.systemMode === SYSTEM_MODES.POV_LOCKED || modeVid === 'POV_SETUP' || modeVid === 'POV_LOCKED');
+      // Target 0 (Video) Found Event
+      ARState.anchorVideo.onTargetFound = () => {
+        // 🛡️ ISOLATION: If a game session is active, ignore other markers to prevent interruption
+        if (GameSessionManager.isGameActive()) {
+          console.log('[KotakAR] 🛡️ Permainan aktif, pengesanan Marker Video diabaikan.');
+          return;
+        }
+        handleTargetFound(0, 'video');
+      };
 
-          if (!isPovActive && (modeVid === 'MARKER_FOLLOW' || modeVid === 'MARKER_MODE' || modeVid === 'MARKER')) {
-            hidePostDetectionGuide();
-            if (DOM.povPanelVideo) {
-              DOM.povPanelVideo.style.opacity = '0';
-              DOM.povPanelVideo.style.visibility = 'hidden';
-              DOM.povPanelVideo.style.pointerEvents = 'none';
+      // Target 0 (Video) Lost Event with Debounce Hysteresis
+      ARState.anchorVideo.onTargetLost = () => {
+        console.log('[KotakAR] ⏳ Marker Video hilang dari pandangan...');
+        clearTimeout(ARState.lostTimeout);
+        if (ARState.markerCooldown) ARState.markerCooldown['video'] = 0;
+
+        ARState.lostTimeout = setTimeout(() => {
+          if (ARState.activeModule === 'video') {
+            ARState.isTracking = false;
+            console.log('[KotakAR] Marker Video disahkan hilang.');
+
+            if (ARSessionRecoveryManager && typeof ARSessionRecoveryManager.setState === 'function') {
+              ARSessionRecoveryManager.setState(ARSessionRecoveryManager.State.SCANNING);
             }
-            if (DOM.floatingAnchor && ARState.activePanels.size <= 1) DOM.floatingAnchor.classList.remove('is-visible');
-            if (DOM.scannerOverlay && ARState.activePanels.size <= 1) DOM.scannerOverlay.classList.remove('hidden');
-            showToast('Kad AR tidak dikesan. Imbas semula untuk memaparkan panel.', 2400);
-          }
-        }
-      }, ARState.HYSTERESIS_DELAY);
-    };
 
-    // Target 1 (Nota) Found Event
-    ARState.anchorNota.onTargetFound = () => {
-      // 🛡️ ISOLATION: If a game session is active, ignore other markers to prevent interruption
-      if (GameSessionManager.isGameActive()) {
-        console.log('[KotakAR] 🛡️ Permainan aktif, pengesanan Marker Nota diabaikan.');
-        return;
-      }
-      handleTargetFound(1, 'nota');
-    };
+            const pVid = (typeof SpatialPanelManager !== 'undefined') ? SpatialPanelManager.getPanel('video') : null;
+            const modeVid = pVid ? pVid.placementMode : (ARState.isPinned ? 'SCREEN_PINNED' : 'MARKER_FOLLOW');
+            const isPovActive = (ARState.systemMode === SYSTEM_MODES.POV_SETUP || ARState.systemMode === SYSTEM_MODES.POV_LOCKED || modeVid === 'POV_SETUP' || modeVid === 'POV_LOCKED');
 
-    // Target 1 (Nota) Lost Event with Debounce Hysteresis
-    ARState.anchorNota.onTargetLost = () => {
-      console.log('[KotakAR] ⏳ Marker Nota hilang dari pandangan...');
-      clearTimeout(ARState.lostTimeout);
-      if (ARState.markerCooldown) ARState.markerCooldown['nota'] = 0;
-
-      ARState.lostTimeout = setTimeout(() => {
-        if (ARState.activeModule === 'nota') {
-          ARState.isTracking = false;
-          console.log('[KotakAR] Marker Nota disahkan hilang.');
-
-          if (ARSessionRecoveryManager && typeof ARSessionRecoveryManager.setState === 'function') {
-            ARSessionRecoveryManager.setState(ARSessionRecoveryManager.State.SCANNING);
-          }
-
-          const pNot = (typeof SpatialPanelManager !== 'undefined') ? SpatialPanelManager.getPanel('nota') : null;
-          const modeNot = pNot ? pNot.placementMode : (ARState.isPinned ? 'SCREEN_PINNED' : 'MARKER_FOLLOW');
-          const isPovActive = (ARState.systemMode === SYSTEM_MODES.POV_SETUP || ARState.systemMode === SYSTEM_MODES.POV_LOCKED || modeNot === 'POV_SETUP' || modeNot === 'POV_LOCKED');
-
-          if (!isPovActive && (modeNot === 'MARKER_FOLLOW' || modeNot === 'MARKER_MODE' || modeNot === 'MARKER')) {
-            hidePostDetectionGuide();
-            if (DOM.povPanelNota) {
-              DOM.povPanelNota.style.opacity = '0';
-              DOM.povPanelNota.style.visibility = 'hidden';
-              DOM.povPanelNota.style.pointerEvents = 'none';
+            if (!isPovActive && (modeVid === 'MARKER_FOLLOW' || modeVid === 'MARKER_MODE' || modeVid === 'MARKER')) {
+              hidePostDetectionGuide();
+              if (DOM.povPanelVideo) {
+                DOM.povPanelVideo.style.opacity = '0';
+                DOM.povPanelVideo.style.visibility = 'hidden';
+                DOM.povPanelVideo.style.pointerEvents = 'none';
+              }
+              if (DOM.floatingAnchor && ARState.activePanels.size <= 1) DOM.floatingAnchor.classList.remove('is-visible');
+              if (DOM.scannerOverlay && ARState.activePanels.size <= 1) DOM.scannerOverlay.classList.remove('hidden');
+              showToast('Kad AR tidak dikesan. Imbas semula untuk memaparkan panel.', 2400);
             }
-            if (DOM.floatingAnchor && ARState.activePanels.size <= 1) DOM.floatingAnchor.classList.remove('is-visible');
-            if (DOM.scannerOverlay && ARState.activePanels.size <= 1) DOM.scannerOverlay.classList.remove('hidden');
-            showToast('Kad AR tidak dikesan. Imbas semula untuk memaparkan panel.', 2400);
           }
+        }, ARState.HYSTERESIS_DELAY);
+      };
+
+      // Target 1 (Nota) Found Event
+      ARState.anchorNota.onTargetFound = () => {
+        // 🛡️ ISOLATION: If a game session is active, ignore other markers to prevent interruption
+        if (GameSessionManager.isGameActive()) {
+          console.log('[KotakAR] 🛡️ Permainan aktif, pengesanan Marker Nota diabaikan.');
+          return;
         }
-      }, ARState.HYSTERESIS_DELAY);
-    };
+        handleTargetFound(1, 'nota');
+      };
 
-    // FASA PEMBERSIHAN KOTAK ARSELNEL: Target 2 (Kuiz & Permainan) dinyahaktifkan sepenuhnya
-    if (ARState.anchorKuiz) {
-      ARState.anchorKuiz.onTargetFound = () => {};
-      ARState.anchorKuiz.onTargetLost = () => {};
-    }
+      // Target 1 (Nota) Lost Event with Debounce Hysteresis
+      ARState.anchorNota.onTargetLost = () => {
+        console.log('[KotakAR] ⏳ Marker Nota hilang dari pandangan...');
+        clearTimeout(ARState.lostTimeout);
+        if (ARState.markerCooldown) ARState.markerCooldown['nota'] = 0;
 
-    // Target 3 (Sel Haiwan 3D) Found Event
-    ARState.anchorCellQuestAnimal.onTargetFound = () => {
-      if (!ARState.cameraActive || GameSessionManager.isGameActive()) {
-        return;
+        ARState.lostTimeout = setTimeout(() => {
+          if (ARState.activeModule === 'nota') {
+            ARState.isTracking = false;
+            console.log('[KotakAR] Marker Nota disahkan hilang.');
+
+            if (ARSessionRecoveryManager && typeof ARSessionRecoveryManager.setState === 'function') {
+              ARSessionRecoveryManager.setState(ARSessionRecoveryManager.State.SCANNING);
+            }
+
+            const pNot = (typeof SpatialPanelManager !== 'undefined') ? SpatialPanelManager.getPanel('nota') : null;
+            const modeNot = pNot ? pNot.placementMode : (ARState.isPinned ? 'SCREEN_PINNED' : 'MARKER_FOLLOW');
+            const isPovActive = (ARState.systemMode === SYSTEM_MODES.POV_SETUP || ARState.systemMode === SYSTEM_MODES.POV_LOCKED || modeNot === 'POV_SETUP' || modeNot === 'POV_LOCKED');
+
+            if (!isPovActive && (modeNot === 'MARKER_FOLLOW' || modeNot === 'MARKER_MODE' || modeNot === 'MARKER')) {
+              hidePostDetectionGuide();
+              if (DOM.povPanelNota) {
+                DOM.povPanelNota.style.opacity = '0';
+                DOM.povPanelNota.style.visibility = 'hidden';
+                DOM.povPanelNota.style.pointerEvents = 'none';
+              }
+              if (DOM.floatingAnchor && ARState.activePanels.size <= 1) DOM.floatingAnchor.classList.remove('is-visible');
+              if (DOM.scannerOverlay && ARState.activePanels.size <= 1) DOM.scannerOverlay.classList.remove('hidden');
+              showToast('Kad AR tidak dikesan. Imbas semula untuk memaparkan panel.', 2400);
+            }
+          }
+        }, ARState.HYSTERESIS_DELAY);
+      };
+
+      // FASA PEMBERSIHAN KOTAK ARSELNEL: Target 2 (Kuiz & Permainan) dinyahaktifkan sepenuhnya
+      if (ARState.anchorKuiz) {
+        ARState.anchorKuiz.onTargetFound = () => { };
+        ARState.anchorKuiz.onTargetLost = () => { };
       }
-      handleTargetFound(3, 'cellquest-animal', 'animal');
-    };
 
-    // Target 3 (Sel Haiwan 3D) Lost Event with Debounce Hysteresis
-    ARState.anchorCellQuestAnimal.onTargetLost = () => {
-      console.log('[KotakAR] ⏳ Marker Sel Haiwan hilang dari sasaran langsung...');
-      clearTimeout(ARState.lostTimeoutAnimal);
-      if (ARState.markerCooldown) {
-        ARState.markerCooldown['cellquest-animal'] = 0;
-        ARState.markerCooldown['cellquest_animal'] = 0;
-      }
-
-      ARState.lostTimeoutAnimal = setTimeout(() => {
-        console.log('[KotakAR] Marker Sel Haiwan hilang disahkan selepas tempoh hysteresis.');
-        if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.onCellTargetLost === 'function') {
-          CellQuestARController.onCellTargetLost('animal');
+      // Target 3 (Sel Haiwan 3D) Found Event
+      ARState.anchorCellQuestAnimal.onTargetFound = () => {
+        if (!ARState.cameraActive || GameSessionManager.isGameActive()) {
+          return;
         }
-      }, ARState.HYSTERESIS_DELAY);
-    };
+        handleTargetFound(3, 'cellquest-animal', 'animal');
+      };
 
-    // Target 4 (Sel Tumbuhan 3D) Found Event
-    ARState.anchorCellQuestPlant.onTargetFound = () => {
-      if (!ARState.cameraActive || GameSessionManager.isGameActive()) {
-        return;
-      }
-      handleTargetFound(4, 'cellquest-plant', 'plant');
-    };
-
-    // Target 4 (Sel Tumbuhan 3D) Lost Event with Debounce Hysteresis
-    ARState.anchorCellQuestPlant.onTargetLost = () => {
-      console.log('[KotakAR] ⏳ Marker Sel Tumbuhan hilang dari sasaran langsung...');
-      clearTimeout(ARState.lostTimeoutPlant);
-      if (ARState.markerCooldown) {
-        ARState.markerCooldown['cellquest-plant'] = 0;
-        ARState.markerCooldown['cellquest_plant'] = 0;
-      }
-
-      ARState.lostTimeoutPlant = setTimeout(() => {
-        console.log('[KotakAR] Marker Sel Tumbuhan hilang disahkan selepas tempoh hysteresis.');
-        if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.onCellTargetLost === 'function') {
-          CellQuestARController.onCellTargetLost('plant');
+      // Target 3 (Sel Haiwan 3D) Lost Event with Debounce Hysteresis
+      ARState.anchorCellQuestAnimal.onTargetLost = () => {
+        console.log('[KotakAR] ⏳ Marker Sel Haiwan hilang dari sasaran langsung...');
+        clearTimeout(ARState.lostTimeoutAnimal);
+        if (ARState.markerCooldown) {
+          ARState.markerCooldown['cellquest-animal'] = 0;
+          ARState.markerCooldown['cellquest_animal'] = 0;
         }
-      }, ARState.HYSTERESIS_DELAY);
-    };
 
-    // Keserasian ke belakang untuk rujukan anchorCellQuest tunggal
-    if (ARState.anchorCellQuest) {
-      ARState.anchorCellQuest.onTargetFound = ARState.anchorCellQuestAnimal.onTargetFound;
-      ARState.anchorCellQuest.onTargetLost = ARState.anchorCellQuestAnimal.onTargetLost;
-    }
+        ARState.lostTimeoutAnimal = setTimeout(() => {
+          console.log('[KotakAR] Marker Sel Haiwan hilang disahkan selepas tempoh hysteresis.');
+          if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.onCellTargetLost === 'function') {
+            CellQuestARController.onCellTargetLost('animal');
+          }
+        }, ARState.HYSTERESIS_DELAY);
+      };
 
-    // Start camera stream safely
-    await startMindARTracking();
-    ARState.cameraActive = true;
-    if (ARSessionRecoveryManager && typeof ARSessionRecoveryManager.setState === 'function') {
-      ARSessionRecoveryManager.setState(ARSessionRecoveryManager.State.SCANNING);
-    }
-    resetScannerTipsTimer();
-    console.log('[KotakAR] MindAR Tracking aktif dan sedia.');
-
-    // Start render loop
-    renderer.setAnimationLoop(() => {
-      // Pulse 3D beacon
-      if (ARState.hologramGroup && ARState.hologramGroup.beaconMesh) {
-        const time = performance.now() * 0.003;
-        ARState.hologramGroup.beaconMesh.rotation.z = time * 0.5;
-        const scale = 1 + Math.sin(time * 2) * 0.08;
-        ARState.hologramGroup.beaconMesh.scale.set(scale, scale, scale);
-      }
-
-      // Fasa 4D-D.1: Update CellQuest 3D model (visibility strictly governed by tracking state & spatial mode)
-      if (typeof CellQuestARController !== 'undefined' && CellQuestARController.isActive) {
-        if (typeof CellQuestARController.update === 'function') {
-          CellQuestARController.update(performance.now());
+      // Target 4 (Sel Tumbuhan 3D) Found Event
+      ARState.anchorCellQuestPlant.onTargetFound = () => {
+        if (!ARState.cameraActive || GameSessionManager.isGameActive()) {
+          return;
         }
+        handleTargetFound(4, 'cellquest-plant', 'plant');
+      };
+
+      // Target 4 (Sel Tumbuhan 3D) Lost Event with Debounce Hysteresis
+      ARState.anchorCellQuestPlant.onTargetLost = () => {
+        console.log('[KotakAR] ⏳ Marker Sel Tumbuhan hilang dari sasaran langsung...');
+        clearTimeout(ARState.lostTimeoutPlant);
+        if (ARState.markerCooldown) {
+          ARState.markerCooldown['cellquest-plant'] = 0;
+          ARState.markerCooldown['cellquest_plant'] = 0;
+        }
+
+        ARState.lostTimeoutPlant = setTimeout(() => {
+          console.log('[KotakAR] Marker Sel Tumbuhan hilang disahkan selepas tempoh hysteresis.');
+          if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.onCellTargetLost === 'function') {
+            CellQuestARController.onCellTargetLost('plant');
+          }
+        }, ARState.HYSTERESIS_DELAY);
+      };
+
+      // Keserasian ke belakang untuk rujukan anchorCellQuest tunggal
+      if (ARState.anchorCellQuest) {
+        ARState.anchorCellQuest.onTargetFound = ARState.anchorCellQuestAnimal.onTargetFound;
+        ARState.anchorCellQuest.onTargetLost = ARState.anchorCellQuestAnimal.onTargetLost;
       }
+
+      // Start camera stream safely
+      await startMindARTracking();
+      ARState.cameraActive = true;
+      if (ARSessionRecoveryManager && typeof ARSessionRecoveryManager.setState === 'function') {
+        ARSessionRecoveryManager.setState(ARSessionRecoveryManager.State.SCANNING);
+      }
+      resetScannerTipsTimer();
+      console.log('[KotakAR] MindAR Tracking aktif dan sedia.');
+
+      // Start render loop
+      renderer.setAnimationLoop(() => {
+        // Pulse 3D beacon
+        if (ARState.hologramGroup && ARState.hologramGroup.beaconMesh) {
+          const time = performance.now() * 0.003;
+          ARState.hologramGroup.beaconMesh.rotation.z = time * 0.5;
+          const scale = 1 + Math.sin(time * 2) * 0.08;
+          ARState.hologramGroup.beaconMesh.scale.set(scale, scale, scale);
+        }
 
       updateSpatialPanelsPosition();
-      const camPe = camera && camera.projectionMatrix && camera.projectionMatrix.elements;
-      if (camera && (camera.near > 0.1 || (camPe && Math.abs(camPe[14]) > 2.0))) {
-        camera.near = 0.1;
-        camera.updateProjectionMatrix();
+      // Only adjust camera.near when a 3D cell is actively in POV/pinned camera-space mode;
+      // preserve MindAR's calibrated projectionMatrix untouched during normal marker tracking.
+      const anyCellInCameraSpace = typeof CellQuestARController !== 'undefined' && CellQuestARController.isActive && (
+        (CellQuestARController.cells.animal && CellQuestARController.cells.animal.isActive && CellQuestARController.cells.animal.spatialMode !== 'MARKER_MODE') ||
+        (CellQuestARController.cells.plant && CellQuestARController.cells.plant.isActive && CellQuestARController.cells.plant.spatialMode !== 'MARKER_MODE')
+      );
+      if (anyCellInCameraSpace && camera) {
+        const camPe = camera.projectionMatrix && camera.projectionMatrix.elements;
+        if (camera.near > 0.1 || (camPe && Math.abs(camPe[14]) > 2.0)) {
+          camera.near = 0.1;
+          camera.updateProjectionMatrix();
+        }
       }
       renderer.render(scene, camera);
     });
@@ -10040,7 +10132,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
    */
   function startSimulationMode() {
     console.log('[KotakAR] 🎮 Mengaktifkan Mod Simulasi (Tanpa Kamera)...');
-    
+
     // Stop any hanging mindar camera stream
     cleanupSession();
 
@@ -10073,10 +10165,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     const code = (err && (err.code || err.name)) || '';
     const rawMsg = (err && err.message) || (typeof err === 'string' ? err : '');
-    
-    let title = 'Akses Kamera Diperlukan';
+
+    let title = 'Kamera atau Enjin AR Gagal Dimulakan';
     let icon = 'videocam_off';
-    let desc = 'Sila benarkan akses kamera untuk mengimbas Kad AR Kotak ARSELNEL.';
+    let desc = 'Kamera atau enjin AR gagal dimulakan. Sila semak kebenaran kamera dan cuba lagi.';
 
     const isLocal = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
 
@@ -10090,11 +10182,19 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     } else if (code === 'CAMERA_TIMEOUT') {
       title = 'Menunggu Kebenaran Kamera';
       icon = 'schedule';
-      desc = 'Kamera mengambil masa terlalu lama untuk dimulakan. Sila semak popup kebenaran pelayar atau pastikan kamera tidak dibuka oleh aplikasi lain.';
+      desc = 'Kamera atau enjin AR mengambil masa terlalu lama untuk dimulakan. Sila semak kebenaran kamera dan cuba lagi.';
+    } else if (code === 'MARKER_ASSET_MISSING') {
+      title = 'Fail Sasaran AR Tidak Ditemui';
+      icon = 'broken_image';
+      desc = rawMsg || 'Fail sasaran kad AR tidak dapat dimuat turun. Sila semak sambungan internet dan cuba lagi.';
+    } else if (code === 'WEBGL_UNAVAILABLE') {
+      title = 'Grafik 3D WebGL Tidak Tersedia';
+      icon = 'warning';
+      desc = rawMsg || 'Pelayar tidak dapat memulakan konteks WebGL 3D. Sila tutup tab lain dan cuba lagi.';
     } else if (code === 'NotAllowedError' || code === 'PermissionDeniedError' || rawMsg.toLowerCase().includes('not allowed') || rawMsg.toLowerCase().includes('permission')) {
       title = 'Kebenaran Kamera Disekat';
       icon = 'block';
-      desc = 'Akses kamera tidak dibenarkan oleh pelayar. Sila klik ikon kamera/kunci pada palang URL pelayar anda, pilih <strong>"Allow / Benarkan"</strong>, kemudian klik butang <strong>"Cuba Semula"</strong>.';
+      desc = 'Akses kamera tidak dibenarkan oleh pelayar. Sila klik ikon kamera/kunci pada palang URL pelayar anda, pilih <strong>"Allow / Benarkan"</strong>, kemudian klik butang <strong>"Cuba Lagi"</strong>.';
     } else if (code === 'NotFoundError' || code === 'DevicesNotFoundError' || rawMsg.toLowerCase().includes('not found')) {
       title = 'Kamera Tidak Ditemui';
       icon = 'no_photography';
@@ -10114,7 +10214,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       <div class="overlay-actions">
         <button type="button" class="ar-hud-btn" id="btn-retry-init" style="background:var(--ars-orange);border-color:var(--ars-orange);color:#fff;font-weight:700;">
           <span class="material-symbols-outlined">refresh</span>
-          <span>Cuba Semula</span>
+          <span>Cuba Lagi</span>
         </button>
 
         <button type="button" class="ar-hud-btn" id="btn-simulation-mode" style="background:rgba(13,148,136,0.25);border-color:var(--ars-teal);color:#2dd4bf;font-weight:700;">
@@ -10129,10 +10229,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       </div>
     `;
 
-    // Hook retry button
+    // Hook retry button (cleans up any previous camera stream / MindAR instance before retrying)
     const btnRetry = document.getElementById('btn-retry-init');
     if (btnRetry) {
       btnRetry.addEventListener('click', () => {
+        try { cleanupSession(); } catch (_) {}
         DOM.loadingScreen.innerHTML = `
           <div class="spinner-cube"></div>
           <div class="overlay-title">Menyediakan Kotak ARSELNEL</div>
@@ -10534,7 +10635,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           e.target.setPointerCapture(e.pointerId);
           ARState._dragPointerTarget = e.target;
           ARState._dragPointerId = e.pointerId;
-        } catch (_) {}
+        } catch (_) { }
       }
 
       window.addEventListener('pointermove', handleDragMove, { passive: false });
@@ -10588,7 +10689,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (ARState._dragPointerTarget && typeof ARState._dragPointerTarget.releasePointerCapture === 'function') {
         try {
           ARState._dragPointerTarget.releasePointerCapture(ARState._dragPointerId);
-        } catch (_) {}
+        } catch (_) { }
         ARState._dragPointerTarget = null;
       }
 
@@ -10833,7 +10934,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       lastTapTime = now;
 
       if (handle.setPointerCapture) {
-        try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+        try { handle.setPointerCapture(e.pointerId); } catch (err) { }
       }
 
       ARState.isResizing = true;
@@ -10882,7 +10983,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         ARState.isResizing = false;
         targetCard.classList.remove('is-dragging');
         if (handle.releasePointerCapture) {
-          try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+          try { handle.releasePointerCapture(e.pointerId); } catch (err) { }
         }
         window.removeEventListener('pointermove', handleResizeMove);
         window.removeEventListener('pointerup', handleResizeEnd);
@@ -10923,10 +11024,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
       // Coordinate change: Earth (X:East, Y:North, Z:Up) -> Three.js (X:East, Y:Up, Z:-North)
       _EARTH_TO_THREE = new window.THREE.Matrix4().set(
-        1,  0,  0,  0,
-        0,  0,  1,  0,
-        0, -1,  0,  0,
-        0,  0,  0,  1
+        1, 0, 0, 0,
+        0, 0, 1, 0,
+        0, -1, 0, 0,
+        0, 0, 0, 1
       );
 
       // Support direct smoothAlpha assignment for simulator and test backwards-compatibility
@@ -10951,7 +11052,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           },
           configurable: true
         });
-      } catch (e) {}
+      } catch (e) { }
 
       // Support direct smoothBeta assignment for pitch testing backwards-compatibility
       let _sB = ARState.pov.smoothBeta || 0;
@@ -10973,7 +11074,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           },
           configurable: true
         });
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -11063,18 +11164,18 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     // W3C Device-to-Earth matrix (R = Rz * Rx * Ry)
     const m = new window.THREE.Matrix4().set(
-      cZ * cY - sZ * sX * sY,   -cX * sZ,   cY * sZ * sX + cZ * sY,  0,
-      cY * sZ + cZ * sX * sY,    cX * cZ,   sZ * sY - cZ * cY * sX,  0,
-      -cX * sY,                  sX,        cX * cY,                 0,
-      0,                         0,         0,                       1
+      cZ * cY - sZ * sX * sY, -cX * sZ, cY * sZ * sX + cZ * sY, 0,
+      cY * sZ + cZ * sX * sY, cX * cZ, sZ * sY - cZ * cY * sX, 0,
+      -cX * sY, sX, cX * cY, 0,
+      0, 0, 0, 1
     );
 
     // Screen rotation compensation in device coordinates
     const mCamToDevice = new window.THREE.Matrix4().set(
-       Math.cos(orient),  Math.sin(orient), 0, 0,
-      -Math.sin(orient),  Math.cos(orient), 0, 0,
-       0,                 0,                1, 0,
-       0,                 0,                0, 1
+      Math.cos(orient), Math.sin(orient), 0, 0,
+      -Math.sin(orient), Math.cos(orient), 0, 0,
+      0, 0, 1, 0,
+      0, 0, 0, 1
     );
 
     const mCamToEarth = new window.THREE.Matrix4().multiplyMatrices(m, mCamToDevice);
@@ -11454,8 +11555,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
       // Set initial telemetry HUD values
       if (DOM.povKuizValStatus) {
-        DOM.povKuizValStatus.textContent = ARState.pov.anchored 
-          ? `Terkunci (${Math.round(ARState.pov.anchorYaw)}°)` 
+        DOM.povKuizValStatus.textContent = ARState.pov.anchored
+          ? `Terkunci (${Math.round(ARState.pov.anchorYaw)}°)`
           : 'Menghalakan';
         DOM.povKuizValStatus.style.color = ARState.pov.anchored ? '#10b981' : '#38bdf8';
       }
@@ -12022,4 +12123,2245 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     // Simulated 2-axis rotation: Yaw about world UP, Pitch about camera right (X)
     const qYaw = new window.THREE.Quaternion().setFromAxisAngle(_WORLD_UP, -yawRad);
     const qPitch = new window.THREE.Quaternion().setFromAxisAngle(new window.THREE.Vector3(1, 0, 0), pitchRad);
-... [truncated for diff preview]
+    const q = qYaw.clone().multiply(qPitch);
+
+    ARState.pov.targetQuaternion = q;
+    if (!ARState.pov.currentQuaternion) {
+      ARState.pov.currentQuaternion = q.clone();
+    } else {
+      ARState.pov.currentQuaternion.copy(q);
+    }
+    ARState.pov.hasSensor = true;
+    ARState.pov.isSimulated = true;
+    updatePOVHeadingFromQuaternion();
+    updateDiagnosticsData();
+    renderSinglePOVFrame();
+  }
+
+  function setupPOVDesktopSimulator() {
+    if (!DOM.povSimSlider && !DOM.povSimPitchSlider) return;
+
+    // Yaw Slider listener
+    if (DOM.povSimSlider) {
+      DOM.povSimSlider.addEventListener('input', (e) => {
+        applySimAngles(e.target.value, ARState.pov.simPitch || 0);
+      });
+    }
+
+    // Pitch Slider listener
+    if (DOM.povSimPitchSlider) {
+      DOM.povSimPitchSlider.addEventListener('input', (e) => {
+        applySimAngles(ARState.pov.simYaw || 0, e.target.value);
+      });
+    }
+
+    // Yaw buttons
+    if (DOM.povSimLeft) {
+      DOM.povSimLeft.addEventListener('click', () => {
+        const cur = (parseFloat(DOM.povSimSlider.value) || 0) - 45;
+        applySimAngles(Math.max(-180, cur), ARState.pov.simPitch || 0);
+      });
+    }
+
+    if (DOM.povSimCenter) {
+      DOM.povSimCenter.addEventListener('click', () => {
+        applySimAngles(0, ARState.pov.simPitch || 0);
+      });
+    }
+
+    if (DOM.povSimRight) {
+      DOM.povSimRight.addEventListener('click', () => {
+        const cur = (parseFloat(DOM.povSimSlider.value) || 0) + 45;
+        applySimAngles(Math.min(180, cur), ARState.pov.simPitch || 0);
+      });
+    }
+
+    // Pitch buttons
+    if (DOM.povSimDown) {
+      DOM.povSimDown.addEventListener('click', () => {
+        const cur = (parseFloat(ARState.pov.simPitch) || 0) - 30;
+        applySimAngles(ARState.pov.simYaw || 0, Math.max(-80, cur));
+      });
+    }
+
+    if (DOM.povSimPitchCenter) {
+      DOM.povSimPitchCenter.addEventListener('click', () => {
+        applySimAngles(ARState.pov.simYaw || 0, 0);
+      });
+    }
+
+    if (DOM.povSimUp) {
+      DOM.povSimUp.addEventListener('click', () => {
+        const cur = (parseFloat(ARState.pov.simPitch) || 0) + 30;
+        applySimAngles(ARState.pov.simYaw || 0, Math.min(80, cur));
+      });
+    }
+
+    if (DOM.btnToggleSimCollapse) {
+      DOM.btnToggleSimCollapse.addEventListener('click', () => {
+        if (!DOM.povSimController) return;
+        DOM.povSimController.classList.toggle('is-collapsed');
+        const isCollapsed = DOM.povSimController.classList.contains('is-collapsed');
+        if (DOM.simCollapseIcon) {
+          DOM.simCollapseIcon.textContent = isCollapsed ? 'keyboard_arrow_left' : 'keyboard_arrow_down';
+        }
+      });
+    }
+  }
+
+  /**
+   * Sensor Diagnostics Drawer Controller
+   */
+  let diagIntervalId = null;
+  function toggleDiagnosticsDrawer() {
+    if (!DOM.diagnosticsDrawer) return;
+    DOM.diagnosticsDrawer.classList.toggle('hidden');
+    if (!DOM.diagnosticsDrawer.classList.contains('hidden')) {
+      updateDiagnosticsData(true);
+      if (diagIntervalId) clearInterval(diagIntervalId);
+      diagIntervalId = setInterval(() => updateDiagnosticsData(true), 400);
+    } else {
+      if (diagIntervalId) {
+        clearInterval(diagIntervalId);
+        diagIntervalId = null;
+      }
+    }
+  }
+
+  function updateDiagnosticsData(force = false) {
+    if (!force && (!DOM.diagnosticsDrawer || DOM.diagnosticsDrawer.classList.contains('hidden'))) return;
+
+    const ua = navigator.userAgent || '';
+    let dev = 'Komputer (Windows/Mac/Linux)';
+    if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) dev = 'iPad (iPadOS)';
+    else if (/iPhone/i.test(ua)) dev = 'iPhone (iOS)';
+    else if (/Android/i.test(ua)) dev = 'Peranti Android';
+
+    let browser = 'Chrome/Chromium';
+    if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) browser = 'Apple Safari';
+    else if (/Firefox/i.test(ua)) browser = 'Mozilla Firefox';
+    else if (/Edg/i.test(ua)) browser = 'Microsoft Edge';
+
+    const screenAngle = ARState.pov.screenAngle || 0;
+    const orientType = (screenAngle === 90 || screenAngle === -90 || screenAngle === 270) ? 'Landskap' : 'Potret';
+
+    if (DOM.diagDevice) DOM.diagDevice.textContent = dev;
+    if (DOM.diagBrowser) DOM.diagBrowser.textContent = browser;
+    if (DOM.diagScreenOrient) DOM.diagScreenOrient.textContent = `${screenAngle}° (${orientType})`;
+    if (DOM.diagPermission) DOM.diagPermission.textContent = ARState.pov.permissionGranted ? 'DIBENARKAN' : (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? 'PERLU KEBENARAN' : 'LALAI');
+    if (DOM.diagSensorActive) DOM.diagSensorActive.textContent = ARState.pov.hasSensor ? (ARState.pov.isSimulated ? 'SIMULASI' : 'AKTIF') : 'TIDAK AKTIF';
+    if (DOM.diagEventCount) DOM.diagEventCount.textContent = `${ARState.pov.eventCount || 0} acara`;
+
+    // Extended diagnostics (Fasa 4B.4 Shared Controller)
+    if (DOM.diagModule) DOM.diagModule.textContent = (ARState.activeModule || 'video').toUpperCase();
+    if (DOM.diagLastUpdate) DOM.diagLastUpdate.textContent = new Date().toLocaleTimeString();
+    if (DOM.diagPanelPos) {
+      const px = Math.round(ARState.currentScreenX || (window.innerWidth / 2));
+      const py = Math.round(ARState.currentScreenY || (window.innerHeight / 2));
+      DOM.diagPanelPos.textContent = `${px}px, ${py}px`;
+    }
+    if (DOM.diagTransform) {
+      const activeEl = (ARState.systemMode === SYSTEM_MODES.POV_SETUP || ARState.systemMode === SYSTEM_MODES.POV_LOCKED)
+        ? DOM.povAnchor
+        : DOM.floatingAnchor;
+      DOM.diagTransform.textContent = activeEl ? (activeEl.style.transform || 'translate(-50%, -50%)') : 'none';
+    }
+
+    // Raw readings
+    const rA = Number.isFinite(ARState.pov.rawAlpha) ? ARState.pov.rawAlpha.toFixed(1) : '0.0';
+    const rB = Number.isFinite(ARState.pov.rawBeta) ? ARState.pov.rawBeta.toFixed(1) : '0.0';
+    const rG = Number.isFinite(ARState.pov.rawGamma) ? ARState.pov.rawGamma.toFixed(1) : '0.0';
+    if (DOM.diagRawAngles) DOM.diagRawAngles.textContent = `${rA}°, ${rB}°, ${rG}°`;
+
+    // Normalized filtered readings
+    const y = Number.isFinite(ARState.pov.currentYaw) ? ARState.pov.currentYaw.toFixed(1) : '0.0';
+    const p = Number.isFinite(ARState.pov.currentPitch) ? ARState.pov.currentPitch.toFixed(1) : '0.0';
+    const r = Number.isFinite(ARState.pov.currentRoll) ? ARState.pov.currentRoll.toFixed(1) : '0.0';
+    if (DOM.diagYaw) DOM.diagYaw.textContent = `${y}°`;
+    if (DOM.diagPitch) DOM.diagPitch.textContent = `${p}°`;
+    if (DOM.diagRoll) DOM.diagRoll.textContent = `${r}°`;
+
+    // Anchor reference
+    if (DOM.diagAnchor) {
+      if (typeof CellQuestARController !== 'undefined' && CellQuestARController.spatialMode === 'POV_LOCKED' && CellQuestARController.povAnchorHeading) {
+        const aY = Number.isFinite(CellQuestARController.povAnchorHeading.yaw) ? CellQuestARController.povAnchorHeading.yaw.toFixed(1) : '0.0';
+        const aP = Number.isFinite(CellQuestARController.povAnchorHeading.pitch) ? CellQuestARController.povAnchorHeading.pitch.toFixed(1) : '0.0';
+        DOM.diagAnchor.textContent = `${aY}°, ${aP}° (CellQuest)`;
+      } else if (ARState.pov.isAnchored) {
+        const aY = Number.isFinite(ARState.pov.anchorYaw) ? ARState.pov.anchorYaw.toFixed(1) : '0.0';
+        const aP = Number.isFinite(ARState.pov.anchorPitch) ? ARState.pov.anchorPitch.toFixed(1) : '0.0';
+        DOM.diagAnchor.textContent = `${aY}°, ${aP}°`;
+      } else {
+        DOM.diagAnchor.textContent = 'Belum ditetapkan';
+      }
+    }
+
+    // Delta angles
+    let dY = '0.0';
+    let dP = '0.0';
+    if (typeof CellQuestARController !== 'undefined' && CellQuestARController.spatialMode === 'POV_LOCKED') {
+      dY = Number.isFinite(CellQuestARController.lastDeltaYaw) ? CellQuestARController.lastDeltaYaw.toFixed(1) : '0.0';
+      dP = Number.isFinite(CellQuestARController.lastDeltaPitch) ? CellQuestARController.lastDeltaPitch.toFixed(1) : '0.0';
+    } else {
+      dY = Number.isFinite(ARState.pov.deltaYaw) ? ARState.pov.deltaYaw.toFixed(1) : '0.0';
+      dP = Number.isFinite(ARState.pov.deltaPitch) ? ARState.pov.deltaPitch.toFixed(1) : '0.0';
+    }
+    if (DOM.diagDeltaYaw) DOM.diagDeltaYaw.textContent = `${dY}°`;
+    if (DOM.diagDeltaPitch) DOM.diagDeltaPitch.textContent = `${dP}°`;
+
+    if (DOM.diagMode) DOM.diagMode.textContent = ARState.systemMode;
+    if (DOM.diagCam) DOM.diagCam.textContent = ARState.cameraActive ? 'AKTIF' : 'DITUTUP';
+    if (DOM.diagPanelVis) {
+      if (ARState.systemMode === SYSTEM_MODES.POV_SETUP) {
+        DOM.diagPanelVis.textContent = 'TENGAH';
+      } else if (ARState.systemMode === SYSTEM_MODES.POV_LOCKED) {
+        DOM.diagPanelVis.textContent = ARState.pov.isOffscreen ? 'LUAR FOV' : 'DALAM FOV';
+      } else {
+        DOM.diagPanelVis.textContent = 'SEMAT/MARKER';
+      }
+    }
+
+    if (typeof SpatialPanelManager !== 'undefined') {
+      const pVid = SpatialPanelManager.getPanel('video');
+      const pNot = SpatialPanelManager.getPanel('nota');
+      if (DOM.diagVideoStatus) {
+        if (!pVid || !pVid.isVisible) {
+          DOM.diagVideoStatus.textContent = 'TIDAK AKTIF';
+        } else {
+          DOM.diagVideoStatus.textContent = `${pVid.placementMode} (${Math.round(pVid.anchorYaw || 0)}°)`;
+        }
+      }
+      if (DOM.diagNotaStatus) {
+        if (!pNot || !pNot.isVisible) {
+          DOM.diagNotaStatus.textContent = 'TIDAK AKTIF';
+        } else {
+          DOM.diagNotaStatus.textContent = `${pNot.placementMode} (${Math.round(pNot.anchorYaw || 0)}°)`;
+        }
+      }
+    }
+
+    // Fasa 4E-D.1.1: Live Camera & MindAR WebAR Telemetry
+    const videoEl = DOM.container ? DOM.container.querySelector('video') : null;
+    if (DOM.diagCamStatus) {
+      if (!ARState.cameraActive) {
+        DOM.diagCamStatus.textContent = 'DITUTUP';
+      } else if (videoEl && !videoEl.paused && videoEl.readyState >= 2) {
+        DOM.diagCamStatus.textContent = 'BERFUNGSI (AKTIF)';
+      } else if (videoEl && videoEl.paused) {
+        DOM.diagCamStatus.textContent = 'TERHENTI (JEDA)';
+      } else {
+        DOM.diagCamStatus.textContent = 'MEMUATKAN...';
+      }
+    }
+    if (DOM.diagVideoDim) {
+      if (videoEl && videoEl.videoWidth > 0) {
+        DOM.diagVideoDim.textContent = `${videoEl.videoWidth} x ${videoEl.videoHeight}`;
+      } else {
+        DOM.diagVideoDim.textContent = '0 x 0';
+      }
+    }
+    if (DOM.diagVideoReady) {
+      if (videoEl) {
+        const readyStates = ['0 (TIADA DATA)', '1 (METADATA SEDIA)', '2 (DATA SEMASA)', '3 (DATA SETERUSNYA)', '4 (DATA MENCUKUPI)'];
+        DOM.diagVideoReady.textContent = readyStates[videoEl.readyState] || `${videoEl.readyState}`;
+      } else {
+        DOM.diagVideoReady.textContent = 'Tiada Elemen Video';
+      }
+    }
+    if (DOM.diagMindarStatus) {
+      if (!ARState.mindarThree) {
+        DOM.diagMindarStatus.textContent = 'BELUM DIMULAKAN';
+      } else if (ARState.isTracking) {
+        DOM.diagMindarStatus.textContent = 'PENGESANAN AKTIF';
+      } else {
+        DOM.diagMindarStatus.textContent = 'MENUNGGU SASARAN';
+      }
+    }
+    if (DOM.diagMarkerMindStatus) {
+      DOM.diagMarkerMindStatus.textContent = '6 Sasaran Aktif';
+    }
+    if (DOM.diagWebglStatus) {
+      const gl = ARState.renderer ? ARState.renderer.getContext() : null;
+      if (gl) {
+        const isLost = typeof gl.isContextLost === 'function' ? gl.isContextLost() : false;
+        DOM.diagWebglStatus.textContent = isLost ? 'Konteks Terputus' : 'Normal (WebGL)';
+      } else {
+        DOM.diagWebglStatus.textContent = 'Tiada Konteks WebGL';
+      }
+    }
+    if (DOM.diagLastError) {
+      DOM.diagLastError.textContent = ARState.lastErrorMsg || 'Tiada Ralat';
+    }
+
+    // Fasa 4D-C.1 & 4D-D.1: Live CellQuest 3D Telemetry
+    if (typeof CellQuestARController !== 'undefined') {
+      if (DOM.diagCqGlbStatus) DOM.diagCqGlbStatus.textContent = CellQuestARController.glbLoadStatus || 'Belum Mula';
+      if (DOM.diagCqActiveModel) DOM.diagCqActiveModel.textContent = CellQuestARController.activeCellType === 'animal' ? 'Sel Haiwan' : 'Sel Tumbuhan';
+      if (DOM.diagCqTrackingState) DOM.diagCqTrackingState.textContent = CellQuestARController.trackingState || 'MENUNGGU';
+      if (DOM.diagCqInteractionMode) DOM.diagCqInteractionMode.textContent = `${CellQuestARController.touchMode} (${CellQuestARController.spatialMode})`;
+      if (DOM.diagCqPinEnabled) DOM.diagCqPinEnabled.textContent = CellQuestARController.spatialMode === 'SCREEN_PINNED' ? 'YA (Disemat)' : 'TIDAK';
+      if (DOM.diagCqSpatialMode) DOM.diagCqSpatialMode.textContent = CellQuestARController.spatialMode;
+      if (DOM.diagCqAnchorHeading) {
+        const h = CellQuestARController.povAnchorHeading;
+        DOM.diagCqAnchorHeading.textContent = (CellQuestARController.spatialMode === 'POV_LOCKED' && h)
+          ? `Yaw:${Math.round(h.yaw)}°, Pitch:${Math.round(h.pitch)}°`
+          : '-';
+      }
+      if (DOM.diagCqVCam) {
+        if (CellQuestARController.lastVCam) {
+          const v = CellQuestARController.lastVCam;
+          DOM.diagCqVCam.textContent = `X:${v.x.toFixed(2)}, Y:${v.y.toFixed(2)}, Z:${v.z.toFixed(2)}`;
+        } else {
+          DOM.diagCqVCam.textContent = '-';
+        }
+      }
+      if (DOM.diagCqDelta) {
+        const dy = Number.isFinite(CellQuestARController.lastDeltaYaw) ? CellQuestARController.lastDeltaYaw.toFixed(1) : '0.0';
+        const dp = Number.isFinite(CellQuestARController.lastDeltaPitch) ? CellQuestARController.lastDeltaPitch.toFixed(1) : '0.0';
+        DOM.diagCqDelta.textContent = `ΔY:${dy}°, ΔP:${dp}°`;
+      }
+      if (DOM.diagCqCamNearFar && CellQuestARController.camera) {
+        DOM.diagCqCamNearFar.textContent = `${CellQuestARController.camera.near} / ${CellQuestARController.camera.far}`;
+      }
+      if (DOM.diagCqFrustum) {
+        DOM.diagCqFrustum.textContent = CellQuestARController.frustumStatus || 'Dalam Skrin';
+      }
+      if (DOM.diagCqParent && CellQuestARController.rootGroup) {
+        DOM.diagCqParent.textContent = CellQuestARController.rootGroup.parent ? (CellQuestARController.rootGroup.parent.name || CellQuestARController.rootGroup.parent.type) : 'TIADA';
+      }
+      if (DOM.diagCqMeshCount) DOM.diagCqMeshCount.textContent = `${CellQuestARController.interactiveObjects.length} mesh`;
+      if (DOM.diagCqPos && CellQuestARController.rootGroup) {
+        const p = CellQuestARController.rootGroup.position;
+        DOM.diagCqPos.textContent = `X:${p.x.toFixed(2)}, Y:${p.y.toFixed(2)}, Z:${p.z.toFixed(2)}`;
+      }
+      if (DOM.diagCqScale && CellQuestARController.rootGroup) {
+        const s = CellQuestARController.userScale || 1.0;
+        DOM.diagCqScale.textContent = `${s.toFixed(2)}x`;
+      }
+      if (DOM.diagCqPointerEvent) DOM.diagCqPointerEvent.textContent = CellQuestARController.lastPointerEventStr || '-';
+      if (DOM.diagCqBounds) {
+        DOM.diagCqBounds.textContent = CellQuestARController.currentBoundsStr || '-';
+      }
+      if (DOM.diagCqRadius) {
+        DOM.diagCqRadius.textContent = CellQuestARController.currentRadiusStr || '-';
+      }
+      if (DOM.diagCqAnchor) {
+        const isTargetTracked = (CellQuestARController.trackingState === 'MARKER_TRACKED') && ARState.anchorCellQuest && ARState.anchorCellQuest.group && ARState.anchorCellQuest.group.visible;
+        DOM.diagCqAnchor.textContent = isTargetTracked 
+          ? 'Terkunci (Sasaran 3)' 
+          : (CellQuestARController.spatialMode === 'SCREEN_PINNED' ? 'Semat pada Skrin' : (CellQuestARController.spatialMode === 'POV_LOCKED' ? 'Kunci Pandangan' : 'Hilang'));
+      }
+      if (DOM.diagCqWebgl) {
+        const gl = ARState.renderer ? ARState.renderer.getContext() : null;
+        const isLost = gl && typeof gl.isContextLost === 'function' ? gl.isContextLost() : false;
+        DOM.diagCqWebgl.textContent = isLost ? 'Konteks Terputus!' : 'Normal (WebGL)';
+      }
+    }
+
+    // Fasa 4E-B.2.4 Diagnostics: Logging for Viewport, Camera Video, Canvas, and Root
+    const isDebugActive = (typeof window !== 'undefined') && (window.__AR_DEBUG_MODE__ || (new URLSearchParams(window.location.search)).get('debug') === '1' || force);
+    if (isDebugActive && (!updateDiagnosticsData._lastLogTime || Date.now() - updateDiagnosticsData._lastLogTime > 2500)) {
+      updateDiagnosticsData._lastLogTime = Date.now();
+      const arContainer = document.getElementById('ar-container');
+      const camVideo = arContainer ? arContainer.querySelector('video') : null;
+      const camCanvas = arContainer ? arContainer.querySelector('canvas') : null;
+      const hudBar = document.getElementById('ar-multi-panel-bar');
+      const glCtx = ARState.renderer ? ARState.renderer.getContext() : null;
+      const isContextLost = glCtx && typeof glCtx.isContextLost === 'function' ? glCtx.isContextLost() : false;
+
+      console.log('[Fasa 4E-B.2.4 Diag]', {
+        viewport: {
+          innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
+          visualW: window.visualViewport ? window.visualViewport.width : null,
+          visualH: window.visualViewport ? window.visualViewport.height : null,
+          scrollW: document.documentElement.scrollWidth,
+          scrollH: document.documentElement.scrollHeight
+        },
+        arContainerRect: arContainer ? arContainer.getBoundingClientRect() : null,
+        camVideoRect: camVideo ? camVideo.getBoundingClientRect() : null,
+        camCanvasRect: camCanvas ? camCanvas.getBoundingClientRect() : null,
+        hudRect: hudBar ? hudBar.getBoundingClientRect() : null,
+        webglContextStatus: isContextLost ? 'CONTEXT_LOST' : 'ACTIVE_OK',
+        activePanelsCount: (typeof SpatialPanelManager !== 'undefined') ? SpatialPanelManager.getActivePanelsCount() : 1
+      });
+    }
+  }
+
+  /**
+   * Stepwise Navigation & Exit Confirmation Dialog
+   */
+  function handleStepwiseBack() {
+    const mode = ARState.systemMode;
+    if (mode === SYSTEM_MODES.POV_LOCKED) {
+      // Step back to POV_SETUP (re-centering panel)
+      bringPOVPanelToCenter();
+    } else if (mode === SYSTEM_MODES.POV_SETUP) {
+      // Step back to SCREEN_PINNED
+      exitPOVMode(true);
+    } else if (mode === SYSTEM_MODES.SCREEN_PINNED) {
+      // Step back to MARKER scanner
+      setSystemMode(SYSTEM_MODES.MARKER);
+      showToast('Mod Semat Skrin ditutup. Mengimbas kad AR semula.');
+    } else {
+      // In MARKER scanner, show exit confirmation dialog
+      showExitConfirmDialog();
+    }
+  }
+
+  function showExitConfirmDialog() {
+    if (DOM.exitModalBackdrop) {
+      DOM.exitModalBackdrop.classList.remove('hidden');
+    }
+  }
+
+  function hideExitConfirmDialog() {
+    if (DOM.exitModalBackdrop) {
+      DOM.exitModalBackdrop.classList.add('hidden');
+    }
+  }
+
+  /**
+   * Fasa 4E-E.1: Jelajah 3D — Makmal Eksplorasi 3D Integration Lifecycle
+   */
+  const JELAJAH_3D_ROUTE = '/cellquest/adventure.html?mode=3d&from=kotak';
+
+  function openJelajah3DIntroPanel() {
+    const backdrop = DOM.jelajah3dIntroBackdrop || document.getElementById('jelajah3d-marker-intro-backdrop');
+    if (backdrop) {
+      backdrop.classList.remove('hidden');
+    }
+    ARState.jelajah3dIntroOpen = true;
+    return true;
+  }
+
+  function closeJelajah3DIntroPanel(applyCooldown = true) {
+    const backdrop = DOM.jelajah3dIntroBackdrop || document.getElementById('jelajah3d-marker-intro-backdrop');
+    if (backdrop) {
+      backdrop.classList.add('hidden');
+    }
+    ARState.jelajah3dIntroOpen = false;
+    if (applyCooldown) {
+      if (!ARState.markerCooldown) ARState.markerCooldown = {};
+      ARState.markerCooldown.jelajah3d = Date.now() + 2500;
+    }
+    return true;
+  }
+
+  function startJelajah3DFromIntroPanel() {
+    closeJelajah3DIntroPanel(false);
+    return launchJelajah3D(false);
+  }
+
+  function showJelajah3DConfirmDialog() {
+    if (DOM.jelajah3dModalBackdrop) {
+      DOM.jelajah3dModalBackdrop.classList.remove('hidden');
+    }
+  }
+
+  function hideJelajah3DConfirmDialog() {
+    if (DOM.jelajah3dModalBackdrop) {
+      DOM.jelajah3dModalBackdrop.classList.add('hidden');
+    }
+  }
+
+  function confirmLaunchJelajah3D() {
+    hideJelajah3DConfirmDialog();
+
+    // 1. Save return metadata in sessionStorage
+    try {
+      sessionStorage.setItem('arselnel_return_to_kotak', 'true');
+      sessionStorage.setItem('arselnel_kotak_last_module', ARState.activeModule || 'video');
+      sessionStorage.setItem('arselnel_kotak_return_url', '/kotak_arselnel/code.html');
+    } catch (e) {
+      console.warn('[KotakAR] Gagal menyimpan status sessionStorage:', e);
+    }
+
+    // 2. Cleanly stop active video, embedded game, or CellQuest 3D session
+    try {
+      pauseVideo();
+    } catch (e) {}
+    if (ARState.activeGame) {
+      try {
+        closeEmbeddedGame();
+      } catch (e) {}
+    }
+    if (typeof CellQuestARController !== 'undefined' && CellQuestARController.isActive) {
+      try {
+        destroyCellQuestSession();
+      } catch (e) {}
+    }
+
+    // 3. Remove orientation/gyroscope listeners & cancel POV animation frame
+    try {
+      cleanupPOVListeners();
+      if (ARState.pov && ARState.pov.rafId) {
+        cancelAnimationFrame(ARState.pov.rafId);
+        ARState.pov.rafId = null;
+      }
+    } catch (e) {}
+
+    // 4. Stop MindAR, camera MediaStreamTracks, and Three.js animation loop
+    cleanupSession();
+
+    // 5. Navigate to canonical Jelajah 3D or AR Orientasi Dunia game route
+    const targetRoute = ARState.pendingExternalRoute || JELAJAH_3D_ROUTE;
+    ARState.pendingExternalRoute = null;
+    window.location.href = targetRoute;
+  }
+
+  function launchJelajah3D(forceImmediate = false) {
+    ARState.pendingExternalRoute = JELAJAH_3D_ROUTE;
+    const modalTitle = document.getElementById('jelajah3d-modal-title');
+    const modalDesc = document.getElementById('jelajah3d-modal-desc');
+    if (modalTitle) modalTitle.textContent = 'Buka Misi Jelajah Dunia Sel (3D)?';
+    if (modalDesc) modalDesc.textContent = 'Kamera AR dan overlay aktif semasa akan ditutup sebentar supaya Makmal Eksplorasi 3D berjalan lancar. Anda boleh kembali ke Kotak ARSELNEL pada bila-bila masa.';
+    if (DOM.btnJelajah3dConfirm) DOM.btnJelajah3dConfirm.textContent = 'Mula Jelajah 3D';
+
+    const hasActiveOverlays = !!(ARState.activePanels && ARState.activePanels.size > 0);
+    if (!forceImmediate && hasActiveOverlays && DOM.jelajah3dModalBackdrop) {
+      showJelajah3DConfirmDialog();
+      return false;
+    }
+    confirmLaunchJelajah3D();
+    return true;
+  }
+
+  /**
+   * Fasa 4E-E.3: Integrasi AR Orientasi Dunia (Target Index 6 & Butang HUD)
+   */
+  const ORIENTASI_DUNIA_ROUTE = '/cellquest/adventure.html?mode=camera-ar&from=kotak';
+
+  function openOrientasiDuniaIntroPanel() {
+    ARState.orientasiIntroOpen = true;
+    const backdrop = DOM.orientasiMarkerIntroBackdrop || document.getElementById('orientasi-dunia-marker-intro-backdrop');
+    if (backdrop) {
+      backdrop.classList.remove('hidden');
+    }
+  }
+
+  function closeOrientasiDuniaIntroPanel() {
+    ARState.orientasiIntroOpen = false;
+    const backdrop = DOM.orientasiMarkerIntroBackdrop || document.getElementById('orientasi-dunia-marker-intro-backdrop');
+    if (backdrop) {
+      backdrop.classList.add('hidden');
+    }
+    if (ARState.isScanningForAdd) {
+      cancelAddPanelScan();
+    }
+  }
+
+  function startOrientasiDuniaFromIntroPanel() {
+    closeOrientasiDuniaIntroPanel();
+    return launchOrientasiDunia(false);
+  }
+
+  function confirmLaunchOrientasiDunia() {
+    closeOrientasiDuniaIntroPanel();
+    ARState.pendingExternalRoute = ORIENTASI_DUNIA_ROUTE;
+    confirmLaunchJelajah3D();
+  }
+
+  function launchOrientasiDunia(forceImmediate = false) {
+    ARState.pendingExternalRoute = ORIENTASI_DUNIA_ROUTE;
+    const modalTitle = document.getElementById('jelajah3d-modal-title');
+    const modalDesc = document.getElementById('jelajah3d-modal-desc');
+    if (modalTitle) modalTitle.textContent = 'Buka AR Orientasi Dunia — Misi Jelajah Dunia Sel?';
+    if (modalDesc) modalDesc.textContent = 'Kamera MindAR dan overlay aktif semasa akan ditutup supaya AR Orientasi Dunia (Smart Radar, 8 Stesen Organel & Peti Harta Karun GLB) dapat menggunakan kamera dan sensor orientasi sepenuhnya.';
+    if (DOM.btnJelajah3dConfirm) DOM.btnJelajah3dConfirm.textContent = 'Mula AR Orientasi Dunia';
+
+    const hasActiveOverlays = !!(ARState.activePanels && ARState.activePanels.size > 0);
+    if (!forceImmediate && hasActiveOverlays && DOM.jelajah3dModalBackdrop) {
+      showJelajah3DConfirmDialog();
+      return false;
+    }
+    confirmLaunchOrientasiDunia();
+    return true;
+  }
+
+  /**
+   * Fasa 4D-B: CellQuest 3D Placeholder Choice Handler
+   */
+  function handleCellChoice(cellType) {
+    const typeLabel = cellType === 'animal' ? 'Sel Haiwan' : 'Sel Tumbuhan';
+    const icon = cellType === 'animal' ? '🐾' : '🌿';
+    const msg = `${icon} ${typeLabel}: Model 3D akan diaktifkan dalam Fasa 4D-C.`;
+    showToast(msg, 3000);
+    if (DOM.cellquestStatusNoticeText) DOM.cellquestStatusNoticeText.textContent = msg;
+    if (DOM.povCellquestStatusNoticeText) DOM.povCellquestStatusNoticeText.textContent = msg;
+  }
+
+  /**
+   * Event Listeners Setup
+   */
+  function initListeners() {
+    // Stepwise Back Navigation
+    if (DOM.btnBackDashboard) {
+      DOM.btnBackDashboard.addEventListener('click', (e) => {
+        e.preventDefault();
+        handleStepwiseBack();
+      });
+    }
+
+    // Always-available Global Camera Toggle in Top HUD
+    if (DOM.btnGlobalToggleCam) {
+      DOM.btnGlobalToggleCam.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleCameraPower();
+      });
+    }
+
+    // Developer-only Diagnostics Access (Ctrl+Shift+D or ?debug=1 / ?diag=1)
+    if (DOM.btnCloseDiagnostics) {
+      DOM.btnCloseDiagnostics.addEventListener('click', toggleDiagnosticsDrawer);
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+        e.preventDefault();
+        toggleDiagnosticsDrawer();
+      }
+    });
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('debug') === '1' || urlParams.get('diag') === '1') {
+        if (DOM.diagnosticsDrawer) DOM.diagnosticsDrawer.classList.remove('hidden');
+      }
+    } catch (e) {}
+
+    // Exit Confirmation Dialog Actions
+    if (DOM.btnExitCancel) {
+      DOM.btnExitCancel.addEventListener('click', hideExitConfirmDialog);
+    }
+    if (DOM.btnExitConfirm) {
+      DOM.btnExitConfirm.addEventListener('click', () => {
+        cleanupSession();
+        window.location.href = '../halaman_utama/code.html';
+      });
+    }
+
+    // Fasa 4E-E.1: Jelajah 3D Confirmation Modal Actions (dipicu melalui Kad AR Target 5)
+    if (DOM.btnJelajah3dCancel) {
+      DOM.btnJelajah3dCancel.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        hideJelajah3DConfirmDialog();
+      });
+    }
+    if (DOM.btnJelajah3dConfirm) {
+      DOM.btnJelajah3dConfirm.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        confirmLaunchJelajah3D();
+      });
+    }
+
+    // Direct tap/click to focus locked spatial panels
+    ['pov-panel-video', 'pov-panel-nota'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('pointerdown', (e) => {
+          if (e.target && (e.target.closest('button') || e.target.closest('input') || e.target.closest('a'))) {
+            return;
+          }
+          const mod = id === 'pov-panel-video' ? 'video' : 'nota';
+          if (ARState.activeModule !== mod) {
+            focusPanel(mod);
+          }
+        }, { passive: true });
+      }
+    });
+
+    // Fasa 4E-B.2.1: Multi-Panel Toolbar listeners (+ Tambah Imbasan Baharu)
+    if (DOM.btnAddScan) {
+      DOM.btnAddScan.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startAddPanelScan();
+      });
+    }
+    if (DOM.btnCancelScan) {
+      DOM.btnCancelScan.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cancelAddPanelScan();
+      });
+    }
+
+    // Fixed Floating Recovery Bar Controls
+    if (DOM.povRecCenter) {
+      DOM.povRecCenter.addEventListener('click', bringPOVPanelToCenter);
+    }
+    if (DOM.povRecRecalibrate) {
+      DOM.povRecRecalibrate.addEventListener('click', recalibratePOV);
+    }
+    if (DOM.povRecCam) {
+      DOM.povRecCam.addEventListener('click', toggleCameraPower);
+    }
+    if (DOM.povRecBackPinned) {
+      DOM.povRecBackPinned.addEventListener('click', () => exitPOVMode(true));
+    }
+    if (DOM.povRecClose) {
+      DOM.povRecClose.addEventListener('click', () => exitPOVMode(false));
+    }
+
+    // Change Video button
+    if (DOM.btnChangeVideo) {
+      DOM.btnChangeVideo.addEventListener('click', () => {
+        if (ARState.activeModule === 'selbot') {
+          if (typeof SelBotARController !== 'undefined') {
+            SelBotARController.toggleHistoryPanel();
+          }
+          return;
+        }
+        returnToSelectionList();
+      });
+    }
+
+    // Close Panel button
+    if (DOM.btnClosePanel) {
+      DOM.btnClosePanel.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closePanel();
+      });
+    }
+
+    // Place Video button (Fasa 3 Screen-Pinned Mode)
+    if (DOM.btnPlaceVideo) {
+      DOM.btnPlaceVideo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        placeVideoOnScreen();
+      });
+    }
+
+    // Fasa 3C & 4B.4: Gyroscope POV Lock Buttons with Synchronous iOS Permission Request
+    const handleStartPOVUserGesture = async (e, mod) => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      const targetMod = mod || ARState.activeModule || 'video';
+      // On iOS 13+ Safari, requestPermission MUST be called synchronously in direct response to user gesture
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm === 'granted') {
+            ARState.pov.permissionGranted = true;
+          }
+        } catch (err) {
+          console.warn('[KotakAR-POV] Izin sensor ditolak atau ralat:', err);
+        }
+      }
+      if (typeof SpatialPanelManager !== 'undefined') {
+        SpatialPanelManager.enterPanelPOVSetup(targetMod);
+      } else {
+        startPOVMode();
+      }
+    };
+
+    if (DOM.btnStartPOV) {
+      DOM.btnStartPOV.addEventListener('click', (e) => handleStartPOVUserGesture(e, ARState.activeModule || 'video'));
+    }
+    if (DOM.btnAnchorPOV) {
+      DOM.btnAnchorPOV.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const targetMod = ARState.activeModule || 'video';
+        if (typeof SpatialPanelManager !== 'undefined') {
+          SpatialPanelManager.lockPanelPOV(targetMod);
+        } else {
+          anchorPOVAtCurrentHeading();
+        }
+      });
+    }
+    if (DOM.btnCancelPOV) {
+      DOM.btnCancelPOV.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const targetMod = ARState.activeModule || 'video';
+        if (typeof SpatialPanelManager !== 'undefined') {
+          SpatialPanelManager.cancelPanelPOV(targetMod);
+        } else {
+          exitPOVMode(false);
+        }
+      });
+    }
+    if (DOM.btnExitPOV) {
+      DOM.btnExitPOV.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const targetMod = ARState.activeModule || 'video';
+        if (typeof SpatialPanelManager !== 'undefined') {
+          SpatialPanelManager.exitPanelPOV(targetMod);
+        } else {
+          exitPOVMode(false);
+        }
+      });
+    }
+
+    if (DOM.btnSwitchToPOV) {
+      DOM.btnSwitchToPOV.addEventListener('click', (e) => handleStartPOVUserGesture(e, ARState.activeModule || 'video'));
+    }
+
+    // Fasa 4B.4: Guidance Banner Action Buttons (Retry Sensor)
+    const handleRetrySensorClick = async (e) => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm === 'granted') {
+            ARState.pov.permissionGranted = true;
+            showToast('✅ Sensor orientasi dibenarkan!');
+          }
+        } catch (_) {}
+      }
+      setupPOVSensorListeners();
+      showToast('🔄 Mengimbas semula sensor orientasi...');
+    };
+
+    if (DOM.povBtnRetrySensor) {
+      DOM.povBtnRetrySensor.addEventListener('click', handleRetrySensorClick);
+    }
+    if (DOM.povNotaBtnRetrySensor) {
+      DOM.povNotaBtnRetrySensor.addEventListener('click', handleRetrySensorClick);
+    }
+    if (DOM.povKuizBtnRetrySensor) {
+      DOM.povKuizBtnRetrySensor.addEventListener('click', handleRetrySensorClick);
+    }
+    if (DOM.povSelbotBtnRetrySensor) {
+      DOM.povSelbotBtnRetrySensor.addEventListener('click', handleRetrySensorClick);
+    }
+
+    // POV Multi-Panel Video Controls
+    if (DOM.povBtnStartPOV) {
+      DOM.povBtnStartPOV.addEventListener('click', (e) => handleStartPOVUserGesture(e, 'video'));
+    }
+    if (DOM.povBtnAnchor) {
+      DOM.povBtnAnchor.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (typeof SpatialPanelManager !== 'undefined') {
+          SpatialPanelManager.lockPanelPOV('video');
+        } else {
+          anchorPOVAtCurrentHeading();
+        }
+      });
+    }
+    if (DOM.povBtnCancel) {
+      DOM.povBtnCancel.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (typeof SpatialPanelManager !== 'undefined') {
+          SpatialPanelManager.cancelPanelPOV('video');
+        } else {
+          exitPOVMode(false);
+        }
+      });
+    }
+    if (DOM.povBtnExitPOV) {
+      DOM.povBtnExitPOV.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (typeof SpatialPanelManager !== 'undefined') {
+          SpatialPanelManager.exitPanelPOV('video');
+        } else {
+          exitPOVMode(false);
+        }
+      });
+    }
+    if (DOM.povBtnChangeVideo) {
+      DOM.povBtnChangeVideo.addEventListener('click', () => {
+        if (ARState.activeModule === 'kuiz') {
+          if (!DOM.povKuizSelectionView) return;
+          DOM.povKuizSelectionView.classList.remove('hidden');
+          if (DOM.povActiveKuizView) DOM.povActiveKuizView.classList.add('hidden');
+          if (DOM.povKuizResultView) DOM.povKuizResultView.classList.add('hidden');
+          renderPOV5GamesCatalog();
+          if (DOM.povScrollableBody) DOM.povScrollableBody.scrollTop = 0;
+          showToast('Pilih permainan sains ARSELNEL.');
+        } else if (ARState.activeModule === 'nota') {
+          if (!DOM.povNotaSelectionView) return;
+          const isHidden = DOM.povNotaSelectionView.classList.contains('hidden');
+          if (isHidden) {
+            DOM.povNotaSelectionView.classList.remove('hidden');
+            if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.add('hidden');
+            renderPOVNoteCardsList();
+            showToast('Pilih nota baharu daripada senarai.');
+          } else {
+            DOM.povNotaSelectionView.classList.add('hidden');
+            if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.remove('hidden');
+          }
+        } else {
+          if (!DOM.povVideoSelectionView) return;
+          const isHidden = DOM.povVideoSelectionView.classList.contains('hidden');
+          if (isHidden) {
+            DOM.povVideoSelectionView.classList.remove('hidden');
+            if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.add('hidden');
+            showToast('Pilih video baharu daripada senarai.');
+          } else {
+            DOM.povVideoSelectionView.classList.add('hidden');
+            if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.remove('hidden');
+          }
+        }
+      });
+    }
+
+    // Fasa 4C: Kuiz Tab Buttons & Runner Listeners (Standard & POV)
+    if (DOM.tabKuizObjective) DOM.tabKuizObjective.addEventListener('click', () => switchQuizTab('objective'));
+    if (DOM.tabKuizGames) DOM.tabKuizGames.addEventListener('click', () => switchQuizTab('games'));
+    if (DOM.povTabKuizObjective) DOM.povTabKuizObjective.addEventListener('click', () => switchQuizTab('objective'));
+    if (DOM.povTabKuizGames) DOM.povTabKuizGames.addEventListener('click', () => switchQuizTab('games'));
+
+    if (DOM.btnKuizNext) DOM.btnKuizNext.addEventListener('click', nextQuizQuestion);
+    if (DOM.povBtnKuizNext) DOM.povBtnKuizNext.addEventListener('click', nextQuizQuestion);
+
+    if (DOM.btnResultRetry) DOM.btnResultRetry.addEventListener('click', retryActiveQuiz);
+    if (DOM.povBtnResultRetry) DOM.povBtnResultRetry.addEventListener('click', retryActiveQuiz);
+    if (DOM.btnResultChoose) DOM.btnResultChoose.addEventListener('click', returnToSelectionList);
+    if (DOM.povBtnResultChoose) DOM.povBtnResultChoose.addEventListener('click', returnToSelectionList);
+
+    // Fasa 4B: Nota Pagination Controls (Standard & POV)
+    if (DOM.btnNotaPrev) DOM.btnNotaPrev.addEventListener('click', prevNotePage);
+    if (DOM.btnNotaNext) DOM.btnNotaNext.addEventListener('click', nextNotePage);
+    if (DOM.povBtnNotaPrev) DOM.povBtnNotaPrev.addEventListener('click', prevNotePage);
+    if (DOM.povBtnNotaNext) DOM.povBtnNotaNext.addEventListener('click', nextNotePage);
+
+    // Fasa 4B: Nota Zoom Controls (Standard & POV)
+    if (DOM.btnNotaZoomIn) DOM.btnNotaZoomIn.addEventListener('click', zoomInNote);
+    if (DOM.btnNotaZoomOut) DOM.btnNotaZoomOut.addEventListener('click', zoomOutNote);
+    if (DOM.btnNotaZoomReset) DOM.btnNotaZoomReset.addEventListener('click', resetZoomNote);
+
+    if (DOM.povBtnNotaZoomIn) DOM.povBtnNotaZoomIn.addEventListener('click', zoomInNote);
+    if (DOM.povBtnNotaZoomOut) DOM.povBtnNotaZoomOut.addEventListener('click', zoomOutNote);
+    if (DOM.povBtnNotaZoomReset) DOM.povBtnNotaZoomReset.addEventListener('click', resetZoomNote);
+    if (DOM.povBtnRecalibrate) {
+      DOM.povBtnRecalibrate.addEventListener('click', () => {
+        recalibratePOV();
+      });
+    }
+    if (DOM.povBtnBackPinned) {
+      DOM.povBtnBackPinned.addEventListener('click', () => {
+        if (typeof SpatialPanelManager !== 'undefined') {
+          SpatialPanelManager.togglePinMode('video');
+        } else {
+          exitPOVMode(true);
+        }
+      });
+    }
+    if (DOM.povBtnClose) {
+      DOM.povBtnClose.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        destroyVideoSession();
+      });
+    }
+    if (DOM.povBtnToggleCam) {
+      DOM.povBtnToggleCam.addEventListener('click', () => {
+        toggleCameraPower();
+      });
+    }
+
+    // POV Size Preset buttons
+    if (DOM.povSizeS) {
+      DOM.povSizeS.addEventListener('click', () => setPOVPanelSize('small'));
+    }
+    if (DOM.povSizeM) {
+      DOM.povSizeM.addEventListener('click', () => setPOVPanelSize('medium'));
+    }
+    if (DOM.povSizeL) {
+      DOM.povSizeL.addEventListener('click', () => setPOVPanelSize('large'));
+    }
+
+    // Setup desktop gyro angle simulator
+    setupPOVDesktopSimulator();
+
+    // Lock Position button (Fasa 3 Lock & Re-position)
+    if (DOM.btnLockVideo) {
+      DOM.btnLockVideo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleLockPosition();
+      });
+    }
+
+    // Drag Lock Badge on Drag Handle Bar (tap to toggle lock)
+    if (DOM.dragLockBadge) {
+      DOM.dragLockBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleLockPosition();
+      });
+    }
+
+    // Battery-saver Camera Toggle button (Fasa 3)
+    if (DOM.btnToggleCam) {
+      DOM.btnToggleCam.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleCameraPower();
+      });
+    }
+
+    // Size Preset buttons S, M, L (Fasa 3)
+    if (DOM.btnSizeS) {
+      DOM.btnSizeS.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPanelSize('small');
+      });
+    }
+    if (DOM.btnSizeM) {
+      DOM.btnSizeM.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPanelSize('medium');
+      });
+    }
+    if (DOM.btnSizeL) {
+      DOM.btnSizeL.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPanelSize('large');
+      });
+    }
+
+    // Fasa 4C.3: Embedded AR Game View & Focus Mode Listeners
+    if (DOM.btnCloseEmbeddedGame) {
+      DOM.btnCloseEmbeddedGame.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeEmbeddedGame();
+      });
+    }
+    if (DOM.povBtnCloseEmbeddedGame) {
+      DOM.povBtnCloseEmbeddedGame.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeEmbeddedGame();
+      });
+    }
+    if (DOM.btnToggleGameFocus) {
+      DOM.btnToggleGameFocus.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleGameFocusMode();
+      });
+    }
+    if (DOM.povBtnToggleGameFocus) {
+      DOM.povBtnToggleGameFocus.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleGameFocusMode();
+      });
+    }
+
+    // Fasa 4D-B: CellQuest 3D Placeholder Choice Listeners
+    if (DOM.btnChoiceAnimal) {
+      DOM.btnChoiceAnimal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleCellChoice('animal');
+      });
+    }
+    if (DOM.btnChoicePlant) {
+      DOM.btnChoicePlant.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleCellChoice('plant');
+      });
+    }
+    if (DOM.povBtnChoiceAnimal) {
+      DOM.povBtnChoiceAnimal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleCellChoice('animal');
+      });
+    }
+    if (DOM.povBtnChoicePlant) {
+      DOM.povBtnChoicePlant.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleCellChoice('plant');
+      });
+    }
+
+    // Fasa 4D-C & 4E-C.3A: Direct AR CellQuest 3D Overlay Listeners
+    if (DOM.cqHudBtnBack) {
+      DOM.cqHudBtnBack.addEventListener('click', (e) => {
+        e.stopPropagation();
+        destroyCellQuestSession();
+      });
+    }
+
+    if (DOM.cqBtnAnimal) {
+      DOM.cqBtnAnimal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.loadModel('animal');
+        }
+      });
+    }
+
+    if (DOM.cqBtnPlant) {
+      DOM.cqBtnPlant.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.loadModel('plant');
+        }
+      });
+    }
+
+    // Fasa HOTFIX 1.0: Mod Perbandingan Dwi-Sel (Compare Mode)
+    if (DOM.cqBtnCompare) {
+      DOM.cqBtnCompare.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.loadModel('compare');
+        }
+      });
+    }
+
+    if (DOM.cqSelectAnimal) {
+      DOM.cqSelectAnimal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.setSelectedCell('animal');
+        }
+      });
+    }
+
+    if (DOM.cqSelectPlant) {
+      DOM.cqSelectPlant.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.setSelectedCell('plant');
+        }
+      });
+    }
+
+    // Fasa HOTFIX 1.0: Label Organel Sains KSSM
+    if (DOM.cqBtnLabels) {
+      DOM.cqBtnLabels.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.toggleLabels();
+        }
+      });
+    }
+
+    // Fasa HOTFIX 1.0: Modal Dialog Persamaan & Perbezaan
+    if (DOM.cqBtnDiffModal) {
+      DOM.cqBtnDiffModal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (DOM.cqCompareModal) DOM.cqCompareModal.classList.remove('hidden');
+      });
+    }
+
+    if (DOM.cqBtnCloseCompare) {
+      DOM.cqBtnCloseCompare.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (DOM.cqCompareModal) DOM.cqCompareModal.classList.add('hidden');
+      });
+    }
+
+    if (DOM.cqBtnDoneCompare) {
+      DOM.cqBtnDoneCompare.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (DOM.cqCompareModal) DOM.cqCompareModal.classList.add('hidden');
+      });
+    }
+
+    if (DOM.cqCompareModal) {
+      DOM.cqCompareModal.addEventListener('click', (e) => {
+        if (e.target === DOM.cqCompareModal) {
+          DOM.cqCompareModal.classList.add('hidden');
+        }
+      });
+    }
+
+    if (DOM.cqTabDiff) {
+      DOM.cqTabDiff.addEventListener('click', (e) => {
+        e.stopPropagation();
+        DOM.cqTabDiff.classList.add('is-active');
+        if (DOM.cqTabSim) DOM.cqTabSim.classList.remove('is-active');
+        if (DOM.cqViewDiff) DOM.cqViewDiff.classList.remove('hidden');
+        if (DOM.cqViewSim) DOM.cqViewSim.classList.add('hidden');
+      });
+    }
+
+    if (DOM.cqTabSim) {
+      DOM.cqTabSim.addEventListener('click', (e) => {
+        e.stopPropagation();
+        DOM.cqTabSim.classList.add('is-active');
+        if (DOM.cqTabDiff) DOM.cqTabDiff.classList.remove('is-active');
+        if (DOM.cqViewSim) DOM.cqViewSim.classList.remove('hidden');
+        if (DOM.cqViewDiff) DOM.cqViewDiff.classList.add('hidden');
+      });
+    }
+
+    if (DOM.cqBtnRotate) {
+      DOM.cqBtnRotate.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.toggleRotate();
+        }
+      });
+    }
+
+    // Fasa 4D-D: Mod Seret (Drag & Reposition) Listener
+    if (DOM.cqBtnDrag) {
+      DOM.cqBtnDrag.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.setTouchMode('DRAG');
+        }
+      });
+    }
+
+    // Fasa 4D-D: Semat Model (Screen Pinned) Listener
+    if (DOM.cqBtnPin) {
+      DOM.cqBtnPin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.togglePin();
+        }
+      });
+    }
+
+    // Fasa 4D-D: Kunci POV 3DoF Listener
+    if (DOM.cqBtnPOV) {
+      DOM.cqBtnPOV.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // 🛡️ CRITICAL iOS Safari: Synchronous user gesture permission request
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            DeviceOrientationEvent.requestPermission().then((state) => {
+              if (state === 'granted') {
+                ARState.pov.permissionGranted = true;
+                ARState.pov.listenersAttached = false;
+                setupPOVSensorListeners();
+                if (typeof CellQuestARController !== 'undefined') {
+                  CellQuestARController.updatePOVBannerSensorStatus();
+                }
+              }
+            }).catch((err) => {
+              console.warn('[CellQuestAR] DeviceOrientation permission error:', err);
+            });
+          } catch (err) {}
+        }
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.togglePOVMode();
+        }
+      });
+    }
+
+    if (DOM.cqBtnZoomIn) {
+      DOM.cqBtnZoomIn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.adjustZoom(1.18);
+        }
+      });
+    }
+
+    if (DOM.cqBtnZoomOut) {
+      DOM.cqBtnZoomOut.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.adjustZoom(0.82);
+        }
+      });
+    }
+
+    if (DOM.cqBtnReset) {
+      DOM.cqBtnReset.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.resetView();
+        }
+      });
+    }
+
+    // Fasa 4D-D: Bawa Model ke Tengah Listener
+    if (DOM.cqBtnRecenter) {
+      DOM.cqBtnRecenter.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.recenterModel();
+        }
+      });
+    }
+
+    if (DOM.cqCardClose) {
+      DOM.cqCardClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.clearSelection();
+        }
+      });
+    }
+
+    // Fasa 4D-C.1: Diagnostics Drawer & Debug Cube Listeners in CellQuest HUD
+    if (DOM.cqHudBtnDiagnostics) {
+      DOM.cqHudBtnDiagnostics.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDiagnosticsDrawer();
+      });
+    }
+
+    if (DOM.diagBtnToggleDebugCube) {
+      DOM.diagBtnToggleDebugCube.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.toggleDebugCube();
+        }
+      });
+    }
+
+    // Fasa 4E-E.2: Jelajah 3D Marker Intro Panel Listeners (Target Index 5)
+    if (DOM.btnJelajah3dIntroStart) {
+      DOM.btnJelajah3dIntroStart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startJelajah3DFromIntroPanel();
+      });
+    }
+
+    if (DOM.btnJelajah3dIntroClose) {
+      DOM.btnJelajah3dIntroClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeJelajah3DIntroPanel(true);
+      });
+    }
+
+    if (DOM.jelajah3dIntroBackdrop) {
+      DOM.jelajah3dIntroBackdrop.addEventListener('click', (e) => {
+        if (e.target === DOM.jelajah3dIntroBackdrop) {
+          closeJelajah3DIntroPanel(true);
+        }
+      });
+    }
+
+    // Fasa 4E-E.3: AR Orientasi Dunia HUD Button & Marker Intro Panel Listeners (Target Index 6)
+    const btnLaunchOrientasi = document.getElementById('btn-launch-orientasi-dunia');
+    if (btnLaunchOrientasi) {
+      btnLaunchOrientasi.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openOrientasiDuniaIntroPanel();
+      });
+    }
+
+    const btnOrientasiStart = document.getElementById('btn-orientasi-intro-start');
+    if (btnOrientasiStart) {
+      btnOrientasiStart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startOrientasiDuniaFromIntroPanel();
+      });
+    }
+
+    const btnOrientasiClose = document.getElementById('btn-orientasi-intro-close');
+    if (btnOrientasiClose) {
+      btnOrientasiClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeOrientasiDuniaIntroPanel();
+      });
+    }
+
+    const orientasiBackdrop = document.getElementById('orientasi-dunia-marker-intro-backdrop');
+    if (orientasiBackdrop) {
+      orientasiBackdrop.addEventListener('click', (e) => {
+        if (e.target === orientasiBackdrop) {
+          closeOrientasiDuniaIntroPanel();
+        }
+      });
+    }
+
+    // Fasa 4D-D.2: CellQuest POV Setup Banner Listeners
+    if (DOM.cqBtnPovAnchor) {
+      DOM.cqBtnPovAnchor.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.anchorPOVAtCurrentHeading();
+        }
+      });
+    }
+
+    if (DOM.cqBtnPovCancel) {
+      DOM.cqBtnPovCancel.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.cancelPOVSetup();
+        }
+      });
+    }
+
+    if (DOM.cqBtnPovRetry) {
+      DOM.cqBtnPovRetry.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            DeviceOrientationEvent.requestPermission().then((state) => {
+              if (state === 'granted') {
+                ARState.pov.permissionGranted = true;
+                setupPOVSensorListeners();
+                if (typeof CellQuestARController !== 'undefined') {
+                  CellQuestARController.updatePOVBannerSensorStatus();
+                }
+              }
+            }).catch(err => console.warn(err));
+          } catch (err) {}
+        }
+        setupPOVSensorListeners();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.updatePOVBannerSensorStatus();
+        }
+      });
+    }
+
+    if (DOM.cqBtnPovUsePin) {
+      DOM.cqBtnPovUsePin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.cancelPOVSetup();
+          CellQuestARController.togglePin();
+        }
+      });
+    }
+
+    if (DOM.cqBtnToggleCam) {
+      DOM.cqBtnToggleCam.addEventListener('click', (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        toggleCameraPower();
+      });
+    }
+
+    // Initialize unified pointer drag & resize handlers
+    initDragHandlers();
+
+    // Auto-clamp when screen rotates or resizes
+    window.addEventListener('resize', () => {
+      clampPanelIntoViewport();
+      adjustPOVBannerLayout();
+      if (typeof CellQuestARController !== 'undefined') {
+        CellQuestARController.updateModelsLayout();
+      }
+      updateDiagnosticsData();
+    });
+
+    // Fasa 4E-F.1: Onboarding, Panduan Selepas Kesan & Panduan Kunci Pandangan Listeners
+    if (DOM.btnOpenUserGuide) {
+      DOM.btnOpenUserGuide.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (window.ArselnelTour && typeof window.ArselnelTour.startTour === 'function') {
+          window.ArselnelTour.startTour('kotak_arselnel', true);
+        } else {
+          openOnboardingModal(0);
+        }
+      });
+    }
+    if (DOM.btnOnboardingNext) {
+      DOM.btnOnboardingNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        nextOnboardingStep();
+      });
+    }
+    if (DOM.btnOnboardingPrev) {
+      DOM.btnOnboardingPrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        prevOnboardingStep();
+      });
+    }
+    if (DOM.btnOnboardingSkip) {
+      DOM.btnOnboardingSkip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        skipOnboarding();
+      });
+    }
+    if (DOM.btnOnboardingStart) {
+      DOM.btnOnboardingStart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        finishOnboarding();
+      });
+    }
+    if (DOM.btnDismissPostDetect) {
+      DOM.btnDismissPostDetect.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hidePostDetectionGuide();
+      });
+    }
+    if (DOM.btnPovGuidePrev) {
+      DOM.btnPovGuidePrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (_povGuideStepIndex > 0) renderPOVGuideStep(_povGuideStepIndex - 1);
+      });
+    }
+    if (DOM.btnPovGuideNext) {
+      DOM.btnPovGuideNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (_povGuideStepIndex < POV_GUIDE_STEPS.length - 1) {
+          renderPOVGuideStep(_povGuideStepIndex + 1);
+        } else {
+          dismissPOVInteractiveGuide();
+        }
+      });
+    }
+    if (DOM.btnPovGuideSkip) {
+      DOM.btnPovGuideSkip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissPOVInteractiveGuide();
+      });
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        clampPanelIntoViewport();
+      });
+      window.visualViewport.addEventListener('scroll', () => {
+        clampPanelIntoViewport();
+      });
+    }
+
+    // Safe exit on window unload
+    window.addEventListener('beforeunload', () => {
+      cleanupSession();
+    });
+  }
+
+  // =========================================================================
+  // FASA 4E-F.1: PANDUAN INTERAKTIF & ONBOARDING KOTAK ARSELNEL (BM)
+  // =========================================================================
+  const ONBOARDING_STORAGE_KEY = 'arselnel_kotak_onboarding_v1';
+  const POV_GUIDE_STORAGE_KEY = 'arselnel_kotak_pov_guide_v1';
+  const _memoryGuideStorage = {};
+
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return Object.prototype.hasOwnProperty.call(_memoryGuideStorage, key) ? _memoryGuideStorage[key] : null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    _memoryGuideStorage[key] = value;
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_) {
+      // Fallback memori sudah dikemas kini
+    }
+  }
+
+  function hasCompletedOnboarding() {
+    return safeGetStorage(ONBOARDING_STORAGE_KEY) === 'completed';
+  }
+
+  function hasCompletedPOVGuide() {
+    return safeGetStorage(POV_GUIDE_STORAGE_KEY) === 'completed';
+  }
+
+  const ONBOARDING_STEPS = [
+    {
+      icon: 'view_in_ar',
+      title: 'Selamat Datang ke Kotak ARSELNEL!',
+      desc: 'Terokai pembelajaran Sains Tingkatan 1 secara Realiti Terimbuh (AR) menggunakan kad AR khas pada Kotak ARSELNEL anda.',
+      tip: 'Pastikan anda berada di tempat yang terang supaya kamera dapat membaca kad AR dengan jelas.'
+    },
+    {
+      icon: 'photo_camera',
+      title: 'Benarkan Akses Kamera',
+      desc: 'Apabila anda menekan "Mula Mengimbas" di hujung panduan ini, pelayar akan memohon kebenaran kamera untuk mengimbas kad AR.',
+      tip: 'Klik "Allow / Benarkan" apabila tetingkap kebenaran kamera muncul pada skrin anda.'
+    },
+    {
+      icon: 'qr_code_scanner',
+      title: 'Cara Mengimbas Kad AR',
+      desc: 'Halakan kamera pada jarak kira-kira 20–30 cm dari kad AR. Pastikan keseluruhan corak kad kelihatan jelas di dalam bingkai pengimbas.',
+      tip: 'Elakkan silau cahaya langsung pada kad supaya kamera dapat mengesan kad dengan lebih pantas.'
+    },
+    {
+      icon: 'dashboard_customize',
+      title: '6 Kad Pembelajaran Interaktif',
+      desc: 'Anda boleh mengimbas kad Video Pembelajaran, Nota Interaktif, Model 3D Sel Haiwan, Model 3D Sel Tumbuhan, Makmal Eksplorasi 3D atau AR Orientasi Dunia.',
+      tip: 'Gunakan butang "Papar Kad AR" di bar atas untuk melihat atau mencetak kesemua 6 kad AR.'
+    },
+    {
+      icon: 'push_pin',
+      title: 'Semat Skrin & Kunci Pandangan',
+      desc: 'Tekan "Semat pada Skrin" untuk menetapkan panel di skrin tanpa kad, atau "Kunci Pandangan" untuk meletakkan panel di ruang sekeliling 360°.',
+      tip: 'Anda boleh menekan "Tutup Kamera" semasa membaca nota atau menonton video untuk menjimatkan bateri.'
+    },
+    {
+      icon: 'rocket_launch',
+      title: 'Sedia untuk Meneroka!',
+      desc: 'Semua panduan asas telah selesai! Tekan butang "Mula Mengimbas" di bawah untuk mengaktifkan kamera dan mengimbas kad AR pertama anda.',
+      tip: 'Panduan ini sentiasa boleh dibuka semula melalui butang "Panduan Pengguna" di penjuru kanan atas.'
+    }
+  ];
+
+  let _onboardingStepIndex = 0;
+
+  function renderOnboardingStep(index) {
+    const total = ONBOARDING_STEPS.length;
+    _onboardingStepIndex = Math.max(0, Math.min(index, total - 1));
+    const step = ONBOARDING_STEPS[_onboardingStepIndex];
+    const isFirst = _onboardingStepIndex === 0;
+    const isLast = _onboardingStepIndex === total - 1;
+
+    if (DOM.onboardingProgressText) DOM.onboardingProgressText.textContent = `${_onboardingStepIndex + 1}/${total}`;
+    if (DOM.onboardingProgressFill) DOM.onboardingProgressFill.style.width = `${((_onboardingStepIndex + 1) / total) * 100}%`;
+    if (DOM.onboardingVisualIcon) DOM.onboardingVisualIcon.textContent = step.icon;
+    if (DOM.onboardingTitle) DOM.onboardingTitle.textContent = step.title;
+    if (DOM.onboardingDesc) DOM.onboardingDesc.textContent = step.desc;
+    if (DOM.onboardingTipText) DOM.onboardingTipText.textContent = step.tip;
+
+    if (DOM.onboardingStepDots) {
+      const dots = DOM.onboardingStepDots.querySelectorAll('.onboarding-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === _onboardingStepIndex);
+        dot.classList.toggle('is-done', i < _onboardingStepIndex);
+      });
+    }
+
+    if (DOM.btnOnboardingPrev) DOM.btnOnboardingPrev.classList.toggle('hidden', isFirst);
+    if (DOM.btnOnboardingNext) DOM.btnOnboardingNext.classList.toggle('hidden', isLast);
+    if (DOM.btnOnboardingStart) DOM.btnOnboardingStart.classList.toggle('hidden', !isLast);
+  }
+
+  function openOnboardingModal(stepIndex = 0) {
+    hideScannerDelayedTips();
+    renderOnboardingStep(stepIndex);
+    if (DOM.loadingScreen) {
+      DOM.loadingScreen.classList.add('hidden');
+    }
+    if (DOM.onboardingBackdrop) {
+      DOM.onboardingBackdrop.classList.remove('hidden');
+    }
+  }
+
+  async function completeOnboardingFlow() {
+    safeSetStorage(ONBOARDING_STORAGE_KEY, 'completed');
+    if (DOM.onboardingBackdrop) {
+      DOM.onboardingBackdrop.classList.add('hidden');
+    }
+
+    if (!ARState.mindarThree && !isInitializingMindAR) {
+      try {
+        if (DOM.loadingScreen) {
+          DOM.loadingScreen.classList.remove('hidden');
+        }
+        await initMindAR();
+        if (DOM.loadingScreen) {
+          DOM.loadingScreen.classList.add('hidden');
+        }
+      } catch (err) {
+        console.error('[Onboarding] Gagal memulakan MindAR selepas onboarding:', err);
+        renderErrorScreen(err);
+      }
+    } else {
+      resetScannerTipsTimer();
+      showToast('Teruskan mengimbas kad AR Kotak ARSELNEL.', 2200);
+    }
+  }
+
+  function closeOnboardingModal() {
+    return completeOnboardingFlow();
+  }
+
+  function nextOnboardingStep() {
+    if (_onboardingStepIndex < ONBOARDING_STEPS.length - 1) {
+      renderOnboardingStep(_onboardingStepIndex + 1);
+    }
+  }
+
+  function prevOnboardingStep() {
+    if (_onboardingStepIndex > 0) {
+      renderOnboardingStep(_onboardingStepIndex - 1);
+    }
+  }
+
+  function skipOnboarding() {
+    return completeOnboardingFlow();
+  }
+
+  function finishOnboarding() {
+    return completeOnboardingFlow();
+  }
+
+  let _scannerTipsTimer = null;
+
+  function showScannerDelayedTips() {
+    const onboardingOpen = DOM.onboardingBackdrop && !DOM.onboardingBackdrop.classList.contains('hidden');
+    const scannerHidden = !DOM.scannerOverlay || DOM.scannerOverlay.classList.contains('hidden');
+    if (onboardingOpen || scannerHidden || ARState.isTracking) return;
+    if (DOM.scannerTipsBox) {
+      DOM.scannerTipsBox.classList.remove('hidden');
+    }
+  }
+
+  function hideScannerDelayedTips() {
+    clearTimeout(_scannerTipsTimer);
+    _scannerTipsTimer = null;
+    if (DOM.scannerTipsBox) {
+      DOM.scannerTipsBox.classList.add('hidden');
+    }
+  }
+
+  function resetScannerTipsTimer(delayMs = 8000) {
+    hideScannerDelayedTips();
+    if (ARState.activePanels && ARState.activePanels.size > 0 && ARState.scanState !== SCAN_STATES.ADD_PANEL) {
+      return;
+    }
+    _scannerTipsTimer = setTimeout(() => {
+      showScannerDelayedTips();
+    }, delayMs);
+  }
+
+  const POST_DETECT_TIPS = {
+    video: {
+      icon: 'smart_display',
+      title: 'Kad AR Berjaya Dikesan!',
+      text: 'Pilih video sains di bawah untuk mula menonton. Tekan "Kunci Pandangan" untuk menetapkan panel dalam ruang 360°.'
+    },
+    nota: {
+      icon: 'auto_stories',
+      title: 'Kad AR Berjaya Dikesan!',
+      text: 'Pilih topik nota dan gunakan butang zum (+) atau halaman untuk membaca dengan lebih selesa.'
+    },
+    kuiz: {
+      icon: 'sports_esports',
+      title: 'Kad AR Berjaya Dikesan!',
+      text: 'Pilih kuiz atau permainan sains Tingkatan 1 daripada senarai untuk mula bermain.'
+    },
+    cellquest: {
+      icon: 'view_in_ar',
+      title: 'Kad AR Berjaya Dikesan!',
+      text: 'Seret model 3D untuk memutar, ketik organel untuk fakta KSSM, atau tekan "Kunci Pandangan" untuk ruang 360°.'
+    },
+    jelajah3d: {
+      icon: 'explore',
+      title: 'Kad AR Berjaya Dikesan!',
+      text: 'Panel pengenalan Makmal Eksplorasi 3D dibuka. Tekan "Mula Jelajah 3D" untuk memulakan penerokaan.'
+    },
+    orientasi_dunia: {
+      icon: 'public',
+      title: 'Kad AR Berjaya Dikesan!',
+      text: 'Panel AR Orientasi Dunia dibuka. Tekan "Mula AR Orientasi Dunia" untuk meneroka 8 stesen organel 360°.'
+    },
+    selbot: {
+      icon: 'smart_toy',
+      title: 'Kad AR SelBot AI Dikesan!',
+      text: 'Tanyakan sebarang soalan tentang sel haiwan, sel tumbuhan atau organel.'
+    }
+  };
+
+  let _postDetectTimer = null;
+
+  function showPostDetectionGuide(moduleKey = 'video') {
+    const info = POST_DETECT_TIPS[moduleKey] || POST_DETECT_TIPS.video;
+    if (DOM.postDetectIcon) DOM.postDetectIcon.textContent = info.icon;
+    if (DOM.postDetectTitle) DOM.postDetectTitle.textContent = info.title;
+    if (DOM.postDetectSubtitle) DOM.postDetectSubtitle.textContent = info.text;
+
+    // Prevent overlapping floating panels / multi-panel bar when an expanded content panel is already open
+    const hasExpandedPanel = ARState.activePanels && (
+      ARState.activePanels.has('video') ||
+      ARState.activePanels.has('nota') ||
+      ARState.activePanels.has('kuiz') ||
+      ARState.activePanels.has('selbot') ||
+      ARState.activePanels.size > 0
+    );
+    if (hasExpandedPanel && moduleKey !== 'jelajah3d' && moduleKey !== 'orientasi_dunia') {
+      hidePostDetectionGuide();
+      return;
+    }
+
+    if (DOM.postDetectGuide) {
+      DOM.postDetectGuide.classList.remove('hidden');
+    }
+    clearTimeout(_postDetectTimer);
+    _postDetectTimer = setTimeout(() => {
+      hidePostDetectionGuide();
+    }, 2400);
+  }
+
+  function hidePostDetectionGuide() {
+    clearTimeout(_postDetectTimer);
+    _postDetectTimer = null;
+    if (DOM.postDetectGuide) {
+      DOM.postDetectGuide.classList.add('hidden');
+    }
+  }
+
+  const POV_GUIDE_STEPS = [
+    {
+      title: 'Apa itu Kunci Pandangan 360°?',
+      desc: '"Kunci Pandangan" meletakkan panel atau model 3D di ruang sekeliling anda menggunakan sensor orientasi peranti.'
+    },
+    {
+      title: 'Pegang Peranti Menghadap Arah Selesa',
+      desc: 'Pegang iPad atau telefon menghadap arah ruang yang selesa sebelum anda mengunci kedudukan panel.'
+    },
+    {
+      title: 'Ketik "Letak di Arah Ini"',
+      desc: 'Ketik butang "Letak di Arah Ini" untuk mengunci kedudukan panel pada arah pilihan anda.'
+    },
+    {
+      title: 'Gerakkan Peranti untuk Melihat Panel',
+      desc: 'Cuba pusing ke kiri atau kanan, kemudian kembali ke arah asal — panel akan kekal di tempatnya dalam ruang 360°.'
+    },
+    {
+      title: 'Klik "Tutup Kamera" untuk Jimat Bateri',
+      desc: 'Tekan "Tutup Kamera" apabila tidak perlu mengimbas lagi supaya bateri lebih jimat sambil anda terus belajar.'
+    }
+  ];
+
+  let _povGuideStepIndex = 0;
+
+  function renderPOVGuideStep(index) {
+    const total = POV_GUIDE_STEPS.length;
+    _povGuideStepIndex = Math.max(0, Math.min(index, total - 1));
+    const step = POV_GUIDE_STEPS[_povGuideStepIndex];
+    const isFirst = _povGuideStepIndex === 0;
+    const isLast = _povGuideStepIndex === total - 1;
+
+    if (DOM.povGuideStepBadge) DOM.povGuideStepBadge.textContent = `Langkah ${_povGuideStepIndex + 1}/${total}`;
+    if (DOM.povGuideTitle) DOM.povGuideTitle.textContent = step.title;
+    if (DOM.povGuideDesc) DOM.povGuideDesc.textContent = step.desc;
+
+    if (DOM.povGuideDots) {
+      const dots = DOM.povGuideDots.querySelectorAll('.pov-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === _povGuideStepIndex);
+        dot.classList.toggle('is-done', i < _povGuideStepIndex);
+      });
+    }
+
+    if (DOM.btnPovGuidePrev) DOM.btnPovGuidePrev.classList.toggle('hidden', isFirst);
+    if (DOM.btnPovGuideNext) DOM.btnPovGuideNext.textContent = isLast ? 'Selesai' : 'Seterusnya';
+  }
+
+  function showPOVInteractiveGuide(stepIndex = 0) {
+    renderPOVGuideStep(stepIndex);
+    if (DOM.povInteractiveGuide) {
+      DOM.povInteractiveGuide.classList.remove('hidden');
+    }
+  }
+
+  function dismissPOVInteractiveGuide() {
+    safeSetStorage(POV_GUIDE_STORAGE_KEY, 'completed');
+    if (DOM.povInteractiveGuide) {
+      DOM.povInteractiveGuide.classList.add('hidden');
+    }
+  }
+
+  function maybeShowPOVInteractiveGuide() {
+    if (!hasCompletedPOVGuide()) {
+      showPOVInteractiveGuide(0);
+    }
+  }
+
+  /**
+   * Main Module Bootstrap
+   */
+  async function init() {
+    cacheDOM();
+    // Fasa 4E-B.1: Initialize SpatialPanelManager for dual independent DOM panels
+    if (typeof SpatialPanelManager !== 'undefined') {
+      SpatialPanelManager.init();
+    }
+    initListeners();
+
+    // Fasa 4C.3: Initialize session recovery listeners and update dynamic prompt
+    if (ARSessionRecoveryManager) {
+      ARSessionRecoveryManager.initLifecycleListeners();
+      ARSessionRecoveryManager.updateScannerUI();
+    }
+
+    let returnedFromJelajah = false;
+    let isReturning = false;
+    let lastMod = null;
+    try {
+      returnedFromJelajah = sessionStorage.getItem('arselnel_returned_from_jelajah3d') === 'true'
+        || (new URLSearchParams(window.location.search)).get('returned') === 'jelajah3d';
+      isReturning = sessionStorage.getItem('arselnel_return_to_ar') === 'true';
+      lastMod = sessionStorage.getItem('arselnel_last_module');
+    } catch (_) {}
+
+    try {
+      INIT_DIAG.setStage('DOM_READY');
+      INIT_DIAG.setStage('CMS_ASYNC');
+      Promise.allSettled([
+        loadVideosFromCMS(),
+        loadNotesFromCMS(),
+        loadQuizzesFromCMS(),
+        loadGamesCatalog()
+      ]).then(() => {
+        try {
+          renderVideoList();
+          renderNoteSelectionList();
+          render5GamesCatalog();
+          renderPOV5GamesCatalog();
+        } catch (renderErr) {
+          console.warn('[KotakAR] CMS render warning:', renderErr);
+        }
+      });
+
+      await initMindAR();
+
+      // Hide loading screen smoothly as soon as MindAR is initialized
+      if (DOM.loadingScreen) {
+        DOM.loadingScreen.classList.add('hidden');
+      }
+
+      // Check if student returned from an interactive ARSELNEL game or Jelajah 3D
+      try {
+        if (returnedFromJelajah) {
+          sessionStorage.removeItem('arselnel_returned_from_jelajah3d');
+          showToast('✨ Kembali ke Kotak ARSELNEL — Sedia mengimbas 7 kad AR!');
+        }
+
+        if (isReturning && lastMod === 'kuiz') {
+          sessionStorage.removeItem('arselnel_return_to_ar');
+          switchActiveModule('kuiz');
+          placeVideoOnScreen(); // Open floating card in screen pinned mode
+          showToast('✨ Kembali ke Kotak ARSELNEL — Kuiz & Permainan');
+        }
+      } catch (e) {
+        console.warn('[KotakAR] Return check error:', e);
+      }
+
+      // Hide loading screen smoothly
+      if (DOM.loadingScreen) {
+        DOM.loadingScreen.classList.add('hidden');
+      }
+
+      // Guided Tour auto-launch for first-time or uncompleted students
+      if (window.ArselnelTour && typeof window.ArselnelTour.startTour === 'function') {
+        const tourState = window.ArselnelTour.getTourState('kotak_arselnel');
+        if (!tourState.completed && !tourState.dontShowAgain) {
+          setTimeout(() => {
+            window.ArselnelTour.startTour('kotak_arselnel', false);
+          }, 450);
+        }
+      }
+    } catch (err) {
+      console.error('[KotakAR] Ralat inisialisasi:', err);
+      renderErrorScreen(err);
+    }
+  }
+
+  /**
+   * Unified SharedARPanelController (Fasa 4B.4 Golden Reference)
+   * Video & Nota share the exact same controller, 2D drag physics, 3DoF POV lock engine,
+   * sensor pipeline, telemetry, and orientation transforms.
+   */
+  const SharedARPanelController = {
+    setContent(module, content) {
+      if (module === 'video') {
+        switchActiveModule('video');
+        const vid = content || ARState.activeVideo || (ARState.videos && ARState.videos.length > 0 ? ARState.videos[0] : null);
+        if (vid) {
+          selectVideo(vid);
+          syncPOVVideoPlayer(vid);
+        }
+        if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.remove('hidden');
+        if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.add('hidden');
+        if (DOM.povActiveKuizView) DOM.povActiveKuizView.classList.add('hidden');
+        if (DOM.povCellquestSelectionView) DOM.povCellquestSelectionView.classList.add('hidden');
+      } else if (module === 'nota') {
+        switchActiveModule('nota');
+        const not = content || ARState.activeNote || (ARState.notes && ARState.notes.length > 0 ? ARState.notes[0] : null);
+        if (not) {
+          selectNote(not);
+          syncPOVNoteContent();
+        }
+        if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.remove('hidden');
+        if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.add('hidden');
+        if (DOM.povActiveKuizView) DOM.povActiveKuizView.classList.add('hidden');
+        if (DOM.povCellquestSelectionView) DOM.povCellquestSelectionView.classList.add('hidden');
+      } else if (module === 'kuiz') {
+        switchActiveModule('kuiz');
+        if (DOM.povKuizSelectionView) DOM.povKuizSelectionView.classList.remove('hidden');
+        if (DOM.povActiveKuizView) DOM.povActiveKuizView.classList.add('hidden');
+        if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.add('hidden');
+        if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.add('hidden');
+        if (DOM.povCellquestSelectionView) DOM.povCellquestSelectionView.classList.add('hidden');
+      } else if (module === 'cellquest') {
+        switchActiveModule('cellquest');
+        if (DOM.povCellquestSelectionView) DOM.povCellquestSelectionView.classList.remove('hidden');
+        if (DOM.povKuizSelectionView) DOM.povKuizSelectionView.classList.add('hidden');
+        if (DOM.povActiveKuizView) DOM.povActiveKuizView.classList.add('hidden');
+        if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.add('hidden');
+        if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.add('hidden');
+      } else if (module === 'selbot') {
+        switchActiveModule('selbot');
+        if (typeof SelBotARController !== 'undefined') {
+          SelBotARController.init();
+        }
+        if (DOM.povSelbotView) DOM.povSelbotView.classList.remove('hidden');
+        if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.add('hidden');
+        if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.add('hidden');
+        if (DOM.povActiveKuizView) DOM.povActiveKuizView.classList.add('hidden');
+        if (DOM.povCellquestSelectionView) DOM.povCellquestSelectionView.classList.add('hidden');
+      }
+    },
+    enterScreenPinned() {
+      placeVideoOnScreen();
+    },
+    setDragEnabled(enabled) {
+      ARState.isLocked = !enabled;
+      if (DOM.btnLockVideo) {
+        if (!enabled) {
+          DOM.btnLockVideo.classList.add('is-locked');
+          if (DOM.lockBtnIcon) DOM.lockBtnIcon.textContent = 'lock_open';
+          if (DOM.lockBtnText) DOM.lockBtnText.textContent = 'Alih Semula';
+        } else {
+          DOM.btnLockVideo.classList.remove('is-locked');
+          if (DOM.lockBtnIcon) DOM.lockBtnIcon.textContent = 'lock';
+          if (DOM.lockBtnText) DOM.lockBtnText.textContent = 'Kunci Kedudukan';
+        }
+      }
+    },
+    enterPOVSetup() {
+      return startPOVMode();
+    },
+    lockPOV() {
+      anchorPOVAtCurrentHeading();
+    },
+    updateOrientation(alpha, beta, gamma) {
+      handleDeviceOrientation({ alpha, beta, gamma });
+    },
+    applySimAngles(yaw, pitch) {
+      applySimAngles(yaw, pitch);
+    },
+    returnToScreenPinned() {
+      exitPOVMode(true);
+    },
+    recenter() {
+      bringPOVPanelToCenter();
+    },
+    dispose() {
+      cleanupPOVListeners();
+      if (ARState.pov.rafId) {
+        cancelAnimationFrame(ARState.pov.rafId);
+        ARState.pov.rafId = null;
+      }
+    }
+  };
+
+  // Export to global scope
+  global.SharedARPanelController = SharedARPanelController;
+
+  global.KotakARSELNEL = {
+    init,
+    state: ARState,
+    ARState: ARState,
+    modes: SYSTEM_MODES,
+    SharedARPanelController,
+    setSystemMode,
+    selectVideo,
+    returnToSelectionList,
+    showToast,
+    startSimulationMode,
+    placeVideoOnScreen,
+    toggleLockPosition,
+    setPanelSize,
+    toggleCameraPower,
+    // Fasa 3C Exports
+    startPOVMode,
+    exitPOVMode,
+    bringPOVPanelToCenter,
+    anchorPOVAtCurrentHeading,
+    recalibratePOV,
+    setPOVPanelSize,
+    syncPOVVideoPlayer,
+    renderPOVVideoCardsList,
+    applySimAngles,
+    handleStepwiseBack,
+    toggleDiagnosticsDrawer,
+    showExitConfirmDialog,
+    hideExitConfirmDialog,
+    shortestAngleDelta,
+    computeDeviceCameraQuaternion,
+    getScreenOrientationAngle,
+    handleScreenOrientationChange,
+    updateDiagnosticsData,
+    // Fasa 4B Exports
+    switchActiveModule,
+    selectNote,
+    zoomInNote,
+    zoomOutNote,
+    resetZoomNote,
+    prevNotePage,
+    nextNotePage,
+    loadNotesFromCMS,
+    renderNoteSelectionList,
+    getSafeAreaBounds,
+    clampPanelIntoViewport,
+    // Fasa 4C Exports
+    loadQuizzesFromCMS,
+    loadGamesCatalog,
+    render5GamesCatalog,
+    renderPOV5GamesCatalog,
+    renderQuizSelectionList,
+    renderPOVQuizCardsList,
+    selectQuiz,
+    submitQuizAnswer,
+    nextQuizQuestion,
+    finishActiveQuiz,
+    retryActiveQuiz,
+    switchQuizTab,
+    launchInteractiveGame,
+    // Fasa 4C.3 Exports
+    ARSessionRecoveryManager,
+    createMinimalGameRowElement,
+    startEmbeddedGame,
+    closeEmbeddedGame,
+    toggleGameFocusMode,
+    // Fasa 4C.4 Exports
+    GameSessionManager,
+    toggleMaximizePanel,
+    // Fasa 4D-B Exports
+    handleCellChoice,
+    // Fasa 4D-C Exports
+    CellQuestARController,
+    CELLQUEST_ORGANELLES,
+    // Fasa 4E-B.1 Exports
+    SpatialPanelManager,
+    // Fasa 4E-B.2 Lifecycle Exports
+    pauseVideo,
+    resumeVideo,
+    hideVideoPanel,
+    showVideoPanel,
+    destroyVideoSession,
+    hideNotaPanel,
+    showNotaPanel,
+    destroyNotaSession,
+    // Fasa 4E-C.2 Kuiz Lifecycle Exports
+    hideKuizPanel,
+    showKuizPanel,
+    destroyKuizSession,
+    // Fasa 4F SelBot AI Lifecycle Exports
+    SelBotARController,
+    hideSelbotPanel,
+    showSelbotPanel,
+    destroySelbotSession,
+    // Fasa 4E-C.3A CellQuest Lifecycle Exports
+    destroyCellQuestSession,
+    // Fasa 4E-B.2.1 Multi-Panel Exports
+    startAddPanelScan,
+    cancelAddPanelScan,
+    handleTargetFound,
+    handleTargetLost,
+    addPanelToSpatialWorkspace,
+    arrangeMultiPanelSpatialLayout,
+    updateMultiPanelUI,
+    focusPanel,
+    handlePanelClosed,
+    setScanState,
+    SCAN_STATES,
+    // Fasa 4E-E.1 & E.2 Jelajah 3D Integration Exports
+    launchJelajah3D,
+    confirmLaunchJelajah3D,
+    showJelajah3DConfirmDialog,
+    hideJelajah3DConfirmDialog,
+    openJelajah3DIntroPanel,
+    closeJelajah3DIntroPanel,
+    startJelajah3DFromIntroPanel,
+    // Fasa 4E-E.3 AR Orientasi Dunia Integration Exports
+    launchOrientasiDunia,
+    confirmLaunchOrientasiDunia,
+    openOrientasiDuniaIntroPanel,
+    closeOrientasiDuniaIntroPanel,
+    startOrientasiDuniaFromIntroPanel,
+    ORIENTASI_DUNIA_ROUTE,
+    cleanupSession,
+    JELAJAH_3D_ROUTE,
+    // Fasa 4E-F.1 Onboarding & Guidance Exports
+    ONBOARDING_STORAGE_KEY,
+    POV_GUIDE_STORAGE_KEY,
+    hasCompletedOnboarding,
+    hasCompletedPOVGuide,
+    openOnboardingModal,
+    closeOnboardingModal,
+    nextOnboardingStep,
+    prevOnboardingStep,
+    skipOnboarding,
+    finishOnboarding,
+    showScannerDelayedTips,
+    hideScannerDelayedTips,
+    resetScannerTipsTimer,
+    showPostDetectionGuide,
+    hidePostDetectionGuide,
+    showPOVInteractiveGuide,
+    dismissPOVInteractiveGuide,
+    // Fasa 4E-F.1.2 Three Spatial Modes & Tracking Exports
+    updateSpatialPanelsPosition,
+    SpatialPanelManager,
+    SYSTEM_MODES,
+    getPanelElement: (id) => (id === 'pov-ar-anchor' || id === 'pov-panel-video' || id === 'video')
+      ? DOM.povPanelVideo
+      : (id === 'pov-panel-nota' || id === 'nota')
+        ? DOM.povPanelNota
+        : (id === 'pov-panel-kuiz' || id === 'kuiz')
+          ? DOM.povPanelKuiz
+          : (id === 'pov-panel-selbot' || id === 'selbot')
+            ? DOM.povPanelSelbot
+            : document.getElementById(id)
+  };
+
+  // Expose global helpers for direct testing & interactive triggers
+  global.ARSessionRecoveryManager = ARSessionRecoveryManager;
+  global.startEmbeddedGame = startEmbeddedGame;
+  global.closeEmbeddedGame = closeEmbeddedGame;
+  global.toggleGameFocusMode = toggleGameFocusMode;
+  global.GameSessionManager = GameSessionManager;
+  global.toggleMaximizePanel = toggleMaximizePanel;
+  global.handleCellChoice = handleCellChoice;
+  global.CellQuestARController = CellQuestARController;
+  global.CELLQUEST_ORGANELLES = CELLQUEST_ORGANELLES;
+  global.SpatialPanelManager = SpatialPanelManager;
+  global.pauseVideo = pauseVideo;
+  global.resumeVideo = resumeVideo;
+  global.hideVideoPanel = hideVideoPanel;
+  global.showVideoPanel = showVideoPanel;
+  global.destroyVideoSession = destroyVideoSession;
+  global.hideNotaPanel = hideNotaPanel;
+  global.showNotaPanel = showNotaPanel;
+  global.destroyNotaSession = destroyNotaSession;
+  global.hideKuizPanel = hideKuizPanel;
+  global.showKuizPanel = showKuizPanel;
+  global.destroyKuizSession = destroyKuizSession;
+  global.SelBotARController = SelBotARController;
+  global.hideSelbotPanel = hideSelbotPanel;
+  global.showSelbotPanel = showSelbotPanel;
+  global.destroySelbotSession = destroySelbotSession;
+  global.destroyCellQuestSession = destroyCellQuestSession;
+  global.selectQuiz = selectQuiz;
+  global.submitQuizAnswer = submitQuizAnswer;
+  global.nextQuizQuestion = nextQuizQuestion;
+  global.finishActiveQuiz = finishActiveQuiz;
+  global.retryActiveQuiz = retryActiveQuiz;
+  global.selectVideo = selectVideo;
+  global.selectNote = selectNote;
+  global.applySimAngles = applySimAngles;
+  global.recalibratePOV = recalibratePOV;
+  global.renderSinglePOVFrame = renderSinglePOVFrame;
+  global.startPOVMode = startPOVMode;
+  global.exitPOVMode = exitPOVMode;
+  global.anchorPOVAtCurrentHeading = anchorPOVAtCurrentHeading;
+  global.bringPOVPanelToCenter = bringPOVPanelToCenter;
+  // Fasa 4E-B.2.1 Multi-Panel Global Helpers
+  global.startAddPanelScan = startAddPanelScan;
+  global.cancelAddPanelScan = cancelAddPanelScan;
+  global.handleTargetFound = handleTargetFound;
+  global.handleTargetLost = handleTargetLost;
+  global.addPanelToSpatialWorkspace = addPanelToSpatialWorkspace;
+  global.arrangeMultiPanelSpatialLayout = arrangeMultiPanelSpatialLayout;
+  global.updateMultiPanelUI = updateMultiPanelUI;
+  global.focusPanel = focusPanel;
+  global.handlePanelClosed = handlePanelClosed;
+  global.setScanState = setScanState;
+  global.SCAN_STATES = SCAN_STATES;
+  global.ARState = ARState;
+  global.launchJelajah3D = launchJelajah3D;
+  global.confirmLaunchJelajah3D = confirmLaunchJelajah3D;
+  global.openJelajah3DIntroPanel = openJelajah3DIntroPanel;
+  global.closeJelajah3DIntroPanel = closeJelajah3DIntroPanel;
+  global.startJelajah3DFromIntroPanel = startJelajah3DFromIntroPanel;
+  global.openOnboardingModal = openOnboardingModal;
+  global.closeOnboardingModal = closeOnboardingModal;
+  global.showPostDetectionGuide = showPostDetectionGuide;
+  global.showPOVInteractiveGuide = showPOVInteractiveGuide;
+  global.updateSpatialPanelsPosition = updateSpatialPanelsPosition;
+  global.SpatialPanelManager = SpatialPanelManager;
+  global.SYSTEM_MODES = SYSTEM_MODES;
+  global.MARKER_REGISTRY = MARKER_REGISTRY;
+  global.toggleCameraPower = toggleCameraPower;
+  global.startPOVRenderLoop = startPOVRenderLoop;
+  global.toggleDiagnosticsDrawer = toggleDiagnosticsDrawer;
+
+  // Auto boot when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})(typeof window !== 'undefined' ? window : this);
+
+

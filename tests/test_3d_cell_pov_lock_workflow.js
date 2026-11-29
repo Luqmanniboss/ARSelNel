@@ -151,7 +151,11 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-    await delay(1400);
+    for (let i = 0; i < 40; i++) {
+      await delay(250);
+      const booted = await cdp.eval(`typeof window.ARState !== 'undefined' && typeof window.CellQuestARController !== 'undefined'`);
+      if (booted) break;
+    }
 
     // Mount REAL WebGLRenderer & MindAR-realistic camera (fov=42, near=10, far=100000!)
     await cdp.eval(`
