@@ -209,14 +209,6 @@
           <span class="cq-status-dot"></span>
           <span class="cq-status-text" id="cq-status-text">Kad AR Dikesan</span>
         </div>
-        <button type="button" class="cq-hud-btn btn-move-mode" id="cq-btn-drag" title="Alih Arah Model 3D Menggunakan Orientasi Peranti">
-          <span class="material-symbols-outlined" id="cq-drag-icon">screen_rotation</span>
-          <span class="cq-btn-label" id="cq-drag-label">Alih Arah</span>
-        </button>
-        <button type="button" class="cq-hud-btn btn-pov-mode" id="cq-btn-pov" title="Kunci Pandangan 3DoF Berasaskan Sensor Giroskop">
-          <span class="material-symbols-outlined" id="cq-pov-icon">explore</span>
-          <span class="cq-btn-label cq-pov-always-label" id="cq-pov-label">Kunci Pandangan</span>
-        </button>
         <button type="button" class="cq-hud-btn btn-cam-toggle" id="cq-btn-toggle-cam" title="Tutup atau buka kamera">
           <span class="material-symbols-outlined" id="cq-cam-icon">videocam_off</span>
           <span class="cq-btn-label" id="cq-cam-text">Tutup Kamera</span>
@@ -275,16 +267,46 @@
     <!-- Interactive Hint Floating Pill -->
     <div class="cq-hint-pill" id="cq-hint-pill">
       <span class="material-symbols-outlined">touch_app</span>
-      <span id="cq-hint-text">Sentuh mana-mana organel untuk melihat fungsinya</span>
+      <span id="cq-hint-text">Sentuh mana-mana organel untuk melihat fungsinya.</span>
     </div>
 
-    <!-- POV SETUP GUIDANCE BANNER (Fasa 4D-D.2 & Hotfix 1.2) -->
+    <!-- COMPACT BOTTOM POV CONTROL PANEL (Phase 2.6: Thumb-Reachable & Active Cell Indicator) -->
+    <div class="cq-bottom-pov-dock" id="cq-bottom-pov-dock" data-cell="animal" role="region" aria-label="Kawalan Pandangan Sel 3D">
+      <div class="cq-dock-cell-row">
+        <div class="cq-dock-active-cell">
+          <span class="cq-dock-overline">SEDANG MENGAWAL</span>
+          <div class="cq-dock-cell-identity">
+            <span class="cq-dock-cell-dot" id="cq-dock-cell-dot" aria-hidden="true"></span>
+            <span class="cq-dock-cell-name" id="cq-dock-cell-name">Sel Haiwan</span>
+          </div>
+        </div>
+        <div class="cq-dock-status-wrap">
+          <span class="cq-dock-lock-badge" id="cq-dock-lock-badge">Ikut Kad AR</span>
+          <div class="cq-dock-quick-switch hidden" id="cq-dock-quick-switch" role="group" aria-label="Tukar Sel Aktif">
+            <button type="button" class="cq-switch-chip cq-switch-plant" id="cq-switch-plant" data-switch-cell="plant">Sel Tumbuhan</button>
+            <button type="button" class="cq-switch-chip cq-switch-animal" id="cq-switch-animal" data-switch-cell="animal">Sel Haiwan</button>
+          </div>
+        </div>
+      </div>
+      <div class="cq-dock-actions">
+        <button type="button" class="cq-hud-btn btn-move-mode cq-dock-btn" id="cq-btn-drag" title="Alih Arah Model 3D Menggunakan Orientasi Peranti">
+          <span class="material-symbols-outlined" id="cq-drag-icon">screen_rotation</span>
+          <span class="cq-btn-label" id="cq-drag-label">Alih Arah</span>
+        </button>
+        <button type="button" class="cq-hud-btn btn-pov-mode cq-dock-btn" id="cq-btn-pov" title="Kunci Pandangan 3DoF Berasaskan Sensor Giroskop">
+          <span class="material-symbols-outlined" id="cq-pov-icon">explore</span>
+          <span class="cq-btn-label cq-pov-always-label" id="cq-pov-label">Kunci Pandangan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- POV SETUP GUIDANCE BANNER (Fasa 4D-D.2 & Phase 2.6 Responsive) -->
     <div class="cq-pov-setup-banner hidden" id="cq-pov-setup-banner">
       <div class="cq-pov-setup-header">
         <span class="material-symbols-outlined cq-pov-pulse-icon">explore</span>
-        <span class="cq-pov-setup-title" id="cq-pov-setup-title">Kunci Pandangan (3DoF)</span>
+        <span class="cq-pov-setup-title" id="cq-pov-setup-title">Alih Arah: Sel Haiwan 3D</span>
       </div>
-      <p class="cq-pov-setup-desc">Halakan peranti ke arah yang anda mahu, kemudian tekan Letak di Arah Ini.</p>
+      <p class="cq-pov-setup-desc">Halakan telefon ke arah yang anda mahu, kemudian tekan Letak di Arah Ini.</p>
       <div class="cq-pov-sensor-status" id="cq-pov-sensor-status">
         <span class="cq-status-dot-sm" id="cq-pov-status-dot"></span>
         <span id="cq-pov-sensor-text">Menyambung Giroskop...</span>

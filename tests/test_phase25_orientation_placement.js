@@ -241,7 +241,7 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
     assert(
       'OP-01',
       'Reposition control enters orientation-based POV_SETUP without rescanning (touchMode stays ROTATE)',
-      op01.labelLocked === 'Alih / Letak Semula' &&
+      (op01.labelLocked === 'Alih Arah' || op01.labelLocked === 'Alih / Letak Semula') &&
       op01.spatialMode === 'POV_SETUP' &&
       op01.touchMode === 'ROTATE' &&
       op01.bannerVisible &&

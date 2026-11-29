@@ -650,6 +650,12 @@
     DOM.cqCardAnalogy = document.getElementById('cq-card-analogy');
     DOM.cqCardFact = document.getElementById('cq-card-fact');
     DOM.cqHintPill = document.getElementById('cq-hint-pill');
+    DOM.cqBottomPovDock = document.getElementById('cq-bottom-pov-dock');
+    DOM.cqDockCellName = document.getElementById('cq-dock-cell-name');
+    DOM.cqDockLockBadge = document.getElementById('cq-dock-lock-badge');
+    DOM.cqDockQuickSwitch = document.getElementById('cq-dock-quick-switch');
+    DOM.cqSwitchPlant = document.getElementById('cq-switch-plant');
+    DOM.cqSwitchAnimal = document.getElementById('cq-switch-animal');
     DOM.cqBottomControls = document.getElementById('cq-bottom-controls');
     DOM.cqBtnAnimal = document.getElementById('cq-btn-animal');
     DOM.cqBtnPlant = document.getElementById('cq-btn-plant');
@@ -1432,19 +1438,28 @@
         ARState.systemMode = SYSTEM_MODES.SCREEN_PINNED;
       }
 
+      const isCQ = (id === 'cellquest' || id === 'cellquest-animal' || id === 'cellquest-plant');
       const el = p.element || (typeof document !== 'undefined' ? document.getElementById(p.elementId) : null);
       if (el) {
         el.classList.remove('hidden');
         el.classList.add('is-visible');
-        if (!el.style.left || el.style.left === '0px') {
-          el.classList.add('is-centered');
-          el.style.left = '50%';
-          el.style.top = '50%';
-          el.style.transform = 'translate(-50%, -50%)';
+        if (isCQ) {
+          el.classList.remove('is-centered');
+          el.style.left = '';
+          el.style.top = '';
+          el.style.transform = '';
+          el.style.pointerEvents = 'none';
+        } else {
+          if (!el.style.left || el.style.left === '0px') {
+            el.classList.add('is-centered');
+            el.style.left = '50%';
+            el.style.top = '50%';
+            el.style.transform = 'translate(-50%, -50%)';
+          }
+          el.style.pointerEvents = 'auto';
         }
         el.style.opacity = '1';
         el.style.visibility = 'visible';
-        el.style.pointerEvents = 'auto';
         el.setAttribute('data-placement-mode', 'SCREEN_PINNED');
       }
 
@@ -1636,15 +1651,24 @@
       p.referenceQuaternion = null;
       p.anchorWorldVector = null;
 
+      const isCQ = (id === 'cellquest' || id === 'cellquest-animal' || id === 'cellquest-plant');
       const el = p.element || (typeof document !== 'undefined' ? document.getElementById(p.elementId) : null);
       if (el) {
-        el.classList.add('is-centered');
-        el.style.left = '50%';
-        el.style.top = '50%';
-        el.style.transform = 'translate(-50%, -50%)';
+        if (isCQ) {
+          el.classList.remove('is-centered');
+          el.style.left = '';
+          el.style.top = '';
+          el.style.transform = '';
+          el.style.pointerEvents = 'none';
+        } else {
+          el.classList.add('is-centered');
+          el.style.left = '50%';
+          el.style.top = '50%';
+          el.style.transform = 'translate(-50%, -50%)';
+          el.style.pointerEvents = 'auto';
+        }
         el.style.opacity = '1';
         el.style.visibility = 'visible';
-        el.style.pointerEvents = 'auto';
         el.setAttribute('data-placement-mode', 'POV_SETUP');
       }
 
@@ -1663,17 +1687,25 @@
       p.referenceQuaternion = null;
       p.anchorWorldVector = null;
 
+      const isCQ = (id === 'cellquest' || id === 'cellquest-animal' || id === 'cellquest-plant');
       const el = p.element || (typeof document !== 'undefined' ? document.getElementById(p.elementId) : null);
       if (el) {
-        const safeBounds = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
-        const centerY = safeBounds && Number.isFinite(safeBounds.safeCenterY) ? `${Math.round(safeBounds.safeCenterY)}px` : '54%';
         el.classList.remove('is-centered');
-        el.style.left = '50%';
-        el.style.top = centerY;
-        el.style.transform = 'translate(-50%, -50%)';
+        if (isCQ) {
+          el.style.left = '';
+          el.style.top = '';
+          el.style.transform = '';
+          el.style.pointerEvents = 'none';
+        } else {
+          const safeBounds = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
+          const centerY = safeBounds && Number.isFinite(safeBounds.safeCenterY) ? `${Math.round(safeBounds.safeCenterY)}px` : '54%';
+          el.style.left = '50%';
+          el.style.top = centerY;
+          el.style.transform = 'translate(-50%, -50%)';
+          el.style.pointerEvents = 'auto';
+        }
         el.style.opacity = '1';
         el.style.visibility = 'visible';
-        el.style.pointerEvents = 'auto';
         el.setAttribute('data-placement-mode', 'MARKER_FOLLOW');
       }
 
@@ -5710,9 +5742,12 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
       if (DOM.topAppHud) DOM.topAppHud.classList.add('hidden');
       if (DOM.cellquestArHud) {
-        DOM.cellquestArHud.classList.remove('hidden');
+        DOM.cellquestArHud.classList.remove('hidden', 'is-centered');
+        DOM.cellquestArHud.style.left = '';
+        DOM.cellquestArHud.style.top = '';
+        DOM.cellquestArHud.style.transform = '';
         DOM.cellquestArHud.style.zIndex = '2200';
-        DOM.cellquestArHud.style.pointerEvents = 'auto';
+        DOM.cellquestArHud.style.pointerEvents = 'none';
       }
       if (typeof CellQuestARController !== 'undefined') {
         CellQuestARController.applyModelPosition();
@@ -6894,6 +6929,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         if (!el || typeof el.closest !== 'function') return false;
         return !!(
           el.closest('#cq-bottom-controls') ||
+          el.closest('#cq-bottom-pov-dock') ||
           el.closest('.cq-hud-header') ||
           el.closest('#cq-pov-setup-banner') ||
           el.closest('#cq-compare-modal') ||
@@ -7923,9 +7959,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
       if (DOM.cqPovSensorText) {
         if (hasSensor) {
-          const y = Math.round(ARState.pov.currentYaw || 0);
-          const p = Math.round(ARState.pov.currentPitch || 0);
-          DOM.cqPovSensorText.textContent = `Giroskop Aktif • Yaw: ${y}° | Pitch: ${p}°`;
+          DOM.cqPovSensorText.textContent = 'Giroskop Aktif • Gerakkan telefon untuk memilih arah';
         } else {
           DOM.cqPovSensorText.textContent = 'Menyambung Giroskop...';
         }
@@ -8018,7 +8052,30 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (DOM.cqDragLabel) {
         DOM.cqDragLabel.textContent = isPOVSetup
           ? 'Letak di Arah Ini'
-          : (isPOVLocked ? 'Alih / Letak Semula' : 'Alih Arah');
+          : (isPOVLocked ? 'Alih Arah' : 'Alih Arah');
+      }
+
+      // Phase 2.6: Update Bottom POV Control Dock (Active Cell Identification + Independent Lock Status)
+      const activeType = (this.focusedCell === 'plant') ? 'plant' : 'animal';
+      const activeLabel = (activeType === 'plant') ? 'Sel Tumbuhan' : 'Sel Haiwan';
+      if (DOM.cqBottomPovDock) {
+        DOM.cqBottomPovDock.setAttribute('data-cell', activeType);
+      }
+      if (DOM.cqDockCellName) {
+        DOM.cqDockCellName.textContent = activeLabel;
+      }
+      if (DOM.cqDockLockBadge) {
+        const badgeText = isPOVLocked
+          ? '🔒 Terkunci (3DoF)'
+          : (isPOVSetup ? '🧭 Alih Arah...' : '📍 Ikut Kad AR');
+        DOM.cqDockLockBadge.textContent = badgeText;
+        DOM.cqDockLockBadge.classList.toggle('is-locked', isPOVLocked);
+      }
+      if (DOM.cqDockQuickSwitch) {
+        const bothActive = !!(this.cells && this.cells.plant && this.cells.plant.isActive && this.cells.animal && this.cells.animal.isActive);
+        DOM.cqDockQuickSwitch.classList.toggle('hidden', !bothActive);
+        if (DOM.cqSwitchPlant) DOM.cqSwitchPlant.classList.toggle('is-selected', activeType === 'plant');
+        if (DOM.cqSwitchAnimal) DOM.cqSwitchAnimal.classList.toggle('is-selected', activeType === 'animal');
       }
 
       // Status Badge
@@ -8871,6 +8928,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
       if (DOM.cqOrganelleCard) DOM.cqOrganelleCard.classList.remove('hidden');
       if (DOM.cqHintPill) DOM.cqHintPill.classList.add('hidden');
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.add('cq-organelle-open');
+      }
 
       showToast(`${org.icon} ${org.name} dipilih`, 1800);
     },
@@ -8879,6 +8939,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       this.selectedOrganelleId = null;
       if (DOM.cqOrganelleCard) DOM.cqOrganelleCard.classList.add('hidden');
       if (DOM.cqHintPill) DOM.cqHintPill.classList.remove('hidden');
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.remove('cq-organelle-open');
+      }
 
       // Restore base emissive on all objects
       this.interactiveObjects.forEach((m) => {
@@ -13501,6 +13564,28 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         e.stopPropagation();
         if (typeof CellQuestARController !== 'undefined') {
           CellQuestARController.recenterModel();
+        }
+      });
+    }
+
+    if (DOM.cqSwitchPlant) {
+      DOM.cqSwitchPlant.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof focusPanel === 'function') {
+          focusPanel('cellquest-plant');
+        } else if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.setFocusedCell('plant');
+        }
+      });
+    }
+
+    if (DOM.cqSwitchAnimal) {
+      DOM.cqSwitchAnimal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof focusPanel === 'function') {
+          focusPanel('cellquest-animal');
+        } else if (typeof CellQuestARController !== 'undefined') {
+          CellQuestARController.setFocusedCell('animal');
         }
       });
     }
