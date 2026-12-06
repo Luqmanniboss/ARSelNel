@@ -217,7 +217,7 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
       const jRoute = api.JELAJAH_3D_ROUTE || '';
       return { hasOrientasiModal, hasExport, jRoute };
     })()`);
-    assert('R6', 'Kotak ARSelNel removes Index 6 Orientasi Dunia modal/handlers & routes Target 5 to Makmal Sel', !r6.hasOrientasiModal && !r6.hasExport && r6.jRoute === '/cellquest/code.html', JSON.stringify(r6));
+    assert('R6', 'Kotak ARSelNel removes Index 6 Orientasi Dunia modal/handlers & routes Target 5 to Makmal Sel', !r6.hasOrientasiModal && !r6.hasExport && r6.jRoute.startsWith('/cellquest/code.html'), JSON.stringify(r6));
 
     // ── R7: Admin Dashboard removes CellQuest Adventure CMS tab/panel while keeping shared CMS ──
     await cdp.eval(`localStorage.setItem('arselnel_current_user', JSON.stringify({ id: 'admin-p28', name: 'Guru Admin', role: 'admin', authProvider: 'guest' }));`);

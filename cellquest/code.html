@@ -140,7 +140,19 @@
     </div>
   </section>
 
-  <div class="cq-model-tabs" role="tablist" aria-label="Pilih jenis sel">
+  <div class="cq-direct-lab-bar hidden" id="cq-direct-lab-bar" aria-label="Navigasi Makmal Eksplorasi 3D Maya">
+    <a href="../kotak_arselnel/code.html" class="cq-direct-back-btn" id="cq-direct-back-kotak">
+      <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+      <span>Kembali ke Kotak ARSelNel</span>
+    </a>
+    <div class="cq-direct-lab-title">
+      <span class="material-symbols-outlined" style="font-size:18px;color:#059669;">view_in_ar</span>
+      <span>Makmal Eksplorasi 3D Maya</span>
+    </div>
+    <button type="button" class="cq-direct-full-btn" id="cq-direct-show-full">Papar Halaman Penuh</button>
+  </div>
+
+  <div class="cq-model-tabs" id="makmal-eksplorasi-3d" role="tablist" aria-label="Pilih jenis sel">
     <button class="cq-tab active" id="animal-tab" role="tab" aria-selected="true" data-cell="animal">🐾 Sel Haiwan</button>
     <button class="cq-tab" id="plant-tab" role="tab" aria-selected="false" data-cell="plant">🌿 Sel Tumbuhan</button>
   </div>
@@ -453,6 +465,43 @@
 
 <!-- Container Khusus Cetakan A4 (Aktif semasa window.print()) -->
 <div id="ar-print-sheet" aria-hidden="true"></div>
+
+<script>
+  // Direct-entry handler for Makmal Eksplorasi 3D Maya (Index 5 from Kotak ARSelNel)
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const isDirectLab = params.get('mode') === 'makmal3d' || window.location.hash === '#makmal-eksplorasi-3d';
+    if (!isDirectLab) return;
+
+    document.body.classList.add('cq-direct-lab-mode');
+    const bar = document.getElementById('cq-direct-lab-bar');
+    if (bar) bar.classList.remove('hidden');
+
+    const backLink = document.getElementById('cq-direct-back-kotak');
+    if (backLink) {
+      const retUrl = sessionStorage.getItem('arselnel_kotak_return_url');
+      if (retUrl && retUrl.startsWith('/')) backLink.href = retUrl;
+    }
+
+    const showFullBtn = document.getElementById('cq-direct-show-full');
+    if (showFullBtn) {
+      showFullBtn.addEventListener('click', () => {
+        document.body.classList.remove('cq-direct-lab-mode');
+        if (bar) bar.classList.add('hidden');
+      });
+    }
+
+    // Dismiss any auto-tour in direct lab mode so student immediately interacts with the 3D cell
+    window.addEventListener('DOMContentLoaded', () => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      setTimeout(() => {
+        if (window.ArselnelTour && typeof window.ArselnelTour.closeTour === 'function') {
+          window.ArselnelTour.closeTour();
+        }
+      }, 950);
+    });
+  })();
+</script>
 
 </body>
 </html>

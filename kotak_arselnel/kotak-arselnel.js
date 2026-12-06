@@ -13632,7 +13632,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   /**
    * Fasa 4E-E.1: Jelajah 3D — Makmal Eksplorasi 3D Integration Lifecycle
    */
-  const JELAJAH_3D_ROUTE = '/cellquest/code.html';
+  const JELAJAH_3D_ROUTE = '/cellquest/code.html?mode=makmal3d&from=kotak';
 
   function openJelajah3DIntroPanel() {
     const backdrop = DOM.jelajah3dIntroBackdrop || document.getElementById('jelajah3d-marker-intro-backdrop');
