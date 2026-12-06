@@ -275,11 +275,11 @@
   <!-- Top HUD (Heads-Up Display) -->
   <header class="cq-hud" id="cq-walkthrough-hud">
     <div class="cq-hud-left">
-      <button type="button" class="cq-back-btn cq-return-kotak-btn" id="hud-return-kotak-btn" title="Kembali ke Kotak ARSELNEL">
+      <button type="button" class="cq-back-btn cq-return-kotak-btn" id="hud-return-kotak-btn" title="Kembali ke Kotak ARSELNEL" aria-label="Kembali ke Kotak ARSelNel">
         <span class="material-symbols-outlined" style="font-size:18px">view_in_ar</span>
-        <span>Kembali ke Kotak ARSELNEL</span>
+        <span class="cq-return-kotak-label">Kembali ke Kotak ARSELNEL</span>
       </button>
-      <button type="button" class="cq-back-btn" id="hud-3d-back-btn" title="Kembali ke Lobi Makmal Sains">
+      <button type="button" class="cq-back-btn cq-desktop-only-btn" id="hud-3d-back-btn" title="Kembali ke Lobi Makmal Sains">
         <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
         <span>Lobi Makmal</span>
       </button>
@@ -287,6 +287,10 @@
         <h1>Misi Jelajah Dunia Sel</h1>
         <span>Makmal Eksplorasi 3D • Sains Tingkatan 1</span>
       </div>
+    </div>
+
+    <div class="cq-mobile-hud-title" id="hud-mobile-title" aria-hidden="false">
+      <span class="cq-mobile-hud-title-text">Makmal 3D Maya</span>
     </div>
 
     <div class="cq-hud-center">
@@ -322,11 +326,38 @@
       <button type="button" class="cq-icon-btn" id="pause-btn" title="Jeda / Sambung">
         <span class="material-symbols-outlined">pause</span>
       </button>
-      <button type="button" class="cq-icon-btn" id="help-btn" title="Cara Bermain">
+      <button type="button" class="cq-icon-btn cq-desktop-only-btn" id="help-btn" title="Cara Bermain">
         <span class="material-symbols-outlined">help</span>
+      </button>
+      <button type="button" class="cq-icon-btn cq-mobile-menu-btn" id="hud-mobile-menu-btn" title="Menu Makmal" aria-label="Buka Menu Makmal" aria-expanded="false">
+        <span class="material-symbols-outlined">menu</span>
       </button>
     </div>
   </header>
+
+  <!-- Compact Mobile Menu Popover (Lobi Makmal, Kalibrasi, Bunyi, Jeda, Bantuan) -->
+  <div class="cq-mobile-menu-popover hidden" id="hud-mobile-menu-popover" role="menu" aria-label="Menu Makmal 3D Maya">
+    <button type="button" class="cq-mobile-menu-item" data-proxy-click="hud-3d-back-btn" role="menuitem">
+      <span class="material-symbols-outlined">arrow_back</span>
+      <span>Lobi Makmal</span>
+    </button>
+    <button type="button" class="cq-mobile-menu-item" data-proxy-click="gyro-reset-btn" role="menuitem">
+      <span class="material-symbols-outlined">my_location</span>
+      <span>Kalibrasi 360°</span>
+    </button>
+    <button type="button" class="cq-mobile-menu-item" data-proxy-click="sound-toggle-btn" role="menuitem">
+      <span class="material-symbols-outlined">volume_up</span>
+      <span>Bunyi (Hidup / Mati)</span>
+    </button>
+    <button type="button" class="cq-mobile-menu-item" data-proxy-click="pause-btn" role="menuitem">
+      <span class="material-symbols-outlined">pause</span>
+      <span>Jeda / Sambung</span>
+    </button>
+    <button type="button" class="cq-mobile-menu-item" data-proxy-click="help-btn" role="menuitem">
+      <span class="material-symbols-outlined">help</span>
+      <span>Bantuan &amp; Cara Bermain</span>
+    </button>
+  </div>
 
   <!-- Mini Badge Strip (Stations 1 to 8) -->
   <div class="cq-badge-strip" id="hud-badge-strip">
@@ -342,16 +373,16 @@
         <strong class="cq-prompt-title" id="prompt-title">Nukleus</strong>
       </div>
       <button type="button" class="cq-prompt-btn" id="prompt-action-btn">
-        <span>Teroka</span>
+        <span>Teroka Organel</span>
         <span class="cq-prompt-key">E</span>
       </button>
     </div>
   </div>
 
   <!-- Mobile Floating Quick Interact Button (Bottom Right) -->
-  <button type="button" class="cq-mobile-interact-btn" id="mobile-interact-btn" aria-label="Teroka Stesen">
+  <button type="button" class="cq-mobile-interact-btn" id="mobile-interact-btn" aria-label="Teroka Organel">
     <span class="material-symbols-outlined">touch_app</span>
-    <span>TEROKA</span>
+    <span>Teroka Organel</span>
   </button>
 
   <!-- Mobile Virtual Controls (Joystick & Optional D-pad) -->
@@ -958,5 +989,48 @@
   <!-- Guided Tour Scripts -->
   <script src="../assets/js/guided-tour-config.js"></script>
   <script src="../assets/js/guided-tour.js"></script>
+  <script>
+    // Phase 2.16: Compact Mobile Menu & Modal-Aware Joystick Protection
+    (function () {
+      const menuBtn = document.getElementById('hud-mobile-menu-btn');
+      const popover = document.getElementById('hud-mobile-menu-popover');
+      if (menuBtn && popover) {
+        const closeMenu = () => {
+          popover.classList.add('hidden');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        };
+        menuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = popover.classList.contains('hidden');
+          popover.classList.toggle('hidden', !willOpen);
+          menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        popover.querySelectorAll('[data-proxy-click]').forEach((item) => {
+          item.addEventListener('click', () => {
+            const targetId = item.getAttribute('data-proxy-click');
+            closeMenu();
+            const targetBtn = document.getElementById(targetId);
+            if (targetBtn) targetBtn.click();
+          });
+        });
+        document.addEventListener('click', (e) => {
+          if (!popover.classList.contains('hidden') && !popover.contains(e.target) && e.target !== menuBtn) {
+            closeMenu();
+          }
+        });
+      }
+
+      // Auto-hide virtual joystick whenever any modal is open so it never overlaps quizzes/dialogs
+      const syncModalState = () => {
+        const anyOpen = !!document.querySelector('.cq-modal-backdrop.open');
+        document.body.classList.toggle('cq-has-open-modal', anyOpen);
+      };
+      const obs = new MutationObserver(syncModalState);
+      document.querySelectorAll('.cq-modal-backdrop').forEach((el) => {
+        obs.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+      syncModalState();
+    })();
+  </script>
 </body>
 </html>

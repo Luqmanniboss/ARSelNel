@@ -4130,37 +4130,328 @@ body.ar-world-active .cq-ar-single-instruction.discovered {
 }
 
 /* ============================================================================
-   PHASE 2.9: MOBILE VIEWPORT OVERFLOW CONTAINMENT (iPhone 390px / Android)
+   PHASE 2.16: MOBILE-FIRST RESPONSIVE HUD, COMPACT JOYSTICK & iOS SAFE-AREA
    ============================================================================ */
 html, body {
   max-width: 100vw;
   overflow-x: hidden;
+  height: 100dvh;
+  min-height: -webkit-fill-available;
 }
 
+#canvas-container {
+  height: 100dvh !important;
+  min-height: -webkit-fill-available;
+}
+
+/* Desktop defaults: keep desktop HUD intact, hide mobile-only elements */
+.cq-mobile-hud-title,
+.cq-mobile-menu-btn,
+.cq-mobile-menu-popover {
+  display: none;
+}
+
+/* Never let virtual joystick or quick interact overlap any open modal / quiz */
+body.cq-has-open-modal #mobile-controls,
+body.cq-has-open-modal #virtual-joystick,
+body.cq-has-open-modal #mobile-interact-btn,
+body.cq-has-open-modal #prompt-container {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* Compact Mobile Menu Popover */
+.cq-mobile-menu-popover:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: fixed;
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 52px);
+  right: max(10px, env(safe-area-inset-right, 0px));
+  z-index: 950;
+  min-width: 210px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.cq-mobile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cq-mobile-menu-item:active {
+  background: rgba(56, 189, 248, 0.25);
+}
+
+.cq-mobile-menu-item .material-symbols-outlined {
+  font-size: 18px;
+  color: #38bdf8;
+}
+
+/* Mobile-First Responsive HUD (iPhone 320px–430px, Android, Small Portrait Tablets <= 900px) */
+@media (max-width: 900px) {
+  .cq-hud,
+  #cq-walkthrough-hud {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px)) !important;
+    display: grid !important;
+    grid-template-columns: 42px 1fr 42px !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow: visible !important;
+    background: linear-gradient(180deg, rgba(10, 22, 30, 0.84) 0%, rgba(10, 22, 30, 0) 100%) !important;
+  }
+
+  /* Left: compact icon-only Kembali ke Kotak ARSelNel button */
+  .cq-hud-left {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    min-width: 0 !important;
+  }
+
+  #hud-return-kotak-btn {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  #hud-return-kotak-btn .cq-return-kotak-label,
+  .cq-desktop-only-btn,
+  .cq-title-badge,
+  .cq-hud-center,
+  #gyro-reset-btn,
+  #sound-toggle-btn,
+  #pause-btn {
+    display: none !important;
+  }
+
+  /* Center: clean Makmal 3D Maya title */
+  .cq-mobile-hud-title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+  }
+
+  .cq-mobile-hud-title-text {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em;
+    color: #f8fafc !important;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Right: single compact Menu icon button */
+  .cq-hud-right {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0 !important;
+  }
+
+  .cq-mobile-menu-btn {
+    display: inline-flex !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Separated Station 1–8 Progress Strip below primary navigation */
+  .cq-badge-strip,
+  #hud-badge-strip {
+    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 48px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    max-width: calc(100vw - 20px) !important;
+    padding: 4px 8px !important;
+    gap: 4px !important;
+    border-radius: 999px !important;
+  }
+
+  #hud-badge-strip .cq-mini-badge {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 10px !important;
+  }
+
+  /* Compact Phone Joystick (comfortable touch area, never oversized) */
+  #mobile-controls {
+    bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
+    left: max(14px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  #virtual-joystick,
+  #joystick-base {
+    width: 96px !important;
+    height: 96px !important;
+  }
+
+  #joystick-thumb {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  /* Hide redundant orange FAB on phones — #prompt-container already provides clean Teroka Organel button above joystick */
+  #mobile-interact-btn {
+    display: none !important;
+  }
+
+  #prompt-container {
+    bottom: max(114px, calc(env(safe-area-inset-bottom, 0px) + 106px)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 20px) !important;
+    max-width: 340px !important;
+    box-sizing: border-box !important;
+  }
+
+  #prompt-container .cq-prompt-card {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    border-radius: 18px !important;
+  }
+
+  #prompt-container .cq-prompt-label {
+    display: none !important;
+  }
+
+  #prompt-container .cq-prompt-title {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+
+  #prompt-container .cq-prompt-btn {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  #prompt-container .cq-prompt-key {
+    display: none !important;
+  }
+}
+
+/* Compact preview caption pill so it never obscures 3D organelle models on phones */
 @media (max-width: 768px) {
+  .cq-preview-caption,
+  .cq-preview-hint {
+    font-size: 10px !important;
+    padding: 3px 8px !important;
+    bottom: 6px !important;
+    max-width: calc(100% - 56px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
+
+/* Desktop & iPad Landscape (901px–1540px): keep all HUD buttons cleanly inside viewport with zero overflow */
+@media (min-width: 901px) and (max-width: 1540px) {
   .cq-hud,
   #cq-walkthrough-hud {
     max-width: 100vw !important;
-    width: 100% !important;
-    left: 0 !important;
-    right: 0 !important;
-    overflow-x: auto !important;
-    overflow-y: visible !important;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
     box-sizing: border-box !important;
-    padding-left: 8px !important;
-    padding-right: 8px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
     gap: 6px !important;
-    flex-wrap: nowrap !important;
-    justify-content: flex-start !important;
   }
-  .cq-hud::-webkit-scrollbar,
-  #cq-walkthrough-hud::-webkit-scrollbar {
-    display: none;
+  .cq-title-badge {
+    display: none !important;
   }
-  .cq-hud > *,
-  #cq-walkthrough-hud > * {
-    flex-shrink: 0 !important;
+  .cq-hud .cq-back-btn,
+  .cq-hud .cq-stat-pill,
+  .cq-hud .cq-calib-btn {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+  .cq-calib-btn-label {
+    display: none !important;
+  }
+}
+
+/* Ultra-small 320px phones (iPhone SE 320x568) & short landscape phones */
+@media (max-width: 360px), (max-height: 440px) {
+  .cq-hud,
+  #cq-walkthrough-hud {
+    grid-template-columns: 36px 1fr 36px !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    gap: 4px !important;
+  }
+
+  #hud-return-kotak-btn,
+  .cq-mobile-menu-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+
+  .cq-mobile-hud-title-text {
+    font-size: 12px !important;
+    padding: 5px 8px !important;
+  }
+
+  #hud-badge-strip .cq-mini-badge {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 9px !important;
+  }
+
+  #virtual-joystick,
+  #joystick-base {
+    width: 82px !important;
+    height: 82px !important;
+  }
+
+  #joystick-thumb {
+    width: 34px !important;
+    height: 34px !important;
   }
 }

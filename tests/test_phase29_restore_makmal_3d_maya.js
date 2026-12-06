@@ -343,7 +343,8 @@ function assert(cond, label, detail = '') {
       const p = path.join(ROOT, f);
       return a + (fs.existsSync(p) ? fs.statSync(p).size : 0);
     }, 0) / 1024 / 1024;
-    const projectedTotalMB = trackedMB + glbTotalMB + 0.45;
+    const alreadyTracked = trackedFiles.includes('models/vacuole.glb');
+    const projectedTotalMB = alreadyTracked ? trackedMB : (trackedMB + glbTotalMB + 0.45);
     assert(glbTotalMB <= 25, '6 optimized station GLBs <= 25 MB addition cap', `${glbTotalMB.toFixed(2)} MB`);
     assert(projectedTotalMB <= 330, 'Projected Git-tracked repository total <= 330 MB cap', `${projectedTotalMB.toFixed(2)} MB`);
     assert(cdp.errors.length === 0, 'Zero JavaScript runtime errors across full Phase 2.9 flow', cdp.errors.join('; '));

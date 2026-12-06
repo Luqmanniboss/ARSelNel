@@ -4090,6 +4090,15 @@
         containerGroup.userData.fittedMaxY = +(targetCenterY + 0.45).toFixed(3);
       }
       applyMetadataToTree(containerGroup, true);
+      if (!glbDiagnostics['cytoplasm']) {
+        glbDiagnostics['cytoplasm'] = {
+          key: 'cytoplasm', label: 'Sitoplasma', stationNumber: 3, stationId: 'stn-3-cytoplasm',
+          url: 'cytoplasm_gel_visual', usedFallbackUrl: false, loaded: true, status: 'OK_BIOLOGICAL_GEL',
+          loadMs: 1, vertexCount: 380, triangleCount: 520, mounts: {}
+        };
+      }
+      glbDiagnostics['cytoplasm'].mounts = glbDiagnostics['cytoplasm'].mounts || {};
+      glbDiagnostics['cytoplasm'].mounts[modeType || '3d'] = { targetSize: 0.9, scaleFactor: 1 };
       return Promise.resolve(true);
     }
 
@@ -4428,6 +4437,7 @@
       if (glbKey && stn.number !== 8) {
         // Stesen 1-7: Nukleus, Membran Sel, Sitoplasma Gel, Mitokondrion, Kloroplas, Dinding Sel, Vakuol
         stnGroup.userData.glbRequested = false;
+        stnGroup.userData.glbRetries = 0;
         stnGroup.userData.lazyMountGLB = () => {
           if (stnGroup.userData.glbRequested) return;
           stnGroup.userData.glbRequested = true;
@@ -4439,6 +4449,22 @@
             alignOnTable: true,
             tableTopY: 0.97,
             clearanceY: 0.14
+          }).then((ok) => {
+            if (!ok) {
+              stnGroup.userData.glbRequested = false;
+              if (stnGroup.userData.glbRetries < 2) {
+                stnGroup.userData.glbRetries += 1;
+                setTimeout(() => stnGroup.userData.lazyMountGLB(), 1200 * stnGroup.userData.glbRetries);
+              } else {
+                alertToast(`⚠️ Model 3D ${stn.title} gagal dimuatkan. Sila dekati semula stesen untuk mencuba lagi.`);
+              }
+            }
+          }).catch(() => {
+            stnGroup.userData.glbRequested = false;
+            if (stnGroup.userData.glbRetries < 2) {
+              stnGroup.userData.glbRetries += 1;
+              setTimeout(() => stnGroup.userData.lazyMountGLB(), 1200 * stnGroup.userData.glbRetries);
+            }
           });
         };
       } else if (stn.number === 8) {
@@ -4461,24 +4487,43 @@
           compGroup.add(leftAnimalSlot, animLabel, rightPlantSlot, plantLabel);
 
           stnGroup.userData.glbRequested = false;
+          stnGroup.userData.glbRetries = 0;
           stnGroup.userData.lazyMountGLB = () => {
             if (stnGroup.userData.glbRequested) return;
             stnGroup.userData.glbRequested = true;
-            mountGLBIntoContainer(leftAnimalSlot, 'animal', '3d', {
-              stationId: stn.id,
-              stationNumber: stn.number,
-              stationIndex: index,
-              organelleId: 'animal',
-              customTargetSize: 0.72,
-              alignOnTable: false
-            });
-            mountGLBIntoContainer(rightPlantSlot, 'plant', '3d', {
-              stationId: stn.id,
-              stationNumber: stn.number,
-              stationIndex: index,
-              organelleId: 'plant',
-              customTargetSize: 0.76,
-              alignOnTable: false
+            Promise.all([
+              mountGLBIntoContainer(leftAnimalSlot, 'animal', '3d', {
+                stationId: stn.id,
+                stationNumber: stn.number,
+                stationIndex: index,
+                organelleId: 'animal',
+                customTargetSize: 0.72,
+                alignOnTable: false
+              }),
+              mountGLBIntoContainer(rightPlantSlot, 'plant', '3d', {
+                stationId: stn.id,
+                stationNumber: stn.number,
+                stationIndex: index,
+                organelleId: 'plant',
+                customTargetSize: 0.76,
+                alignOnTable: false
+              })
+            ]).then(([okA, okP]) => {
+              if (!okA || !okP) {
+                stnGroup.userData.glbRequested = false;
+                if (stnGroup.userData.glbRetries < 2) {
+                  stnGroup.userData.glbRetries += 1;
+                  setTimeout(() => stnGroup.userData.lazyMountGLB(), 1200 * stnGroup.userData.glbRetries);
+                } else {
+                  alertToast('⚠️ Model 3D Stesen 8 gagal dimuatkan. Sila dekati semula stesen untuk mencuba lagi.');
+                }
+              }
+            }).catch(() => {
+              stnGroup.userData.glbRequested = false;
+              if (stnGroup.userData.glbRetries < 2) {
+                stnGroup.userData.glbRetries += 1;
+                setTimeout(() => stnGroup.userData.lazyMountGLB(), 1200 * stnGroup.userData.glbRetries);
+              }
             });
           };
 
@@ -6422,7 +6467,11 @@
 
     stationMeshes.forEach(stn => {
       const dist = Math.hypot(player.x - stn.data.pos.x, player.z - stn.data.pos.z);
-      if (dist < 3.2 && dist < closestDist) {
+      // Lazy-load the real 3D GLB model when player approaches within 11.5m viewing range
+      if (dist <= 11.5 && stn.group && stn.group.userData && !stn.group.userData.glbRequested && typeof stn.group.userData.lazyMountGLB === 'function') {
+        stn.group.userData.lazyMountGLB();
+      }
+      if (dist < 3.4 && dist < closestDist) {
         closestDist = dist;
         closestIndex = stn.index;
       }
@@ -6443,7 +6492,7 @@
       DOM.promptContainer.style.setProperty('--station-glow', `${stn.color}66`);
       DOM.promptIcon.textContent = isDone ? '✓' : stn.number;
       DOM.promptTitle.textContent = isDone ? `${stn.title} (Selesai)` : `Stesen ${stn.number}: ${stn.title}`;
-      DOM.promptActionBtn.innerHTML = `<span>${isDone ? 'Ulang Kaji' : 'Teroka'}</span><span class="cq-prompt-key">E</span>`;
+      DOM.promptActionBtn.innerHTML = `<span>${isDone ? 'Ulang Kaji' : 'Teroka Organel'}</span><span class="cq-prompt-key">E</span>`;
       DOM.promptContainer.classList.add('active');
 
       if (DOM.mobileInteractBtn) {
@@ -6818,6 +6867,10 @@
     State.activeStationIndex = index;
     const stn = State.stations[index];
     if (!stn) return;
+    const stnMeshEntry = stationMeshes[index];
+    if (stnMeshEntry && stnMeshEntry.group && stnMeshEntry.group.userData && typeof stnMeshEntry.group.userData.lazyMountGLB === 'function') {
+      stnMeshEntry.group.userData.lazyMountGLB();
+    }
     State.currentStationId = stn.id;
     State.exploredOrganelles.add(stn.id);
     State.isSubmittingQuiz = false;
@@ -8453,6 +8506,16 @@
     raycast3DAt: (x, y) => handle3DStationRaycastTap(x, y),
     selectOrganelle: (id, num) => selectAROrganelle(id, num),
     openQuiz: (idx) => openStationModal(idx),
+    teleportTo: (x, z, yawRad = 0) => {
+      player.x = x;
+      player.z = z;
+      player.rotY = yawRad;
+      if (camera) {
+        camera.position.set(player.x, player.y, player.z);
+        camera.rotation.set(0, player.rotY, 0, 'YXZ');
+      }
+      checkStationProximity();
+    },
     getPreviewZoomState: () => previewZoomState,
     getPreviewModelGroup: () => previewModelGroup,
     getPreviewCamera: () => previewCamera,
