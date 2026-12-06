@@ -166,6 +166,27 @@
         { x: 64, y: 38, text: 'Gunakan Cetak Kad Terpilih, Cetak Semua Kad, atau Muat Turun PDF A4.' },
         { x: 28, y: 74, text: 'Atau tekan Cetak Kad Ini pada mana-mana satu daripada 5 kad AR rasmi.' }
       ]
+    },
+    {
+      id: 'makmal-eksplorasi-3d',
+      category: 'sel3d',
+      title: '13. Makmal Eksplorasi 3D Maya (Kad AR Muka 6 / Index 5)',
+      img: 'assets/manual/13_makmal_eksplorasi_3d.webp',
+      callouts: [
+        { x: 12, y: 8, text: 'Imbas Kad AR Muka 6 (Index 5) dan tekan Mula Jelajah 3D untuk terus masuk makmal. Tekan Kembali ke Kotak ARSELNEL bila-bila masa.' },
+        { x: 10, y: 86, text: 'Gunakan kayu ria (atau WASD di komputer) untuk berjalan ke 8 stesen organel, dan seret skrin atau guna giroskop untuk melihat sekeliling 360°.' },
+        { x: 50, y: 45, text: 'Selesaikan semua 8 stesen organel untuk membuka Pintu Teras Sel dan memasuki Bilik Teras Sel bagi mengaktifkan Kristal Teras Sel.' }
+      ]
+    },
+    {
+      id: 'kuiz-stesen-organel',
+      category: 'sel3d',
+      title: '14. Kuiz Stesen Organel, Hantar Jawapan & Sambung Kemajuan',
+      img: 'assets/manual/14_kuiz_stesen_organel.webp',
+      callouts: [
+        { x: 50, y: 32, text: 'Dekati dan ketik stesen untuk memutar model 3D organel, membaca nota KSSM dan mendengar penerangan.' },
+        { x: 50, y: 80, text: 'Pilih jawapan anda (anda boleh menukar pilihan) sebelum menekan Hantar Jawapan. Kemajuan disimpan automatik untuk disambung semula atau Mulakan Semula dengan pengesahan.' }
+      ]
     }
   ];
 
@@ -201,9 +222,9 @@
     {
       index: 5,
       muka: 'Muka 6',
-      title: 'Makmal Sel',
+      title: 'Makmal Eksplorasi 3D Maya',
       img: 'assets/markers/marker-jelajah3d.png',
-      desc: 'Membuka pautan ke Makmal Eksplorasi Sel 3D interaktif.'
+      desc: 'Membuka Makmal Eksplorasi 3D Maya dengan 8 stesen organel, kayu ria, pandangan 360°, kuiz Hantar Jawapan, autosave dan Bilik Teras Sel.'
     }
   ];
 

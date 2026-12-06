@@ -2,20 +2,961 @@
 <html lang="ms">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=/cellquest/code.html">
-  <title>Mengalihkan ke Makmal Sel | ARSelNel</title>
-  <script>
-    (function () {
-      try { window.location.replace('/cellquest/code.html'); } catch (_) { window.location.href = '/cellquest/code.html'; }
-    })();
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CellQuest AR Adventure — Misi Jelajah Dunia Sel | ARSelNel</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="../assets/css/cellquest-adventure.css">
+  <link rel="stylesheet" href="../assets/css/guided-tour.css">
+
+  <!-- Core Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/auth-guard.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 </head>
-<body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0f172a;color:#f8fafc;text-align:center;padding:24px;">
-  <div>
-    <h1 style="font-size:20px;margin:0 0 8px;">Mengalihkan ke Makmal Sel…</h1>
-    <p style="margin:0 0 16px;color:#94a3b8;">Modul ini telah digabungkan ke dalam pengalaman interaktif Makmal Sel.</p>
-    <a href="/cellquest/code.html" style="color:#38bdf8;font-weight:700;">Buka Makmal Sel</a>
+<body>
+
+  <!-- Loading Screen -->
+  <div class="cq-loading-screen" id="loading-screen">
+    <div class="cq-spinner"></div>
+    <div class="cq-loading-text">Menyediakan Makmal Eksplorasi Sel ARSelNel…</div>
   </div>
+
+  <!-- Real Device Camera Video Feed (For Interactive Camera AR Mode) -->
+
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Center Reticle / Crosshair for First-Person Navigation -->
+  <div class="cq-crosshair" id="crosshair">
+    <div class="cq-crosshair-ring"></div>
+  </div>
+
+  <!-- Touch Look Zone for Mobile & Tablet (Right side of screen) -->
+  <div class="cq-touch-look-zone" id="touch-look-zone"></div>
+
+  <!-- ==============================================================================
+       LOBI MAKMAL SAINS ARSELNEL (PORTAL PENGEMBARAAN & PUSAT PEMBELAJARAN)
+       ============================================================================== -->
+  <section class="cq-lobby-screen" id="cq-science-lobby" aria-label="Lobi Makmal Sains ARSelNel">
+    <!-- Hiasan sains ringan terapung (ringan tanpa lag GPU) -->
+    <div class="cq-lobby-decor-orb orb-1" aria-hidden="true"></div>
+    <div class="cq-lobby-decor-orb orb-2" aria-hidden="true"></div>
+    <div class="cq-lobby-decor-orb orb-3" aria-hidden="true"></div>
+
+    <div class="cq-lobby-shell">
+      
+      <!-- Topbar / Header (Kiri: Kembali | Kanan: Profil Murid) -->
+      <header class="cq-lobby-header">
+        <div class="cq-lobby-nav">
+          <!-- Kiri: Butang Kembali ke CellQuest & Kotak ARSELNEL -->
+          <div class="cq-nav-left" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <a href="code.html" class="cq-lobby-back-btn" id="lobby-back-btn" title="Kembali ke Halaman Utama CellQuest">
+              <span class="material-symbols-outlined">arrow_back</span>
+              <span>Kembali ke CellQuest</span>
+            </a>
+            <button type="button" class="cq-lobby-back-btn cq-lobby-kotak-btn" id="lobby-return-kotak-btn" title="Kembali ke Kotak ARSELNEL">
+              <span class="material-symbols-outlined">view_in_ar</span>
+              <span>Kembali ke Kotak ARSELNEL</span>
+            </button>
+          </div>
+
+          <!-- Kanan: Status Profil Murid & Butang Bantuan Tour -->
+          <div class="cq-nav-right">
+            <!-- Disembunyikan daripada paparan Terokai Dunia AR, mengekalkan elemen DOM untuk keserasian JS -->
+            <div class="cq-lobby-user-pill" id="lobby-user-pill" style="display: none !important;">
+              <span class="material-symbols-outlined user-avatar-icon">account_circle</span>
+              <strong id="lobby-user-name">Saintis Muda</strong>
+              <div class="lobby-stat-chip" title="Lencana Terkumpul">
+                <span class="chip-icon">🎖️</span>
+                <strong id="lobby-stat-badges">0/8</strong>
+              </div>
+            </div>
+            <!-- Butang Bantuan Guided Tour Responsif -->
+            <button class="ars-tour-help-btn ars-tour-replay-trigger" type="button" aria-label="Buka Panduan Halaman" title="Buka Panduan Halaman" data-ars-tour="ar_adventure">
+              <span class="ars-tour-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg></span>
+              <span class="ars-tour-help-label-desktop">Panduan Halaman</span>
+              <span class="ars-tour-help-label-tablet">Bantuan</span>
+              <span class="ars-tour-help-label-mobile">Bantuan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Section (Kiri: Tajuk & Subtajuk | Kanan: Ilustrasi 3D Sel & Robot Maskot) -->
+        <div class="cq-lobby-hero">
+          <div class="cq-lobby-hero-content">
+            <div class="cq-lobby-hero-badge">
+              <span class="material-symbols-outlined hero-badge-icon">science</span>
+              <span>MAKMAL EKSPLORASI BIOLOGI TINGKATAN 1</span>
+            </div>
+            <h1 class="cq-lobby-title">
+              <span class="title-line-1">Terokai Dunia AR:</span>
+              <span class="title-line-2">
+                <span class="highlight-text">Pengembaraan Sel</span>
+                <svg class="title-brush-underline" viewBox="0 0 320 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 14C80 4 240 3 317 11" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </h1>
+            <p class="cq-lobby-subtitle">
+              Jelajahi dunia sel haiwan dan sel tumbuhan melalui pengalaman 3D dan Augmented Reality (AR) yang menyeronokkan!
+            </p>
+          </div>
+
+          <!-- Kanan: Ilustrasi 3D Komposisi Khas Sel Haiwan, Sel Tumbuhan & Robot Maskot ARSELNEL -->
+          <div class="cq-lobby-hero-visual" aria-hidden="true">
+            <div class="hero-3d-stage">
+              <!-- Zarah Terapung Hiasan Sains -->
+              <span class="hero-sparkle sp-1">✨</span>
+              <span class="hero-sparkle sp-2">⭐</span>
+              <span class="hero-sparkle sp-3">🧬</span>
+              <span class="hero-sparkle sp-4">✨</span>
+              <span class="hero-bubble bb-1"></span>
+              <span class="hero-bubble bb-2"></span>
+
+              <!-- 1. Sel Haiwan 3D (Terapung Kiri) -->
+              <div class="hero-entity-wrap entity-animal-cell" title="Model 3D Sel Haiwan">
+                <img src="../assets/images/lobby/hero-animal-cell.svg" alt="Model 3D Sel Haiwan" class="hero-entity-svg" />
+              </div>
+
+              <!-- 2. Sel Tumbuhan 3D (Terapung Tengah) -->
+              <div class="hero-entity-wrap entity-plant-cell" title="Model 3D Sel Tumbuhan">
+                <img src="../assets/images/lobby/hero-plant-cell.svg" alt="Model 3D Sel Tumbuhan" class="hero-entity-svg" />
+              </div>
+
+              <!-- 3. Robot Maskot ARSELNEL (Terapung Kanan Thumbs-up) -->
+              <div class="hero-entity-wrap entity-robot-mascot" title="Robot Maskot ARSELNEL">
+                <img src="../assets/images/lobby/hero-robot.svg" alt="Robot Maskot ARSELNEL" class="hero-entity-svg" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==============================================================================
+           SEKSYEN 1: 3 MOD PENGEMBARAAN (REKA BENTUK KAD WARNA-WARNI BERDASARKAN GAMBAR RUJUKAN)
+           ============================================================================== -->
+      <section class="cq-lobby-section" aria-labelledby="section-modes-title">
+        <div class="cq-section-heading">
+          <div class="cq-section-title-wrap">
+            <div class="section-icon-box">
+              <span class="material-symbols-outlined">sports_esports</span>
+            </div>
+            <h2 id="section-modes-title">Pilih Mod Pengembaraan</h2>
+            <span class="heading-divider">|</span>
+            <span class="cq-section-hint">Pilihan mod pengembaraan sains mengikut kesesuaian peranti anda</span>
+          </div>
+        </div>
+
+        <div class="cq-lobby-modes-grid">
+          
+          <!-- MOD A: JELAJAH MAKMAL 3D (TEMA BIRU) -->
+          <div class="cq-lobby-card mod-a" id="lobby-card-mod-a">
+            <div class="card-badge a-badge">MOD A • TANPA KAMERA</div>
+            
+            <div class="card-hero-row">
+              <div class="card-text-col">
+                <h3 class="card-title">Jelajah Makmal 3D</h3>
+                <p class="card-desc">
+                  Terokai makmal maya, temui 8 stesen organel dan selesaikan cabaran sains.
+                </p>
+              </div>
+              <div class="card-illustration-col">
+                <img src="../assets/images/lobby/mode-a-3d-lab.svg" alt="Monitor 3D & Kawalan Permainan" class="card-3d-illus illus-mod-a" />
+              </div>
+            </div>
+
+            <!-- Strip 3 Ciri Visual Padat -->
+            <div class="card-features-strip">
+              <div class="strip-item">
+                <div class="strip-icon-wrap icon-no-cam">
+                  <span class="material-symbols-outlined">no_photography</span>
+                </div>
+                <span class="strip-label">Tanpa<br/>kamera</span>
+              </div>
+              <div class="strip-item">
+                <div class="strip-icon-wrap icon-keyboard">
+                  <span class="material-symbols-outlined">keyboard</span>
+                </div>
+                <span class="strip-label">WASD atau<br/>joystick</span>
+              </div>
+              <div class="strip-item">
+                <div class="strip-icon-wrap icon-flag">
+                  <span class="material-symbols-outlined">flag</span>
+                </div>
+                <span class="strip-label">8 stesen<br/>dan kuiz</span>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <button type="button" class="cq-lobby-btn start-a" id="lobby-btn-mod-a">
+                <span class="material-symbols-outlined">play_arrow</span>
+                <span>Mula Jelajah 3D</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- MOD B: AR ORIENTASI DUNIA (TEMA TURQUOISE & MINT) -->
+          
+
+          <!-- MOD C: AR KAD PENANDA (TEMA UNGU & OREN) -->
+          
+        </div>
+      </section>
+
+      <!-- ==============================================================================
+           SEKSYEN 2: PUSAT PEMBELAJARAN ARSELNEL (NOTA & VIDEO PEMBELAJARAN)
+           ============================================================================== -->
+      <section class="cq-lobby-section learning-hub-section" id="cq-lobby-hub-section" aria-labelledby="section-hub-title">
+        <div class="cq-section-heading">
+          <div class="cq-section-title-wrap">
+            <div class="section-icon-box hub-icon-box">
+              <span class="material-symbols-outlined">auto_stories</span>
+            </div>
+            <h2 id="section-hub-title">Pusat Pembelajaran ARSELNEL</h2>
+            <span class="heading-divider">|</span>
+            <span class="cq-section-hint">Ulang kaji struktur sel melalui nota interaktif dan video pembelajaran sebelum memulakan pengembaraan.</span>
+          </div>
+        </div>
+
+        <div class="cq-lobby-hub-grid">
+          
+          <!-- KAD 1: NOTA INTERAKTIF (KUNING PASTEL DENGAN BUKU 3D & CHEVRON) -->
+          <a href="../nota_pembelajaran/code.html?from=lobby" class="cq-hub-card hub-notes" id="hub-card-notes" title="Buka Halaman Nota Interaktif">
+            <div class="hub-card-horizontal">
+              <div class="hub-illus-box">
+                <img src="../assets/images/lobby/learning-notes.svg" alt="Buku Nota Interaktif 3D" class="hub-3d-illus illus-notes" />
+              </div>
+              <div class="hub-card-text">
+                <h3 class="card-title hub-title">Nota Interaktif</h3>
+                <p class="hub-desc">
+                  Terokai nota, slaid dan bahan pembelajaran tentang struktur sel haiwan, sel tumbuhan serta fungsi organel.
+                </p>
+              </div>
+              <div class="hub-arrow-btn yellow-arrow" id="lobby-btn-notes" href="../nota_pembelajaran/code.html?from=lobby" aria-label="Buka Nota Interaktif">
+                <span class="material-symbols-outlined">chevron_right</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- KAD 2: VIDEO PEMBELAJARAN (CORAL/PINK PASTEL DENGAN VIDEO 3D & CHEVRON) -->
+          <a href="../perpustakaan_video/code.html?from=lobby" class="cq-hub-card hub-videos" id="hub-card-videos" title="Buka Halaman Video Pembelajaran">
+            <div class="hub-card-horizontal">
+              <div class="hub-illus-box">
+                <img src="../assets/images/lobby/learning-video.svg" alt="Video Pembelajaran 3D" class="hub-3d-illus illus-video" />
+              </div>
+              <div class="hub-card-text">
+                <h3 class="card-title hub-title">Video Pembelajaran</h3>
+                <p class="hub-desc">
+                  Tonton video pembelajaran untuk memahami struktur, ciri dan fungsi organel sel dengan lebih mudah.
+                </p>
+              </div>
+              <div class="hub-arrow-btn coral-arrow" id="lobby-btn-videos" href="../perpustakaan_video/code.html?from=lobby" aria-label="Tonton Video Pembelajaran">
+                <span class="material-symbols-outlined">chevron_right</span>
+              </div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- Top HUD (Heads-Up Display) -->
+  <header class="cq-hud" id="cq-walkthrough-hud">
+    <div class="cq-hud-left">
+      <button type="button" class="cq-back-btn cq-return-kotak-btn" id="hud-return-kotak-btn" title="Kembali ke Kotak ARSELNEL">
+        <span class="material-symbols-outlined" style="font-size:18px">view_in_ar</span>
+        <span>Kembali ke Kotak ARSELNEL</span>
+      </button>
+      <button type="button" class="cq-back-btn" id="hud-3d-back-btn" title="Kembali ke Lobi Makmal Sains">
+        <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+        <span>Lobi Makmal</span>
+      </button>
+      <div class="cq-title-badge">
+        <h1>Misi Jelajah Dunia Sel</h1>
+        <span>Makmal Eksplorasi 3D • Sains Tingkatan 1</span>
+      </div>
+    </div>
+
+    <div class="cq-hud-center">
+      <div class="cq-stat-pill mode-pill" id="hud-mode-pill" title="Mod Permainan Semasa">
+        <span class="icon" id="hud-mode-icon">🖥️</span>
+        <strong id="hud-mode-text">Mod Jelajah 3D</strong>
+      </div>
+      <div class="cq-stat-pill badge-pill" title="Lencana Stesen Dikumpul">
+        <span class="icon">🎖️</span>
+        <span>Lencana:</span>
+        <strong id="hud-badge-count">0/8</strong>
+      </div>
+      <div class="cq-stat-pill score-pill" title="Markah Cabaran Sains">
+        <span class="icon">⭐</span>
+        <span>Markah:</span>
+        <strong id="hud-score">0</strong>
+      </div>
+      <div class="cq-stat-pill time-pill" title="Masa Eksplorasi">
+        <span class="icon">⏱️</span>
+        <strong id="hud-timer">00:00</strong>
+      </div>
+    </div>
+
+    <div class="cq-hud-right">
+      
+      <button type="button" class="cq-icon-btn cq-calib-btn" id="gyro-reset-btn" title="Kalibrasi Semula Arah Pandangan Kamera">
+        <span class="material-symbols-outlined">my_location</span>
+        <span class="cq-calib-btn-label">Kalibrasi Semula</span>
+      </button>
+      <button type="button" class="cq-icon-btn" id="sound-toggle-btn" title="Bunyi (Hidup/Mati)">
+        <span class="material-symbols-outlined" id="sound-icon">volume_up</span>
+      </button>
+      <button type="button" class="cq-icon-btn" id="pause-btn" title="Jeda / Sambung">
+        <span class="material-symbols-outlined">pause</span>
+      </button>
+      <button type="button" class="cq-icon-btn" id="help-btn" title="Cara Bermain">
+        <span class="material-symbols-outlined">help</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mini Badge Strip (Stations 1 to 8) -->
+  <div class="cq-badge-strip" id="hud-badge-strip">
+    <!-- Populated dynamically via JS -->
+  </div>
+
+  <!-- Proximity Interactive Prompt (Shows when near a station) -->
+  <div class="cq-prompt-container" id="prompt-container">
+    <div class="cq-prompt-card">
+      <div class="cq-prompt-icon" id="prompt-icon">1</div>
+      <div class="cq-prompt-text">
+        <span class="cq-prompt-label">Stesen Pembelajaran Berdekatan</span>
+        <strong class="cq-prompt-title" id="prompt-title">Nukleus</strong>
+      </div>
+      <button type="button" class="cq-prompt-btn" id="prompt-action-btn">
+        <span>Teroka</span>
+        <span class="cq-prompt-key">E</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Quick Interact Button (Bottom Right) -->
+  <button type="button" class="cq-mobile-interact-btn" id="mobile-interact-btn" aria-label="Teroka Stesen">
+    <span class="material-symbols-outlined">touch_app</span>
+    <span>TEROKA</span>
+  </button>
+
+  <!-- Mobile Virtual Controls (Joystick & Optional D-pad) -->
+  <div class="cq-mobile-controls" id="mobile-controls">
+    <!-- Analog Virtual Joystick -->
+    <div class="cq-joystick" id="virtual-joystick">
+      <div class="cq-joystick-base" id="joystick-base">
+        <div class="cq-joystick-thumb" id="joystick-thumb"></div>
+        <div class="cq-joystick-arrows">
+          <span class="arrow-up">▲</span>
+          <span class="arrow-down">▼</span>
+          <span class="arrow-left">◀</span>
+          <span class="arrow-right">▶</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL: ARAHAN SEBELUM PERMAINAN MOD A — JELAJAH MAKMAL 3D
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="lab3d-story-mission-modal" role="dialog" aria-modal="true" aria-labelledby="lab3d-mission-title">
+    <div class="cq-modal cq-mission-briefing-card">
+      <button type="button" class="cq-modal-close" id="close-lab3d-mission-btn" aria-label="Tutup">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <!-- Hero Header -->
+      <div class="cq-mission-hero">
+        <div class="cq-mission-badge-chip">
+          <span class="material-symbols-outlined" style="font-size: 16px;">view_in_ar</span>
+          <span>MOD A • JELAJAH MAKMAL 3D</span>
+        </div>
+        <h2 id="lab3d-mission-title" class="cq-mission-title">MISI RAHSIA: SELAMATKAN MAKMAL ARSELNEL!</h2>
+        <p class="cq-mission-subtitle">
+          🔬 Jom jadi Saintis Muda! Terokai makmal 3D, selesaikan 8 cabaran dan buka pintu rahsia! 🧪
+        </p>
+      </div>
+
+      <!-- Kotak Cerita Misi Kecemasan (Pastel Yellow / Orange Alert Card) -->
+      <div class="cq-mission-story-box">
+        <div class="cq-mission-alert-heading">
+          <span class="alert-pulse-icon">⚡</span>
+          <strong>AMARAN! MAKMAL ARSELNEL MEMERLUKAN BANTUAN!</strong>
+        </div>
+        <div class="cq-mission-alert-body">
+          <p class="story-p">Oh tidak! Sistem tenaga Makmal ARSELNEL telah mengalami kerosakan misteri!</p>
+          <p class="story-p">Lapan stesen organel di dalam makmal telah kehilangan tenaga dan pintu menuju ke <strong>Bilik Teras Sel</strong> telah terkunci.</p>
+          <p class="story-p">Sebagai Saintis Muda, anda telah dipilih untuk menyelamatkan makmal ini! Terokai makmal 3D, cari 8 stesen organel, pelajari fungsi setiap organel dan jawab cabaran sains.</p>
+          <p class="story-p">Setiap cabaran yang berjaya diselesaikan akan memulihkan satu bahagian tenaga makmal.</p>
+          <p class="story-p">Apabila kesemua 8 stesen berjaya dipulihkan, <strong>pintu rahsia akan terbuka!</strong></p>
+          <p class="story-p">Masuk ke <strong>Bilik Teras Sel</strong> dan aktifkan <strong>Teras Tenaga Utama</strong> untuk menyelamatkan Makmal ARSELNEL!</p>
+        </div>
+      </div>
+
+      <!-- Section Title: CARA BERMAIN -->
+      <div class="cq-mission-section-title">
+        <span class="material-symbols-outlined">sports_esports</span>
+        <span>CARA BERMAIN (6 LANGKAH MUDAH)</span>
+      </div>
+
+      <!-- 6 Colourful Pastel Step Cards Grid -->
+      <div class="cq-mission-steps-grid">
+        <!-- Step 1: Gerakkan Watak (Pastel Blue) -->
+        <div class="cq-mission-step-card step-blue">
+          <div class="step-card-header">
+            <span class="step-badge">1</span>
+            <span class="material-symbols-outlined step-icon">sports_esports</span>
+          </div>
+          <div class="step-card-content">
+            <strong class="step-title">Gerakkan Watak</strong>
+            <p class="step-desc">Gunakan joystick untuk berjalan di dalam makmal 3D. Pada komputer, gunakan WASD.</p>
+          </div>
+        </div>
+
+        <!-- Step 2: Lihat Sekeliling (Mint Green) -->
+        <div class="cq-mission-step-card step-mint">
+          <div class="step-card-header">
+            <span class="step-badge">2</span>
+            <span class="material-symbols-outlined step-icon">screen_rotation</span>
+          </div>
+          <div class="step-card-content">
+            <strong class="step-title">Lihat Sekeliling</strong>
+            <p class="step-desc">Pusingkan telefon atau iPad untuk melihat kiri, kanan, atas dan bawah. Anda juga boleh menggunakan kawalan sentuhan.</p>
+          </div>
+        </div>
+
+        <!-- Step 3: Cari 8 Stesen (Pastel Yellow) -->
+        <div class="cq-mission-step-card step-yellow">
+          <div class="step-card-header">
+            <span class="step-badge">3</span>
+            <span class="material-symbols-outlined step-icon">biotech</span>
+          </div>
+          <div class="step-card-content">
+            <strong class="step-title">Cari 8 Stesen</strong>
+            <p class="step-desc">Terokai makmal dan cari 8 stesen organel yang tersembunyi.</p>
+          </div>
+        </div>
+
+        <!-- Step 4: Teroka Organel (Lavender Purple) -->
+        <div class="cq-mission-step-card step-lavender">
+          <div class="step-card-header">
+            <span class="step-badge">4</span>
+            <span class="material-symbols-outlined step-icon">view_in_ar</span>
+          </div>
+          <div class="step-card-content">
+            <strong class="step-title">Teroka Organel</strong>
+            <p class="step-desc">Dekati stesen dan tekan Teroka untuk mempelajari struktur serta fungsi organel.</p>
+          </div>
+        </div>
+
+        <!-- Step 5: Selesaikan Kuiz (Pastel Pink) -->
+        <div class="cq-mission-step-card step-pink">
+          <div class="step-card-header">
+            <span class="step-badge">5</span>
+            <span class="material-symbols-outlined step-icon">quiz</span>
+          </div>
+          <div class="step-card-content">
+            <strong class="step-title">Selesaikan Kuiz</strong>
+            <p class="step-desc">Jawab soalan sains untuk memulihkan tenaga setiap stesen.</p>
+          </div>
+        </div>
+
+        <!-- Step 6: Buka Pintu Rahsia (Pastel Orange) -->
+        <div class="cq-mission-step-card step-orange">
+          <div class="step-card-header">
+            <span class="step-badge">6</span>
+            <span class="material-symbols-outlined step-icon">meeting_room</span>
+          </div>
+          <div class="step-card-content">
+            <strong class="step-title">Buka Pintu Rahsia</strong>
+            <p class="step-desc">Selepas 8 cabaran selesai, cari pintu rahsia dan masuk ke Bilik Teras Sel!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip Keselamatan Saintis Muda -->
+      <div class="cq-mission-safety-card">
+        <div class="safety-icon-wrapper">💡</div>
+        <div class="safety-text-wrapper">
+          <strong>TIP KESELAMATAN SAINTIS MUDA</strong>
+          <p>Main di kawasan yang selamat dan selesa. Anda boleh bermain secara duduk. Gunakan joystick untuk bergerak dan pusingkan peranti atau sentuh skrin untuk melihat sekeliling.</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="cq-mission-actions">
+        <button type="button" class="btn-mission-back" id="lab3d-mission-back-btn">
+          <span class="material-symbols-outlined">arrow_back</span>
+          <span>Kembali ke Lobi</span>
+        </button>
+        <button type="button" class="btn-mission-start" id="lab3d-mission-start-btn">
+          <span class="material-symbols-outlined">rocket_launch</span>
+          <span>Mulakan Pengembaraan 3D 🚀</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL: KALIBRASI KAMERA MOD A (VR-LIKE SENSOR & TOUCH CONTROLS)
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="lab3d-calibration-modal" role="dialog" aria-modal="true" aria-labelledby="lab3d-cal-title">
+    <div class="cq-modal" style="max-width: 480px; text-align: center; padding: 24px 22px; background: #ffffff; border-radius: 22px; border: 2px solid #bae6fd; box-shadow: 0 20px 60px rgba(15,23,42,0.18); color: #1e293b;">
+      <div style="font-size: 40px; margin-bottom: 8px;">🧭</div>
+      <div class="cq-mission-badge-chip" style="margin-bottom: 8px;">KAWALAN PANDANGAN VR</div>
+      <h2 id="lab3d-cal-title" style="font-size: 21px; font-weight: 900; color: #0f172a; margin: 0 0 8px 0;">SEDIA UNTUK MENEROKA?</h2>
+      <p style="font-size: 13.5px; color: #475569; line-height: 1.5; margin: 0 0 18px 0;">
+        Pegang telefon atau iPad pada kedudukan yang selesa, kemudian tekan <strong>Kalibrasi Pandangan</strong> untuk menetapkan arah pandangan anda. Anda juga boleh bermain menggunakan kawalan sentuhan.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" class="cq-btn-primary" id="lab3d-cal-sensor-btn" style="justify-content: center; width: 100%; font-size: 14.5px; padding: 12px 18px; background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);">
+          <span class="material-symbols-outlined" style="font-size: 19px;">screen_rotation</span>
+          <span>Kalibrasi Pandangan &amp; Aktifkan Sensor</span>
+        </button>
+        <button type="button" class="cq-btn-secondary" id="lab3d-cal-touch-btn" style="justify-content: center; width: 100%; font-size: 13.5px; padding: 10px 18px; border-color: #bae6fd; color: #0284c7; background: #f0f9ff;">
+          <span class="material-symbols-outlined" style="font-size: 18px;">touch_app</span>
+          <span>Gunakan Kawalan Sentuhan (Tanpa Sensor)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL: KEJAYAAN TERAS TENAGA UTAMA (CELL CORE VICTORY MODAL)
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="lab3d-crystal-victory-modal" role="dialog" aria-modal="true" aria-labelledby="lab3d-vic-title">
+    <div class="cq-modal" style="max-width: 520px; text-align: center; padding: 28px 24px; background: #ffffff; border-radius: 24px; border: 2px solid #a7f3d0; box-shadow: 0 24px 70px rgba(15,23,42,0.18); color: #1e293b;">
+      <div style="font-size: 48px; margin-bottom: 6px;">💎</div>
+      <div class="cq-mission-badge-chip" style="background: #d1fae5; border-color: #6ee7b7; color: #047857; margin-bottom: 8px;">
+        ⭐ MISI MAKMAL SELESAI 100% ⭐
+      </div>
+      <h2 id="lab3d-vic-title" style="font-size: 24px; font-weight: 900; color: #065f46; margin: 0 0 6px 0;">TAHNIAH, SAINTIS MUDA!</h2>
+      <p style="font-size: 14.5px; color: #047857; font-weight: 800; margin: 0 0 6px 0;">
+        Anda berjaya memulihkan kesemua 8 stesen organel dan mengaktifkan Teras Tenaga Utama!
+      </p>
+      <p style="font-size: 13.5px; color: #475569; line-height: 1.5; margin: 0 0 18px 0;">
+        Makmal ARSELNEL kini kembali berfungsi sepenuhnya! Semua sistem tenaga dan kestabilan sel telah pulih.
+      </p>
+
+      <div class="cq-cert-stats" style="margin-bottom: 20px;">
+        <div class="cq-cert-stat-box" style="background: #f0fdf4; border: 1.5px solid #a7f3d0;">
+          <span style="color: #047857;">JUMLAH MARKAH</span>
+          <strong id="lab3d-final-score" style="color: #065f46;">800 Mata</strong>
+        </div>
+        <div class="cq-cert-stat-box" style="background: #f0fdf4; border: 1.5px solid #a7f3d0;">
+          <span style="color: #047857;">STESEN SELESAI</span>
+          <strong id="lab3d-final-stations" style="color: #065f46;">8 / 8 Stesen</strong>
+        </div>
+        <div class="cq-cert-stat-box" style="background: #f0fdf4; border: 1.5px solid #a7f3d0;">
+          <span style="color: #047857;">TEMPOH MASA</span>
+          <strong id="lab3d-final-time" style="color: #065f46;">00:00</strong>
+        </div>
+      </div>
+
+      <div class="cq-modal-actions" style="justify-content: center; gap: 12px; border-top: 1.5px solid #e2e8f0; padding-top: 16px;">
+        <button type="button" class="cq-btn-secondary" id="lab3d-explore-again-btn" style="flex: 1; padding: 11px 18px; font-size: 13.5px; border-color: #bae6fd; color: #0284c7; background: #f0f9ff; justify-content: center;">
+          <span class="material-symbols-outlined" style="font-size: 18px;">explore</span>
+          <span>Teroka Makmal Semula</span>
+        </button>
+        <button type="button" class="cq-btn-primary" id="lab3d-return-lobby-btn" style="flex: 1; padding: 11px 18px; font-size: 13.5px; background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%); justify-content: center;">
+          <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+          <span>Kembali ke Lobi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL: ARAHAN SEBELUM PERMAINAN AR ORIENTASI DUNIA (COLOURFUL SCIENCE ADVENTURE)
+       ============================================================================== -->
+  
+
+  <!-- ==============================================================================
+       MODAL 1: STESEN PEMBELAJARAN & CABARAN KUIZ
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="station-modal" role="dialog" aria-modal="true">
+    <div class="cq-modal">
+      <button type="button" class="cq-modal-close" id="close-station-btn" aria-label="Tutup">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <div class="cq-station-badge-chip" id="stn-number-chip">STESEN 1 • NUKLEUS</div>
+      
+      <div class="cq-station-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <h2 id="stn-title">Nukleus</h2>
+        <button type="button" id="stn-speech-btn" class="cq-btn-secondary" style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; font-size:12px; border-radius:999px; cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:16px">volume_up</span>
+          <span>Dengar Penerangan</span>
+        </button>
+      </div>
+
+      <!-- 3D Interactive Organelle Preview Box inside Modal -->
+      <div class="cq-station-preview-box">
+        <div class="cq-preview-canvas-host" id="stn-preview-host">
+          <canvas id="stn-preview-canvas"></canvas>
+          <!-- Deep Zoom Controls Toolbar overlayed on top right inside preview host -->
+          <div class="cq-preview-zoom-bar" id="cq-preview-zoom-bar" aria-label="Kawalan Zum 3D Organel">
+            <button type="button" class="cq-preview-zoom-btn" id="cq-zoom-in-btn" title="Zum Masuk (Perbesar)" aria-label="Zum Masuk">
+              <span class="material-symbols-outlined">zoom_in</span>
+            </button>
+            <button type="button" class="cq-preview-zoom-btn" id="cq-zoom-out-btn" title="Zum Keluar (Perkecil)" aria-label="Zum Keluar">
+              <span class="material-symbols-outlined">zoom_out</span>
+            </button>
+            <button type="button" class="cq-preview-zoom-btn" id="cq-zoom-fit-btn" title="Set Semula Pandangan (Fit)" aria-label="Set Semula Pandangan">
+              <span class="material-symbols-outlined">restart_alt</span>
+            </button>
+          </div>
+        </div>
+        <div class="cq-preview-caption">
+          <span class="material-symbols-outlined" style="font-size:16px">3d_rotation</span>
+          <span>Seret untuk putar • Cubit / Roda tetikus untuk zum mendalam</span>
+        </div>
+      </div>
+
+      <div class="cq-station-description" id="stn-description">
+        Pusat kawalan sel yang mengandungi bahan genetik (DNA).
+      </div>
+
+      <div class="cq-quiz-box">
+        <div class="cq-quiz-kicker">
+          <span class="material-symbols-outlined" style="font-size:18px">quiz</span>
+          <span>Cabaran Sains Saintis Muda</span>
+        </div>
+        <h3 class="cq-quiz-question" id="quiz-question">Apakah fungsi utama struktur ini?</h3>
+        
+        <div class="cq-quiz-options" id="quiz-options">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="cq-quiz-submit-wrap" id="quiz-submit-wrap">
+          <button type="button" class="cq-quiz-submit-btn" id="quiz-submit-btn" disabled>
+            <span class="material-symbols-outlined" style="font-size:18px">send</span>
+            <span>Hantar Jawapan</span>
+          </button>
+        </div>
+
+        <div class="cq-feedback-box" id="quiz-feedback" style="display:none">
+          <!-- Feedback rendered dynamically -->
+        </div>
+      </div>
+
+      <div class="cq-modal-actions" id="quiz-modal-actions">
+        <button type="button" class="cq-btn-primary" onclick="document.getElementById('station-modal').classList.remove('open')">
+          <span>Teruskan Jelajah Makmal</span>
+          <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL 2: CARA BERMAIN (PANDUAN LENGKAP DESKTOP & TELEFON)
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="howto-modal" role="dialog" aria-modal="true">
+    <div class="cq-modal cq-howto-card">
+      <button type="button" class="cq-modal-close" id="close-howto-btn" aria-label="Tutup">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <div class="cq-howto-gamepad">🎮</div>
+      <h2 style="font-size: 26px; font-weight: 900; color: #facc15; margin-bottom: 6px;">Cara Bermain</h2>
+      <p style="font-size: 13px; color: #94a3b8;">Panduan kawalan dan penerokaan Makmal Eksplorasi Sel ARSelNel</p>
+
+      <div class="cq-howto-list">
+        <div class="cq-howto-item">
+          <span class="cq-howto-num">1.</span>
+          <span><strong>Pergerakan (Ikut Pandangan Kamera):</strong> Pada komputer/laptop gunakan kekunci <strong>W / ↑</strong> (Maju), <strong>S / ↓</strong> (Undur), <strong>A / ←</strong> (Ke Kiri), <strong>D / →</strong> (Ke Kanan). Pada telefon, gunakan <strong>Joystick Maya di kiri bawah</strong>. Pergerakan sentiasa mengikut arah kamera yang sedang anda pandang.</span>
+        </div>
+        <div class="cq-howto-item">
+          <span class="cq-howto-num">2.</span>
+          <span><strong>Putar Pandangan:</strong> Seret tetikus di skrin komputer, atau <strong>seret jari pada bahagian kanan skrin telefon</strong> untuk melihat sekeliling bilik makmal 360°.</span>
+        </div>
+        <div class="cq-howto-item">
+          <span class="cq-howto-num">3.</span>
+          <span><strong>Logo ARSelNel di Tengah:</strong> Di tengah makmal terdapat monumen hologram sel ARSelNel bercahaya pirus. Gunakan ia sebagai tanda arah utama makmal anda.</span>
+        </div>
+        <div class="cq-howto-item">
+          <span class="cq-howto-num">4.</span>
+          <span><strong>8 Stesen Organel:</strong> Lawati 8 stesen di sepanjang dinding kiri dan kanan (Nukleus, Membran Sel, Sitoplasma, Mitokondrion, Kloroplas, Dinding Sel, Vakuol, Perbandingan Sel).</span>
+        </div>
+        <div class="cq-howto-item">
+          <span class="cq-howto-num">5.</span>
+          <span><strong>Interaksi Stesen:</strong> Apabila menghampiri stesen, tekan butang <strong>[E]</strong> pada keyboard atau sentuh butang <strong>Teroka</strong> untuk membuka fakta sains dan cabaran kuiz.</span>
+        </div>
+        <div class="cq-howto-item">
+          <span class="cq-howto-num">6.</span>
+          <span><strong>Lencana & Sijil Digital:</strong> Dapatkan kesemua 8 lencana untuk membuka <strong>Pintu Pakar Sel</strong> dan muat turun Sijil Pencapaian Digital anda!</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
+        <button type="button" class="cq-btn-primary" id="start-playing-btn" style="padding: 14px 36px; font-size: 16px; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);">
+          <span>SEDIA, MAIN! 🚀</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL 3: PEMILIHAN MOD PERMAINAN (TIGA MOD SAH: MOD A, MOD B, MOD C)
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="mode-modal" role="dialog" aria-modal="true">
+    <div class="cq-modal cq-mode-dialog">
+      <button type="button" class="cq-modal-close" id="close-mode-btn" aria-label="Tutup">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <h2 style="font-size: 24px; font-weight: 900; color: #fff; text-align: center;">Pilih Mod Pengembaraan</h2>
+      <p style="font-size: 13px; color: #94a3b8; text-align: center; margin-top: 4px;">Pilih pengalaman pembelajaran yang paling sesuai untuk peranti anda.</p>
+
+      <div class="cq-mode-cards">
+        <!-- MOD A: Jelajah Makmal 3D -->
+        <div class="cq-mode-card featured" id="choose-3d-btn">
+          <span class="cq-mode-icon">🎮</span>
+          <h3>MOD A — Jelajah Makmal 3D</h3>
+          <p>Terokai keseluruhan makmal 3D secara bebas menggunakan papan kekunci (WASD), tetikus atau joystick telefon. 8 stesen penuh dengan model 3D, kuiz dan lencana tanpa memerlukan kamera.</p>
+          <span class="cq-mode-tag">Semua Laptop, Komputer, Tablet &amp; Telefon • Tanpa Kamera</span>
+        </div>
+
+        <!-- MOD B: AR Orientasi Dunia -->
+        
+
+        <!-- MOD C: Marker AR (8 Kad Penanda) -->
+        
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top: 14px;">
+        <a href="markers.html" target="_blank" rel="noopener" class="cq-btn-secondary" style="text-decoration:none; padding: 8px 16px; font-size: 12px;">
+          <span class="material-symbols-outlined" style="font-size:16px">print</span>
+          <span>Buka &amp; Cetak 8 Kad Penanda AR (Mod C)</span>
+        </a>
+      </div>
+
+      <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 14px;">
+        💡 Anda boleh kembali ke Lobi Makmal Sains pada bila-bila masa dengan menekan butang <strong>Kembali</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL 4: CAMERA PERMISSION & FALLBACK DIALOG
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="camera-fallback-modal" role="dialog" aria-modal="true">
+    <div class="cq-modal" style="max-width: 480px; text-align: center;">
+      <div style="font-size: 48px; margin-bottom: 12px;">📷</div>
+      <h2 style="font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 8px;" id="camera-fallback-title">Kebenaran Kamera Diperlukan</h2>
+      <p style="font-size: 14px; color: #cbd5e1; line-height: 1.5; margin-bottom: 20px;" id="camera-fallback-msg">
+        Pelayar tidak dapat mengakses kamera peranti. Anda masih boleh menikmati keseluruhan pengembaraan makmal sel dalam Mod Jelajah 3D!
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" class="cq-btn-primary" id="retry-camera-btn">
+          <span class="material-symbols-outlined">refresh</span>
+          <span>Cuba Semula Kamera</span>
+        </button>
+        <button type="button" class="cq-btn-secondary" id="fallback-to-3d-btn">
+          <span class="material-symbols-outlined">view_in_ar</span>
+          <span>Beralih ke Mod Jelajah 3D</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL 5: VICTORY & SIJIL PENCAPAIAN DIGITAL
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="victory-modal" role="dialog" aria-modal="true">
+    <div class="cq-modal cq-victory-card">
+      <button type="button" class="cq-modal-close" id="close-victory-btn" aria-label="Tutup">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <div class="cq-cert-container" id="printable-certificate">
+        <div class="cq-cert-ribbon">🏆</div>
+        <h2 class="cq-cert-title">SIJIL PENCAPAIAN DIGITAL</h2>
+        <p class="cq-cert-subtitle">Sains Tingkatan 1 KSSM • Bab 2: Sel Sebagai Unit Asas Hidupan</p>
+
+        <div style="font-size: 13px; color: #94a3b8; margin-top: 8px;">Dengan ini diperakui bahawa</div>
+        <div class="cq-cert-name" id="cert-student-name">Saintis Muda</div>
+        <div style="font-size: 14px; color: #cbd5e1; max-width: 480px; margin: 0 auto;">
+          Telah berjaya menyelesaikan kesemua 8 stesen cabaran organel dalam <strong>Makmal Eksplorasi Sel ARSelNel</strong> dan diiktiraf secara rasmi sebagai:
+        </div>
+        <div style="font-size: 20px; font-weight: 900; color: #2dd4bf; margin-top: 6px;">
+          ⭐ PAKAR SEL MUDA ARSELNEL ⭐
+        </div>
+
+        <div class="cq-cert-stats">
+          <div class="cq-cert-stat-box">
+            <span>JUMLAH MARKAH</span>
+            <strong id="cert-score">800 Mata</strong>
+          </div>
+          <div class="cq-cert-stat-box">
+            <span>LENCANA TERKUMPUL</span>
+            <strong>8 / 8 Lencana</strong>
+          </div>
+          <div class="cq-cert-stat-box">
+            <span>TEMPOH MASA</span>
+            <strong id="cert-time">03:45</strong>
+          </div>
+        </div>
+
+        <div class="cq-cert-footer">
+          Tarikh Selesai: <span id="cert-date">27 Oktober 2026</span> • Sistem Pembelajaran Interaktif ARSelNel
+        </div>
+      </div>
+
+      <div class="cq-modal-actions" style="justify-content: center; gap: 14px;">
+        <button type="button" class="cq-btn-secondary" id="restart-game-btn">
+          <span class="material-symbols-outlined" style="font-size:18px">refresh</span>
+          <span>Main Semula</span>
+        </button>
+        <button type="button" class="cq-btn-primary" id="download-cert-btn">
+          <span class="material-symbols-outlined" style="font-size:18px">print</span>
+          <span>Cetak / Simpan Sijil</span>
+        </button>
+        <a href="code.html" class="cq-btn-secondary" style="text-decoration:none;">
+          <span class="material-symbols-outlined" style="font-size:18px">home</span>
+          <span>Kembali</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       MODAL 6: PENGESAHAN KEMBALI KE LOBI MAKMAL SAINS (KETIKA PERMAINAN BERLANGSUNG)
+       ============================================================================== -->
+  <div class="cq-modal-backdrop" id="exit-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="exit-confirm-title">
+    <div class="cq-modal" style="max-width: 440px; text-align: center; padding: 24px;">
+      <div style="font-size: 40px; margin-bottom: 8px;">🧭</div>
+      <h2 id="exit-confirm-title" style="font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 8px;">Kembali ke Lobi Makmal Sains?</h2>
+      <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5; margin-bottom: 20px;" id="exit-confirm-desc">
+        Adakah anda pasti ingin keluar dari mod ini? Anda akan kembali ke Lobi Makmal Sains dan kemajuan sesi anda akan disimpan.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" class="cq-btn-primary" id="exit-confirm-continue-btn" style="justify-content: center; width: 100%;">
+          <span class="material-symbols-outlined" style="font-size:18px">play_arrow</span>
+          <span>Teruskan Bermain</span>
+        </button>
+        <button type="button" class="cq-btn-secondary cq-return-kotak-modal-btn" id="exit-confirm-kotak-btn" style="justify-content: center; width: 100%; border-color: rgba(16, 185, 129, 0.55); color: #34d399;">
+          <span class="material-symbols-outlined" style="font-size:18px">view_in_ar</span>
+          <span>Kembali ke Kotak ARSELNEL</span>
+        </button>
+        <button type="button" class="cq-btn-secondary" id="exit-confirm-leave-btn" style="justify-content: center; width: 100%; border-color: rgba(45, 212, 191, 0.45); color: #5eead4;">
+          <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+          <span>Kembali ke Lobi Makmal</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==============================================================================
+       MODAL 7: MISI AKHIR — JEMPUTAN HARTA KARUN DUNIA SEL (SELEPAS 8/8 SELESAI)
+       ============================================================================== -->
+  
+
+  <!-- ==============================================================================
+       MODAL 8: CABARAN 1 SOALAN SETIAP PETI HARTA KARUN (FASA A.4 MULTI-CHEST)
+       ============================================================================== -->
+  
+
+  <!-- ==============================================================================
+       MODAL 9: REWARD & VICTORY MISI AKHIR (LENCANA KHAS + 300 MARKAH BONUS)
+       ============================================================================== -->
+  
+
+  <!-- ==============================================================================
+       AR HUD OVERLAY (ACTIVE IN CAMERA AR & WEBXR MODES)
+       ============================================================================== -->
+  
+
+  <!-- Phase 2.7: Unobtrusive Auto-Save Status Indicator -->
+  <div class="cq-save-status-pill" id="cq-save-status-pill" role="status" aria-live="polite" hidden>
+    <span class="cq-save-dot" id="cq-save-dot" aria-hidden="true"></span>
+    <span id="cq-save-status-text">Disimpan pada peranti</span>
+  </div>
+
+  <!-- Phase 2.7: Welcome-Back Resume Adventure Modal -->
+  <div class="cq-modal-backdrop" id="cq-resume-modal" role="dialog" aria-modal="true" aria-labelledby="cq-resume-title">
+    <div class="cq-modal cq-resume-card">
+      <div class="cq-resume-badge">🧭 PENGEMBARAAN DISIMPAN</div>
+      <h2 class="cq-resume-title" id="cq-resume-title">Selamat Kembali!</h2>
+      <p class="cq-resume-subtitle">Kemajuan pengembaraan anda telah disimpan.</p>
+
+      <div class="cq-resume-stats-grid" id="cq-resume-stats">
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Stesen Selesai</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-completed">0 / 8</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Kemajuan</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-percent">0%</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Stesen Semasa</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-current-station">Stesen 1</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Soalan Semasa</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-current-question">Soalan 1</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Bintang &amp; Skor</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-stars">⭐ 0 • 0 Mata</strong>
+        </div>
+        <div class="cq-resume-stat">
+          <span class="cq-resume-stat-label">Terakhir Disimpan</span>
+          <strong class="cq-resume-stat-val" id="cq-resume-last-saved">Baru sahaja</strong>
+        </div>
+      </div>
+
+      <div class="cq-resume-actions">
+        <button type="button" class="cq-btn-primary cq-resume-btn-primary" id="cq-btn-resume-adventure">
+          <span class="material-symbols-outlined" style="font-size:20px">play_arrow</span>
+          <span>Sambung Pengembaraan</span>
+        </button>
+        <button type="button" class="cq-btn-secondary cq-resume-btn-secondary" id="cq-btn-resume-restart">
+          <span class="material-symbols-outlined" style="font-size:18px">restart_alt</span>
+          <span>Mula Semula</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2.7: Voluntary Restart Confirmation Dialog -->
+  <div class="cq-modal-backdrop" id="cq-restart-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cq-restart-title">
+    <div class="cq-modal cq-restart-card">
+      <div class="cq-restart-icon" aria-hidden="true">⚠️</div>
+      <h2 class="cq-restart-title" id="cq-restart-title">Mulakan semula pengembaraan?</h2>
+      <p class="cq-restart-desc">Kemajuan pengembaraan semasa akan dikosongkan dan anda akan bermula dari Stesen 1.</p>
+      <div class="cq-restart-actions">
+        <button type="button" class="cq-btn-danger cq-restart-btn-confirm" id="cq-btn-confirm-restart">
+          Ya, Mulakan Semula
+        </button>
+        <button type="button" class="cq-btn-secondary cq-restart-btn-cancel" id="cq-btn-cancel-restart">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Engine Script -->
+  <script src="../assets/js/cellquest-adventure.js"></script>
+  <!-- Guided Tour Scripts -->
+  <script src="../assets/js/guided-tour-config.js"></script>
+  <script src="../assets/js/guided-tour.js"></script>
 </body>
 </html>

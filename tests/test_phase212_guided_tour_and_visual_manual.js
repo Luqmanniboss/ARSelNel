@@ -187,7 +187,7 @@ function assert(cond, msg, detail = '') {
     await wait(250);
     await cdp.screenshot('phase212_visual_manual_desktop.png');
 
-    assert(visualCheck.totalImgs === 12 && visualCheck.loadedCount === 12, 'All 12 real WebP visual manual screenshots load cleanly', `${visualCheck.loadedCount}/${visualCheck.totalImgs}`);
+    assert(visualCheck.totalImgs >= 12 && visualCheck.loadedCount === visualCheck.totalImgs, 'All real WebP visual manual screenshots load cleanly', `${visualCheck.loadedCount}/${visualCheck.totalImgs}`);
     assert(visualCheck.calloutCount >= 20 && visualCheck.lightboxVisible, 'Numbered callouts and mobile-friendly full-image lightbox work', `callouts=${visualCheck.calloutCount}`);
 
     console.log('\n=== 3. Panduan Kad AR (5 Active Markers Only, Zero Removed Module References) ===');
