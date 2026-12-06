@@ -232,30 +232,59 @@
       line-height: 1.8;
     }
 
-    /* Print Styles */
+    /* Print Styles (Phase 2.11 — Clean A4 Portrait, Zero Trailing Blank Page) */
     @media print {
-      body {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      html, body {
         background: #ffffff !important;
-        color: #000000 !important;
+        color: #0f172a !important;
         padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        display: block !important;
       }
       .no-print {
         display: none !important;
       }
       .markers-container {
         display: block !important;
+        max-width: none !important;
+        width: 100% !important;
       }
       .marker-frame {
         box-shadow: none !important;
-        border: 2px dashed #000 !important;
-        max-width: 16cm !important;
-        margin: 0 auto 2cm !important;
-        padding: 0.8cm !important;
+        border: 1.5pt dashed #334155 !important;
+        border-radius: 3mm !important;
+        background: #ffffff !important;
+        max-width: 162mm !important;
+        width: 162mm !important;
+        margin: 12mm auto 0 !important;
+        padding: 8mm !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
         page-break-after: always;
+        break-after: page;
+      }
+      .marker-frame.is-last-visible {
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
       .marker-frame img {
-        width: 14.5cm !important;
-        height: 14.5cm !important;
+        width: 145mm !important;
+        height: 145mm !important;
+        max-width: 145mm !important;
+        max-height: 145mm !important;
+        object-fit: contain !important;
+        margin: 0 auto !important;
+        border-radius: 0 !important;
+      }
+      .marker-specs {
+        margin-top: 5mm !important;
+        font-size: 10pt !important;
+        color: #0f172a !important;
       }
     }
   </style>
@@ -302,10 +331,20 @@
   </div>
 
   <div class="actions-bar no-print">
-    <button type="button" class="btn btn-primary" onclick="window.print()">
+    <button type="button" class="btn btn-primary" id="btn-print-current" onclick="printVisibleMarkers()">
       <span class="material-symbols-outlined">print</span>
-      <span>Cetak Marker (A4)</span>
+      <span>Cetak Kad Ini (A4)</span>
     </button>
+
+    <button type="button" class="btn btn-secondary" id="btn-print-all-cards" onclick="printAllMarkers()">
+      <span class="material-symbols-outlined">library_books</span>
+      <span>Cetak Semua Kad (5 Marker)</span>
+    </button>
+
+    <a href="assets/Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" download="Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" class="btn btn-secondary" id="btn-download-official-pdf">
+      <span class="material-symbols-outlined">download</span>
+      <span>Muat Turun PDF Rasmi</span>
+    </a>
 
     <a href="code.html" class="btn btn-secondary">
       <span class="material-symbols-outlined">view_in_ar</span>
@@ -313,11 +352,11 @@
     </a>
   </div>
 
-  <!-- THE MARKERS TO BE SCANNED OR PRINTED (6 ENJIN AKTIF) -->
+  <!-- THE MARKERS TO BE SCANNED OR PRINTED (5 ENJIN AKTIF) -->
   <div class="markers-container" id="markers-container">
     <!-- MARKER 0: VIDEO -->
-    <div class="marker-frame frame-video" id="card-video">
-      <img src="assets/markers/marker-video.png" alt="Kotak ARSELNEL - Marker 1 Video Pembelajaran" />
+    <div class="marker-frame frame-video is-last-visible" id="card-video" data-marker-id="marker-video">
+      <img src="assets/markers/marker-video.png" alt="Kotak ARSELNEL - Marker 1 Video Pembelajaran" decoding="sync" />
       <div class="marker-specs">
         <span style="color:#f97316;">★ MUKA 1: VIDEO PEMBELAJARAN</span>
         <span>INDEX 0 • 20 × 20 CM</span>
@@ -325,8 +364,8 @@
     </div>
 
     <!-- MARKER 1: NOTA -->
-    <div class="marker-frame frame-nota" id="card-nota">
-      <img src="assets/markers/marker-nota.png" alt="Kotak ARSELNEL - Marker 2 Nota Interaktif" />
+    <div class="marker-frame frame-nota" id="card-nota" data-marker-id="marker-nota" style="display:none;">
+      <img src="assets/markers/marker-nota.png" alt="Kotak ARSELNEL - Marker 2 Nota Interaktif" decoding="sync" />
       <div class="marker-specs">
         <span style="color:#0d9488;">★ MUKA 2: NOTA INTERAKTIF</span>
         <span>INDEX 1 • 20 × 20 CM</span>
@@ -334,8 +373,8 @@
     </div>
 
     <!-- MARKER 3: SEL HAIWAN 3D -->
-    <div class="marker-frame frame-haiwan" id="card-haiwan">
-      <img src="assets/markers/marker-cellquest.png" alt="Kotak ARSELNEL - Marker 4 Sel Haiwan 3D" />
+    <div class="marker-frame frame-haiwan" id="card-haiwan" data-marker-id="marker-sel-haiwan" style="display:none;">
+      <img src="assets/markers/marker-sel-haiwan.png" alt="Kotak ARSELNEL - Marker 4 Sel Haiwan 3D" decoding="sync" />
       <div class="marker-specs">
         <span style="color:#2563eb;">★ MUKA 4: SEL HAIWAN 3D</span>
         <span>INDEX 3 • 20 × 20 CM</span>
@@ -343,8 +382,8 @@
     </div>
 
     <!-- MARKER 4: SEL TUMBUHAN 3D -->
-    <div class="marker-frame frame-tumbuhan" id="card-tumbuhan" style="display:none;">
-      <img src="assets/markers/marker-sel-tumbuhan.png" alt="Kotak ARSELNEL - Marker 5 Sel Tumbuhan 3D" />
+    <div class="marker-frame frame-tumbuhan" id="card-tumbuhan" data-marker-id="marker-sel-tumbuhan" style="display:none;">
+      <img src="assets/markers/marker-sel-tumbuhan.png" alt="Kotak ARSELNEL - Marker 5 Sel Tumbuhan 3D" decoding="sync" />
       <div class="marker-specs">
         <span style="color:#059669;">★ MUKA 5: SEL TUMBUHAN 3D</span>
         <span>INDEX 4 • 20 × 20 CM</span>
@@ -352,10 +391,10 @@
     </div>
 
     <!-- MARKER 5: JELAJAH 3D (MAKMAL EKSPLORASI 3D) -->
-    <div class="marker-frame frame-nota" id="card-jelajah3d" style="display:none;">
-      <img src="assets/markers/marker-jelajah3d.png" alt="Kotak ARSELNEL - Marker 6 Jelajah 3D (Makmal Eksplorasi 3D)" />
+    <div class="marker-frame frame-nota" id="card-jelajah3d" data-marker-id="marker-jelajah3d" style="display:none;">
+      <img src="assets/markers/marker-jelajah3d.png" alt="Kotak ARSELNEL - Marker 6 Makmal Sel" decoding="sync" />
       <div class="marker-specs">
-        <span style="color:#0d9488;">★ MUKA 6: MAKMAL EKSPLORASI 3D</span>
+        <span style="color:#0d9488;">★ MUKA 6: MAKMAL SEL (EKSPLORASI 3D)</span>
         <span>INDEX 5 • 20 × 20 CM</span>
       </div>
     </div>
@@ -420,7 +459,77 @@
         });
         btnA.className = 'tab-btn active';
       }
+      syncLastVisiblePrintClass();
     }
+
+    function syncLastVisiblePrintClass() {
+      const frames = Array.from(document.querySelectorAll('.marker-frame'));
+      frames.forEach((f) => f.classList.remove('is-last-visible'));
+      const visible = frames.filter((f) => f.style.display !== 'none');
+      if (visible.length > 0) {
+        visible[visible.length - 1].classList.add('is-last-visible');
+      }
+    }
+
+    async function waitVisibleImagesDecoded() {
+      const visibleImgs = Array.from(document.querySelectorAll('.marker-frame'))
+        .filter((f) => f.style.display !== 'none')
+        .map((f) => f.querySelector('img'))
+        .filter(Boolean);
+
+      await Promise.all(visibleImgs.map((img) => new Promise((resolve) => {
+        const done = async () => {
+          if (typeof img.decode === 'function') {
+            try { await img.decode(); } catch (_) {}
+          }
+          resolve();
+        };
+        if (img.complete && img.naturalWidth > 0) done();
+        else {
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        }
+      })));
+
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
+
+    async function printVisibleMarkers() {
+      syncLastVisiblePrintClass();
+      await waitVisibleImagesDecoded();
+      window.print();
+    }
+
+    async function printAllMarkers() {
+      showMarker('all');
+      await waitVisibleImagesDecoded();
+      window.print();
+    }
+
+    // Support URL query params (?cards=marker-video,marker-nota&autoprint=1) for mobile fallback
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const cardsParam = params.get('cards');
+      if (cardsParam) {
+        const wanted = new Set(cardsParam.split(',').map((s) => s.trim()).filter(Boolean));
+        const frames = Array.from(document.querySelectorAll('.marker-frame'));
+        let matched = 0;
+        frames.forEach((f) => {
+          const id = f.getAttribute('data-marker-id');
+          const show = wanted.has(id);
+          f.style.display = show ? 'block' : 'none';
+          if (show) matched++;
+        });
+        if (matched === 0) showMarker('all');
+        syncLastVisiblePrintClass();
+      } else {
+        syncLastVisiblePrintClass();
+      }
+      if (params.get('autoprint') === '1') {
+        await waitVisibleImagesDecoded();
+        window.print();
+      }
+    });
   </script>
 
 </body>

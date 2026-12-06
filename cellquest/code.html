@@ -301,19 +301,24 @@
         <label class="ar-modal-selection-toggle" for="cb-select-all-markers">
           <input type="checkbox" id="cb-select-all-markers" checked />
           <span>Pilih Semua Kad</span>
-          <span class="ar-modal-selection-badge" id="marker-selected-count">6 daripada 6 kad dipilih</span>
+          <span class="ar-modal-selection-badge" id="marker-selected-count">5 daripada 5 kad dipilih</span>
         </label>
         <div class="ar-modal-actions-right">
           <button type="button" class="ar-btn-action ar-btn-action-primary" id="btn-print-selected" title="Cetak kad AR yang dipilih pada kertas A4">
             <span class="material-symbols-outlined" style="font-size:18px;">print</span>
-            <span>Cetak Kad Dipilih (A4)</span>
+            <span>Cetak Kad Terpilih</span>
+          </button>
+          <button type="button" class="ar-btn-action ar-btn-action-secondary" id="btn-print-all" title="Cetak semua 5 kad AR rasmi pada kertas A4">
+            <span class="material-symbols-outlined" style="font-size:18px;">library_books</span>
+            <span>Cetak Semua Kad</span>
           </button>
           <button type="button" class="ar-btn-action ar-btn-action-secondary" id="btn-download-pdf" title="Muat turun fail dokumen PDF A4 lengkap untuk dicetak kemudian">
             <span class="material-symbols-outlined" style="font-size:18px;">download</span>
-            <span>Muat Turun PDF (A4)</span>
+            <span>Muat Turun PDF</span>
           </button>
         </div>
       </div>
+      <div id="ar-print-status-notice" role="status" aria-live="polite" style="display:none;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:13px;font-weight:700;"></div>
 
       <!-- Galeri 6 Marker Rasmi MindAR -->
       <div class="ar-marker-grid" id="ar-marker-gallery">
