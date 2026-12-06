@@ -716,7 +716,7 @@
           </div>
         </div>
 
-        <!-- POV Toolbar: Size presets & Battery Camera Toggle -->
+        <!-- POV Toolbar: Size presets & Spatial Resizing (Phase 2.10) -->
         <div class="pinned-toolbar" id="pov-toolbar">
           <div class="size-controls-group">
             <span class="tool-label">Saiz:</span>
@@ -724,7 +724,26 @@
               <button type="button" class="btn-size" data-size="small" id="pov-size-s" title="Saiz Kecil (320px)">S</button>
               <button type="button" class="btn-size is-active" data-size="medium" id="pov-size-m" title="Saiz Sederhana (480px)">M</button>
               <button type="button" class="btn-size" data-size="large" id="pov-size-l" title="Saiz Besar (580px)">L</button>
+              <button type="button" class="btn-size btn-size-mode" data-size="free" id="pov-size-free" title="Tarik sisi atau bucu panel untuk saiz bebas">Saiz Bebas</button>
+              <button type="button" class="btn-size btn-size-mode" data-size="immersive" id="pov-size-immersive" title="Besarkan panel melebihi skrin seperti skrin pawagam maya">Mod Imersif</button>
             </div>
+          </div>
+
+          <div class="spatial-quick-actions" id="pov-spatial-actions">
+            <div class="spatial-scale-chips hidden" id="pov-spatial-scale-wrap" role="group" aria-label="Skala Mod Imersif Video">
+              <button type="button" class="btn-scale-chip" data-panel="video" data-scale="1.5">150%</button>
+              <button type="button" class="btn-scale-chip" data-panel="video" data-scale="2">200%</button>
+              <button type="button" class="btn-scale-chip" data-panel="video" data-scale="3">300%</button>
+              <span class="spatial-scale-badge" id="pov-scale-readout">100%</span>
+            </div>
+            <button type="button" class="btn-spatial-util" id="pov-btn-center-panel" title="Pusatkan semula panel ke hadapan anda">
+              <span class="material-symbols-outlined" style="font-size:15px;">center_focus_strong</span>
+              <span>Pusatkan Panel</span>
+            </button>
+            <button type="button" class="btn-spatial-util" id="pov-btn-reset-size" title="Set semula saiz panel ke saiz asal">
+              <span class="material-symbols-outlined" style="font-size:15px;">restart_alt</span>
+              <span>Reset Saiz</span>
+            </button>
           </div>
 
           <button type="button" class="btn-cam-toggle" id="pov-btn-toggle-cam" title="Tutup kamera untuk jimat bateri tanpa henti orientasi">
@@ -884,8 +903,14 @@
         </div>
       </footer>
 
-      <!-- Interactive Corner Resize Grip Handle for POV -->
-      <div class="corner-resize-handle" id="pov-corner-resize-handle" title="Tarik untuk ubah saiz panel secara bebas">
+      <!-- Interactive Resize Handles for Video POV (Corner + Bottom + Right) -->
+      <div class="edge-resize-handle edge-resize-bottom" id="pov-resize-bottom" data-resize-axis="y" data-panel="video" title="Tarik ke bawah untuk memanjangkan panel">
+        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+      </div>
+      <div class="edge-resize-handle edge-resize-right" id="pov-resize-right" data-resize-axis="x" data-panel="video" title="Tarik ke sisi untuk melebarkan panel">
+        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+      </div>
+      <div class="corner-resize-handle" id="pov-corner-resize-handle" data-resize-axis="xy" data-panel="video" title="Tarik untuk ubah saiz panel secara berkadar">
         <span class="material-symbols-outlined">fit_screen</span>
       </div>
 
@@ -912,7 +937,7 @@
           </div>
         </div>
 
-        <!-- POV Nota Toolbar: Size presets & Battery Camera Toggle -->
+        <!-- POV Nota Toolbar: Size presets & Spatial Resizing (Phase 2.10) -->
         <div class="pinned-toolbar" id="pov-nota-toolbar">
           <div class="size-controls-group">
             <span class="tool-label">Saiz:</span>
@@ -920,7 +945,26 @@
               <button type="button" class="btn-size" data-size="small" id="pov-nota-size-s" title="Saiz Kecil (320px)">S</button>
               <button type="button" class="btn-size is-active" data-size="medium" id="pov-nota-size-m" title="Saiz Sederhana (480px)">M</button>
               <button type="button" class="btn-size" data-size="large" id="pov-nota-size-l" title="Saiz Besar (580px)">L</button>
+              <button type="button" class="btn-size btn-size-mode" data-size="free" id="pov-nota-size-free" title="Tarik sisi atau bucu panel untuk saiz bebas">Saiz Bebas</button>
+              <button type="button" class="btn-size btn-size-mode" data-size="immersive" id="pov-nota-size-immersive" title="Besarkan panel melebihi skrin seperti skrin pawagam maya">Mod Imersif</button>
             </div>
+          </div>
+
+          <div class="spatial-quick-actions" id="pov-nota-spatial-actions">
+            <div class="spatial-scale-chips hidden" id="pov-nota-spatial-scale-wrap" role="group" aria-label="Skala Mod Imersif Nota">
+              <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="1.5">150%</button>
+              <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="2">200%</button>
+              <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="3">300%</button>
+              <span class="spatial-scale-badge" id="pov-nota-scale-readout">100%</span>
+            </div>
+            <button type="button" class="btn-spatial-util" id="pov-nota-btn-center-panel" title="Pusatkan semula panel ke hadapan anda">
+              <span class="material-symbols-outlined" style="font-size:15px;">center_focus_strong</span>
+              <span>Pusatkan Panel</span>
+            </button>
+            <button type="button" class="btn-spatial-util" id="pov-nota-btn-reset-size" title="Set semula saiz panel ke saiz asal">
+              <span class="material-symbols-outlined" style="font-size:15px;">restart_alt</span>
+              <span>Reset Saiz</span>
+            </button>
           </div>
 
           <button type="button" class="btn-cam-toggle" id="pov-nota-btn-toggle-cam" title="Tutup kamera untuk jimat bateri tanpa henti orientasi">
@@ -1076,8 +1120,14 @@
         </div>
       </footer>
 
-      <!-- Interactive Corner Resize Grip Handle for Nota POV -->
-      <div class="corner-resize-handle" id="pov-nota-corner-resize-handle" title="Tarik untuk ubah saiz panel secara bebas">
+      <!-- Interactive Resize Handles for Nota POV (Corner + Bottom + Right) -->
+      <div class="edge-resize-handle edge-resize-bottom" id="pov-nota-resize-bottom" data-resize-axis="y" data-panel="nota" title="Tarik ke bawah untuk memanjangkan permukaan nota">
+        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+      </div>
+      <div class="edge-resize-handle edge-resize-right" id="pov-nota-resize-right" data-resize-axis="x" data-panel="nota" title="Tarik ke sisi untuk melebarkan panel nota">
+        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+      </div>
+      <div class="corner-resize-handle" id="pov-nota-corner-resize-handle" data-resize-axis="xy" data-panel="nota" title="Tarik untuk ubah saiz panel secara berkadar">
         <span class="material-symbols-outlined">fit_screen</span>
       </div>
 
@@ -1089,6 +1139,27 @@
 
 
   </div> <!-- /#spatial-panels-layer (Fasa 4E-B.2.4 Layer 3 Isolation) -->
+
+  <!-- PHASE 2.10: ALWAYS-ACCESSIBLE GLOBAL SPATIAL CONTROL BAR (when panel is enlarged/immersive or off-screen) -->
+  <aside class="ar-spatial-global-bar hidden" id="ar-spatial-global-bar" aria-label="Kawalan Ruang Panel Imersif">
+    <div class="spatial-global-modules" id="spatial-global-modules" role="group" aria-label="Pilih modul aktif">
+      <span class="spatial-global-pill" id="spatial-global-active-label">Nota • 100%</span>
+    </div>
+    <div class="spatial-global-actions">
+      <button type="button" class="btn-spatial-global" id="spatial-global-recenter" title="Pusatkan panel ke arah pandangan semasa">
+        <span class="material-symbols-outlined">center_focus_strong</span>
+        <span>Pusatkan Panel</span>
+      </button>
+      <button type="button" class="btn-spatial-global" id="spatial-global-reset-size" title="Set semula saiz panel ke saiz normal">
+        <span class="material-symbols-outlined">restart_alt</span>
+        <span>Reset Saiz</span>
+      </button>
+      <button type="button" class="btn-spatial-global btn-spatial-exit" id="spatial-global-exit-pov" title="Keluar daripada mod Kunci Pandangan">
+        <span class="material-symbols-outlined">lock_open</span>
+        <span>Keluar Pandangan</span>
+      </button>
+    </div>
+  </aside>
 
   <!-- OFF-SCREEN TARGET POINTER (Pulsing Arrow when user turns away from anchored target) -->
   <div class="pov-offscreen-pointer hidden" id="pov-offscreen-pointer" title="Arah sasaran panel Kunci Pandangan">

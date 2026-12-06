@@ -11273,3 +11273,490 @@ body.cellquest-active #ar-toast {
   color: #166534 !important;
   border: 1px solid #86D5A0 !important;
 }
+
+/* ============================================================================
+   PHASE 2.10: HARMONIZED NOTES & VIDEO UI + IMMERSIVE SPATIAL PANEL RESIZING
+   ============================================================================ */
+
+/* 1. Document-level spatial overflow isolation (no horizontal page scroll in immersive mode) */
+html,
+body {
+  overflow-x: hidden !important;
+}
+
+#spatial-panels-layer {
+  overflow: hidden !important;
+}
+
+/* 2. Harmonized Notes Panel Colour Hierarchy (Green outer identity, neutral internal hierarchy) */
+#pov-nota-card-container,
+#pov-panel-nota .pov-card-nota {
+  background: #F8FAF9 !important;
+  border: 2.5px solid #22A06B !important;
+  color: #1E293B !important;
+}
+
+#pov-panel-nota .pov-header-nota {
+  background: #F8FAF9 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+#pov-panel-nota .pov-tag-nota {
+  background: #16794C !important;
+  color: #FFFFFF !important;
+}
+
+#pov-panel-nota .pov-nota-sensor-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #1E293B !important;
+}
+
+#pov-panel-nota .pov-telemetry-hud-strip,
+#pov-panel-nota .nota-reader-toolbar,
+#pov-panel-nota .nota-content-card,
+#pov-panel-nota .nota-list-header {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #1E293B !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+#pov-panel-nota .pov-telemetry-hud-strip .hud-chip-label,
+#pov-panel-nota .nota-list-header p {
+  color: #64748B !important;
+}
+
+#pov-panel-nota .pov-telemetry-hud-strip .hud-chip-val {
+  color: #1E293B !important;
+}
+
+#pov-panel-nota .pov-status-banner {
+  background: #F0FDF4 !important;
+  border: 1px solid #BBF7D0 !important;
+  color: #16794C !important;
+}
+
+#pov-panel-nota .pov-nota-footer,
+#pov-panel-nota .panel-sticky-footer {
+  background: #F8FAF9 !important;
+  border-top: 1px solid #E2E8F0 !important;
+}
+
+#pov-panel-nota .btn-nota-nav.btn-next,
+#pov-panel-nota #pov-btn-nota-next {
+  background: #16794C !important;
+  border-color: #16794C !important;
+  color: #FFFFFF !important;
+}
+
+#pov-panel-nota .btn-nota-nav.btn-prev,
+#pov-panel-nota #pov-btn-nota-prev,
+#pov-panel-nota .btn-nota-zoom {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #1E293B !important;
+}
+
+/* 3. Harmonized Video Panel Colour Hierarchy (Orange outer identity, neutral internal hierarchy) */
+#pov-card-container:not(.module-nota):not(.module-kuiz):not(.module-selbot) {
+  background: #F8FAF9 !important;
+  border: 2.5px solid #F97316 !important;
+  color: #1E293B !important;
+}
+
+#pov-panel-video .panel-fixed-header {
+  background: #F8FAF9 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+#pov-panel-video .pov-sensor-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #1E293B !important;
+}
+
+#pov-panel-video .pov-telemetry-hud-strip,
+#pov-panel-video .video-list-header,
+#pov-panel-video .video-details-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #1E293B !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+#pov-panel-video .pov-status-banner {
+  background: #FFF7ED !important;
+  border: 1px solid #FED7AA !important;
+  color: #C2410C !important;
+}
+
+#pov-panel-video .panel-sticky-footer {
+  background: #F8FAF9 !important;
+  border-top: 1px solid #E2E8F0 !important;
+}
+
+/* 4. Replace heavy dark-grey size toolbar with lighter, cleaner secondary surface */
+#pov-toolbar,
+#pov-nota-toolbar {
+  background: #F1F5F9 !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  padding: 6px 8px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+
+#pov-toolbar .tool-label,
+#pov-nota-toolbar .tool-label {
+  color: #64748B !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+}
+
+#pov-toolbar .size-segmented-control,
+#pov-nota-toolbar .size-segmented-control {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 9px !important;
+  padding: 2px !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  gap: 2px !important;
+}
+
+#pov-toolbar .btn-size,
+#pov-nota-toolbar .btn-size {
+  background: transparent !important;
+  color: #334155 !important;
+  border-radius: 7px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  padding: 4px 8px !important;
+  min-height: 28px !important;
+  border: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#pov-toolbar .btn-size:hover,
+#pov-nota-toolbar .btn-size:hover {
+  background: #F1F5F9 !important;
+}
+
+#pov-nota-toolbar .btn-size.is-active {
+  background: #16794C !important;
+  color: #FFFFFF !important;
+}
+
+#pov-toolbar .btn-size.is-active {
+  background: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+.spatial-quick-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.spatial-scale-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 2px 4px;
+}
+
+.spatial-scale-chips.hidden {
+  display: none !important;
+}
+
+.btn-scale-chip {
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-scale-chip:hover {
+  background: #F1F5F9;
+}
+
+#pov-nota-toolbar .btn-scale-chip.is-active {
+  background: #16794C;
+  color: #FFFFFF;
+}
+
+#pov-toolbar .btn-scale-chip.is-active {
+  background: #EA580C;
+  color: #FFFFFF;
+}
+
+.spatial-scale-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #64748B;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-spatial-util {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-spatial-util:hover {
+  background: #E2E8F0;
+}
+
+/* 5. Immersive / Free-Size Spatial Expansion (Intentional Beyond-Viewport Sizing) */
+#pov-card-container.size-small:not(.is-spatial-expanded),
+#pov-nota-card-container.size-small:not(.is-spatial-expanded) {
+  width: min(360px, calc(100vw - 20px)) !important;
+}
+
+#pov-card-container.is-spatial-expanded,
+#pov-nota-card-container.is-spatial-expanded {
+  max-width: none !important;
+  max-height: none !important;
+  will-change: width, height;
+}
+
+#pov-card-container.is-spatial-resizing,
+#pov-nota-card-container.is-spatial-resizing {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.35), 0 20px 50px rgba(15, 23, 42, 0.32) !important;
+}
+
+#pov-card-container.is-spatial-resizing {
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.35), 0 20px 50px rgba(15, 23, 42, 0.32) !important;
+}
+
+/* Preserve strict 16:9 video aspect ratio regardless of panel dimensions */
+#pov-active-player-view .video-player-wrapper,
+#pov-active-player-view .pov-video-player-box,
+#pov-player-frame {
+  width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+  max-width: 100% !important;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+#pov-player-frame iframe,
+#pov-player-frame video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  display: block;
+}
+
+/* Allow Notes PDF/slide stage to grow vertically when panel is pulled taller */
+#pov-nota-card-container.is-spatial-expanded #pov-nota-scrollable-body {
+  flex: 1 1 auto !important;
+  max-height: none !important;
+}
+
+#pov-nota-card-container.is-spatial-expanded .nota-stage-viewport,
+#pov-nota-card-container.is-spatial-expanded #pov-nota-slide-stage {
+  min-height: 360px;
+}
+
+/* 6. Touch-Friendly Interactive Resize Handles (Corner + Bottom Edge + Right Edge) */
+.edge-resize-handle {
+  position: absolute;
+  z-index: 40;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.72;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.edge-resize-handle:hover,
+.edge-resize-handle:active {
+  opacity: 1;
+}
+
+.edge-resize-bottom {
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 18px;
+  cursor: ns-resize;
+  border-radius: 999px;
+}
+
+.edge-resize-bottom .edge-resize-grip-bar {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: #64748B;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+}
+
+.edge-resize-right {
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 72px;
+  cursor: ew-resize;
+  border-radius: 999px;
+}
+
+.edge-resize-right .edge-resize-grip-bar {
+  width: 5px;
+  height: 44px;
+  border-radius: 999px;
+  background: #64748B;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+}
+
+#pov-nota-card-container .edge-resize-handle:hover .edge-resize-grip-bar,
+#pov-nota-card-container.is-spatial-resizing .edge-resize-grip-bar {
+  background: #16794C;
+}
+
+#pov-card-container .edge-resize-handle:hover .edge-resize-grip-bar,
+#pov-card-container.is-spatial-resizing .edge-resize-grip-bar {
+  background: #EA580C;
+}
+
+#pov-corner-resize-handle,
+#pov-nota-corner-resize-handle {
+  width: 34px !important;
+  height: 34px !important;
+  touch-action: none !important;
+  cursor: nwse-resize !important;
+  border-radius: 10px 0 14px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 45 !important;
+}
+
+/* 7. Always-Accessible Screen-Fixed Global Spatial Control Bar */
+.ar-spatial-global-bar {
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  color: #FFFFFF;
+  pointer-events: auto;
+}
+
+.ar-spatial-global-bar.hidden {
+  display: none !important;
+}
+
+.spatial-global-modules {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.spatial-global-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #F8FAFC;
+  white-space: nowrap;
+}
+
+.spatial-global-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-spatial-global {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-spatial-global:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.btn-spatial-global .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.btn-spatial-global.btn-spatial-exit {
+  background: rgba(239, 68, 68, 0.85);
+  border-color: rgba(254, 202, 202, 0.45);
+}
+
+@media (max-width: 520px) {
+  .btn-spatial-util span:not(.material-symbols-outlined) {
+    display: none;
+  }
+  .ar-spatial-global-bar {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .btn-spatial-global {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}

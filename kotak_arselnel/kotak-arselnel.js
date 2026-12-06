@@ -11590,6 +11590,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
    */
   function setupCornerResizeGrip(handle, targetCard, isPOV = false) {
     if (!handle || !targetCard) return;
+    if (handle.getAttribute('data-panel') === 'video' || handle.getAttribute('data-panel') === 'nota') {
+      if (typeof ARSpatialResize !== 'undefined') ARSpatialResize.init();
+      return;
+    }
 
     let lastTapTime = 0;
 
@@ -12427,6 +12431,430 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     showToast('🧭 Orientasi rujukan dikalibrasi semula ke arah semasa!');
   }
 
+/* PHASE_210_SPATIAL_RESIZE_START */
+  const ARSpatialResize = (() => {
+    const MIN_SCALE = 0.5;
+    const MAX_SCALE = 3.0;
+    const MIN_W = 240;
+    const MAX_W = 2200;
+    const MIN_H = 260;
+    const MAX_H = 2400;
+    const BASE_DIMS = {
+      video: { width: 480, height: 500 },
+      nota: { width: 480, height: 560 }
+    };
+
+    let _lastGlobalBarSig = '';
+    let _initialized = false;
+
+    function getCardEl(panelId) {
+      if (panelId === 'video') return DOM.povCard || document.getElementById('pov-card-container');
+      if (panelId === 'nota') return DOM.povNotaCard || document.getElementById('pov-nota-card-container');
+      return null;
+    }
+
+    function getAnchorEl(panelId) {
+      if (panelId === 'video') return DOM.povPanelVideo || document.getElementById('pov-panel-video');
+      if (panelId === 'nota') return DOM.povPanelNota || document.getElementById('pov-panel-nota');
+      return null;
+    }
+
+    function ensureState(panelId) {
+      if (typeof SpatialPanelManager === 'undefined') return null;
+      const p = SpatialPanelManager.getPanel(panelId);
+      if (!p) return null;
+      if (!p.spatial) {
+        const base = BASE_DIMS[panelId] || { width: 480, height: 540 };
+        p.spatial = {
+          sizeMode: 'medium',
+          scale: 1.0,
+          customWidth: null,
+          customHeight: null,
+          baseWidth: base.width,
+          baseHeight: base.height,
+          isExpanded: false
+        };
+      }
+      return p.spatial;
+    }
+
+    function getToolbarEls(panelId) {
+      const prefix = panelId === 'nota' ? 'pov-nota' : 'pov';
+      return {
+        s: document.getElementById(`${prefix}-size-s`),
+        m: document.getElementById(`${prefix}-size-m`),
+        l: document.getElementById(`${prefix}-size-l`),
+        free: document.getElementById(`${prefix}-size-free`),
+        immersive: document.getElementById(`${prefix}-size-immersive`),
+        scaleWrap: document.getElementById(`${prefix}-spatial-scale-wrap`),
+        scaleReadout: document.getElementById(`${prefix}-scale-readout`),
+        btnReset: document.getElementById(`${prefix}-btn-reset-size`),
+        btnCenter: document.getElementById(`${prefix}-btn-center-panel`)
+      };
+    }
+
+    function syncToolbarUI(panelId) {
+      const st = ensureState(panelId);
+      if (!st) return;
+      const els = getToolbarEls(panelId);
+      const map = {
+        small: els.s,
+        medium: els.m,
+        large: els.l,
+        free: els.free,
+        immersive: els.immersive
+      };
+      Object.entries(map).forEach(([k, btn]) => {
+        if (!btn) return;
+        btn.classList.toggle('is-active', st.sizeMode === k);
+      });
+
+      if (els.scaleWrap) {
+        const showScale = st.sizeMode === 'immersive' || st.sizeMode === 'free' || st.isExpanded;
+        els.scaleWrap.classList.toggle('hidden', !showScale);
+        els.scaleWrap.querySelectorAll('.btn-scale-chip').forEach((chip) => {
+          const sc = parseFloat(chip.getAttribute('data-scale') || '1');
+          chip.classList.toggle('is-active', Math.abs(st.scale - sc) < 0.08);
+        });
+      }
+      if (els.scaleReadout) {
+        els.scaleReadout.textContent = `${Math.round(st.scale * 100)}%`;
+      }
+    }
+
+    function applyPreset(panelId, size) {
+      const st = ensureState(panelId);
+      const card = getCardEl(panelId);
+      if (!st || !card) return;
+      st.sizeMode = size;
+      st.scale = 1.0;
+      st.customWidth = null;
+      st.customHeight = null;
+      st.isExpanded = false;
+
+      card.classList.remove('is-spatial-expanded', 'is-custom-resized');
+      card.style.width = '';
+      card.style.height = '';
+      card.style.maxWidth = '';
+      card.style.maxHeight = '';
+      card.setAttribute('data-spatial-mode', size);
+      card.setAttribute('data-spatial-scale', '1.00');
+
+      syncToolbarUI(panelId);
+      syncGlobalBar(true);
+    }
+
+    function setFreeMode(panelId) {
+      const st = ensureState(panelId);
+      const card = getCardEl(panelId);
+      if (!st || !card) return;
+      const rect = card.getBoundingClientRect();
+      st.sizeMode = 'free';
+      st.isExpanded = true;
+      st.customWidth = Math.max(MIN_W, Math.round(rect.width || st.baseWidth));
+      st.customHeight = Math.max(MIN_H, Math.round(rect.height || st.baseHeight));
+      st.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, +(st.customWidth / st.baseWidth).toFixed(2)));
+
+      card.classList.add('is-spatial-expanded', 'is-custom-resized');
+      card.style.width = `${st.customWidth}px`;
+      card.style.height = `${st.customHeight}px`;
+      card.style.maxWidth = 'none';
+      card.style.maxHeight = 'none';
+      card.setAttribute('data-spatial-mode', 'free');
+      card.setAttribute('data-spatial-scale', st.scale.toFixed(2));
+
+      syncToolbarUI(panelId);
+      syncGlobalBar(true);
+      showToast('✋ Saiz Bebas aktif — tarik bucu atau sisi panel untuk membesarkan panel.');
+    }
+
+    function setImmersiveScale(panelId, targetScale = 1.5) {
+      const st = ensureState(panelId);
+      const card = getCardEl(panelId);
+      if (!st || !card) return;
+      const clampedScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Number(targetScale) || 1.5));
+      st.sizeMode = 'immersive';
+      st.scale = +clampedScale.toFixed(2);
+      st.isExpanded = clampedScale > 1.01;
+      st.customWidth = Math.max(MIN_W, Math.min(MAX_W, Math.round(st.baseWidth * st.scale)));
+      st.customHeight = Math.max(MIN_H, Math.min(MAX_H, Math.round(st.baseHeight * st.scale)));
+
+      card.classList.add('is-spatial-expanded', 'is-custom-resized');
+      card.style.width = `${st.customWidth}px`;
+      card.style.height = `${st.customHeight}px`;
+      card.style.maxWidth = 'none';
+      card.style.maxHeight = 'none';
+      card.setAttribute('data-spatial-mode', 'immersive');
+      card.setAttribute('data-spatial-scale', st.scale.toFixed(2));
+
+      syncToolbarUI(panelId);
+      syncGlobalBar(true);
+      if (typeof renderSinglePOVFrame === 'function' && ARState.pov.active) {
+        renderSinglePOVFrame();
+      }
+      showToast(`🎬 Mod Imersif (${Math.round(st.scale * 100)}%): Gerakkan peranti untuk meneroka bahagian panel.`);
+    }
+
+    function applyCustomDimensions(panelId, widthPx, heightPx) {
+      const st = ensureState(panelId);
+      const card = getCardEl(panelId);
+      if (!st || !card) return;
+      const w = Math.max(MIN_W, Math.min(MAX_W, Math.round(widthPx)));
+      const h = Math.max(MIN_H, Math.min(MAX_H, Math.round(heightPx)));
+      const sc = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.max(w / st.baseWidth, h / st.baseHeight)));
+
+      st.sizeMode = sc > 1.25 ? 'immersive' : 'free';
+      st.customWidth = w;
+      st.customHeight = h;
+      st.scale = +sc.toFixed(2);
+      st.isExpanded = true;
+
+      card.classList.add('is-spatial-expanded', 'is-custom-resized');
+      card.style.width = `${w}px`;
+      card.style.height = `${h}px`;
+      card.style.maxWidth = 'none';
+      card.style.maxHeight = 'none';
+      card.setAttribute('data-spatial-mode', st.sizeMode);
+      card.setAttribute('data-spatial-scale', st.scale.toFixed(2));
+
+      syncToolbarUI(panelId);
+      syncGlobalBar(true);
+    }
+
+    function resetSize(panelId) {
+      if (typeof setPOVPanelSize === 'function') {
+        setPOVPanelSize('medium', panelId);
+      } else {
+        applyPreset(panelId, 'medium');
+      }
+      if (typeof renderSinglePOVFrame === 'function' && ARState.pov.active) {
+        renderSinglePOVFrame();
+      }
+      showToast('↺ Saiz panel ditetapkan semula ke saiz normal (100%).');
+    }
+
+    function recenterPanel(panelId) {
+      if (typeof SpatialPanelManager === 'undefined') return;
+      const p = SpatialPanelManager.getPanel(panelId);
+      const anchorEl = getAnchorEl(panelId);
+      if (!p) return;
+
+      p.dragOffset = { x: 0, y: 0 };
+      if (p.placementMode === 'POV_LOCKED') {
+        initThreeHelpers();
+        if (ARState.pov.currentQuaternion && _WORLD_FORWARD) {
+          p.referenceQuaternion = ARState.pov.currentQuaternion.clone();
+          p.anchorWorldVector = _WORLD_FORWARD.clone().applyQuaternion(p.referenceQuaternion).normalize();
+          p.anchorYaw = Number.isFinite(ARState.pov.currentYaw) ? ARState.pov.currentYaw : 0;
+          p.anchorPitch = Number.isFinite(ARState.pov.currentPitch) ? ARState.pov.currentPitch : 0;
+        }
+        if (typeof renderSinglePOVFrame === 'function') renderSinglePOVFrame();
+      } else if (anchorEl) {
+        const safeBounds = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(anchorEl) : null;
+        const centerY = safeBounds && Number.isFinite(safeBounds.safeCenterY) ? `${Math.round(safeBounds.safeCenterY)}px` : '54%';
+        anchorEl.style.left = '50%';
+        anchorEl.style.top = centerY;
+        anchorEl.style.transform = 'translate(-50%, -50%)';
+      }
+      syncGlobalBar(true);
+      showToast('🎯 Panel dipusatkan semula ke arah pandangan semasa.');
+    }
+
+    function bindHandle(handleEl, panelId, axis) {
+      if (!handleEl || handleEl.dataset.phase210Bound === '1') return;
+      handleEl.dataset.phase210Bound = '1';
+
+      handleEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const card = getCardEl(panelId);
+        if (!card) return;
+
+        if (handleEl.setPointerCapture) {
+          try { handleEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        ARState.isResizing = true;
+        card.classList.add('is-spatial-resizing', 'is-spatial-expanded', 'is-custom-resized');
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const rect = card.getBoundingClientRect();
+        const startW = Math.max(MIN_W, rect.width || BASE_DIMS[panelId].width);
+        const startH = Math.max(MIN_H, rect.height || BASE_DIMS[panelId].height);
+        const aspect = startW / Math.max(1, startH);
+        let rafPending = false;
+        let pendingW = startW;
+        let pendingH = startH;
+
+        const commitFrame = () => {
+          rafPending = false;
+          applyCustomDimensions(panelId, pendingW, pendingH);
+        };
+
+        const onMove = (ev) => {
+          if (!ARState.isResizing) return;
+          ev.preventDefault();
+          const dX = ev.clientX - startX;
+          const dY = ev.clientY - startY;
+
+          if (axis === 'y') {
+            pendingW = startW;
+            pendingH = startH + dY * 2;
+          } else if (axis === 'x') {
+            pendingW = startW + dX * 2;
+            pendingH = panelId === 'video' ? Math.max(MIN_H, pendingW / aspect) : startH;
+          } else {
+            // Corner proportional resize
+            const scaleDelta = Math.abs(dX) >= Math.abs(dY)
+              ? (startW + dX * 2) / startW
+              : (startH + dY * 2) / startH;
+            const clampedFactor = Math.max(0.45, Math.min(3.5, scaleDelta));
+            pendingW = startW * clampedFactor;
+            pendingH = startH * clampedFactor;
+          }
+
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(commitFrame);
+          }
+        };
+
+        const onEnd = () => {
+          ARState.isResizing = false;
+          card.classList.remove('is-spatial-resizing');
+          if (handleEl.releasePointerCapture) {
+            try { handleEl.releasePointerCapture(e.pointerId); } catch (_) {}
+          }
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+          if (typeof renderSinglePOVFrame === 'function' && ARState.pov.active) {
+            renderSinglePOVFrame();
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      });
+    }
+
+    function getActiveSpatialTarget() {
+      if (typeof SpatialPanelManager === 'undefined') return null;
+      const candidates = ['nota', 'video'].filter((id) => {
+        const p = SpatialPanelManager.getPanel(id);
+        return p && p.isVisible;
+      });
+      if (candidates.length === 0) return null;
+      if (candidates.includes(ARState.activeModule)) return ARState.activeModule;
+      const expanded = candidates.find((id) => {
+        const p = SpatialPanelManager.getPanel(id);
+        return p && (p.spatial?.isExpanded || p.isOffscreen);
+      });
+      return expanded || candidates[0];
+    }
+
+    function syncGlobalBar(force = false) {
+      const bar = document.getElementById('ar-spatial-global-bar');
+      if (!bar || typeof SpatialPanelManager === 'undefined') return;
+
+      const targetId = getActiveSpatialTarget();
+      const p = targetId ? SpatialPanelManager.getPanel(targetId) : null;
+      const shouldShow = Boolean(
+        p && p.isVisible && (
+          (p.spatial && p.spatial.isExpanded) ||
+          (p.placementMode === 'POV_LOCKED' && p.isOffscreen)
+        )
+      );
+
+      const scalePct = p && p.spatial ? Math.round(p.spatial.scale * 100) : 100;
+      const sig = `${shouldShow}|${targetId}|${scalePct}|${p?.isOffscreen ? 1 : 0}`;
+      if (!force && sig === _lastGlobalBarSig) return;
+      _lastGlobalBarSig = sig;
+
+      bar.classList.toggle('hidden', !shouldShow);
+      if (!shouldShow) return;
+
+      bar.setAttribute('data-active-panel', targetId);
+      const labelEl = document.getElementById('spatial-global-active-label');
+      if (labelEl) {
+        const name = targetId === 'nota' ? 'Nota' : 'Video';
+        const suffix = p.isOffscreen ? ' • Luar Paparan' : '';
+        labelEl.textContent = `${name} • ${scalePct}%${suffix}`;
+      }
+    }
+
+    function init() {
+      if (_initialized) return;
+      _initialized = true;
+
+      ['video', 'nota'].forEach((panelId) => {
+        const els = getToolbarEls(panelId);
+        if (els.free) els.free.addEventListener('click', () => setFreeMode(panelId));
+        if (els.immersive) els.immersive.addEventListener('click', () => {
+          const st = ensureState(panelId);
+          const nextScale = (st && st.sizeMode === 'immersive' && st.scale >= 1.45) ? st.scale : 1.5;
+          setImmersiveScale(panelId, nextScale);
+        });
+        if (els.btnReset) els.btnReset.addEventListener('click', () => resetSize(panelId));
+        if (els.btnCenter) els.btnCenter.addEventListener('click', () => recenterPanel(panelId));
+
+        if (els.scaleWrap) {
+          els.scaleWrap.querySelectorAll('.btn-scale-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+              const sc = parseFloat(chip.getAttribute('data-scale') || '1.5');
+              setImmersiveScale(panelId, sc);
+            });
+          });
+        }
+
+        const prefix = panelId === 'nota' ? 'pov-nota' : 'pov';
+        bindHandle(document.getElementById(`${prefix}-resize-bottom`), panelId, 'y');
+        bindHandle(document.getElementById(`${prefix}-resize-right`), panelId, 'x');
+        bindHandle(document.getElementById(`${prefix}-corner-resize-handle`), panelId, 'xy');
+      });
+
+      const gReset = document.getElementById('spatial-global-reset-size');
+      const gRecenter = document.getElementById('spatial-global-recenter');
+      const gExit = document.getElementById('spatial-global-exit-pov');
+      if (gReset) gReset.addEventListener('click', () => {
+        const t = getActiveSpatialTarget();
+        if (t) resetSize(t);
+      });
+      if (gRecenter) gRecenter.addEventListener('click', () => {
+        const t = getActiveSpatialTarget();
+        if (t) recenterPanel(t);
+      });
+      if (gExit) gExit.addEventListener('click', () => {
+        const t = getActiveSpatialTarget();
+        if (t && typeof SpatialPanelManager !== 'undefined') {
+          resetSize(t);
+          SpatialPanelManager.exitPanelPOV(t);
+        }
+      });
+    }
+
+    return {
+      init,
+      ensureState,
+      applyPreset,
+      setFreeMode,
+      setImmersiveScale,
+      applyCustomDimensions,
+      resetSize,
+      recenterPanel,
+      syncToolbarUI,
+      syncGlobalBar,
+      getState: (panelId) => ensureState(panelId)
+    };
+  })();
+
+  if (typeof window !== 'undefined') {
+    window.ARSpatialResize = ARSpatialResize;
+  }
+/* PHASE_210_SPATIAL_RESIZE_END */
+
   function setPOVPanelSize(size, targetPanel = null) {
     if (!['small', 'medium', 'large'].includes(size)) return;
     ARState.pov.size = size;
@@ -12445,6 +12873,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       });
       if (typeof SpatialPanelManager !== 'undefined') SpatialPanelManager.setPanelSize('video', size);
+      if (typeof ARSpatialResize !== 'undefined') ARSpatialResize.applyPreset('video', size);
     }
 
     if (!targetPanel || targetPanel === 'nota') {
@@ -12461,6 +12890,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       });
       if (typeof SpatialPanelManager !== 'undefined') SpatialPanelManager.setPanelSize('nota', size);
+      if (typeof ARSpatialResize !== 'undefined') ARSpatialResize.applyPreset('nota', size);
     }
 
     if (!targetPanel || targetPanel === 'kuiz') {
@@ -12592,35 +13022,50 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               ARState.pov.deltaPitch = deltaPitch;
             }
 
-            // Fasa 4E-B.2.4: Strict front plane threshold (-0.05) ensures -vCam.z never approaches zero!
-            const isInFront = vCam.z < -0.05;
+            const isExpandedSpatial = Boolean(p.spatial && p.spatial.isExpanded);
+            const cardEl = p.id === 'nota' ? DOM.povNotaCard : (p.id === 'video' ? DOM.povCard : null);
+            const halfW = (isExpandedSpatial && cardEl) ? Math.max(240, cardEl.offsetWidth / 2) : 220;
+            const halfH = (isExpandedSpatial && cardEl) ? Math.max(240, cardEl.offsetHeight / 2) : 240;
+
+            // Fasa 4E-B.2.4 + Phase 2.10: Front plane threshold prevents singularity near 90 deg
+            const isInFront = vCam.z < (isExpandedSpatial ? -0.15 : -0.05);
             let projX, projY, isOffscreen;
 
             if (!isInFront) {
               isOffscreen = true;
               const dirX = vCam.x >= 0 ? 1 : -1;
               const dirY = vCam.y >= 0 ? 1 : -1;
-              // Bounded projection near screen boundary (never explodes to thousands of px)
               projX = (screenW / 2) + dirX * (screenW * 0.7);
               projY = (screenH / 2) - dirY * (screenH * 0.7);
               el.style.opacity = '0';
               el.style.visibility = 'hidden';
               el.style.pointerEvents = 'none';
             } else {
-              // Clamp raw NDC values to [-2.5, 2.5] to prevent coordinate explosion near 90 deg
+              const ndcLimit = isExpandedSpatial ? 3.2 : 2.5;
               const rawNdcX = vCam.x / (-vCam.z * tanHalfFovH);
               const rawNdcY = vCam.y / (-vCam.z * tanHalfFovV);
-              const ndcX = Math.max(-2.5, Math.min(2.5, rawNdcX));
-              const ndcY = Math.max(-2.5, Math.min(2.5, rawNdcY));
+              const ndcX = Math.max(-ndcLimit, Math.min(ndcLimit, rawNdcX));
+              const ndcY = Math.max(-ndcLimit, Math.min(ndcLimit, rawNdcY));
 
               const safeBoundsLock = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
               const baseCenterY = (safeBoundsLock && Number.isFinite(safeBoundsLock.safeCenterY)) ? safeBoundsLock.safeCenterY : (screenH / 2);
               projX = (screenW / 2) + (ndcX * (screenW / 2)) + (p.dragOffset?.x || 0);
               projY = baseCenterY - (ndcY * (screenH / 2)) + (p.dragOffset?.y || 0);
 
-              isOffscreen = (projX < -120 || projX > screenW + 120 ||
-                             projY < -120 || projY > screenH + 120 ||
-                             Math.abs(deltaYaw) > 38 || Math.abs(deltaPitch) > 38);
+              if (isExpandedSpatial) {
+                // Enlarged virtual panel stays visible as long as any region intersects the viewport
+                const leftEdge = projX - halfW;
+                const rightEdge = projX + halfW;
+                const topEdge = projY - halfH;
+                const bottomEdge = projY + halfH;
+                isOffscreen = (rightEdge < -40 || leftEdge > screenW + 40 ||
+                               bottomEdge < -40 || topEdge > screenH + 40 ||
+                               Math.abs(deltaYaw) > 78 || Math.abs(deltaPitch) > 72);
+              } else {
+                isOffscreen = (projX < -120 || projX > screenW + 120 ||
+                               projY < -120 || projY > screenH + 120 ||
+                               Math.abs(deltaYaw) > 38 || Math.abs(deltaPitch) > 38);
+              }
 
               if (isOffscreen) {
                 el.style.opacity = '0';
@@ -12633,9 +13078,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               }
             }
 
-            // Hard clamp safeX and safeY to ensure element never drifts into extreme document space
-            const safeX = Math.max(-250, Math.min(screenW + 250, Number.isFinite(projX) ? projX : screenW / 2));
-            const safeY = Math.max(-250, Math.min(screenH + 250, Number.isFinite(projY) ? projY : screenH / 2));
+            // Dynamic clamp bounds allow enlarged panels to pan across off-screen regions smoothly
+            const clampPadX = isExpandedSpatial ? Math.max(250, halfW + 180) : 250;
+            const clampPadY = isExpandedSpatial ? Math.max(250, halfH + 180) : 250;
+            const safeX = Math.max(-clampPadX, Math.min(screenW + clampPadX, Number.isFinite(projX) ? projX : screenW / 2));
+            const safeY = Math.max(-clampPadY, Math.min(screenH + clampPadY, Number.isFinite(projY) ? projY : screenH / 2));
 
             if (p.id !== 'cellquest') {
               el.style.left = `${safeX}px`;
@@ -12653,6 +13100,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           }
         }
       });
+
+      if (typeof ARSpatialResize !== 'undefined') {
+        ARSpatialResize.syncGlobalBar(false);
+      }
 
       if (!anyPanelLocked) {
         if (DOM.povOffscreenPointer) DOM.povOffscreenPointer.classList.add('hidden');
