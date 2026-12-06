@@ -12533,6 +12533,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       st.isExpanded = false;
 
       card.classList.remove('is-spatial-expanded', 'is-custom-resized');
+      card.style.removeProperty('--ar-spatial-w');
+      card.style.removeProperty('--ar-spatial-h');
       card.style.width = '';
       card.style.height = '';
       card.style.maxWidth = '';
@@ -12556,6 +12558,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       st.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, +(st.customWidth / st.baseWidth).toFixed(2)));
 
       card.classList.add('is-spatial-expanded', 'is-custom-resized');
+      card.style.setProperty('--ar-spatial-w', `${st.customWidth}px`);
+      card.style.setProperty('--ar-spatial-h', `${st.customHeight}px`);
       card.style.width = `${st.customWidth}px`;
       card.style.height = `${st.customHeight}px`;
       card.style.maxWidth = 'none';
@@ -12580,6 +12584,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       st.customHeight = Math.max(MIN_H, Math.min(MAX_H, Math.round(st.baseHeight * st.scale)));
 
       card.classList.add('is-spatial-expanded', 'is-custom-resized');
+      card.style.setProperty('--ar-spatial-w', `${st.customWidth}px`);
+      card.style.setProperty('--ar-spatial-h', `${st.customHeight}px`);
       card.style.width = `${st.customWidth}px`;
       card.style.height = `${st.customHeight}px`;
       card.style.maxWidth = 'none';
@@ -12610,6 +12616,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       st.isExpanded = true;
 
       card.classList.add('is-spatial-expanded', 'is-custom-resized');
+      card.style.setProperty('--ar-spatial-w', `${w}px`);
+      card.style.setProperty('--ar-spatial-h', `${h}px`);
       card.style.width = `${w}px`;
       card.style.height = `${h}px`;
       card.style.maxWidth = 'none';
@@ -12701,9 +12709,15 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           if (axis === 'y') {
             pendingW = startW;
             pendingH = startH + dY * 2;
+          } else if (axis === 'top') {
+            pendingW = startW;
+            pendingH = startH - dY * 2;
           } else if (axis === 'x') {
             pendingW = startW + dX * 2;
-            pendingH = panelId === 'video' ? Math.max(MIN_H, pendingW / aspect) : startH;
+            pendingH = startH;
+          } else if (axis === 'left') {
+            pendingW = startW - dX * 2;
+            pendingH = startH;
           } else {
             // Corner proportional resize
             const scaleDelta = Math.abs(dX) >= Math.abs(dY)
@@ -12810,6 +12824,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
 
         const prefix = panelId === 'nota' ? 'pov-nota' : 'pov';
+        bindHandle(document.getElementById(`${prefix}-resize-top`), panelId, 'top');
+        bindHandle(document.getElementById(`${prefix}-resize-left`), panelId, 'left');
         bindHandle(document.getElementById(`${prefix}-resize-bottom`), panelId, 'y');
         bindHandle(document.getElementById(`${prefix}-resize-right`), panelId, 'x');
         bindHandle(document.getElementById(`${prefix}-corner-resize-handle`), panelId, 'xy');

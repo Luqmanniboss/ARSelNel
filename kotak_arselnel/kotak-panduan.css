@@ -1578,3 +1578,79 @@
     margin-bottom: 6px;
   }
 }
+
+/* Phase 2.14: Visual accuracy polish for Bahagian D organelle pin & Bahagian E module preview cards */
+.kpd-cell-img-stage {
+  position: relative;
+  width: 100%;
+  background: #0B1120;
+}
+
+.kpd-org-pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #FACC15;
+  border: 2.5px solid #0F172A;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left 0.25s ease, top 0.25s ease;
+}
+
+.kpd-org-pin-label {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #0F172A;
+  color: #FACC15;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.kpd-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0F172A;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.kpd-pano-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #0F172A;
+  margin-bottom: 3px;
+}
+
+.kpd-pano-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.kpd-pano-angle-pill {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.84);
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: 800;
+}

@@ -575,12 +575,12 @@
     const isLocked = isPlant ? demoState.dPlantLocked : demoState.dAnimalLocked;
     const orgData = isPlant
       ? {
-          kloroplas: { name: 'Kloroplas', desc: 'Menyerap tenaga cahaya untuk proses fotosintesis dalam sel tumbuhan.' },
-          dinding: { name: 'Dinding Sel', desc: 'Memberi bentuk tetap dan sokongan mekanikal kepada sel tumbuhan.' }
+          kloroplas: { name: 'Kloroplas', x: 64, y: 46, desc: 'Menyerap tenaga cahaya untuk proses fotosintesis dalam sel tumbuhan.' },
+          dinding: { name: 'Dinding Sel', x: 24, y: 52, desc: 'Memberi bentuk tetap dan sokongan mekanikal kepada sel tumbuhan.' }
         }
       : {
-          nukleus: { name: 'Nukleus', desc: 'Mengawal semua aktiviti sel dan menyimpan maklumat genetik (DNA).' },
-          mitokondria: { name: 'Mitokondria', desc: 'Menghasilkan tenaga melalui respirasi sel.' }
+          nukleus: { name: 'Nukleus', x: 50, y: 42, desc: 'Mengawal semua aktiviti sel dan menyimpan maklumat genetik (DNA).' },
+          mitokondria: { name: 'Mitokondria', x: 68, y: 58, desc: 'Menghasilkan tenaga melalui respirasi sel.' }
         };
     const orgKeys = Object.keys(orgData);
     const activeOrg = orgData[demoState.dOrganelle] || orgData[orgKeys[0]];
@@ -589,7 +589,12 @@
       <div class="kpd-device-frame">
         <div class="kpd-cell-viewport ${isPlant ? 'is-plant' : 'is-animal'}">
           <div class="kpd-cell-preview" style="transform:translateX(${Math.round(-demoState.dYaw * 1.2)}px);">
-            <img src="${isPlant ? 'assets/manual/09_sel_tumbuhan_3d.webp' : 'assets/manual/08_sel_haiwan_3d.webp'}" alt="${isPlant ? 'Sel Tumbuhan 3D' : 'Sel Haiwan 3D'}" />
+            <div class="kpd-cell-img-stage">
+              <img src="${isPlant ? 'assets/manual/09_sel_tumbuhan_3d.webp' : 'assets/manual/08_sel_haiwan_3d.webp'}" alt="${isPlant ? 'Model 3D Sel Tumbuhan' : 'Model 3D Sel Haiwan'}" />
+              <span class="kpd-org-pin" style="left:${activeOrg.x}%;top:${activeOrg.y}%;" aria-hidden="true">
+                <span class="kpd-org-pin-label">${activeOrg.name}</span>
+              </span>
+            </div>
             <div class="kpd-org-hotspots ${hl(s === 1)}">
               ${orgKeys.map((k) => `
                 <button type="button" class="kpd-org-pill ${demoState.dOrganelle === k ? 'is-selected' : ''}" data-d-org="${k}">
@@ -667,17 +672,17 @@
   function renderStageE(stage) {
     const s = activeStepIndex;
     const mods = [
-      { key: 'video', label: '1. Video', angle: -60, color: '#EA580C' },
-      { key: 'nota', label: '2. Nota', angle: 0, color: '#16794C' },
-      { key: 'animal', label: '3. Sel Haiwan', angle: 55, color: '#2563EB' },
-      { key: 'plant', label: '4. Sel Tumbuhan', angle: 110, color: '#059669' }
+      { key: 'video', label: '1. Video', angle: -60, color: '#EA580C', img: 'assets/manual/02_video_pustaka_bab.webp' },
+      { key: 'nota', label: '2. Nota', angle: 0, color: '#16794C', img: 'assets/manual/05_nota_bacaan_pdf.webp' },
+      { key: 'animal', label: '3. Sel Haiwan', angle: 55, color: '#2563EB', img: 'assets/manual/08_sel_haiwan_3d.webp' },
+      { key: 'plant', label: '4. Sel Tumbuhan', angle: 110, color: '#059669', img: 'assets/manual/09_sel_tumbuhan_3d.webp' }
     ];
     const activeCount = mods.filter((m) => demoState.eActive[m.key]).length;
 
     stage.innerHTML = `
       <div class="kpd-device-frame">
         <div class="kpd-multi-bar ${hl(s === 2)}">
-          <span class="kpd-hud-pill">${activeCount} Modul Aktif</span>
+          <span class="kpd-count-badge">${activeCount} Modul Aktif</span>
           <div class="kpd-mod-chips">
             ${mods.map((m) => `
               <button type="button" class="kpd-e-chip ${demoState.eActive[m.key] ? 'is-on' : ''} ${demoState.eSelected === m.key ? 'is-sel' : ''}" style="--ec:${m.color}" data-e-toggle="${m.key}">
@@ -688,10 +693,13 @@
         </div>
 
         <div class="kpd-panorama ${hl(s === 0 || s === 1)}">
-          <div class="kpd-pano-track" style="transform:translateX(${Math.round(-demoState.eViewAngle * 1.3)}px);">
+          <div class="kpd-pano-track" style="transform:translateX(${Math.round(-demoState.eViewAngle * 1.15)}px);">
             ${mods.map((m) => `
               <div class="kpd-pano-card ${demoState.eActive[m.key] ? 'is-visible' : 'is-dim'} ${demoState.eSelected === m.key ? 'is-focused' : ''}" style="border-color:${m.color};" data-e-select="${m.key}">
-                <span class="kpd-pano-angle">${m.angle}°</span>
+                <div class="kpd-pano-thumb">
+                  <img src="${m.img}" alt="${m.label}" />
+                  <span class="kpd-pano-angle-pill">${m.angle}°</span>
+                </div>
                 <strong>${m.label}</strong>
                 <span>${demoState.eActive[m.key] ? (demoState.eLocked[m.key] ? '🔒 Dikunci Bebas' : '📍 Aktif') : 'Belum diimbas'}</span>
               </div>
