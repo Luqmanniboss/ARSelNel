@@ -330,6 +330,12 @@
       btn.addEventListener('click', () => {
         const tourId = btn.getAttribute('data-start-tour');
         closeMenu();
+        // Always launch Pre-Scan Interactive Demo Mode so students can see & try every control
+        // without needing to scan a physical AR marker or open the camera first, then return to menu.
+        if (global.KotakPanduanDemo && typeof global.KotakPanduanDemo.startDemo === 'function') {
+          global.KotakPanduanDemo.startDemo(tourId, () => openMenu('interaktif'));
+          return;
+        }
         const mgr = global.ArselnelTour || global.__ARSELNEL_TOUR__;
         if (mgr && typeof mgr.startTour === 'function') {
           mgr.startTour(tourId, true);

@@ -14576,7 +14576,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (DOM.btnOpenUserGuide) {
       DOM.btnOpenUserGuide.addEventListener('click', (e) => {
         e.preventDefault();
-        if (window.ArselnelTour && typeof window.ArselnelTour.startTour === 'function') {
+        if (window.KotakPanduan && typeof window.KotakPanduan.openMenu === 'function') {
+          window.KotakPanduan.openMenu('interaktif');
+        } else if (window.ArselnelTour && typeof window.ArselnelTour.startTour === 'function') {
           window.ArselnelTour.startTour('kotak_arselnel', true);
         } else {
           openOnboardingModal(0);
@@ -15059,15 +15061,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         DOM.loadingScreen.classList.add('hidden');
       }
 
-      // Guided Tour auto-launch for first-time or uncompleted students
-      if (window.ArselnelTour && typeof window.ArselnelTour.startTour === 'function') {
-        const tourState = window.ArselnelTour.getTourState('kotak_arselnel');
-        if (!tourState.completed && !tourState.dontShowAgain) {
-          setTimeout(() => {
-            window.ArselnelTour.startTour('kotak_arselnel', false);
-          }, 450);
-        }
-      }
+      // Pre-Scan Guide Enhancement: Do NOT auto-launch Bahagian A over camera/Panduan menu;
+      // students choose their section explicitly from the Panduan menu.
     } catch (err) {
       console.error('[KotakAR] Ralat inisialisasi:', err);
       renderErrorScreen(err);

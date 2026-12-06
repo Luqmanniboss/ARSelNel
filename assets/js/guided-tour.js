@@ -55,22 +55,10 @@
       if (config) {
         const state = this.getTourState(pageKey);
         if (!state.completed && !state.dontShowAgain) {
+          // On kotak_arselnel, never auto-start Bahagian A over the camera or Panduan menu;
+          // user explicitly chooses their section from the Panduan menu.
           if (pageKey === 'kotak_arselnel') {
-            // Kotak ARSELNEL camera / MindAR takes time to mount
-            let attempts = 0;
-            const checkKotakReady = () => {
-              attempts++;
-              const loading = document.getElementById('loading-screen');
-              const isCameraLoading = loading && !loading.classList.contains('hidden');
-              if (isCameraLoading && attempts < 25) {
-                setTimeout(checkKotakReady, 350);
-                return;
-              }
-              if (!this.isPageBusy() && !this.currentTour) {
-                this.startTour('kotak_arselnel', false);
-              }
-            };
-            setTimeout(checkKotakReady, 650);
+            return;
           } else {
             setTimeout(() => {
               if (!this.isPageBusy() && !this.currentTour) {
@@ -101,7 +89,7 @@
     }
 
     isPageBusy() {
-      const modalOpen = document.querySelector('.modal.open, [role="dialog"]:not(.hidden):not(.ars-tour-portal):not(.ars-tour-tooltip):not(#kotak-onboarding-backdrop)');
+      const modalOpen = document.querySelector('.modal.open, #kotak-panduan-modal:not(.hidden), #kp-demo-overlay:not(.hidden), [role="dialog"]:not(.hidden):not(.ars-tour-portal):not(.ars-tour-tooltip):not(#kotak-onboarding-backdrop)');
       const loader = document.querySelector('.cq-loading-screen:not(.done)');
       if (loader) return true;
       return Boolean(modalOpen);
