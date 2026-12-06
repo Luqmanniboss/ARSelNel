@@ -493,49 +493,227 @@
     },
 
     // ------------------------------------------------------------------------
-    // G. KOTAK ARSELNEL (kotak_arselnel/code.html)
+    // G. KOTAK ARSELNEL — 5 PANDUAN KONTEKSTUAL (PHASE 2.12)
     // ------------------------------------------------------------------------
     kotak_arselnel: {
       id: 'kotak_arselnel',
-      version: 2,
-      title: 'Panduan Pengimbas Kotak ARSELNEL',
+      version: 3,
+      title: 'Panduan Asas Kotak ARSelNel',
       theme: 'ar',
       steps: [
         {
           target: '.ar-title-badge, .ar-top-hud, #btn-back-dashboard',
-          title: 'Selamat Datang ke Kotak ARSELNEL!',
-          desc: 'Pusat Realiti Terimbuh (WebAR) Sains Tingkatan 1. Halakan kamera peranti anda ke arah kad AR fizikal untuk memunculkan model organel 3D secara langsung.',
-          tip: 'Pastikan pencahayaan bilik terang dan benarkan akses kamera pelayar (*Allow Camera*).',
+          title: 'Selamat Datang ke Kotak ARSelNel!',
+          desc: 'Benarkan akses kamera apabila diminta, kemudian halakan kamera ke mana-mana 5 kad AR rasmi untuk menghidupkan Video, Nota, Sel Haiwan 3D, Sel Tumbuhan 3D atau Makmal Sel.',
+          tip: 'Pastikan pencahayaan bilik terang dan sekata supaya pengesanan kad AR pantas.',
           placement: 'bottom'
         },
         {
-          target: '.scanner-frame, #scanner-overlay',
-          title: 'Bingkai Pengimbas AR',
-          desc: 'Posisikan mana-mana satu daripada Kad AR Kotak ARSELNEL di dalam bingkai sasaran oren ini untuk memulakan pengesanan pantas.',
-          tip: 'Pegang peranti dengan stabil pada jarak kira-kira 15cm hingga 30cm dari kad AR.',
-          placement: 'top'
+          target: '.scanner-frame, #scanner-overlay, .ar-top-hud',
+          title: 'Cara Mengimbas Kad AR',
+          desc: 'Posisikan kad AR di dalam bingkai pengimbas pada jarak 20–40 cm. Elakkan pantulan lampu terus pada permukaan kad.',
+          tip: 'Anda boleh mengimbas kad bercetak A4 atau paparan kad pada skrin lain.',
+          placement: 'top',
+          allowFloating: true
+        },
+        {
+          target: '#btn-add-new-scan, #ar-multi-panel-bar',
+          title: 'Tambah Imbasan Baharu & Bar Modul Aktif',
+          desc: 'Selepas satu modul terbuka, gunakan bar ini untuk menambah imbasan kad AR baharu, bertukar antara modul aktif, atau menutup modul tertentu sahaja melalui butang ×.',
+          tip: 'Modul yang telah dikunci pandangan kekal aktif di ruang 360° semasa anda mengimbas kad seterusnya.',
+          placement: 'bottom',
+          requiresMarker: 'mana-mana Kad AR (Video, Nota, Sel Haiwan atau Sel Tumbuhan)'
         },
         {
           target: '#btn-global-toggle-cam, .btn-global-cam-toggle',
-          title: 'Tutup / Buka Kamera',
-          desc: 'Ketik butang ini pada bila-bila masa untuk menutup kamera bagi menjimatkan bateri atau membukanya semula untuk mengimbas kad AR.',
-          tip: 'Panel Video, Nota dan Sel 3D yang telah dikunci pandangan kekal aktif walaupun kamera ditutup.',
+          title: 'Tutup & Buka Kamera',
+          desc: 'Ketik Tutup Kamera untuk menjimatkan bateri ketika membaca nota atau menonton video. Ketik Buka Kamera semula apabila mahu mengimbas kad baharu.',
+          tip: 'Panel yang telah dikunci pandangan dan model sel 3D kekal berfungsi walaupun kamera ditutup.',
           placement: 'bottom'
         },
         {
           target: '#btn-open-user-guide, .ar-hud-user-guide-btn',
-          title: 'Panduan Pengguna & Bantuan',
-          desc: 'Ketik butang ini pada bila-bila masa untuk membuka semula panduan langkah demi langkah Kotak ARSELNEL ini.',
-          tip: 'Anda juga boleh menekan kekunci Esc atau butang Langkau untuk mula mengimbas.',
-          placement: 'bottom'
+          title: 'Buka Semula Menu Panduan',
+          desc: 'Ketik butang Panduan pada bila-bila masa untuk memilih Panduan Interaktif mengikut modul, Panduan Bergambar, atau Panduan Kad AR.',
+          tip: 'Anda boleh ulang mana-mana panduan tanpa menjejaskan modul yang sedang dibuka.',
+          placement: 'bottom',
+          finishText: 'Selesai, Jom Imbas!'
+        }
+      ]
+    },
+
+    kotak_video: {
+      id: 'kotak_video',
+      version: 3,
+      title: 'Panduan Video Pembelajaran',
+      theme: 'video',
+      steps: [
+        {
+          target: '#pov-video-lib-controls, #video-lib-controls',
+          title: 'Tapis Bab & Cari Video',
+          desc: 'Gunakan tab Semua / Bab 1 / Bab 2 dan kotak carian untuk mencari video Sains Tingkatan 1 dengan pantas.',
+          tip: 'Setiap bab mempunyai warna dan label bab tersendiri supaya mudah dibezakan.',
+          placement: 'bottom',
+          requiresMarker: 'Muka 1: Video Pembelajaran (Index 0)'
         },
         {
-          target: '.scanner-frame, #ar-instruction-pill',
-          title: 'Sedia untuk Mengimbas!',
-          desc: 'Semua peralatan dan sensor telah sedia! Sekarang halakan kamera ke arah Kad AR Kotak ARSELNEL anda dan nikmati keajaiban sains!',
-          tip: 'Tekan butang di bawah untuk memulakan pengembaraan sains anda.',
+          target: '#pov-video-cards-scroll, #video-cards-scroll',
+          title: 'Pilih Video daripada Pustaka',
+          desc: 'Setiap kad video memaparkan lakaran 16:9, tajuk penuh, kategori dan tempoh masa. Ketik mana-mana kad untuk mula memainkan video.',
+          tip: 'Video hanya dimuatkan apabila anda memilihnya bagi menjimatkan data dan bateri.',
           placement: 'top',
-          finishText: 'Selesai, Jom Imbas!'
+          requiresMarker: 'Muka 1: Video Pembelajaran (Index 0)'
+        },
+        {
+          target: '#pov-player-frame, #pov-btn-change-video',
+          title: 'Mainkan Video & Tukar Video',
+          desc: 'Mainkan atau jeda video terus di dalam panel AR. Ketik Tukar Video pada bila-bila masa untuk kembali ke pustaka tanpa perlu mengimbas semula kad.',
+          tip: 'Pilihan bab dan carian terakhir anda dikekalkan apabila anda menekan Tukar Video.',
+          placement: 'top',
+          requiresMarker: 'Muka 1: Video Pembelajaran (Index 0)'
+        },
+        {
+          target: '#pov-toolbar',
+          title: 'Kawalan Saiz Panel Video',
+          desc: 'Pilih saiz S, M, L, Saiz Bebas atau Mod Imersif untuk membesarkan panel video. Nisbah aspek 16:9 video kekal tepat tanpa herotan.',
+          tip: 'Gunakan Pusatkan Panel atau Reset Saiz apabila mahu kembali ke paparan normal.',
+          placement: 'bottom',
+          requiresMarker: 'Muka 1: Video Pembelajaran (Index 0)'
+        },
+        {
+          target: '#pov-btn-anchor, #pov-btn-exit-pov',
+          title: 'Kunci Pandangan & Keluar Pandangan',
+          desc: 'Ketik Kunci Pandangan untuk meletakkan panel video pada arah ruang 360° pilihan anda. Ketik Keluar Pandangan untuk melepaskan kunci arah.',
+          tip: 'Anda boleh mengunci Video di sebelah kiri dan Nota di sebelah kanan serentak!',
+          placement: 'top',
+          requiresMarker: 'Muka 1: Video Pembelajaran (Index 0)',
+          finishText: 'Faham!'
+        }
+      ]
+    },
+
+    kotak_nota: {
+      id: 'kotak_nota',
+      version: 3,
+      title: 'Panduan Nota Interaktif',
+      theme: 'notes',
+      steps: [
+        {
+          target: '#pov-nota-lib-controls, #nota-lib-controls',
+          title: 'Pilih Bab 1 atau Bab 2 & Cari Nota',
+          desc: 'Tapis nota mengikut bab menggunakan tab berwarna — biru untuk Bab 1 dan hijau untuk Bab 2 — atau taip tajuk di kotak carian.',
+          tip: 'Semua nota disusun mengikut urutan sukatan pelajaran KSSM (Topik 1, 2, 3 dan rumusan).',
+          placement: 'bottom',
+          requiresMarker: 'Muka 2: Nota Interaktif (Index 1)'
+        },
+        {
+          target: '#pov-nota-cards-scroll, #pov-nota-btn-change-content',
+          title: 'Buka Nota & Tukar Nota',
+          desc: 'Ketik kad nota untuk mula membaca. Gunakan butang Tukar Nota untuk kembali memilih nota lain tanpa membuka kunci pandangan.',
+          tip: 'Label "Sedang Dibuka" menandakan nota yang sedang aktif.',
+          placement: 'top',
+          requiresMarker: 'Muka 2: Nota Interaktif (Index 1)'
+        },
+        {
+          target: '#pov-btn-nota-next, #pov-btn-nota-zoom-in, .nota-reader-toolbar',
+          title: 'Halaman PDF & Zum Kandungan',
+          desc: 'Gunakan Sebelum / Seterusnya untuk bertukar halaman, dan butang zum (+ / −) untuk membesarkan teks atau rajah di dalam nota.',
+          tip: 'Zum PDF adalah berasingan daripada ubah saiz panel — menukar satu tidak menetapkan semula yang lain.',
+          placement: 'bottom',
+          requiresMarker: 'Muka 2: Nota Interaktif (Index 1)'
+        },
+        {
+          target: '#pov-nota-size-free, #pov-nota-size-immersive, #pov-nota-toolbar',
+          title: 'Saiz S/M/L, Saiz Bebas & Mod Imersif',
+          desc: 'Selain S, M dan L, aktifkan Saiz Bebas (tarik sisi/bucu panel) atau Mod Imersif (150%–300%) supaya panel menjadi lebih besar daripada skrin seperti skrin pawagam maya. Pusing atau dongakkan peranti untuk melihat bahagian lain panel!',
+          tip: 'Gunakan Pusatkan Panel dan Reset Saiz pada bar atas atau bar kawalan bawah untuk kembali ke saiz asal.',
+          placement: 'bottom',
+          requiresMarker: 'Muka 2: Nota Interaktif (Index 1)'
+        },
+        {
+          target: '#pov-nota-btn-anchor, #pov-nota-btn-exit-pov',
+          title: 'Kunci Pandangan & Keluar Pandangan',
+          desc: 'Kunci panel Nota pada arah ruang 360° pilihan anda supaya anda boleh merujuk nota sambil meneroka model sel 3D.',
+          tip: 'Ketik Keluar Pandangan pada bila-bila masa untuk melepaskan kunci arah.',
+          placement: 'top',
+          requiresMarker: 'Muka 2: Nota Interaktif (Index 1)',
+          finishText: 'Faham!'
+        }
+      ]
+    },
+
+    kotak_sel3d: {
+      id: 'kotak_sel3d',
+      version: 3,
+      title: 'Panduan Sel Haiwan & Sel Tumbuhan 3D',
+      theme: 'cellquest',
+      steps: [
+        {
+          target: '#cq-hud-overlay, #ar-multi-panel-bar',
+          title: 'Imbas & Bezakan Sel Haiwan dan Sel Tumbuhan',
+          desc: 'Imbas Muka 4 (Index 3) untuk Sel Haiwan (penunjuk biru) dan Muka 5 (Index 4) untuk Sel Tumbuhan (penunjuk hijau). Kedua-duanya boleh aktif serentak!',
+          tip: 'Pilih sel yang mahu dikawal menggunakan butang penukar Sel Haiwan / Sel Tumbuhan pada bar kawalan bawah.',
+          placement: 'top',
+          requiresMarker: 'Muka 4 (Sel Haiwan) atau Muka 5 (Sel Tumbuhan)'
+        },
+        {
+          target: '#cq-organelle-card, #cq-hint-pill',
+          title: 'Sentuh Organel & Baca Maklumat',
+          desc: 'Ketik terus pada mana-mana organel pada model 3D (seperti nukleus, mitokondria atau kloroplas) untuk memaparkan nama dan fungsinya.',
+          tip: 'Bandingkan kehadiran dinding sel, kloroplas dan vakuol pusat besar antara kedua-dua sel.',
+          placement: 'top',
+          requiresMarker: 'Muka 4 (Sel Haiwan) atau Muka 5 (Sel Tumbuhan)'
+        },
+        {
+          target: '#cq-btn-pov-lock, #cq-btn-reposition',
+          title: 'Kunci Pandangan, Alih Arah & Letak di Arah Ini',
+          desc: 'Ketik Kunci Pandangan untuk menambat sel di ruang 360°. Untuk memindahkan arah sel, ketik Alih Arah, halakan peranti ke arah baharu secara fizikal, kemudian tekan Letak di Arah Ini.',
+          tip: 'Tidak perlu menyeret model dengan jari — gerakkan sahaja peranti anda ke arah yang diinginkan.',
+          placement: 'top',
+          requiresMarker: 'Muka 4 (Sel Haiwan) atau Muka 5 (Sel Tumbuhan)'
+        },
+        {
+          target: '#cq-btn-exit-pov, #cq-active-cell-switcher',
+          title: 'Kawalan Bebas & Keluar Pandangan',
+          desc: 'Setiap sel mempunyai kawalan kunci arah yang bebas. Membuka kunci atau menutup Sel Haiwan tidak akan mengganggu Sel Tumbuhan.',
+          tip: 'Ketik Keluar Pandangan untuk mengembalikan sel supaya mengikuti kad AR semula.',
+          placement: 'top',
+          requiresMarker: 'Muka 4 (Sel Haiwan) atau Muka 5 (Sel Tumbuhan)',
+          finishText: 'Faham!'
+        }
+      ]
+    },
+
+    kotak_pelbagai_modul: {
+      id: 'kotak_pelbagai_modul',
+      version: 3,
+      title: 'Panduan Pembelajaran Pelbagai Modul',
+      theme: 'ar',
+      steps: [
+        {
+          target: '#ar-multi-panel-bar, .ar-top-hud',
+          title: 'Langkah 1: Imbas & Kunci Video + Nota',
+          desc: '1) Imbas kad Video (Muka 1) dan tekan Kunci Pandangan. 2) Tekan + Tambah Imbasan Baharu, imbas kad Nota (Muka 2) dan kunci Nota pada arah berbeza.',
+          tip: 'Letakkan Video di kiri dan Nota di kanan seperti meja belajar maya 360°!',
+          placement: 'bottom',
+          allowFloating: true
+        },
+        {
+          target: '#ar-multi-panel-bar, #btn-add-new-scan',
+          title: 'Langkah 2: Tambah Sel Haiwan & Sel Tumbuhan 3D',
+          desc: '3) Imbas kad Sel Haiwan (Muka 4) dan kunci pandangannya. 4) Imbas kad Sel Tumbuhan (Muka 5) dan kunci secara berasingan.',
+          tip: 'Keempat-empat modul (Video, Nota, Sel Haiwan, Sel Tumbuhan) boleh aktif serentak.',
+          placement: 'bottom',
+          allowFloating: true
+        },
+        {
+          target: '#ar-multi-panel-bar, #btn-global-toggle-cam',
+          title: 'Langkah 3: Teroka 360° & Urus Modul Secara Bebas',
+          desc: 'Pusingkan telefon atau iPad anda untuk melihat setiap modul yang dikunci. Pilih, alih arah, atau tutup (×) modul tertentu sahaja daripada bar atas tanpa mengganggu modul lain.',
+          tip: 'Anda boleh menekan Tutup Kamera selepas semua modul dikunci untuk menjimatkan bateri.',
+          placement: 'bottom',
+          allowFloating: true,
+          finishText: 'Siap Meneroka!'
         }
       ]
     },

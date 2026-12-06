@@ -89,7 +89,6 @@
       if (path.includes('nota_pembelajaran') || path.includes('butiran_nota')) return 'notes';
       if (path.includes('pemain_video')) return 'player';
       if (path.includes('perpustakaan_video')) return 'videos';
-      if (path.includes('adventure')) return 'ar_adventure';
       if (path.includes('cellquest')) return 'cellquest';
       if (path.includes('selbot_ai')) return 'ai';
       if (path.includes('misi-makmal-sains')) return 'lab';
@@ -312,6 +311,10 @@
 
     renderCurrentStep() {
       if (!this.currentTour) return;
+      if (this._waitTargetTimer) {
+        clearInterval(this._waitTargetTimer);
+        this._waitTargetTimer = null;
+      }
 
       const steps = this.currentTour.steps;
       if (this.currentStepIndex >= steps.length) {
@@ -320,9 +323,9 @@
       }
 
       const step = steps[this.currentStepIndex];
-      const targetEl = this.findTargetElement(step.target);
+      const targetEl = step.target ? this.findTargetElement(step.target) : null;
 
-      if (!targetEl) {
+      if (!targetEl && !step.requiresMarker && !step.allowFloating) {
         console.info(`[ARSelNel Tour] Sasaran "${step.target}" tidak kelihatan. Melangkau langkah.`);
         this.currentStepIndex++;
         if (this.currentStepIndex < steps.length) {
@@ -335,8 +338,25 @@
 
       this.activeTarget = targetEl;
 
+      // If target requires scanning an AR marker, watch gently until real element appears without simulating a scan
+      if (!targetEl && step.requiresMarker && step.target) {
+        this._waitTargetTimer = setInterval(() => {
+          if (!this.currentTour) {
+            clearInterval(this._waitTargetTimer);
+            this._waitTargetTimer = null;
+            return;
+          }
+          const found = this.findTargetElement(step.target);
+          if (found) {
+            clearInterval(this._waitTargetTimer);
+            this._waitTargetTimer = null;
+            this.renderCurrentStep();
+          }
+        }, 700);
+      }
+
       // Handle mobile drawer if target is part of the sidebar
-      const isInSidebar = Boolean(targetEl.closest && (targetEl.closest('#ars-sidebar') || targetEl.id === 'ars-sidebar'));
+      const isInSidebar = Boolean(targetEl && targetEl.closest && (targetEl.closest('#ars-sidebar') || targetEl.id === 'ars-sidebar'));
       if (isInSidebar && window.innerWidth <= 1024) {
         document.body.classList.add('ars-mobile-open');
         this._drawerOpenedByTour = true;
@@ -345,10 +365,12 @@
         this._drawerOpenedByTour = false;
       }
 
-      // Scroll target into view
-      try {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      } catch (_) {}
+      // Scroll target into view when present
+      if (targetEl) {
+        try {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        } catch (_) {}
+      }
 
       // Update DOM Text & UI
       const totalSteps = steps.length;
@@ -371,7 +393,10 @@
       if (descEl) descEl.textContent = step.desc;
 
       if (tipBox && tipText) {
-        if (step.tip) {
+        if (!targetEl && step.requiresMarker) {
+          tipBox.style.display = 'flex';
+          tipText.innerHTML = `<strong>Imbas Kad AR Diperlukan:</strong> Halakan kamera ke <em>${step.requiresMarker}</em> supaya butang sebenar muncul. Panduan akan bersambung secara automatik, atau tekan <strong>Seterusnya</strong> / <strong>Langkau</strong>.`;
+        } else if (step.tip) {
           tipBox.style.display = 'flex';
           tipText.innerHTML = `<strong>Tip Saintis Muda:</strong> ${step.tip}`;
         } else {
@@ -456,7 +481,36 @@
     // Geometry & Positioning: True Cutout & Non-Overlapping Tooltip
     // ------------------------------------------------------------------------
     updateGeometry() {
-      if (!this.activeTarget || !this.tooltipEl) return;
+      if (!this.tooltipEl) return;
+
+      // Context-aware floating mode when target is not yet visible (e.g., awaiting AR marker scan)
+      if (!this.activeTarget) {
+        if (this.maskHoleEl) {
+          this.maskHoleEl.setAttribute('width', '0');
+          this.maskHoleEl.setAttribute('height', '0');
+        }
+        if (this.spotlightFrameEl) {
+          this.spotlightFrameEl.style.opacity = '0';
+        }
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isMobile = vw <= 640;
+        const ttW = Math.min(isMobile ? vw - 24 : 400, vw - 24);
+        this.tooltipEl.style.width = `${ttW}px`;
+        const ttH = this.tooltipEl.offsetHeight || 240;
+        const left = Math.max(12, Math.round((vw - ttW) / 2));
+        const top = isMobile
+          ? Math.max(16, vh - ttH - 18)
+          : Math.max(24, Math.round((vh - ttH) / 2));
+        this.tooltipEl.style.left = `${left}px`;
+        this.tooltipEl.style.top = `${top}px`;
+        this.tooltipEl.classList.add('is-positioned');
+        return;
+      }
+
+      if (this.spotlightFrameEl) {
+        this.spotlightFrameEl.style.opacity = '1';
+      }
 
       const rect = this.activeTarget.getBoundingClientRect();
       const isSmallTarget = (rect.height <= 54 && rect.width <= 140) || (rect.height <= 44);
@@ -687,6 +741,10 @@
     }
 
     closeTour() {
+      if (this._waitTargetTimer) {
+        clearInterval(this._waitTargetTimer);
+        this._waitTargetTimer = null;
+      }
       if (this._drawerOpenedByTour) {
         document.body.classList.remove('ars-mobile-open');
         this._drawerOpenedByTour = false;

@@ -314,21 +314,21 @@
       color: '#9333ea',
       bgLight: '#faf5ff',
       shortTitle: 'Kotak ARSELNEL',
-      title: 'Misi 7: Kotak ARSELNEL — Cetak & Imbas 6 Kad Realiti Terimbuh',
-      lead: 'Halakan kamera peranti anda ke kad marker fizikal untuk menghidupkan video, nota, model 3D hologram dan radar jelajah!',
+      title: 'Misi 7: Kotak ARSELNEL — Cetak & Imbas 5 Kad Realiti Terimbuh',
+      lead: 'Halakan kamera peranti anda ke kad marker fizikal untuk menghidupkan video, nota, model 3D sel haiwan, sel tumbuhan dan Makmal Sel!',
       routeLabel: 'kotak_arselnel/code.html',
       actionUrl: '../kotak_arselnel/code.html',
       actionText: 'Buka Pengimbas AR',
       screenshot: '../assets/manual/misi7_cetak_kad_ar.png?v=2.1.0',
-      caption: 'Modal galeri Cetak Kad AR memaparkan 6 marker rasmi MindAR sedia dicetak pada kertas A4.',
+      caption: 'Modal galeri Cetak Kad AR memaparkan 5 marker rasmi MindAR sedia dicetak pada kertas A4.',
       steps: [
         {
           title: 'Buka Modal "Cetak Kad AR"',
-          desc: 'Di halaman CellQuest, tekan butang "Cetak Kad AR" untuk membuka galeri 6 kad marker rasmi MindAR.'
+          desc: 'Di halaman Makmal Sel (CellQuest), tekan butang "Cetak Kad AR" untuk membuka galeri 5 kad marker rasmi MindAR.'
         },
         {
-          title: 'Cetak Kad atau Paparkan di Skrin Komputer',
-          desc: 'Tekan "Cetak Kad Dipilih (A4)" untuk mencetak kad pada kertas. Anda juga boleh memaparkan marker di skrin laptop lain melalui pautan Cetak Marker!'
+          title: 'Cetak Kad atau Muat Turun PDF A4',
+          desc: 'Gunakan "Cetak Kad Ini", "Cetak Kad Terpilih", "Cetak Semua Kad", atau "Muat Turun PDF" untuk mendapatkan kad A4 yang jelas dan tepat nisbah aspek.'
         },
         {
           title: 'Kenali 5 Marker Aktif Rasmi:',
