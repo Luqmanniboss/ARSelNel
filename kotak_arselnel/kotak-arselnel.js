@@ -8,6 +8,10 @@
 
   // State Management
   const ARState = {
+    libraryUI: {
+      nota: { chapter: 'all', search: '', scrollTop: 0 },
+      video: { chapter: 'all', search: '', scrollTop: 0 }
+    },
     mindarThree: null,
     renderer: null,
     scene: null,
@@ -178,6 +182,7 @@
     DOM.videoSelectionView = document.getElementById('video-selection-view');
     DOM.activePlayerView = document.getElementById('active-player-view');
     DOM.videoCardsScroll = document.getElementById('video-cards-scroll');
+    DOM.videoLibControls = document.getElementById('video-lib-controls');
     DOM.playerFrame = document.getElementById('ar-player-frame');
     DOM.playerTitle = document.getElementById('player-video-title');
     DOM.playerDesc = document.getElementById('player-video-desc');
@@ -209,6 +214,9 @@
 
     DOM.notaSelectionView = document.getElementById('nota-selection-view');
     DOM.notaCardsScroll = document.getElementById('nota-cards-scroll');
+    DOM.notaLibControls = document.getElementById('nota-lib-controls');
+    DOM.povVideoLibControls = document.getElementById('pov-video-lib-controls');
+    DOM.povNotaLibControls = document.getElementById('pov-nota-lib-controls');
     DOM.activeNotaView = document.getElementById('active-nota-view');
     DOM.btnNotaPrev = document.getElementById('btn-nota-prev');
     DOM.btnNotaNext = document.getElementById('btn-nota-next');
@@ -1451,9 +1459,11 @@
           el.style.pointerEvents = 'none';
         } else {
           if (!el.style.left || el.style.left === '0px') {
+            const safeBounds = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
+            const centerY = safeBounds && Number.isFinite(safeBounds.safeCenterY) ? `${Math.round(safeBounds.safeCenterY)}px` : '54%';
             el.classList.add('is-centered');
             el.style.left = '50%';
-            el.style.top = '50%';
+            el.style.top = centerY;
             el.style.transform = 'translate(-50%, -50%)';
           }
           el.style.pointerEvents = 'auto';
@@ -1661,9 +1671,11 @@
           el.style.transform = '';
           el.style.pointerEvents = 'none';
         } else {
+          const safeBounds = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
+          const centerY = safeBounds && Number.isFinite(safeBounds.safeCenterY) ? `${Math.round(safeBounds.safeCenterY)}px` : '54%';
           el.classList.add('is-centered');
           el.style.left = '50%';
-          el.style.top = '50%';
+          el.style.top = centerY;
           el.style.transform = 'translate(-50%, -50%)';
           el.style.pointerEvents = 'auto';
         }
@@ -1843,58 +1855,628 @@
     ];
   }
 
-  /**
-   * Render video list into floating panel
-   */
-  function renderVideoList() {
-    if (!DOM.videoCardsScroll) return;
-    DOM.videoCardsScroll.innerHTML = '';
+/* PHASE_29_CONTENT_LIBRARY_START */
+  const ARContentLibrary = (() => {
+    const CHAPTER_DEFS = {
+      bab1: {
+        key: 'bab1',
+        number: 1,
+        code: 'Bab 1',
+        title: 'Pengenalan kepada Penyiasatan Saintifik',
+        fullLabel: 'Bab 1: Pengenalan kepada Penyiasatan Saintifik',
+        themeClass: 'ch-theme-bab1',
+        primary: '#2563EB',
+        dark: '#1E40AF',
+        light: '#EFF6FF',
+        border: '#93C5FD'
+      },
+      bab2: {
+        key: 'bab2',
+        number: 2,
+        code: 'Bab 2',
+        title: 'Sel sebagai Unit Asas Hidupan',
+        fullLabel: 'Bab 2: Sel sebagai Unit Asas Hidupan',
+        themeClass: 'ch-theme-bab2',
+        primary: '#15803D',
+        dark: '#166534',
+        light: '#F0FDF4',
+        border: '#86D5A0'
+      }
+    };
 
-    ARState.videos.forEach((video) => {
-      const card = document.createElement('div');
-      card.className = 'ar-video-item';
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `Pilih video: ${video.title}`);
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-      // Thumbnail resolver
-      let thumb = (video.thumbnail || '').trim();
+    function getChapterDef(num, fallbackTitle) {
+      if (num === 1) return CHAPTER_DEFS.bab1;
+      if (num === 2) return CHAPTER_DEFS.bab2;
+      if (Number.isFinite(num) && num >= 1) {
+        const cleanTitle = (fallbackTitle || `Bab ${num}`).replace(/^bab\s*\d+\s*[:\-–|]?\s*/i, '').trim() || `Topik Bab ${num}`;
+        return {
+          key: `bab${num}`,
+          number: num,
+          code: `Bab ${num}`,
+          title: cleanTitle,
+          fullLabel: `Bab ${num}: ${cleanTitle}`,
+          themeClass: 'ch-theme-other',
+          primary: '#475569',
+          dark: '#334155',
+          light: '#F8FAFC',
+          border: '#CBD5E1'
+        };
+      }
+      return {
+        key: 'other',
+        number: 99,
+        code: 'Umum',
+        title: 'Kandungan Sains Tingkatan 1',
+        fullLabel: 'Umum: Kandungan Sains Tingkatan 1',
+        themeClass: 'ch-theme-other',
+        primary: '#475569',
+        dark: '#334155',
+        light: '#F8FAFC',
+        border: '#CBD5E1'
+      };
+    }
+
+    function classifyItemChapter(item, kind) {
+      const explicitRaw = String(item?.chapter || item?.chapter_id || item?.bab || '').trim();
+      if (explicitRaw) {
+        const m = explicitRaw.match(/bab\s*(\d+)/i) || explicitRaw.match(/^(\d+)$/);
+        if (m) {
+          return { ...getChapterDef(parseInt(m[1], 10), explicitRaw), inferred: false, rawChapter: explicitRaw };
+        }
+        const lowerExplicit = explicitRaw.toLowerCase();
+        if (lowerExplicit.includes('penyiasatan') || lowerExplicit.includes('saintifik')) {
+          return { ...CHAPTER_DEFS.bab1, inferred: false, rawChapter: explicitRaw };
+        }
+        if (lowerExplicit.includes('sel') || lowerExplicit.includes('hidupan')) {
+          return { ...CHAPTER_DEFS.bab2, inferred: false, rawChapter: explicitRaw };
+        }
+      }
+
+      // Backward-compatible classification for CMS records missing an explicit chapter field
+      const title = String(item?.title || '').trim();
+      const titleMatch = title.match(/bab\s*(\d+)/i);
+      if (titleMatch) {
+        return { ...getChapterDef(parseInt(titleMatch[1], 10), title), inferred: true, rawChapter: '' };
+      }
+
+      const combined = `${title} ${item?.category || ''} ${item?.description || ''}`.toLowerCase();
+      if (/(penyiasatan saintifik|makmal sains|radas|pengukuran|ketumpatan|kuantiti fizik|ralat)/i.test(combined)) {
+        return { ...CHAPTER_DEFS.bab1, inferred: true, rawChapter: '' };
+      }
+      if (/(sel\b|organel|biologi sel|sel haiwan|sel tumbuhan|unisel|multisel|mikroskop|kloroplas|mitokondria)/i.test(combined)) {
+        return { ...CHAPTER_DEFS.bab2, inferred: true, rawChapter: '' };
+      }
+      return { ...getChapterDef(NaN, ''), inferred: true, rawChapter: '' };
+    }
+
+    function extractSubtopicInfo(item) {
+      const explicitSub = String(item?.subtopic || item?.subtopic_id || '').trim();
+      if (explicitSub) {
+        const numMatch = explicitSub.match(/(\d+(?:\.\d+)?)/);
+        const order = numMatch ? parseFloat(numMatch[1]) : 9998;
+        return { label: explicitSub, order };
+      }
+      const title = String(item?.title || '').trim();
+      const leadMatch = title.match(/^(\d+(?:\.\d+)?)\s*[\.\-\):]\s*/);
+      if (leadMatch) {
+        const token = leadMatch[1];
+        return {
+          label: token.includes('.') ? `Subtopik ${token}` : `Topik ${token}`,
+          order: parseFloat(token)
+        };
+      }
+      return { label: '', order: 9999 };
+    }
+
+    function classifyAndSort(items, kind) {
+      const list = Array.isArray(items) ? items : [];
+      return list
+        .map((item, idx) => {
+          const chapter = classifyItemChapter(item, kind);
+          const subtopic = extractSubtopicInfo(item);
+          const displayOrder = Number.isFinite(Number(item?.display_order))
+            ? Number(item.display_order)
+            : (Number.isFinite(Number(item?.displayOrder)) ? Number(item.displayOrder) : 9999);
+          const createdTs = item?.created_at || item?.createdAt ? Date.parse(item.created_at || item.createdAt) : NaN;
+          return {
+            item,
+            chapter,
+            subtopic,
+            displayOrder,
+            createdTs: Number.isFinite(createdTs) ? createdTs : idx,
+            originalIndex: idx
+          };
+        })
+        .sort((a, b) => {
+          if (a.chapter.number !== b.chapter.number) return a.chapter.number - b.chapter.number;
+          if (a.subtopic.order !== b.subtopic.order) return a.subtopic.order - b.subtopic.order;
+          if (a.displayOrder !== b.displayOrder) return a.displayOrder - b.displayOrder;
+          if (a.createdTs !== b.createdTs) return a.createdTs - b.createdTs;
+          return String(a.item?.title || '').localeCompare(String(b.item?.title || ''), 'ms');
+        });
+    }
+
+    function resolveVideoThumbnail(video) {
+      let thumb = String(video?.thumbnail || '').trim();
+      const url = String(video?.url || '').trim();
+      const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
       if (!thumb || thumb.includes('unsplash')) {
-        const ytMatch = (video.url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
         if (ytMatch && ytMatch[1]) {
           thumb = `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
         } else {
           thumb = '../assets/nota/cover_topic1.svg';
         }
       }
+      return thumb;
+    }
 
-      card.innerHTML = `
-        <div class="ar-video-thumb-wrap">
-          <img src="${thumb}" alt="${video.title}" loading="lazy" />
-          <div class="play-badge">
-            <span class="material-symbols-outlined">play_arrow</span>
-          </div>
-        </div>
-        <div class="ar-video-info">
-          <h4>${video.title}</h4>
-          <div class="ar-video-meta">
-            <span class="cat-chip">${video.category || 'Biologi Sel'}</span>
-            <span>⏱️ ${video.duration || '04:00'}</span>
-          </div>
-        </div>
-        <button type="button" class="btn-choose-video">Pilih</button>
-      `;
+    function getUIState(kind) {
+      if (!ARState.libraryUI) {
+        ARState.libraryUI = {
+          nota: { chapter: 'all', search: '', scrollTop: 0 },
+          video: { chapter: 'all', search: '', scrollTop: 0 }
+        };
+      }
+      if (!ARState.libraryUI[kind]) {
+        ARState.libraryUI[kind] = { chapter: 'all', search: '', scrollTop: 0 };
+      }
+      return ARState.libraryUI[kind];
+    }
 
-      card.addEventListener('click', () => selectVideo(video));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectVideo(video);
+    function filterEntries(entries, uiState) {
+      const q = String(uiState.search || '').trim().toLowerCase();
+      return entries.filter((entry) => {
+        if (uiState.chapter && uiState.chapter !== 'all' && entry.chapter.key !== uiState.chapter) {
+          return false;
         }
+        if (q) {
+          const hay = [
+            entry.item?.title || '',
+            entry.item?.description || '',
+            entry.item?.category || '',
+            entry.chapter.code,
+            entry.chapter.title,
+            entry.subtopic.label
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
       });
+    }
 
-      DOM.videoCardsScroll.appendChild(card);
-    });
+    function getChapterTabsMeta(entries) {
+      const counts = new Map();
+      const defs = new Map();
+      // Always register chapters present in CMS data
+      entries.forEach((e) => {
+        counts.set(e.chapter.key, (counts.get(e.chapter.key) || 0) + 1);
+        if (!defs.has(e.chapter.key)) defs.set(e.chapter.key, e.chapter);
+      });
+      const orderedKeys = Array.from(defs.values())
+        .sort((a, b) => a.number - b.number)
+        .map((d) => d.key);
+      return { counts, defs, orderedKeys };
+    }
+
+    function ensureControlsUI(kind, controlsEl, allEntries, onFilterChange) {
+      if (!controlsEl) return;
+      const uiState = getUIState(kind);
+      const placeholder = kind === 'nota' ? 'Cari tajuk nota...' : 'Cari video pembelajaran...';
+
+      let searchWrap = controlsEl.querySelector('.ar-lib-search-wrap');
+      let searchInput = controlsEl.querySelector('.ar-lib-search-input');
+      let clearBtn = controlsEl.querySelector('.ar-lib-search-clear');
+      let tabsWrap = controlsEl.querySelector('.ar-lib-tabs');
+
+      if (!searchWrap || !searchInput || !tabsWrap) {
+        controlsEl.innerHTML = `
+          <div class="ar-lib-search-wrap">
+            <span class="material-symbols-outlined ar-lib-search-icon" aria-hidden="true">search</span>
+            <input type="search" class="ar-lib-search-input" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(placeholder)}" autocomplete="off" />
+            <button type="button" class="ar-lib-search-clear hidden" aria-label="Kosongkan carian">
+              <span class="material-symbols-outlined" style="font-size:17px;">close</span>
+            </button>
+          </div>
+          <div class="ar-lib-tabs" role="tablist" aria-label="Tapis mengikut bab"></div>
+        `;
+        searchInput = controlsEl.querySelector('.ar-lib-search-input');
+        clearBtn = controlsEl.querySelector('.ar-lib-search-clear');
+        tabsWrap = controlsEl.querySelector('.ar-lib-tabs');
+
+        searchInput.addEventListener('input', (e) => {
+          uiState.search = e.target.value || '';
+          uiState.scrollTop = 0;
+          if (clearBtn) clearBtn.classList.toggle('hidden', !uiState.search);
+          onFilterChange();
+        });
+
+        clearBtn.addEventListener('click', () => {
+          uiState.search = '';
+          uiState.scrollTop = 0;
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          searchInput.focus();
+          onFilterChange();
+        });
+      }
+
+      if (searchInput.value !== (uiState.search || '')) {
+        searchInput.value = uiState.search || '';
+      }
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !(uiState.search || '').length);
+      }
+
+      // If active chapter no longer exists in current dataset, reset to 'all'
+      const { counts, defs, orderedKeys } = getChapterTabsMeta(allEntries);
+      if (uiState.chapter !== 'all' && !defs.has(uiState.chapter)) {
+        uiState.chapter = 'all';
+      }
+
+      tabsWrap.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `ar-lib-tab ${uiState.chapter === 'all' ? 'is-active' : ''}`;
+      allBtn.setAttribute('role', 'tab');
+      allBtn.setAttribute('aria-selected', uiState.chapter === 'all' ? 'true' : 'false');
+      allBtn.setAttribute('data-chapter', 'all');
+      allBtn.innerHTML = `<span>Semua</span><span class="ar-lib-tab-count">${allEntries.length}</span>`;
+      allBtn.addEventListener('click', () => {
+        uiState.chapter = 'all';
+        uiState.scrollTop = 0;
+        onFilterChange();
+      });
+      tabsWrap.appendChild(allBtn);
+
+      orderedKeys.forEach((key) => {
+        const def = defs.get(key);
+        const count = counts.get(key) || 0;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `ar-lib-tab ${def.themeClass} ${uiState.chapter === key ? 'is-active' : ''}`;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', uiState.chapter === key ? 'true' : 'false');
+        btn.setAttribute('data-chapter', key);
+        btn.setAttribute('title', def.fullLabel);
+        btn.innerHTML = `<span class="ar-lib-tab-dot" aria-hidden="true"></span><span>${escapeHtml(def.code)}</span><span class="ar-lib-tab-count">${count}</span>`;
+        btn.addEventListener('click', () => {
+          uiState.chapter = key;
+          uiState.scrollTop = 0;
+          onFilterChange();
+        });
+        tabsWrap.appendChild(btn);
+      });
+    }
+
+    function bindScrollPersistence(kind, scrollEl) {
+      if (!scrollEl || scrollEl.dataset.phase29ScrollBound === '1') return;
+      scrollEl.dataset.phase29ScrollBound = '1';
+      scrollEl.addEventListener('scroll', () => {
+        const uiState = getUIState(kind);
+        uiState.scrollTop = scrollEl.scrollTop;
+      }, { passive: true });
+    }
+
+    function restoreScrollPosition(kind, scrollEl) {
+      if (!scrollEl) return;
+      const uiState = getUIState(kind);
+      const savedTop = Number(uiState.scrollTop) || 0;
+      if (savedTop > 0) {
+        requestAnimationFrame(() => {
+          scrollEl.scrollTop = savedTop;
+        });
+      }
+    }
+
+    function renderEmptyState(kind, scrollEl, uiState, onReset) {
+      const label = kind === 'nota' ? 'nota' : 'video';
+      const q = String(uiState.search || '').trim();
+      const detail = q
+        ? `Tiada ${label} sepadan dengan "${escapeHtml(q)}".`
+        : `Tiada ${label} tersedia dalam bab yang dipilih.`;
+      scrollEl.innerHTML = `
+        <div class="ar-lib-empty-state" role="status">
+          <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+          <div class="ar-lib-empty-title">Tiada Kandungan Ditemui</div>
+          <div class="ar-lib-empty-desc">${detail}</div>
+          <button type="button" class="ar-lib-empty-reset">Papar Semua ${kind === 'nota' ? 'Nota' : 'Video'}</button>
+        </div>
+      `;
+      const resetBtn = scrollEl.querySelector('.ar-lib-empty-reset');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          uiState.chapter = 'all';
+          uiState.search = '';
+          uiState.scrollTop = 0;
+          onReset();
+        });
+      }
+    }
+
+    function groupByChapter(entries) {
+      const groups = [];
+      const map = new Map();
+      entries.forEach((entry) => {
+        if (!map.has(entry.chapter.key)) {
+          const g = { chapter: entry.chapter, entries: [] };
+          map.set(entry.chapter.key, g);
+          groups.push(g);
+        }
+        map.get(entry.chapter.key).entries.push(entry);
+      });
+      return groups;
+    }
+
+    function renderNoteLibraryInto(controlsEl, scrollEl, isPOV) {
+      if (!scrollEl) return;
+      if (!Array.isArray(ARState.notes) || ARState.notes.length === 0) {
+        ARState.notes = getDefaultNotesSeeds();
+      }
+      bindScrollPersistence('nota', scrollEl);
+
+      const allEntries = classifyAndSort(ARState.notes, 'nota');
+      const uiState = getUIState('nota');
+
+      const rerender = () => {
+        ensureControlsUI('nota', controlsEl, allEntries, rerender);
+        const filtered = filterEntries(allEntries, uiState);
+        scrollEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          renderEmptyState('nota', scrollEl, uiState, rerender);
+          return;
+        }
+
+        const groups = groupByChapter(filtered);
+        groups.forEach((group) => {
+          const section = document.createElement('section');
+          section.className = `ar-lib-chapter-section ${group.chapter.themeClass}`;
+          section.setAttribute('data-chapter-group', group.chapter.key);
+
+          const heading = document.createElement('div');
+          heading.className = `ar-lib-chapter-heading ${group.chapter.themeClass}`;
+          heading.innerHTML = `
+            <div class="ar-lib-chapter-heading-main">
+              <span class="ar-lib-chapter-code">${escapeHtml(group.chapter.code)}</span>
+              <span class="ar-lib-chapter-name">${escapeHtml(group.chapter.title)}</span>
+            </div>
+            <span class="ar-lib-chapter-count">${group.entries.length} nota</span>
+          `;
+          section.appendChild(heading);
+
+          const listWrap = document.createElement('div');
+          listWrap.className = 'ar-note-lib-list';
+
+          group.entries.forEach(({ item: note, chapter, subtopic }) => {
+            const isActive = Boolean(ARState.activeNote && ARState.activeNote.id === note.id);
+            const timeStr = note.readingTime || (Math.max(3, Math.round((note.slideCount || 5) * 1.5)) + ' Minit');
+            const card = document.createElement('div');
+            card.className = `ar-note-lib-card nota-item-card ${chapter.themeClass} ${isActive ? 'is-active' : ''}`;
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('data-note-id', note.id || '');
+            card.setAttribute('data-chapter', chapter.key);
+            card.setAttribute('aria-label', `${chapter.code}: ${note.title}`);
+
+            const iconName = (note.contentType === 'pdf' || (note.sourceUrl && String(note.sourceUrl).toLowerCase().endsWith('.pdf')))
+              ? 'description'
+              : 'auto_stories';
+
+            card.innerHTML = `
+              <div class="ar-note-lib-icon" aria-hidden="true">
+                <span class="material-symbols-outlined" style="font-size:20px;">${iconName}</span>
+              </div>
+              <div class="ar-note-lib-body">
+                <div class="ar-note-lib-meta-row">
+                  <span class="ar-ch-pill">${escapeHtml(chapter.code)}</span>
+                  ${subtopic.label ? `<span class="ar-subtopic-pill">${escapeHtml(subtopic.label)}</span>` : ''}
+                  ${isActive ? `<span class="ar-active-pill">Sedang Dibuka</span>` : ''}
+                  <span class="ar-duration-pill">
+                    <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                    ${escapeHtml(timeStr)}
+                  </span>
+                </div>
+                <div class="ar-note-lib-title nota-card-title">${escapeHtml(note.title)}</div>
+                ${note.description ? `<div class="ar-note-lib-desc nota-card-desc">${escapeHtml(note.description)}</div>` : ''}
+              </div>
+            `;
+
+            const activate = () => {
+              uiState.scrollTop = scrollEl.scrollTop;
+              selectNote(note);
+              if (isPOV) {
+                if (DOM.povNotaSelectionView) DOM.povNotaSelectionView.classList.add('hidden');
+                if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.remove('hidden');
+              }
+            };
+
+            card.addEventListener('click', activate);
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                activate();
+              }
+            });
+
+            listWrap.appendChild(card);
+          });
+
+          section.appendChild(listWrap);
+          scrollEl.appendChild(section);
+        });
+
+        restoreScrollPosition('nota', scrollEl);
+      };
+
+      rerender();
+    }
+
+    function renderVideoLibraryInto(controlsEl, scrollEl, isPOV) {
+      if (!scrollEl) return;
+      bindScrollPersistence('video', scrollEl);
+
+      const videos = Array.isArray(ARState.videos) ? ARState.videos : [];
+      const allEntries = classifyAndSort(videos, 'video');
+      const uiState = getUIState('video');
+
+      const rerender = () => {
+        ensureControlsUI('video', controlsEl, allEntries, rerender);
+        const filtered = filterEntries(allEntries, uiState);
+        scrollEl.innerHTML = '';
+
+        if (allEntries.length === 0) {
+          scrollEl.innerHTML = `
+            <div class="ar-lib-empty-state" role="status">
+              <span class="material-symbols-outlined" aria-hidden="true">videocam_off</span>
+              <div class="ar-lib-empty-title">Tiada Video Tersedia</div>
+              <div class="ar-lib-empty-desc">Tiada video pembelajaran diterbitkan dalam CMS buat masa ini.</div>
+            </div>
+          `;
+          return;
+        }
+
+        if (filtered.length === 0) {
+          renderEmptyState('video', scrollEl, uiState, rerender);
+          return;
+        }
+
+        const groups = groupByChapter(filtered);
+        groups.forEach((group) => {
+          const section = document.createElement('section');
+          section.className = `ar-lib-chapter-section ${group.chapter.themeClass}`;
+          section.setAttribute('data-chapter-group', group.chapter.key);
+
+          const heading = document.createElement('div');
+          heading.className = `ar-lib-chapter-heading ${group.chapter.themeClass}`;
+          heading.innerHTML = `
+            <div class="ar-lib-chapter-heading-main">
+              <span class="ar-lib-chapter-code">${escapeHtml(group.chapter.code)}</span>
+              <span class="ar-lib-chapter-name">${escapeHtml(group.chapter.title)}</span>
+            </div>
+            <span class="ar-lib-chapter-count">${group.entries.length} video</span>
+          `;
+          section.appendChild(heading);
+
+          const gridWrap = document.createElement('div');
+          gridWrap.className = 'ar-video-lib-grid';
+
+          group.entries.forEach(({ item: video, chapter }) => {
+            const isActive = Boolean(ARState.activeVideo && ARState.activeVideo.id === video.id);
+            const thumb = resolveVideoThumbnail(video);
+            const durationText = String(video.duration || '').trim();
+            const catText = String(video.category || '').trim();
+
+            const card = document.createElement('div');
+            card.className = `ar-video-lib-card video-item-card ${chapter.themeClass} ${isActive ? 'is-active' : ''}`;
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('data-video-id', video.id || '');
+            card.setAttribute('data-chapter', chapter.key);
+            card.setAttribute('aria-label', `Pilih video ${chapter.code}: ${video.title}`);
+
+            card.innerHTML = `
+              <div class="ar-video-lib-thumb">
+                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(video.title)}" loading="lazy" decoding="async" />
+                <div class="ar-video-lib-play" aria-hidden="true">
+                  <span class="ar-video-lib-play-circle">
+                    <span class="material-symbols-outlined">play_arrow</span>
+                  </span>
+                </div>
+                ${durationText ? `<span class="ar-video-lib-duration">${escapeHtml(durationText)}</span>` : ''}
+              </div>
+              <div class="ar-video-lib-info">
+                <div class="ar-video-lib-badges">
+                  <span class="ar-ch-pill">${escapeHtml(chapter.code)}</span>
+                  ${isActive ? `<span class="ar-active-pill">Sedang Dimainkan</span>` : ''}
+                </div>
+                <h4 class="ar-video-lib-title">${escapeHtml(video.title)}</h4>
+                <div class="ar-video-lib-meta">
+                  ${catText ? `<span class="ar-video-lib-cat">${escapeHtml(catText)}</span>` : ''}
+                  ${durationText ? `<span>⏱ ${escapeHtml(durationText)}</span>` : ''}
+                </div>
+              </div>
+            `;
+
+            const activate = () => {
+              uiState.scrollTop = scrollEl.scrollTop;
+              if (isPOV) {
+                syncPOVVideoPlayer(video);
+                if (typeof selectVideo === 'function' && DOM.playerFrame) {
+                  selectVideo(video);
+                }
+                showToast(`▶️ Memainkan: ${video.title}`);
+              } else {
+                selectVideo(video);
+              }
+            };
+
+            card.addEventListener('click', activate);
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                activate();
+              }
+            });
+
+            gridWrap.appendChild(card);
+          });
+
+          section.appendChild(gridWrap);
+          scrollEl.appendChild(section);
+        });
+
+        restoreScrollPosition('video', scrollEl);
+      };
+
+      rerender();
+    }
+
+    function applyChapterThemeToBadge(badgeEl, item) {
+      if (!badgeEl || !item) return;
+      const ch = classifyItemChapter(item, 'nota');
+      badgeEl.classList.remove('ch-theme-bab1', 'ch-theme-bab2', 'ch-theme-other');
+      badgeEl.classList.add(ch.themeClass);
+      badgeEl.textContent = ch.fullLabel;
+    }
+
+    return {
+      CHAPTER_DEFS,
+      classifyItemChapter,
+      extractSubtopicInfo,
+      classifyAndSort,
+      resolveVideoThumbnail,
+      renderNoteLibraryInto,
+      renderVideoLibraryInto,
+      applyChapterThemeToBadge,
+      getUIState
+    };
+  })();
+
+  if (typeof window !== 'undefined') {
+    window.ARContentLibrary = ARContentLibrary;
+  }
+/* PHASE_29_CONTENT_LIBRARY_END */
+
+  /**
+   * Render video list into floating panel
+   */
+  function renderVideoList() {
+    if (!DOM.videoCardsScroll) return;
+    ARContentLibrary.renderVideoLibraryInto(
+      DOM.videoLibControls || document.getElementById('video-lib-controls'),
+      DOM.videoCardsScroll,
+      false
+    );
   }
 
   /**
@@ -2398,7 +2980,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const timeStr = note.readingTime || (Math.max(3, Math.round((ARState.totalNotePages || 5) * 1.5)) + ' Minit');
 
     if (DOM.notaTitle) DOM.notaTitle.textContent = note.title;
-    if (DOM.notaChapterBadge) DOM.notaChapterBadge.textContent = note.chapter || 'Bab 2';
+    if (DOM.notaChapterBadge) ARContentLibrary.applyChapterThemeToBadge(DOM.notaChapterBadge, note);
     if (DOM.notaTimeText) DOM.notaTimeText.textContent = timeStr;
     if (DOM.notaTypeBadge) {
       DOM.notaTypeBadge.textContent = cType;
@@ -2406,7 +2988,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     }
 
     if (DOM.povNotaTitle) DOM.povNotaTitle.textContent = note.title;
-    if (DOM.povNotaChapterBadge) DOM.povNotaChapterBadge.textContent = note.chapter || 'Bab 2';
+    if (DOM.povNotaChapterBadge) ARContentLibrary.applyChapterThemeToBadge(DOM.povNotaChapterBadge, note);
     if (DOM.povNotaTimeText) DOM.povNotaTimeText.textContent = timeStr;
     if (DOM.povNotaTypeBadge) {
       DOM.povNotaTypeBadge.textContent = cType;
@@ -2433,42 +3015,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
    */
   function renderNoteSelectionList() {
     if (!DOM.notaCardsScroll) return;
-    DOM.notaCardsScroll.innerHTML = '';
-
-    if (!Array.isArray(ARState.notes) || ARState.notes.length === 0) {
-      ARState.notes = getDefaultNotesSeeds();
-    }
-
-    ARState.notes.forEach(note => {
-      const card = document.createElement('div');
-      card.className = `nota-item-card ${ARState.activeNote && ARState.activeNote.id === note.id ? 'is-active' : ''}`;
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      const timeStr = note.readingTime || (Math.max(3, Math.round((note.slideCount || 5) * 1.5)) + ' Minit');
-      card.innerHTML = `
-        <div class="nota-card-icon-wrap">
-          <span class="material-symbols-outlined" style="font-size:22px;">auto_stories</span>
-        </div>
-        <div class="nota-card-meta">
-          <div class="nota-card-badges">
-            <span class="nota-card-chapter">${note.chapter || 'Bab 2'}</span>
-            <span class="nota-card-time">⏱️ ${timeStr}</span>
-          </div>
-          <div class="nota-card-title">${note.title}</div>
-          <div class="nota-card-desc">${note.description || ''}</div>
-        </div>
-      `;
-
-      card.addEventListener('click', () => selectNote(note));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectNote(note);
-        }
-      });
-
-      DOM.notaCardsScroll.appendChild(card);
-    });
+    ARContentLibrary.renderNoteLibraryInto(
+      DOM.notaLibControls || document.getElementById('nota-lib-controls'),
+      DOM.notaCardsScroll,
+      false
+    );
   }
 
   /**
@@ -2476,40 +3027,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
    */
   function renderPOVNoteCardsList() {
     if (!DOM.povNotaCardsScroll) return;
-    DOM.povNotaCardsScroll.innerHTML = '';
-
-    if (!Array.isArray(ARState.notes) || ARState.notes.length === 0) {
-      ARState.notes = getDefaultNotesSeeds();
-    }
-
-    ARState.notes.forEach(note => {
-      const card = document.createElement('div');
-      card.className = `nota-item-card ${ARState.activeNote && ARState.activeNote.id === note.id ? 'is-active' : ''}`;
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      const timeStr = note.readingTime || (Math.max(3, Math.round((note.slideCount || 5) * 1.5)) + ' Minit');
-      card.innerHTML = `
-        <div class="nota-card-icon-wrap">
-          <span class="material-symbols-outlined" style="font-size:22px;">auto_stories</span>
-        </div>
-        <div class="nota-card-meta">
-          <div class="nota-card-badges">
-            <span class="nota-card-chapter">${note.chapter || 'Bab 2'}</span>
-            <span class="nota-card-time">⏱️ ${timeStr}</span>
-          </div>
-          <div class="nota-card-title">${note.title}</div>
-          <div class="nota-card-desc">${note.description || ''}</div>
-        </div>
-      `;
-
-      card.addEventListener('click', () => {
-        selectNote(note);
-        if (DOM.povNotaSelectionView) DOM.povNotaSelectionView.classList.add('hidden');
-        if (DOM.povActiveNotaView) DOM.povActiveNotaView.classList.remove('hidden');
-      });
-
-      DOM.povNotaCardsScroll.appendChild(card);
-    });
+    ARContentLibrary.renderNoteLibraryInto(
+      DOM.povNotaLibControls || document.getElementById('pov-nota-lib-controls'),
+      DOM.povNotaCardsScroll,
+      true
+    );
   }
 
   /**
@@ -9238,7 +9760,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             if (!pSel || pSel.placementMode !== 'POV_LOCKED') {
               DOM.povPanelSelbot.classList.add('is-centered');
               DOM.povPanelSelbot.style.left = '50%';
-              DOM.povPanelSelbot.style.top = '50%';
+              DOM.povPanelSelbot.style.top = (typeof getSafeAreaBounds === 'function' ? `${Math.round(getSafeAreaBounds(DOM.povPanelSelbot).safeCenterY)}px` : '55%');
               DOM.povPanelSelbot.style.transform = 'translate(-50%, -50%)';
             }
             DOM.povPanelSelbot.style.opacity = '1';
@@ -9260,7 +9782,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             if (!pKuiz || pKuiz.placementMode !== 'POV_LOCKED') {
               DOM.povPanelKuiz.classList.add('is-centered');
               DOM.povPanelKuiz.style.left = '50%';
-              DOM.povPanelKuiz.style.top = '50%';
+              DOM.povPanelKuiz.style.top = (typeof getSafeAreaBounds === 'function' ? `${Math.round(getSafeAreaBounds(DOM.povPanelKuiz).safeCenterY)}px` : '55%');
               DOM.povPanelKuiz.style.transform = 'translate(-50%, -50%)';
             }
             DOM.povPanelKuiz.style.opacity = '1';
@@ -9279,7 +9801,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             if (!pNota || pNota.placementMode !== 'POV_LOCKED') {
               DOM.povPanelNota.classList.add('is-centered');
               DOM.povPanelNota.style.left = '50%';
-              DOM.povPanelNota.style.top = '50%';
+              DOM.povPanelNota.style.top = (typeof getSafeAreaBounds === 'function' ? `${Math.round(getSafeAreaBounds(DOM.povPanelNota).safeCenterY)}px` : '55%');
               DOM.povPanelNota.style.transform = 'translate(-50%, -50%)';
             }
             DOM.povPanelNota.style.opacity = '1';
@@ -9296,7 +9818,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             if (!pVid || pVid.placementMode !== 'POV_LOCKED') {
               DOM.povPanelVideo.classList.add('is-centered');
               DOM.povPanelVideo.style.left = '50%';
-              DOM.povPanelVideo.style.top = '50%';
+              DOM.povPanelVideo.style.top = (typeof getSafeAreaBounds === 'function' ? `${Math.round(getSafeAreaBounds(DOM.povPanelVideo).safeCenterY)}px` : '55%');
               DOM.povPanelVideo.style.transform = 'translate(-50%, -50%)';
             }
             DOM.povPanelVideo.style.opacity = '1';
@@ -9309,7 +9831,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           DOM.povAnchor.classList.remove('hidden');
           DOM.povAnchor.classList.add('is-visible', 'is-centered');
           DOM.povAnchor.style.left = '50%';
-          DOM.povAnchor.style.top = '50%';
+          DOM.povAnchor.style.top = (typeof getSafeAreaBounds === 'function' ? `${Math.round(getSafeAreaBounds(DOM.povAnchor).safeCenterY)}px` : '55%');
           DOM.povAnchor.style.transform = 'translate(-50%, -50%)';
           DOM.povAnchor.style.opacity = '1';
         }
@@ -9515,7 +10037,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const topInset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat') || '0', 10) || 0;
     const botInset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sab') || '0', 10) || 0;
 
-    let hudClearance = isSmall ? 112 : 82;
+    let hudClearance = isSmall ? 124 : 132;
     if (DOM.topAppHud && !DOM.topAppHud.classList.contains('hidden')) {
       const hudRect = DOM.topAppHud.getBoundingClientRect();
       if (hudRect && hudRect.bottom > 0) {
@@ -9534,7 +10056,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     const leftSafe = isSmall ? 8 : 16;
     const rightSafe = isSmall ? 8 : 16;
 
+    const availH = Math.max(180, Math.floor(window.innerHeight - topSafe - botSafe));
     const measureCard = (targetEl && targetEl.querySelector && targetEl.querySelector('.floating-card-container')) || targetEl || DOM.floatingCard;
+    if (measureCard && measureCard.style) {
+      measureCard.style.setProperty('--ar-panel-max-h', `${availH}px`);
+    }
     const cardRect = measureCard ? measureCard.getBoundingClientRect() : { width: 0, height: 0 };
     const fallbackW = Math.min(window.innerWidth - (leftSafe + rightSafe), 420);
     const fallbackH = Math.min(window.innerHeight - topSafe - botSafe, 440);
@@ -11577,57 +12103,15 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   }
 
   /**
-   * Fasa C: Render Video Selection Cards inside POV Panel
+   * Fasa C + Phase 2.9: Render Video Selection Cards inside POV Panel
    */
   function renderPOVVideoCardsList() {
     if (!DOM.povVideoCardsScroll) return;
-    DOM.povVideoCardsScroll.innerHTML = '';
-
-    const videos = (ARState.videos && ARState.videos.length > 0) ? ARState.videos : [];
-    if (videos.length === 0) {
-      DOM.povVideoCardsScroll.innerHTML = `
-        <div style="padding:16px;text-align:center;color:#94a3b8;font-size:12px;">
-          Tiada video sains tersedia dalam CMS.
-        </div>
-      `;
-      return;
-    }
-
-    videos.forEach((video) => {
-      const card = document.createElement('div');
-      card.className = 'video-item-card';
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-
-      card.innerHTML = `
-        <div class="video-item-thumb">
-          <img src="${video.thumbnail || 'assets/images/placeholder_thumb.jpg'}" alt="${video.title}" loading="lazy" />
-          <div class="video-play-badge">
-            <span class="material-symbols-outlined">play_arrow</span>
-          </div>
-        </div>
-        <div class="video-item-info">
-          <h4>${video.title}</h4>
-          <div class="video-meta-tags">
-            <span class="meta-tag topic-tag">${video.category || 'Biologi Sel'}</span>
-            <span class="meta-tag duration-tag">
-              <span class="material-symbols-outlined" style="font-size:13px;">schedule</span>
-              ${video.duration || '03:00'}
-            </span>
-          </div>
-        </div>
-      `;
-
-      card.addEventListener('click', () => {
-        syncPOVVideoPlayer(video);
-        if (typeof selectVideo === 'function' && DOM.playerFrame) {
-          selectVideo(video);
-        }
-        showToast(`▶️ Memainkan: ${video.title}`);
-      });
-
-      DOM.povVideoCardsScroll.appendChild(card);
-    });
+    ARContentLibrary.renderVideoLibraryInto(
+      DOM.povVideoLibControls || document.getElementById('pov-video-lib-controls'),
+      DOM.povVideoCardsScroll,
+      true
+    );
   }
 
   async function startPOVMode() {
@@ -12080,8 +12564,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             if (!el.classList.contains('is-centered')) {
               el.classList.add('is-centered');
             }
+            const safeBounds = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
+            const centerY = safeBounds && Number.isFinite(safeBounds.safeCenterY) ? `${Math.round(safeBounds.safeCenterY)}px` : '54%';
             el.style.left = '50%';
-            el.style.top = '50%';
+            el.style.top = centerY;
             el.style.transform = 'translate(-50%, -50%)';
           }
           el.style.opacity = '1';
@@ -12127,8 +12613,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               const ndcX = Math.max(-2.5, Math.min(2.5, rawNdcX));
               const ndcY = Math.max(-2.5, Math.min(2.5, rawNdcY));
 
+              const safeBoundsLock = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
+              const baseCenterY = (safeBoundsLock && Number.isFinite(safeBoundsLock.safeCenterY)) ? safeBoundsLock.safeCenterY : (screenH / 2);
               projX = (screenW / 2) + (ndcX * (screenW / 2)) + (p.dragOffset?.x || 0);
-              projY = (screenH / 2) - (ndcY * (screenH / 2)) + (p.dragOffset?.y || 0);
+              projY = baseCenterY - (ndcY * (screenH / 2)) + (p.dragOffset?.y || 0);
 
               isOffscreen = (projX < -120 || projX > screenW + 120 ||
                              projY < -120 || projY > screenH + 120 ||
@@ -13089,6 +13577,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           if (isHidden) {
             DOM.povVideoSelectionView.classList.remove('hidden');
             if (DOM.povActivePlayerView) DOM.povActivePlayerView.classList.add('hidden');
+            renderPOVVideoCardsList();
             showToast('Pilih video baharu daripada senarai.');
           } else {
             DOM.povVideoSelectionView.classList.add('hidden');
