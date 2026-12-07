@@ -1340,3 +1340,134 @@ body.ars-dark[data-page-theme="kuiz"]::before,
 
 
 
+
+/* ============================================================================
+   PHASE 3.1: GLOBAL BM | EN LANGUAGE SWITCHER (Desktop Segmented + Mobile Dropdown)
+   ============================================================================ */
+.ars-lang-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ars-lang-segmented {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ars-lang-seg-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font: 700 12px/1 'Inter', sans-serif;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  min-width: 36px;
+  text-align: center;
+}
+
+.ars-lang-seg-btn:hover {
+  color: #0f172a;
+}
+
+.ars-lang-seg-btn.is-active {
+  background: var(--page-primary, #0d9488);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+.ars-lang-mobile-btn {
+  display: none !important;
+  gap: 3px;
+  padding: 0 8px !important;
+  width: auto !important;
+  min-width: 44px;
+  font: 800 11px/1 'Inter', sans-serif;
+  color: #334155;
+}
+
+.ars-lang-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 168px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ars-lang-dropdown.hidden {
+  display: none !important;
+}
+
+.ars-lang-drop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #1e293b;
+  font: 700 12px/1.2 'Inter', sans-serif;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ars-lang-drop-item small {
+  font-weight: 500;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ars-lang-drop-item:hover {
+  background: #f8fafc;
+}
+
+.ars-lang-drop-item.is-active {
+  background: var(--page-soft-nav, #f0fdfa);
+  border-color: var(--page-primary, #0d9488);
+  color: var(--page-text-accent, #0f766e);
+}
+
+.ars-lang-drop-item.is-active small {
+  color: var(--page-text-accent, #0f766e);
+}
+
+/* Mobile compact layout: switch to compact globe + BM/EN badge dropdown so topbar never crowds */
+@media (max-width: 760px) {
+  .ars-lang-segmented {
+    display: none !important;
+  }
+  .ars-lang-mobile-btn {
+    display: inline-flex !important;
+    height: 38px !important;
+    border-radius: 11px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .ars-lang-mobile-btn {
+    min-width: 38px !important;
+    padding: 0 6px !important;
+  }
+  .ars-topbar-greeting {
+    display: none !important;
+  }
+}

@@ -20,6 +20,9 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ARSelNel - Onboarding</title>
+<script src="../assets/js/i18n/arselnel-i18n.js"></script>
+<script src="../assets/js/i18n/locales/common.ms.js"></script>
+<script src="../assets/js/i18n/locales/common.en.js"></script>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -155,7 +158,7 @@
 <header class="fixed top-0 w-full z-50 flex items-center px-margin-mobile h-16 w-full bg-surface/80 backdrop-blur-md">
 <div class="flex items-center justify-between w-full">
 <span class="font-headline-md text-headline-md font-bold text-primary">ARSelNel</span>
-<button onclick="window.location.href='../auth/login.html'" class="text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-low px-4 py-2 rounded-full transition-colors active:scale-95">
+<button onclick="window.location.href='../auth/login.html'" class="text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-low px-4 py-2 rounded-full transition-colors active:scale-95" data-i18n="common.skip">
                 Langkau
             </button>
 </div>
@@ -179,10 +182,10 @@
 </div>
 </div>
 </div>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-md px-4">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-md px-4" data-i18n="welcome.slide1_title">
                     Lihat Sel dalam Bentuk 3D
                 </h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xs mx-auto">
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xs mx-auto" data-i18n="welcome.slide1_desc">
                     Imbas penanda AR dan terokai struktur sel dari pelbagai sudut.
                 </p>
 </section>
@@ -191,14 +194,14 @@
 <div class="w-full max-w-sm aspect-square bg-surface-container rounded-[48px] mb-stack-lg flex items-center justify-center">
 <span class="material-symbols-outlined text-primary" style="font-size: 80px;">menu_book</span>
 </div>
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-md">Pembelajaran Interaktif</h2>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-md" data-i18n="welcome.slide2_title">Pembelajaran Interaktif</h2>
 </section>
 <!-- Card 3 (Placeholder for Swipe) -->
 <section class="min-w-full carousel-item flex flex-col items-center justify-center px-margin-mobile text-center opacity-50">
 <div class="w-full max-w-sm aspect-square bg-surface-container rounded-[48px] mb-stack-lg flex items-center justify-center">
 <span class="material-symbols-outlined text-primary" style="font-size: 80px;">sports_esports</span>
 </div>
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-md">Permainan Sains</h2>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-md" data-i18n="welcome.slide3_title">Permainan Sains</h2>
 </section>
 </div>
 <!-- Bottom Controls -->
@@ -211,7 +214,7 @@
 </div>
 <!-- Primary Action -->
 <button onclick="window.location.href='../auth/login.html'" class="w-full h-touch-target-min bg-primary text-on-primary rounded-full font-label-lg text-label-lg shadow-lg hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-<span>Mula Belajar</span>
+<span data-i18n="welcome.btn_start">Mula Belajar</span>
 <span class="material-symbols-outlined">arrow_forward</span>
 </button>
 </div>

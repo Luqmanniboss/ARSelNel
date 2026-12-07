@@ -19,6 +19,7 @@
       steps: [
         {
           target: '.ars-mobile-menu, [data-ars-menu], #hamburger-btn, #ars-sidebar',
+          titleKey: 'tour.dashboard.s1_title', descKey: 'tour.dashboard.s1_desc', tipKey: 'tour.dashboard.s1_tip',
           title: 'Menu Navigasi Utama',
           desc: 'Akses pantas ke CellQuest, Nota Pintar, Teater Video, Tanya AI, dan Kuiz & Permainan Sains Tingkatan 1.',
           tip: 'Di telefon pintar, ketik ikon menu ini untuk membuka senarai modul pembelajaran.',
@@ -26,6 +27,7 @@
         },
         {
           target: '.ars-tour-help-btn, .ars-tour-btn-replay',
+          titleKey: 'tour.dashboard.s2_title', descKey: 'tour.dashboard.s2_desc', tipKey: 'tour.dashboard.s2_tip',
           title: 'Butang Bantuan Panduan',
           desc: 'Perlukan bimbingan semula? Ketik butang Bantuan ini pada bila-bila masa untuk memainkan semula panduan interaktif.',
           tip: 'Setiap halaman modul ARSELNEL mempunyai panduan khas yang boleh dibuka semula.',
@@ -33,6 +35,7 @@
         },
         {
           target: '#hero-title, .hero h1',
+          titleKey: 'tour.dashboard.s3_title', descKey: 'tour.dashboard.s3_desc', tipKey: 'tour.dashboard.s3_tip',
           title: 'Struktur & Organisasi Sel',
           desc: 'Selamat datang, Saintis Muda! Terokai keajaiban dunia sains sel, eksperimen makmal, dan visualisasi hologram 3D.',
           tip: 'Mulakan sesi pembelajaran anda dengan memilih salah satu butang di bawah.',
@@ -40,6 +43,7 @@
         },
         {
           target: '.hero a[href*="cellquest"], #btn-hero-explore',
+          titleKey: 'tour.dashboard.s4_title', descKey: 'tour.dashboard.s4_desc', tipKey: 'tour.dashboard.s4_tip',
           title: 'Mula Teroka Sel (CellQuest 3D)',
           desc: 'Ketik butang ini untuk memasuki pengembaraan 3D dan Realiti Terimbuh (AR) bagi organel sel haiwan dan sel tumbuhan.',
           tip: 'Anda boleh memutar, mengezum dan memilih setiap organel secara interaktif.',
@@ -47,6 +51,7 @@
         },
         {
           target: '.hero a[href*="hab_permainan"], #btn-hero-games',
+          titleKey: 'tour.dashboard.s5_title', descKey: 'tour.dashboard.s5_desc', tipKey: 'tour.dashboard.s5_tip',
           title: 'Mulakan Cabaran Sains',
           desc: 'Uji kehebatan minda sains anda melalui permainan arked Misi Makmal 2D, Maze Chase, dan Kuiz Saintis Muda!',
           tip: 'Kumpul mata skor dan cipta rekod baharu di Papan Skor tertinggi.',
@@ -54,6 +59,7 @@
         },
         {
           target: '.manual-dashboard-card, .module-grid',
+          titleKey: 'tour.dashboard.s6_title', descKey: 'tour.dashboard.s6_desc', tipKey: 'tour.dashboard.s6_tip',
           title: 'Manual Penggunaan & Modul Lengkap',
           desc: 'Akses Manual Penggunaan 2.0 berserta 8 misi panduan lengkap atau pilih modul nota dan video untuk belajar.',
           tip: 'Gunakan panduan manual untuk melihat cara penggunaan setiap ciri ARSELNEL.',

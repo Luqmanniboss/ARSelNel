@@ -338,7 +338,7 @@
 
     loadSavedLanguage() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem('arselnel_lang') || localStorage.getItem(STORAGE_KEY);
         if (saved && (saved === 'ms' || saved === 'en')) {
           return saved;
         }
@@ -354,14 +354,26 @@
       return this.currentLang;
     }
 
+    setLang(lang) {
+      return this.setLanguage(lang);
+    }
+
     setLanguage(lang) {
       if (lang !== 'ms' && lang !== 'en') return;
       this.currentLang = lang;
       try {
         localStorage.setItem(STORAGE_KEY, lang);
+        localStorage.setItem('arselnel_lang', lang);
       } catch (_) {}
+      if (document && document.documentElement) {
+        document.documentElement.lang = lang;
+      }
       this.applyTranslations();
-      global.dispatchEvent(new CustomEvent('arselnel:langchange', { detail: { lang } }));
+      if (global.ArselnelI18n && global.ArselnelI18n.getLang() !== lang) {
+        global.ArselnelI18n.setLang(lang, { fromAdmin: true });
+      } else {
+        global.dispatchEvent(new CustomEvent('arselnel:langchange', { detail: { lang } }));
+      }
     }
 
     t(key) {

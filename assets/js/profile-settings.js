@@ -5,6 +5,9 @@
   const PREF_PREFIX = 'arselnel_preferences_';
   const DEFAULT_AVATAR = '../assets/home/avatar.svg';
 
+  function t(key, params, fallback) {
+    return window.ArselnelI18n ? window.ArselnelI18n.t(key, params, fallback) : (fallback || '');
+  }
   function getUser() {
     return window.AuthGuard && AuthGuard.getUser ? AuthGuard.getUser() : null;
   }
@@ -42,14 +45,14 @@
     const nicknameField = root.querySelector('#profile-nickname');
     const classField = root.querySelector('#profile-class');
     const levelField = root.querySelector('#profile-level-field');
-    const className = user.grade || user.className || 'Belum ditetapkan';
+    const className = user.grade || user.className || t('profile.not_assigned', null, 'Belum ditetapkan');
     let selectedAvatar = validAvatar(user.avatar) ? user.avatar : DEFAULT_AVATAR;
 
     nameField.value = user.name || '';
     nicknameField.value = user.nickname || '';
     classField.value = className;
-    levelField.value = user.level || (String(className).match(/Tingkatan\s*\d+/i) || ['Tingkatan 1'])[0];
-    root.querySelector('#profile-preview-name').textContent = user.nickname || user.name || 'Saintis Muda';
+    levelField.value = user.level || (String(className).match(/Tingkatan\s*\d+/i) || [t('common.form1', null, 'Tingkatan 1')])[0];
+    root.querySelector('#profile-preview-name').textContent = user.nickname || user.name || t('common.young_scientist', null, 'Saintis Muda');
     root.querySelector('#profile-preview-class').textContent = className;
     root.querySelector('#profile-level').textContent = levelField.value;
     preview.src = selectedAvatar;
@@ -63,10 +66,28 @@
     const scores = progress.quizzes.map(item => Number(item.score)).filter(Number.isFinite);
     root.querySelector('#profile-best-score').textContent = scores.length ? `${Math.max(...scores)}%` : '—';
     const badges = root.querySelector('#profile-badges');
-    if (progress.quizzes.length) {
-      badges.innerHTML = '<span class="ars-badge">🏅 Kuiz pertama</span>';
-      if (progress.quizzes.length >= 5) badges.insertAdjacentHTML('beforeend', '<span class="ars-badge">🔬 Tekun berlatih</span>');
-      if (scores.some(score => score >= 80)) badges.insertAdjacentHTML('beforeend', '<span class="ars-badge">🌟 Skor hebat</span>');
+    function renderBadges() {
+      if (progress.quizzes.length) {
+        badges.innerHTML = `<span class="ars-badge">${t('profile.badge_first_quiz', null, '🏅 Kuiz pertama')}</span>`;
+        if (progress.quizzes.length >= 5) badges.insertAdjacentHTML('beforeend', `<span class="ars-badge">${t('profile.badge_diligent', null, '🔬 Tekun berlatih')}</span>`);
+        if (scores.some(score => score >= 80)) badges.insertAdjacentHTML('beforeend', `<span class="ars-badge">${t('profile.badge_high_score', null, '🌟 Skor hebat')}</span>`);
+      }
+    }
+    renderBadges();
+    if (window.ArselnelI18n) {
+      window.ArselnelI18n.onChange(() => {
+        if (!user.grade && !user.className) {
+          const na = t('profile.not_assigned', null, 'Belum ditetapkan');
+          classField.value = na;
+          root.querySelector('#profile-preview-class').textContent = na;
+        }
+        if (!user.level && !String(className).match(/Tingkatan\s*\d+/i)) {
+          const f1 = t('common.form1', null, 'Tingkatan 1');
+          levelField.value = f1;
+          root.querySelector('#profile-level').textContent = f1;
+        }
+        renderBadges();
+      });
     }
 
     function updatePreview() {
@@ -85,14 +106,14 @@
       const defaultChoice = avatarChoices.find(input => input.value === DEFAULT_AVATAR);
       if (defaultChoice) defaultChoice.checked = true;
       updatePreview();
-      setStatus(root.querySelector('#profile-status'), 'Avatar asal dipilih. Tekan “Simpan profil” untuk menyimpan perubahan.');
+      setStatus(root.querySelector('#profile-status'), t('profile.avatar_reset_ok', null, 'Avatar asal dipilih. Tekan “Simpan profil” untuk menyimpan perubahan.'));
     });
 
     root.querySelector('#profile-upload').addEventListener('change', async event => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) {
-        setStatus(root.querySelector('#profile-status'), 'Pilih gambar PNG, JPEG atau WebP yang bersaiz bawah 8 MB.', true);
+        setStatus(root.querySelector('#profile-status'), t('profile.upload_invalid', null, 'Pilih gambar PNG, JPEG atau WebP yang bersaiz bawah 8 MB.'), true);
         event.target.value = '';
         return;
       }
@@ -109,13 +130,13 @@
           preview.src = selectedAvatar;
           avatarChoices.forEach(input => { input.checked = false; });
           updatePreview();
-          setStatus(root.querySelector('#profile-status'), 'Gambar dipilih dan dikecilkan untuk disimpan. Tekan “Simpan profil”.');
+          setStatus(root.querySelector('#profile-status'), t('profile.upload_ready', null, 'Gambar dipilih dan dikecilkan untuk disimpan. Tekan “Simpan profil”.'));
           URL.revokeObjectURL(imageUrl);
         };
-        image.onerror = () => { URL.revokeObjectURL(imageUrl); setStatus(root.querySelector('#profile-status'), 'Gambar ini tidak dapat dibuka.', true); };
+        image.onerror = () => { URL.revokeObjectURL(imageUrl); setStatus(root.querySelector('#profile-status'), t('profile.upload_open_err', null, 'Gambar ini tidak dapat dibuka.'), true); };
         image.src = imageUrl;
       } catch (_) {
-        setStatus(root.querySelector('#profile-status'), 'Gambar tidak dapat diproses pada peranti ini.', true);
+        setStatus(root.querySelector('#profile-status'), t('profile.upload_proc_err', null, 'Gambar tidak dapat diproses pada peranti ini.'), true);
       }
       event.target.value = '';
     });
@@ -124,20 +145,20 @@
       event.preventDefault();
       const cleanName = nameField.value.trim();
       if (!cleanName) {
-        setStatus(root.querySelector('#profile-status'), 'Masukkan nama paparan anda dahulu.', true);
+        setStatus(root.querySelector('#profile-status'), t('profile.name_required', null, 'Masukkan nama paparan anda dahulu.'), true);
         nameField.focus();
         return;
       }
       const updatedUser = { ...user, name: cleanName, nickname: nicknameField.value.trim().slice(0, 24), avatar: selectedAvatar };
       if (!persistUser(updatedUser)) {
-        setStatus(root.querySelector('#profile-status'), 'Profil tidak dapat disimpan. Semak ruang storan pelayar pada peranti ini.', true);
+        setStatus(root.querySelector('#profile-status'), t('profile.save_err', null, 'Profil tidak dapat disimpan. Semak ruang storan pelayar pada peranti ini.'), true);
         return;
       }
       if (updatedUser.authProvider === 'supabase' && window.ARSupabase) {
         try {
           await ARSupabase.saveProfile({ full_name: updatedUser.name, nickname: updatedUser.nickname, class_name: updatedUser.grade || updatedUser.className, avatar: updatedUser.avatar });
         } catch (error) {
-          setStatus(root.querySelector('#profile-status'), 'Salinan profil disimpan pada peranti ini, tetapi belum disegerakkan. Cuba butang “Cuba semula simpanan” pada menu.', true);
+          setStatus(root.querySelector('#profile-status'), t('profile.sync_err', null, 'Salinan profil disimpan pada peranti ini, tetapi belum disegerakkan.'), true);
           return;
         }
       }
@@ -148,9 +169,9 @@
         if (detail) { el.appendChild(detail); }
       });
       document.querySelectorAll('.ars-user-name').forEach(el => { el.textContent = shownName; });
-      document.querySelectorAll('.ars-topbar-greeting').forEach(el => { el.textContent = `Hai, ${shownName}!`; });
+      document.querySelectorAll('.ars-topbar-greeting').forEach(el => { el.textContent = t('nav.greeting', { name: shownName }, `Hai, ${shownName}!`); });
       document.querySelectorAll('.ars-side-profile img').forEach(img => { img.src = selectedAvatar; });
-      setStatus(root.querySelector('#profile-status'), 'Profil berjaya disimpan! Nama dan avatar anda telah dikemas kini.');
+      setStatus(root.querySelector('#profile-status'), t('profile.save_success', null, 'Profil berjaya disimpan! Nama dan avatar anda telah dikemas kini.'));
     });
   }
 
@@ -163,7 +184,7 @@
     let saveTimer = null;
     const status = root.querySelector('#settings-status');
     const progress = progressFor(user);
-    root.querySelector('#settings-email').textContent = user.email || 'E-mel tidak tersedia';
+    root.querySelector('#settings-email').textContent = user.email || t('settings.email_unavailable', null, 'E-mel tidak tersedia');
     updateProgressSummary();
 
     const appearance = root.querySelector('#setting-appearance');
@@ -188,18 +209,26 @@
         else applyPrefs(prefs);
         if (user.authProvider === 'supabase' && window.ARSupabase) {
           clearTimeout(saveTimer);
-          ARSupabase.announce('saving', 'Perubahan tetapan menunggu simpanan…');
+          ARSupabase.announce('saving', t('settings.sync_pending', null, 'Perubahan tetapan menunggu simpanan…'));
           saveTimer = setTimeout(() => {
-            ARSupabase.saveSettings(prefs).then(() => setStatus(status, message || 'Tetapan disimpan ke akaun Supabase.'))
-              .catch(() => setStatus(status, 'Tetapan disimpan pada peranti ini, tetapi belum disegerakkan. Cuba semula melalui menu.', true));
+            ARSupabase.saveSettings(prefs).then(() => setStatus(status, message || t('settings.saved_supabase', null, 'Tetapan disimpan ke akaun Supabase.')))
+              .catch(() => setStatus(status, t('settings.sync_failed', null, 'Tetapan disimpan pada peranti ini, tetapi belum disegerakkan. Cuba semula melalui menu.'), true));
           }, 300);
-        } else setStatus(status, message || 'Tetapan disimpan pada peranti ini sahaja.');
+        } else setStatus(status, message || t('settings.saved_local', null, 'Tetapan disimpan pada peranti ini sahaja.'));
       } catch (_) {
-        setStatus(status, 'Ruang simpanan pelayar tidak tersedia. Tetapan ini mungkin tidak kekal selepas halaman ditutup.', true);
+        setStatus(status, t('settings.storage_unavailable', null, 'Ruang simpanan pelayar tidak tersedia. Tetapan ini mungkin tidak kekal selepas halaman ditutup.'), true);
       }
     }
     function updateFontLabel() {
-      fontValue.textContent = `${prefs.fontSize}%${Number(prefs.fontSize) === 100 ? ' — biasa' : ''}`;
+      const normalLbl = t('settings.font_normal', null, 'biasa');
+      fontValue.textContent = `${prefs.fontSize}%${Number(prefs.fontSize) === 100 ? ' — ' + normalLbl : ''}`;
+    }
+    if (window.ArselnelI18n) {
+      window.ArselnelI18n.onChange(() => {
+        if (!user.email) root.querySelector('#settings-email').textContent = t('settings.email_unavailable', null, 'E-mel tidak tersedia');
+        updateFontLabel();
+        updateProgressSummary();
+      });
     }
     if (user.authProvider === 'supabase' && window.ARSupabase) {
       ARSupabase.getSettings().then(remote => {
@@ -219,15 +248,15 @@
     root.querySelector('#reset-progress').addEventListener('click', () => {
       const quizCount = progress.quizzes.length;
       const lessonCount = progress.completedLessons.length;
-      if (!window.confirm(`Padam rekod kemajuan pada peranti ini? ${quizCount} kuiz dan ${lessonCount} pelajaran yang direkodkan akan dipadam.`)) return;
+      if (!window.confirm(t('settings.reset_confirm_counts', { quizzes: quizCount, lessons: lessonCount }, `Padam rekod kemajuan pada peranti ini? ${quizCount} kuiz dan ${lessonCount} pelajaran yang direkodkan akan dipadam.`))) return;
       localStorage.removeItem(PROGRESS_PREFIX + userId(user));
       progress.quizzes = [];
       progress.completedLessons = [];
       updateProgressSummary();
-      setStatus(status, 'Rekod kemajuan pada peranti ini telah dipadam.');
+      setStatus(status, t('settings.progress_cleared', null, 'Rekod kemajuan pada peranti ini telah dipadam.'));
     });
     root.querySelector('#settings-logout').addEventListener('click', () => {
-      if (!window.confirm('Log keluar daripada ARSelNel sekarang?')) return;
+      if (!window.confirm(t('settings.logout_confirm', null, 'Log keluar daripada ARSelNel sekarang?'))) return;
       if (user.authProvider === 'supabase' && window.ARSupabase) {
         ARSupabase.signOut().catch(() => {}).finally(() => AuthGuard.logout('../auth/login.html', true));
         return;
@@ -240,8 +269,8 @@
       const quizzes = progress.quizzes.length;
       const lessons = progress.completedLessons.length;
       root.querySelector('#settings-progress-summary').textContent = quizzes || lessons
-        ? `${quizzes} kuiz dan ${lessons} pelajaran direkodkan untuk akaun ini.`
-        : 'Tiada rekod kuiz atau pelajaran disimpan untuk akaun ini lagi.';
+        ? t('settings.progress_summary', { quizzes, lessons }, `${quizzes} kuiz dan ${lessons} pelajaran direkodkan untuk akaun ini.`)
+        : t('settings.progress_empty', null, 'Tiada rekod kuiz atau pelajaran disimpan untuk akaun ini lagi.');
     }
   }
 

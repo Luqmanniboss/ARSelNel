@@ -77,41 +77,124 @@
   const destinations = pages.map(([id, label, icon, dir]) => {
     const active = id === key ? ' aria-current="page"' : '';
     const href = id === 'achievements' ? `${relative}${dir}/code.html?view=achievements#profile-badges` : `${relative}${dir}/code.html`;
-    return `<a href="${href}"${active} data-nav-id="${id}" title="${label}">${getShellIcon(icon)}<span>${label}</span></a>`;
+    return `<a href="${href}"${active} data-nav-id="${id}" title="${label}" data-i18n-title="nav.${id}">${getShellIcon(icon)}<span data-i18n="nav.${id}">${label}</span></a>`;
   }).join('');
+  const pageTitleKey = current ? `nav.${current[0]}` : (key === 'profile' ? 'nav.profile' : key === 'settings' ? 'nav.settings' : '');
   const title = current ? current[1] : document.title.split(/[—|-]/)[0].trim();
+  const initialLang = (window.ArselnelI18n && window.ArselnelI18n.getLang()) || (() => { try { return localStorage.getItem('arselnel_lang') || 'ms'; } catch (_) { return 'ms'; } })();
+  const globeSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+
   document.body.classList.add('ars-student-shell');
   document.body.insertAdjacentHTML('afterbegin', `
     <div class="ars-drawer-backdrop" data-ars-close></div>
-    <aside class="ars-sidebar" id="ars-sidebar" aria-label="Navigasi utama">
-      <a class="ars-brand" href="${relative}halaman_utama/code.html" aria-label="ARSelNel Utama">
+    <aside class="ars-sidebar" id="ars-sidebar" aria-label="Navigasi utama" data-i18n-aria="nav.main_aria">
+      <a class="ars-brand" href="${relative}halaman_utama/code.html" aria-label="ARSelNel Utama" data-i18n-aria="nav.brand_aria">
         <img class="ars-brand-logo-full" src="${relative}assets/branding/arselnel-logo-horizontal.png" alt="ARSelNel Science Adventure" />
         <img class="ars-brand-logo-compact" src="${relative}assets/branding/arselnel-icon-compact.png" alt="ARSelNel" />
       </a>
-      <div class="ars-nav-label">Jom belajar</div>
+      <div class="ars-nav-label" data-i18n="nav.section_learn">Jom belajar</div>
       <nav class="ars-nav">${destinations}</nav>
       <div class="ars-side-bottom">
-        <a class="ars-side-profile${key === 'profile' ? ' ars-profile-current' : ''}" data-nav-id="profile" href="${relative}profil/code.html" title="Profil saya"${key === 'profile' ? ' aria-current="page"' : ''}>
-          <img src="${avatar}" alt=""/><span class="ars-profile-label">${safeNickname}<small>Profil saya</small></span>
+        <a class="ars-side-profile${key === 'profile' ? ' ars-profile-current' : ''}" data-nav-id="profile" href="${relative}profil/code.html" title="Profil saya" data-i18n-title="nav.profile"${key === 'profile' ? ' aria-current="page"' : ''}>
+          <img src="${avatar}" alt=""/><span class="ars-profile-label">${safeNickname}<small data-i18n="nav.profile">Profil saya</small></span>
         </a>
-        <a class="ars-side-settings${key === 'settings' ? ' ars-settings-current' : ''}" data-nav-id="settings" href="${relative}tetapan/code.html" title="Tetapan"${key === 'settings' ? ' aria-current="page"' : ''}>${getShellIcon('settings')}<span>Tetapan</span></a>
-        <button class="ars-side-logout" type="button" title="Log keluar" data-ars-logout>${getShellIcon('logout')}<span>Log keluar</span></button>
+        <a class="ars-side-settings${key === 'settings' ? ' ars-settings-current' : ''}" data-nav-id="settings" href="${relative}tetapan/code.html" title="Tetapan" data-i18n-title="nav.settings"${key === 'settings' ? ' aria-current="page"' : ''}>${getShellIcon('settings')}<span data-i18n="nav.settings">Tetapan</span></a>
+        <button class="ars-side-logout" type="button" title="Log keluar" data-i18n-title="nav.logout" data-ars-logout>${getShellIcon('logout')}<span data-i18n="nav.logout">Log keluar</span></button>
       </div>
     </aside>
     <div class="ars-topbar">
-      <button class="ars-icon-button ars-mobile-menu" type="button" aria-label="Buka menu" aria-expanded="false" data-ars-menu>${getShellIcon('menu')}</button>
-      <button class="ars-icon-button ars-desktop-collapse" type="button" aria-label="Kecilkan menu" aria-pressed="false" data-ars-collapse>${getShellIcon('left_panel_close')}</button>
-      <div class="ars-page-title">${title}</div>
-      <div class="ars-topbar-greeting">Hai, ${safeName}!</div>
-      <button class="ars-tour-help-btn ars-tour-btn-replay" type="button" aria-label="Buka Panduan Halaman" title="Buka Panduan Halaman" data-ars-tour>
+      <button class="ars-icon-button ars-mobile-menu" type="button" aria-label="Buka menu" data-i18n-aria="nav.open_menu_aria" aria-expanded="false" data-ars-menu>${getShellIcon('menu')}</button>
+      <button class="ars-icon-button ars-desktop-collapse" type="button" aria-label="Kecilkan menu" data-i18n-aria="nav.collapse_menu_aria" aria-pressed="false" data-ars-collapse>${getShellIcon('left_panel_close')}</button>
+      <div class="ars-page-title"${pageTitleKey ? ` data-i18n="${pageTitleKey}"` : ''}>${title}</div>
+      <div class="ars-topbar-greeting" id="ars-topbar-greeting">Hai, ${safeName}!</div>
+      <div class="ars-lang-control" role="group" aria-label="Tukar bahasa antara muka" data-i18n-aria="common.switch_lang_aria">
+        <div class="ars-lang-segmented">
+          <button type="button" class="ars-lang-seg-btn${initialLang === 'ms' ? ' is-active' : ''}" data-ars-lang-btn="ms" aria-pressed="${initialLang === 'ms' ? 'true' : 'false'}" title="Tukar ke Bahasa Melayu" data-i18n-title="common.switch_to_bm">BM</button>
+          <button type="button" class="ars-lang-seg-btn${initialLang === 'en' ? ' is-active' : ''}" data-ars-lang-btn="en" aria-pressed="${initialLang === 'en' ? 'true' : 'false'}" title="Tukar ke Bahasa Inggeris (DLP)" data-i18n-title="common.switch_to_en">EN</button>
+        </div>
+        <button type="button" class="ars-icon-button ars-lang-mobile-btn" id="ars-lang-mobile-btn" aria-label="Tukar bahasa antara muka" data-i18n-aria="common.switch_lang_aria" aria-expanded="false" aria-haspopup="menu">
+          ${globeSvg}
+          <span class="ars-lang-mobile-code" data-ars-lang-badge>${initialLang === 'en' ? 'EN' : 'BM'}</span>
+        </button>
+        <div class="ars-lang-dropdown hidden" id="ars-lang-dropdown" role="menu" aria-label="Pilihan bahasa">
+          <button type="button" class="ars-lang-drop-item${initialLang === 'ms' ? ' is-active' : ''}" data-ars-lang-btn="ms" role="menuitem"><span>BM</span><small>Bahasa Melayu</small></button>
+          <button type="button" class="ars-lang-drop-item${initialLang === 'en' ? ' is-active' : ''}" data-ars-lang-btn="en" role="menuitem"><span>EN</span><small>English (DLP)</small></button>
+        </div>
+      </div>
+      <button class="ars-tour-help-btn ars-tour-btn-replay" type="button" aria-label="Buka Panduan Halaman" title="Buka Panduan Halaman" data-i18n-aria="nav.tour_aria" data-i18n-title="nav.tour_aria" data-ars-tour>
         <span class="ars-tour-help-icon" aria-hidden="true">${getShellIcon('help')}</span>
-        <span class="ars-tour-help-label-desktop">Panduan Halaman</span>
-        <span class="ars-tour-help-label-tablet">Bantuan</span>
-        <span class="ars-tour-help-label-mobile">Bantuan</span>
+        <span class="ars-tour-help-label-desktop" data-i18n="nav.tour_desktop">Panduan Halaman</span>
+        <span class="ars-tour-help-label-tablet" data-i18n="nav.tour_compact">Bantuan</span>
+        <span class="ars-tour-help-label-mobile" data-i18n="nav.tour_compact">Bantuan</span>
       </button>
-      <button class="ars-icon-button" type="button" aria-label="Notifikasi">${getShellIcon('notifications')}</button>
-      <a class="ars-side-profile ars-top-profile" href="${relative}profil/code.html" style="padding:4px 8px;min-height:42px" aria-label="Profil ${safeName}"><img src="${avatar}" alt=""/><span class="ars-user-name">${safeNickname}</span></a>
+      <button class="ars-icon-button" type="button" aria-label="Notifikasi" data-i18n-aria="nav.notifications_aria" id="ars-notify-btn">${getShellIcon('notifications')}</button>
+      <a class="ars-side-profile ars-top-profile" href="${relative}profil/code.html" style="padding:4px 8px;min-height:42px" aria-label="${safeName}"><img src="${avatar}" alt=""/><span class="ars-user-name">${safeNickname}</span></a>
     </div>`);
+
+  // Phase 3.1: Load global i18n engine if not already preloaded in <head>, and bind BM/EN switcher
+  function bindShellI18n() {
+    const syncGreeting = () => {
+      const g = document.getElementById('ars-topbar-greeting');
+      if (g && window.ArselnelI18n) {
+        g.textContent = window.ArselnelI18n.t('nav.greeting', { name: displayName }, `Hai, ${displayName}!`);
+      }
+    };
+    const mobileLangBtn = document.getElementById('ars-lang-mobile-btn');
+    const mobileLangDrop = document.getElementById('ars-lang-dropdown');
+    if (mobileLangBtn && mobileLangDrop) {
+      mobileLangBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = mobileLangDrop.classList.contains('hidden');
+        mobileLangDrop.classList.toggle('hidden', !open);
+        mobileLangBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!mobileLangDrop.classList.contains('hidden') && !mobileLangDrop.contains(e.target) && !mobileLangBtn.contains(e.target)) {
+          mobileLangDrop.classList.add('hidden');
+          mobileLangBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+    document.querySelectorAll('[data-ars-lang-btn]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const targetLang = btn.getAttribute('data-ars-lang-btn');
+        if (window.ArselnelI18n) {
+          window.ArselnelI18n.setLang(targetLang);
+        } else {
+          try { localStorage.setItem('arselnel_lang', targetLang); } catch (_) {}
+        }
+        if (mobileLangDrop && mobileLangBtn) {
+          mobileLangDrop.classList.add('hidden');
+          mobileLangBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+    if (window.ArselnelI18n) {
+      window.ArselnelI18n.applyDOM(document);
+      syncGreeting();
+      window.ArselnelI18n.onChange(syncGreeting);
+    }
+  }
+
+  if (window.ArselnelI18n) {
+    bindShellI18n();
+  } else {
+    const i18nScript = document.createElement('script');
+    i18nScript.src = `${relative}assets/js/i18n/arselnel-i18n.js`;
+    i18nScript.onload = () => {
+      const msScript = document.createElement('script');
+      msScript.src = `${relative}assets/js/i18n/locales/common.ms.js`;
+      msScript.onload = () => {
+        const enScript = document.createElement('script');
+        enScript.src = `${relative}assets/js/i18n/locales/common.en.js`;
+        enScript.onload = bindShellI18n;
+        document.head.appendChild(enScript);
+      };
+      document.head.appendChild(msScript);
+    };
+    document.head.appendChild(i18nScript);
+  }
   applyPreferences();
   try {
     // Dynamic Guided Tour Loader

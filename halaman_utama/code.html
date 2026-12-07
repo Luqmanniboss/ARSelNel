@@ -4,6 +4,9 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>ARSelNel - Halaman Utama</title>
+  <script src="../assets/js/i18n/arselnel-i18n.js"></script>
+  <script src="../assets/js/i18n/locales/common.ms.js"></script>
+  <script src="../assets/js/i18n/locales/common.en.js"></script>
   
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -405,27 +408,27 @@
         <!-- Greeting Inside Hero -->
         <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
           <span class="animate-wave text-xl">👋</span>
-          <span class="font-headline text-base font-bold text-teal-100">Hai, Saintis Muda!</span>
+          <span class="font-headline text-base font-bold text-teal-100" data-i18n="dashboard.hero_greeting">Hai, Saintis Muda!</span>
         </div>
         
         <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 rounded-full font-headline text-xs font-bold text-teal-200 uppercase tracking-wider border border-white/5">
           <span class="material-symbols-outlined text-sm text-teal-200">science</span>
-          Modul 1: Sains Hayat
+          <span data-i18n="dashboard.hero_module_badge">Modul 1: Sains Hayat</span>
         </span>
         
-        <h1 id="hero-title" class="font-headline font-extrabold text-white mt-1">
+        <h1 id="hero-title" class="font-headline font-extrabold text-white mt-1" data-i18n="dashboard.hero_title">
           Struktur, Fungsi dan Organisasi Sel
         </h1>
-        <p id="hero-desc" class="font-body text-teal-50/90 leading-relaxed mt-1">
+        <p id="hero-desc" class="font-body text-teal-50/90 leading-relaxed mt-1" data-i18n="dashboard.hero_desc">
           Jom teroka dunia sains melalui eksperimen, video, AR dan permainan interaktif. Pilih aktiviti yang paling menarik untuk anda hari ini!
         </p>
         <a href="../cellquest/code.html" id="btn-hero-explore" class="mt-4 inline-flex items-center justify-center gap-2 bg-white text-primary-dark font-headline font-bold text-base px-8 py-4 rounded-2xl shadow-md hover:bg-teal-50 hover:shadow-lg active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white group">
-          🔬 Mula Teroka Sel
+          <span data-i18n="dashboard.hero_cta_cell">🔬 Mula Teroka Sel</span>
           <span class="material-symbols-outlined text-xl font-bold group-hover:translate-x-1 transition-transform">arrow_forward</span>
         </a>
         <a href="../hab_permainan/code.html" id="btn-hero-games" class="inline-flex items-center justify-center gap-2 bg-white/15 text-white border border-white/40 font-headline font-bold text-base px-7 py-3.5 rounded-2xl hover:bg-white/25 active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
           <span class="material-symbols-outlined text-xl" aria-hidden="true">sports_esports</span>
-          <span>Mulakan Cabaran Sains</span>
+          <span data-i18n="dashboard.hero_cta_games">Mulakan Cabaran Sains</span>
         </a>
       </div>
 
@@ -438,8 +441,8 @@
     <!-- Desktop Web Feature Grid Section -->
     <section class="space-y-6">
       <div class="flex flex-col gap-1.5">
-        <h3 class="font-headline text-3xl font-extrabold text-slate-800">Modul & Peralatan</h3>
-        <p class="font-body text-base text-slate-500">Pilih kaedah pembelajaran interaktif pilihan anda hari ini.</p>
+        <h3 class="font-headline text-3xl font-extrabold text-slate-800" data-i18n="dashboard.section_title">Modul & Peralatan</h3>
+        <p class="font-body text-base text-slate-500" data-i18n="dashboard.section_desc">Pilih kaedah pembelajaran interaktif pilihan anda hari ini.</p>
       </div>
 
       <div class="module-grid">
@@ -448,16 +451,16 @@
         <a href="../manual_penggunaan/code.html" class="manual-dashboard-card module-card group flex flex-col justify-between rounded-3xl border border-violet-200/50 bg-gradient-to-br from-indigo-600 via-blue-600 to-teal-500 p-6 sm:p-8 text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-violet-400" aria-label="Buka Manual Penggunaan ARSelNel">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <span class="inline-flex items-center rounded-full bg-white/20 backdrop-blur-md px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-white border border-white/20">PANDUAN INTERAKTIF</span>
-              <h3 class="mt-3 font-headline text-xl font-extrabold leading-tight sm:text-2xl lg:text-3xl text-white">Manual Penggunaan ARSelNel</h3>
-              <p class="mt-2.5 max-w-2xl text-sm sm:text-base font-medium leading-relaxed text-white/95">Ketahui cara menggunakan setiap modul ARSelNel, termasuk CellQuest 3D dan AR, Nota Interaktif, Video Pembelajaran, Tanya AI serta Kuiz dan Permainan Sains.</p>
-              <p class="mt-1.5 text-xs sm:text-sm font-normal text-teal-100/90">Ikuti panduan mudah langkah demi langkah untuk memulakan pembelajaran.</p>
+              <span class="inline-flex items-center rounded-full bg-white/20 backdrop-blur-md px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-white border border-white/20" data-i18n="dashboard.manual_badge">PANDUAN INTERAKTIF</span>
+              <h3 class="mt-3 font-headline text-xl font-extrabold leading-tight sm:text-2xl lg:text-3xl text-white" data-i18n="dashboard.manual_title">Manual Penggunaan ARSelNel</h3>
+              <p class="mt-2.5 max-w-2xl text-sm sm:text-base font-medium leading-relaxed text-white/95" data-i18n="dashboard.manual_desc">Ketahui cara menggunakan setiap modul ARSelNel, termasuk CellQuest 3D dan AR, Nota Interaktif, Video Pembelajaran, Tanya AI serta Kuiz dan Permainan Sains.</p>
+              <p class="mt-1.5 text-xs sm:text-sm font-normal text-teal-100/90" data-i18n="dashboard.manual_subdesc">Ikuti panduan mudah langkah demi langkah untuk memulakan pembelajaran.</p>
             </div>
             <span class="manual-book-emoji hidden sm:grid" aria-hidden="true">🧭</span>
           </div>
           <div class="mt-6 flex items-center">
             <span class="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-headline text-sm font-extrabold text-indigo-700 shadow-md transition-all group-hover:scale-[1.03] group-hover:bg-teal-50">
-              <span>Lihat Manual Penggunaan</span>
+              <span data-i18n="dashboard.manual_cta">Lihat Manual Penggunaan</span>
               <span class="material-symbols-outlined text-lg font-bold" aria-hidden="true">arrow_forward</span>
             </span>
           </div>
@@ -471,7 +474,7 @@
               <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center transition-colors group-hover:bg-blue-100">
                 <span class="inline-flex items-center justify-center w-8 h-8" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M4 16v2.5A1.5 1.5 0 0 0 5.5 20H8M16 20h2.5a1.5 1.5 0 0 0 1.5-1.5V16"/><path d="M12 7.25 16.5 9.8v4.4L12 16.75 7.5 14.2V9.8L12 7.25Z"/><path d="M12 12v4.75M12 12l4.5-2.2M12 12 7.5 9.8"/></svg></span>
               </div>
-              <span class="text-xs font-bold tracking-wider uppercase text-blue-500 bg-blue-50 px-2.5 py-1 rounded-full">Teknologi AR</span>
+              <span class="text-xs font-bold tracking-wider uppercase text-blue-500 bg-blue-50 px-2.5 py-1 rounded-full" data-i18n="dashboard.card_ar_badge">Teknologi AR</span>
             </div>
             
             <!-- Illustration -->
@@ -480,17 +483,17 @@
             </div>
 
             <!-- Content -->
-            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-blue-600 transition-colors mt-2">
+            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-blue-600 transition-colors mt-2" data-i18n="dashboard.card_ar_title">
               Terokai AR
             </h3>
-            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5">
+            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5" data-i18n="dashboard.card_ar_desc">
               Imbas, terokai dan alami konsep sains dalam 3D secara interaktif di sekeliling anda.
             </p>
           </div>
 
           <!-- Action Button / Link -->
           <div class="mt-6 flex items-center text-blue-600 font-headline text-sm font-bold gap-1 group-hover:text-blue-700">
-            <span>Teroka CellQuest</span>
+            <span data-i18n="dashboard.card_ar_cta">Teroka CellQuest</span>
             <span class="material-symbols-outlined text-sm font-bold transition-transform group-hover:translate-x-1">arrow_forward</span>
           </div>
         </div>
@@ -503,7 +506,7 @@
               <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-colors group-hover:bg-emerald-100">
                 <span class="material-symbols-outlined text-3xl font-semibold">smart_toy</span>
               </div>
-              <span class="text-xs font-bold tracking-wider uppercase text-emerald-500 bg-emerald-50 px-2.5 py-1 rounded-full">Sembang AI</span>
+              <span class="text-xs font-bold tracking-wider uppercase text-emerald-500 bg-emerald-50 px-2.5 py-1 rounded-full" data-i18n="dashboard.card_ai_badge">Sembang AI</span>
             </div>
             
             <!-- Illustration -->
@@ -512,17 +515,17 @@
             </div>
 
             <!-- Content -->
-            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-emerald-600 transition-colors mt-2">
+            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-emerald-600 transition-colors mt-2" data-i18n="dashboard.card_ai_title">
               Tanya AI
             </h3>
-            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5">
+            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5" data-i18n="dashboard.card_ai_desc">
               Tanya soalan sains dan dapatkan jawapan interaktif serta-merta daripada SelBot.
             </p>
           </div>
 
           <!-- Action Button / Link -->
           <div class="mt-6 flex items-center text-emerald-600 font-headline text-sm font-bold gap-1 group-hover:text-emerald-700">
-            <span>Tanya SelBot AI</span>
+            <span data-i18n="dashboard.card_ai_cta">Tanya SelBot AI</span>
             <span class="material-symbols-outlined text-sm font-bold transition-transform group-hover:translate-x-1">arrow_forward</span>
           </div>
         </div>
@@ -535,7 +538,7 @@
               <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center transition-colors group-hover:bg-amber-100">
                 <span class="material-symbols-outlined text-3xl font-semibold">menu_book</span>
               </div>
-              <span class="text-xs font-bold tracking-wider uppercase text-amber-500 bg-amber-50 px-2.5 py-1 rounded-full">Nota Pintar</span>
+              <span class="text-xs font-bold tracking-wider uppercase text-amber-500 bg-amber-50 px-2.5 py-1 rounded-full" data-i18n="dashboard.card_notes_badge">Nota Pintar</span>
             </div>
             
             <!-- Illustration -->
@@ -544,17 +547,17 @@
             </div>
 
             <!-- Content -->
-            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-amber-600 transition-colors mt-2">
+            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-amber-600 transition-colors mt-2" data-i18n="dashboard.card_notes_title">
               Nota
             </h3>
-            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5">
+            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5" data-i18n="dashboard.card_notes_desc">
               Buat, simpan dan urus nota pembelajaran serta ringkasan sains dengan mudah.
             </p>
           </div>
 
           <!-- Action Button / Link -->
           <div class="mt-6 flex items-center text-amber-600 font-headline text-sm font-bold gap-1 group-hover:text-amber-700">
-            <span>Urus Nota Anda</span>
+            <span data-i18n="dashboard.card_notes_cta">Urus Nota Anda</span>
             <span class="material-symbols-outlined text-sm font-bold transition-transform group-hover:translate-x-1">arrow_forward</span>
           </div>
         </div>
@@ -567,7 +570,7 @@
               <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center transition-colors group-hover:bg-sky-100">
                 <span class="material-symbols-outlined text-3xl font-semibold">play_circle</span>
               </div>
-              <span class="text-xs font-bold tracking-wider uppercase text-sky-500 bg-sky-50 px-2.5 py-1 rounded-full">Multimedia</span>
+              <span class="text-xs font-bold tracking-wider uppercase text-sky-500 bg-sky-50 px-2.5 py-1 rounded-full" data-i18n="dashboard.card_video_badge">Multimedia</span>
             </div>
             
             <!-- Illustration -->
@@ -576,17 +579,17 @@
             </div>
 
             <!-- Content -->
-            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-sky-600 transition-colors mt-2">
+            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-sky-600 transition-colors mt-2" data-i18n="dashboard.card_video_title">
               Video
             </h3>
-            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5">
+            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5" data-i18n="dashboard.card_video_desc">
               Tonton simulasi video animasi 3D dan demonstrasi eksperimen sains menarik.
             </p>
           </div>
 
           <!-- Action Button / Link -->
           <div class="mt-6 flex items-center text-sky-600 font-headline text-sm font-bold gap-1 group-hover:text-sky-700">
-            <span>Tonton Video</span>
+            <span data-i18n="dashboard.card_video_cta">Tonton Video</span>
             <span class="material-symbols-outlined text-sm font-bold transition-transform group-hover:translate-x-1">arrow_forward</span>
           </div>
         </div>
@@ -599,7 +602,7 @@
               <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center transition-colors group-hover:bg-purple-100">
                 <span class="material-symbols-outlined text-3xl font-semibold">sports_esports</span>
               </div>
-              <span class="text-xs font-bold tracking-wider uppercase text-purple-500 bg-purple-50 px-2.5 py-1 rounded-full">Gamifikasi</span>
+              <span class="text-xs font-bold tracking-wider uppercase text-purple-500 bg-purple-50 px-2.5 py-1 rounded-full" data-i18n="dashboard.card_games_badge">Gamifikasi</span>
             </div>
             
             <!-- Illustration -->
@@ -608,17 +611,17 @@
             </div>
 
             <!-- Content -->
-            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-purple-600 transition-colors mt-2">
+            <h3 class="font-headline text-xl lg:text-2xl font-extrabold text-slate-800 group-hover:text-purple-600 transition-colors mt-2" data-i18n="dashboard.card_games_title">
               Permainan Sains
             </h3>
-            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5">
+            <p class="font-body text-sm text-slate-500 leading-relaxed mt-2.5" data-i18n="dashboard.card_games_desc">
               Uji kefahaman sains anda sambil berseronok melalui pelbagai cabaran interaktif.
             </p>
           </div>
 
           <!-- Action Button / Link -->
           <div class="mt-6 flex items-center text-purple-600 font-headline text-sm font-bold gap-1 group-hover:text-purple-700">
-            <span>Mula Bermain</span>
+            <span data-i18n="dashboard.card_games_cta">Mula Bermain</span>
             <span class="material-symbols-outlined text-sm font-bold transition-transform group-hover:translate-x-1">arrow_forward</span>
           </div>
         </div>
@@ -631,10 +634,10 @@
       <div class="flex items-center justify-between">
         <h4 class="font-headline text-2xl font-extrabold text-slate-800 flex items-center gap-2">
           <span class="material-symbols-outlined text-amber-500 fill-current font-medium">lightbulb</span>
-          Cadangan Hari Ini
+          <span data-i18n="dashboard.rec_heading">Cadangan Hari Ini</span>
         </h4>
         <a href="../nota_pembelajaran/code.html" class="font-headline text-base font-bold text-primary hover:text-primary-dark transition-colors flex items-center gap-1 group/btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 rounded-lg p-1">
-          Lihat Semua
+          <span data-i18n="dashboard.rec_view_all">Lihat Semua</span>
           <span class="material-symbols-outlined text-xs group-hover/btn:translate-x-1 transition-transform font-bold">arrow_forward</span>
         </a>
       </div>
@@ -644,19 +647,19 @@
         <!-- Left details panel -->
         <div class="flex-grow flex flex-col items-start gap-4">
           <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-lg bg-teal-50 text-primary text-xs font-bold uppercase tracking-wider">Sains Hayat</span>
-            <span class="px-3 py-1 rounded-lg bg-blue-50 text-secondary text-xs font-bold uppercase tracking-wider">Topikal</span>
+            <span class="px-3 py-1 rounded-lg bg-teal-50 text-primary text-xs font-bold uppercase tracking-wider" data-i18n="dashboard.rec_tag_life">Sains Hayat</span>
+            <span class="px-3 py-1 rounded-lg bg-blue-50 text-secondary text-xs font-bold uppercase tracking-wider" data-i18n="dashboard.rec_tag_topical">Topikal</span>
             <span class="px-3 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider flex items-center gap-1">
               <span class="material-symbols-outlined text-xs">grade</span>
-              Popular
+              <span data-i18n="dashboard.rec_tag_popular">Popular</span>
             </span>
           </div>
           
-          <h5 id="rec-title" class="font-headline text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-800 group-hover:text-primary transition-colors leading-tight">
+          <h5 id="rec-title" class="font-headline text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-800 group-hover:text-primary transition-colors leading-tight" data-i18n="dashboard.rec_title">
             Apakah perbezaan antara sel haiwan dan sel tumbuhan?
           </h5>
           
-          <p id="rec-desc" class="font-body text-slate-500 text-base max-w-2xl leading-relaxed">
+          <p id="rec-desc" class="font-body text-slate-500 text-base max-w-2xl leading-relaxed" data-i18n="dashboard.rec_desc">
             Ketahui perbezaan utama antara struktur fizikal sel haiwan dan sel tumbuhan seperti dinding sel, kloroplas, dan vakuol melalui jadual perbandingan interaktif kami.
           </p>
 
@@ -669,7 +672,7 @@
                 <img class="w-8 h-8 rounded-full border-2 border-white bg-slate-100" src="../assets/home/avatar_rec3.svg" alt="Pelajar 3" />
                 <div class="w-8 h-8 rounded-full border-2 border-white bg-teal-50 text-primary flex items-center justify-center text-[10px] font-bold">+15</div>
               </div>
-              <span class="text-sm font-medium text-slate-400">Saintis lain sedang belajar</span>
+              <span class="text-sm font-medium text-slate-400" data-i18n="dashboard.rec_peers">Saintis lain sedang belajar</span>
             </div>
             
             <!-- Separator -->
@@ -678,13 +681,13 @@
             <!-- Timer duration -->
             <span class="font-body text-sm text-slate-400 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-base">schedule</span>
-              5 minit bacaan
+              <span data-i18n="dashboard.rec_duration">5 minit bacaan</span>
             </span>
           </div>
 
           <!-- Desktop CTA link button -->
           <div class="mt-2 inline-flex items-center gap-2 bg-primary text-white hover:bg-primary-dark font-headline text-sm font-bold px-6 py-3 rounded-xl shadow-sm hover:shadow transition-all group-hover:scale-[1.02] active:scale-95" onclick="event.stopPropagation(); window.location.href='../nota_pembelajaran/code.html'">
-            <span>Mula Belajar Sekarang</span>
+            <span data-i18n="dashboard.rec_cta">Mula Belajar Sekarang</span>
             <span class="material-symbols-outlined text-sm font-bold transition-transform group-hover:translate-x-1">arrow_forward</span>
           </div>
         </div>

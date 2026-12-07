@@ -209,16 +209,16 @@
           <div class="ars-tour-footer">
             <label class="ars-tour-optout-label">
               <input type="checkbox" id="ars-tour-dont-show" />
-              <span>Jangan tunjuk lagi</span>
+              <span data-i18n="tour.dont_show">Jangan tunjuk lagi</span>
             </label>
             <div class="ars-tour-nav-buttons">
-              <button type="button" class="ars-tour-btn ars-tour-btn-skip" data-tour-action="skip">Langkau</button>
+              <button type="button" class="ars-tour-btn ars-tour-btn-skip" data-tour-action="skip" data-i18n="tour.skip">Langkau</button>
               <button type="button" class="ars-tour-btn ars-tour-btn-prev" data-tour-action="prev" id="ars-tour-btn-prev">
                 ${TOUR_SVGS.arrow_back}
-                <span>Kembali</span>
+                <span data-i18n="tour.back">Kembali</span>
               </button>
               <button type="button" class="ars-tour-btn ars-tour-btn-next" data-tour-action="next" id="ars-tour-btn-next">
-                <span>Seterusnya</span>
+                <span data-i18n="tour.next">Seterusnya</span>
                 ${TOUR_SVGS.arrow_forward}
               </button>
             </div>
@@ -377,16 +377,23 @@
 
       if (counterEl) counterEl.textContent = `${currentHuman}/${totalSteps}`;
       if (progressFill) progressFill.style.width = `${progressPercent}%`;
-      if (titleEl) titleEl.textContent = step.title;
-      if (descEl) descEl.textContent = step.desc;
+      const tFn = (k, fb) => (window.ArselnelI18n ? window.ArselnelI18n.t(k, null, fb) : fb);
+      const stepTitle = step.titleKey ? tFn(step.titleKey, step.title) : step.title;
+      const stepDesc = step.descKey ? tFn(step.descKey, step.desc) : step.desc;
+      const stepTip = step.tipKey ? tFn(step.tipKey, step.tip) : step.tip;
+      if (titleEl) titleEl.textContent = stepTitle;
+      if (descEl) descEl.textContent = stepDesc;
+      if (window.ArselnelI18n && this.tooltipEl) window.ArselnelI18n.applyDOM(this.tooltipEl);
 
       if (tipBox && tipText) {
         if (!targetEl && step.requiresMarker) {
           tipBox.style.display = 'flex';
-          tipText.innerHTML = `<strong>Imbas Kad AR Diperlukan:</strong> Halakan kamera ke <em>${step.requiresMarker}</em> supaya butang sebenar muncul. Panduan akan bersambung secara automatik, atau tekan <strong>Seterusnya</strong> / <strong>Langkau</strong>.`;
-        } else if (step.tip) {
+          const reqLbl = tFn('tour.scan_required_label', 'Imbas Kad AR Diperlukan:');
+          tipText.innerHTML = `<strong>${reqLbl}</strong> <em>${step.requiresMarker}</em>`;
+        } else if (stepTip) {
           tipBox.style.display = 'flex';
-          tipText.innerHTML = `<strong>Tip Saintis Muda:</strong> ${step.tip}`;
+          const tipLbl = tFn('tour.tip_label', 'Tip Saintis Muda:');
+          tipText.innerHTML = `<strong>${tipLbl}</strong> ${stepTip}`;
         } else {
           tipBox.style.display = 'none';
         }
@@ -406,13 +413,13 @@
 
       if (nextBtn) {
         if (this.currentStepIndex === totalSteps - 1) {
-          const finishLabel = step.finishText || 'Selesai';
+          const finishLabel = step.finishText ? tFn('tour.done', step.finishText) : tFn('tour.done', 'Selesai');
           nextBtn.innerHTML = `<span>${finishLabel}</span>${TOUR_SVGS.check}`;
           nextBtn.setAttribute('data-tour-action', 'finish');
           nextBtn.classList.add('ars-tour-btn-finish');
           nextBtn.classList.remove('ars-tour-btn-next');
         } else {
-          nextBtn.innerHTML = `<span>Seterusnya</span>${TOUR_SVGS.arrow_forward}`;
+          nextBtn.innerHTML = `<span>${tFn('tour.next', 'Seterusnya')}</span>${TOUR_SVGS.arrow_forward}`;
           nextBtn.setAttribute('data-tour-action', 'next');
           nextBtn.classList.remove('ars-tour-btn-finish');
           nextBtn.classList.add('ars-tour-btn-next');
