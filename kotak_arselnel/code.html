@@ -1,16 +1,26 @@
 <!DOCTYPE html>
 <html lang="ms">
+
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no" />
   <title>Kotak ARSELNEL — Imbas & Belajar | Sains Tingkatan 1</title>
   <base href="/kotak_arselnel/" />
+  <script src="../assets/js/i18n/arselnel-i18n.js"></script>
+  <script src="../assets/js/i18n/locales/common.ms.js"></script>
+  <script src="../assets/js/i18n/locales/common.en.js"></script>
+  <script src="../assets/js/i18n/locales/kotak.ms.js"></script>
+  <script src="../assets/js/i18n/locales/kotak.en.js"></script>
 
   <!-- Google Fonts & Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0,0" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0,0"
+    rel="stylesheet" />
 
   <!-- Core Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.1.5/dist/mindar-image-three.prod.js"></script>
@@ -53,7 +63,7 @@
         localStorage.setItem('arselnel_current_user', JSON.stringify(guest));
         sessionStorage.setItem('arselnel_current_user', JSON.stringify(guest));
       }
-    } catch (e) {}
+    } catch (e) { }
   </script>
   <script src="../assets/js/auth-guard.js"></script>
 
@@ -62,6 +72,7 @@
   <link rel="stylesheet" href="../assets/css/guided-tour.css" />
   <link rel="stylesheet" href="kotak-panduan.css" />
 </head>
+
 <body>
 
   <!-- TOP HUD CONTROLS -->
@@ -77,12 +88,30 @@
     </div>
 
     <div class="ar-hud-right-group">
-      <button type="button" class="ar-hud-btn btn-global-cam-toggle" id="btn-global-toggle-cam" title="Tutup atau buka kamera" aria-label="Tutup Kamera">
+      <!-- Phase 3.2: Compact Global BM | EN Switcher -->
+      <div class="kotak-lang-control" role="group" aria-label="Tukar bahasa antara muka" data-i18n-aria="common.switch_lang_aria">
+        <div class="kotak-lang-segmented">
+          <button type="button" class="kotak-lang-seg-btn is-active" data-ars-lang-btn="ms" aria-pressed="true" title="Bahasa Melayu">BM</button>
+          <button type="button" class="kotak-lang-seg-btn" data-ars-lang-btn="en" aria-pressed="false" title="English (DLP)">EN</button>
+        </div>
+        <button type="button" class="ar-hud-btn kotak-lang-mobile-btn" id="kotak-lang-mobile-btn" aria-label="Tukar bahasa antara muka" data-i18n-aria="common.switch_lang_aria" aria-expanded="false" aria-haspopup="menu">
+          <span class="material-symbols-outlined" style="font-size:16px">language</span>
+          <span data-ars-lang-badge>BM</span>
+        </button>
+        <div class="kotak-lang-dropdown hidden" id="kotak-lang-dropdown" role="menu">
+          <button type="button" class="kotak-lang-drop-item is-active" data-ars-lang-btn="ms" role="menuitem"><span>BM</span><small>Bahasa Melayu</small></button>
+          <button type="button" class="kotak-lang-drop-item" data-ars-lang-btn="en" role="menuitem"><span>EN</span><small>English (DLP)</small></button>
+        </div>
+      </div>
+
+      <button type="button" class="ar-hud-btn btn-global-cam-toggle" id="btn-global-toggle-cam"
+        title="Tutup atau buka kamera" aria-label="Tutup Kamera">
         <span class="material-symbols-outlined" id="global-cam-icon">videocam_off</span>
         <span id="global-cam-text">Tutup Kamera</span>
       </button>
 
-      <button type="button" class="ar-hud-btn ar-hud-user-guide-btn" id="btn-open-user-guide" title="Buka Menu Panduan Kotak ARSELNEL" aria-label="Panduan Pengguna">
+      <button type="button" class="ar-hud-btn ar-hud-user-guide-btn" id="btn-open-user-guide"
+        title="Buka Menu Panduan Kotak ARSELNEL" aria-label="Panduan Pengguna">
         <span class="material-symbols-outlined">menu_book</span>
         <span>Panduan</span>
       </button>
@@ -94,7 +123,8 @@
        ========================================================================= -->
   <aside class="ar-multi-panel-bar hidden" id="ar-multi-panel-bar" aria-label="Pengurusan Multi-Panel Spatial">
     <div class="multi-bar-left">
-      <button type="button" class="btn-multi-add" id="btn-add-scan" title="Imbas kad AR baharu untuk menambah panel pembelajaran ke dalam ruang AR">
+      <button type="button" class="btn-multi-add" id="btn-add-scan"
+        title="Imbas kad AR baharu untuk menambah panel pembelajaran ke dalam ruang AR">
         <span class="material-symbols-outlined">add_circle</span>
         <span>+ Tambah Imbasan Baharu</span>
       </button>
@@ -103,7 +133,7 @@
         <span>Batal Imbasan</span>
       </button>
     </div>
-    
+
     <div class="multi-bar-right" id="multi-panel-pills-container">
       <div class="multi-panel-badge-count" id="multi-panel-badge-count">
         <span class="material-symbols-outlined" style="font-size:14px;color:#38bdf8;">splitscreen</span>
@@ -116,8 +146,10 @@
   </aside>
 
   <!-- FIXED FLOATING POV RECOVERY TOOLBAR (Always visible and immune to POV transforms) -->
-  <aside class="pov-fixed-recovery-bar hidden" id="pov-fixed-recovery-bar" aria-label="Kawalan Pemulihan Kunci Pandangan">
-    <button type="button" class="recovery-btn recovery-primary" id="pov-rec-center" title="Bawa panel kembali ke tengah skrin">
+  <aside class="pov-fixed-recovery-bar hidden" id="pov-fixed-recovery-bar"
+    aria-label="Kawalan Pemulihan Kunci Pandangan">
+    <button type="button" class="recovery-btn recovery-primary" id="pov-rec-center"
+      title="Bawa panel kembali ke tengah skrin">
       <span class="material-symbols-outlined">center_focus_strong</span>
       <span>Bawa ke Tengah</span>
     </button>
@@ -129,7 +161,8 @@
       <span class="material-symbols-outlined" id="pov-rec-cam-icon">videocam_off</span>
       <span id="pov-rec-cam-text">Tutup Kamera</span>
     </button>
-    <button type="button" class="recovery-btn recovery-close" id="pov-rec-close" title="Keluar daripada mod Kunci Pandangan">
+    <button type="button" class="recovery-btn recovery-close" id="pov-rec-close"
+      title="Keluar daripada mod Kunci Pandangan">
       <span class="material-symbols-outlined">close</span>
       <span>Keluar</span>
     </button>
@@ -142,7 +175,8 @@
   <div class="ar-scanner-overlay" id="scanner-overlay">
     <div class="scanner-guide-banner" id="scanner-guide-banner">
       <h2 class="scanner-guide-title" id="scanner-guide-title">Sedia untuk Mengimbas!</h2>
-      <p class="scanner-guide-subtitle" id="scanner-guide-subtitle">Halakan kamera ke arah kad AR dan tunggu sehingga kandungan muncul.</p>
+      <p class="scanner-guide-subtitle" id="scanner-guide-subtitle">Halakan kamera ke arah kad AR dan tunggu sehingga
+        kandungan muncul.</p>
     </div>
 
     <div class="scanner-frame">
@@ -175,7 +209,8 @@
 
     <!-- Safari / BFCache Recovery Prompt (Visible if camera needs reactivation) -->
     <div class="scanner-recovery-box hidden" id="scanner-recovery-box">
-      <button type="button" class="btn-recovery-camera" id="btn-restart-camera" title="Klik untuk memulakan semula kamera">
+      <button type="button" class="btn-recovery-camera" id="btn-restart-camera"
+        title="Klik untuk memulakan semula kamera">
         <span class="material-symbols-outlined">videocam</span>
         <span>Aktifkan Kamera Semula</span>
       </button>
@@ -233,7 +268,8 @@
             <span class="cq-card-category" id="cq-card-category">Pusat Kawalan Sel</span>
           </div>
         </div>
-        <button type="button" class="cq-card-close" id="cq-card-close" title="Tutup Penerangan" aria-label="Tutup Penerangan">
+        <button type="button" class="cq-card-close" id="cq-card-close" title="Tutup Penerangan"
+          aria-label="Tutup Penerangan">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -244,7 +280,8 @@
             <span class="material-symbols-outlined">psychology</span>
             <span>Fungsi Utama:</span>
           </div>
-          <p class="cq-section-text" id="cq-card-function">Mengawal semua aktiviti sel dan mengandungi bahan genetik (DNA).</p>
+          <p class="cq-section-text" id="cq-card-function">Mengawal semua aktiviti sel dan mengandungi bahan genetik
+            (DNA).</p>
         </div>
 
         <div class="cq-info-section cq-section-analogy">
@@ -252,7 +289,8 @@
             <span class="material-symbols-outlined">lightbulb</span>
             <span>Analogi Mudah:</span>
           </div>
-          <p class="cq-section-text" id="cq-card-analogy">Nukleus seperti pusat kawalan atau ibu pejabat sel yang menyelaraskan semua aktiviti.</p>
+          <p class="cq-section-text" id="cq-card-analogy">Nukleus seperti pusat kawalan atau ibu pejabat sel yang
+            menyelaraskan semua aktiviti.</p>
         </div>
 
         <div class="cq-info-section cq-section-fact">
@@ -260,7 +298,8 @@
             <span class="material-symbols-outlined">auto_awesome</span>
             <span>Fakta Menarik:</span>
           </div>
-          <p class="cq-section-text" id="cq-card-fact">Nukleus menyimpan maklumat genetik yang diwarisi daripada ibu bapa.</p>
+          <p class="cq-section-text" id="cq-card-fact">Nukleus menyimpan maklumat genetik yang diwarisi daripada ibu
+            bapa.</p>
         </div>
       </div>
     </div>
@@ -272,7 +311,8 @@
     </div>
 
     <!-- COMPACT BOTTOM POV CONTROL PANEL (Phase 2.6: Thumb-Reachable & Active Cell Indicator) -->
-    <div class="cq-bottom-pov-dock" id="cq-bottom-pov-dock" data-cell="animal" role="region" aria-label="Kawalan Pandangan Sel 3D">
+    <div class="cq-bottom-pov-dock" id="cq-bottom-pov-dock" data-cell="animal" role="region"
+      aria-label="Kawalan Pandangan Sel 3D">
       <div class="cq-dock-cell-row">
         <div class="cq-dock-active-cell">
           <span class="cq-dock-overline">SEDANG MENGAWAL</span>
@@ -284,17 +324,21 @@
         <div class="cq-dock-status-wrap">
           <span class="cq-dock-lock-badge" id="cq-dock-lock-badge">Ikut Kad AR</span>
           <div class="cq-dock-quick-switch hidden" id="cq-dock-quick-switch" role="group" aria-label="Tukar Sel Aktif">
-            <button type="button" class="cq-switch-chip cq-switch-plant" id="cq-switch-plant" data-switch-cell="plant">Sel Tumbuhan</button>
-            <button type="button" class="cq-switch-chip cq-switch-animal" id="cq-switch-animal" data-switch-cell="animal">Sel Haiwan</button>
+            <button type="button" class="cq-switch-chip cq-switch-plant" id="cq-switch-plant"
+              data-switch-cell="plant">Sel Tumbuhan</button>
+            <button type="button" class="cq-switch-chip cq-switch-animal" id="cq-switch-animal"
+              data-switch-cell="animal">Sel Haiwan</button>
           </div>
         </div>
       </div>
       <div class="cq-dock-actions">
-        <button type="button" class="cq-hud-btn btn-move-mode cq-dock-btn" id="cq-btn-drag" title="Alih Arah Model 3D Menggunakan Orientasi Peranti">
+        <button type="button" class="cq-hud-btn btn-move-mode cq-dock-btn" id="cq-btn-drag"
+          title="Alih Arah Model 3D Menggunakan Orientasi Peranti">
           <span class="material-symbols-outlined" id="cq-drag-icon">screen_rotation</span>
           <span class="cq-btn-label" id="cq-drag-label">Alih Arah</span>
         </button>
-        <button type="button" class="cq-hud-btn btn-pov-mode cq-dock-btn" id="cq-btn-pov" title="Kunci Pandangan 3DoF Berasaskan Sensor Giroskop">
+        <button type="button" class="cq-hud-btn btn-pov-mode cq-dock-btn" id="cq-btn-pov"
+          title="Kunci Pandangan 3DoF Berasaskan Sensor Giroskop">
           <span class="material-symbols-outlined" id="cq-pov-icon">explore</span>
           <span class="cq-btn-label cq-pov-always-label" id="cq-pov-label">Kunci Pandangan</span>
         </button>
@@ -344,7 +388,7 @@
             <span class="material-symbols-outlined">close</span>
           </button>
         </header>
-        
+
         <div class="cq-compare-tabs">
           <button type="button" class="cq-compare-tab active" id="cq-tab-diff">
             <span class="material-symbols-outlined" style="font-size:16px;">difference</span>
@@ -428,7 +472,8 @@
         </div>
 
         <footer class="cq-compare-modal-footer">
-          <span class="cq-compare-tip">💡 Tip Saintis Muda: Gunakan mod <strong>Bandingkan</strong> untuk melihat kedua-dua sel secara visual serentak!</span>
+          <span class="cq-compare-tip">💡 Tip Saintis Muda: Gunakan mod <strong>Bandingkan</strong> untuk melihat
+            kedua-dua sel secara visual serentak!</span>
           <button type="button" class="cq-compare-done-btn" id="cq-btn-done-compare">Faham, Kembali ke 3D</button>
         </footer>
       </div>
@@ -438,7 +483,7 @@
   <!-- FLOATING AR VIDEO PANEL (2D/3D PERSPECTIVE HYBRID) -->
   <div class="floating-ar-anchor" id="floating-ar-anchor">
     <div class="floating-card-container size-medium" id="floating-card-container">
-      
+
       <!-- A. FIXED HEADER (Non-scrollable, contains drag bar & controls) -->
       <header class="panel-fixed-header" id="panel-fixed-header">
         <!-- Drag Handle Bar (Revealed when Pinned to Screen) -->
@@ -456,12 +501,14 @@
         <!-- Card Top Header -->
         <div class="floating-card-header" id="floating-card-header">
           <div class="category-tag" id="panel-category-tag">
-            <span class="material-symbols-outlined" id="panel-category-icon" style="font-size:16px;">smart_display</span>
+            <span class="material-symbols-outlined" id="panel-category-icon"
+              style="font-size:16px;">smart_display</span>
             <span id="panel-category-text">1. Video Pembelajaran</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <div class="tracking-status-indicator" id="floating-pov-status-badge" title="Status Kunci Pandangan">
-              <span class="material-symbols-outlined" id="floating-pov-status-icon" style="font-size:13px;color:#38bdf8;">lock_open</span>
+              <span class="material-symbols-outlined" id="floating-pov-status-icon"
+                style="font-size:13px;color:#38bdf8;">lock_open</span>
               <span id="floating-pov-status-text">Pandangan Belum Dikunci</span>
             </div>
             <div class="tracking-status-indicator" id="tracking-status-badge">
@@ -476,18 +523,23 @@
           <div class="size-controls-group">
             <span class="tool-label">Saiz:</span>
             <div class="size-segmented-control" role="group" aria-label="Ubah saiz panel">
-              <button type="button" class="btn-size" data-size="small" id="btn-size-s" title="Saiz Kecil (320px)">S</button>
-              <button type="button" class="btn-size is-active" data-size="medium" id="btn-size-m" title="Saiz Sederhana (480px)">M</button>
-              <button type="button" class="btn-size" data-size="large" id="btn-size-l" title="Saiz Besar (580px)">L</button>
+              <button type="button" class="btn-size" data-size="small" id="btn-size-s"
+                title="Saiz Kecil (320px)">S</button>
+              <button type="button" class="btn-size is-active" data-size="medium" id="btn-size-m"
+                title="Saiz Sederhana (480px)">M</button>
+              <button type="button" class="btn-size" data-size="large" id="btn-size-l"
+                title="Saiz Besar (580px)">L</button>
             </div>
           </div>
 
-          <button type="button" class="btn-cam-toggle" id="btn-toggle-cam" title="Tutup kamera untuk jimat bateri tanpa henti video">
+          <button type="button" class="btn-cam-toggle" id="btn-toggle-cam"
+            title="Tutup kamera untuk jimat bateri tanpa henti video">
             <span class="material-symbols-outlined" id="cam-toggle-icon" style="font-size:15px;">videocam_off</span>
             <span id="cam-toggle-text">Tutup Kamera</span>
           </button>
 
-          <button type="button" class="btn-cam-toggle btn-switch-pov hidden" id="btn-switch-to-pov" title="Tukar ke Mod Kunci Pandangan (Giroskop)" aria-hidden="true" style="display:none !important;">
+          <button type="button" class="btn-cam-toggle btn-switch-pov hidden" id="btn-switch-to-pov"
+            title="Tukar ke Mod Kunci Pandangan (Giroskop)" aria-hidden="true" style="display:none !important;">
             <span class="material-symbols-outlined" style="font-size:15px;color:#2dd4bf;">explore</span>
             <span>Kunci Pandangan</span>
           </button>
@@ -554,13 +606,15 @@
               <button type="button" class="btn-zoom" id="btn-nota-zoom-out" title="Kecilkan Teks (-)">
                 <span class="material-symbols-outlined">zoom_out</span>
               </button>
-              <button type="button" class="btn-zoom-reset" id="btn-nota-zoom-reset" title="Tetapkan Semula Saiz Teks (100%)">
+              <button type="button" class="btn-zoom-reset" id="btn-nota-zoom-reset"
+                title="Tetapkan Semula Saiz Teks (100%)">
                 <span id="nota-zoom-text">100%</span>
               </button>
               <button type="button" class="btn-zoom" id="btn-nota-zoom-in" title="Besarkan Teks (+)">
                 <span class="material-symbols-outlined">zoom_in</span>
               </button>
-              <a href="#" id="btn-nota-open-full" target="_blank" class="btn-nota-open-full" title="Buka Pratonton Penuh Slaid/Nota">
+              <a href="#" id="btn-nota-open-full" target="_blank" class="btn-nota-open-full"
+                title="Buka Pratonton Penuh Slaid/Nota">
                 <span class="material-symbols-outlined">open_in_new</span>
               </a>
             </div>
@@ -611,7 +665,8 @@
               <span>4. CELLQUEST 3D</span>
             </div>
             <h2 class="cellquest-headline">Penerokaan Sel 3D Interaktif</h2>
-            <p class="cellquest-subheadline">Terokai struktur Sel Haiwan dan Sel Tumbuhan dalam bentuk 3D interaktif.</p>
+            <p class="cellquest-subheadline">Terokai struktur Sel Haiwan dan Sel Tumbuhan dalam bentuk 3D interaktif.
+            </p>
           </div>
 
           <div class="cellquest-selection-grid">
@@ -648,22 +703,26 @@
       <!-- C. STICKY FOOTER ACTIONS BAR (Always visible & interactive at bottom) -->
       <footer class="panel-sticky-footer" id="panel-sticky-footer">
         <div class="player-actions-bar">
-          <button type="button" class="btn-pov-mode" id="btn-start-pov" title="Kunci arah panel menggunakan sensor giroskop 3DoF (Boleh tutup kamera)">
+          <button type="button" class="btn-pov-mode" id="btn-start-pov"
+            title="Kunci arah panel menggunakan sensor giroskop 3DoF (Boleh tutup kamera)">
             <span class="material-symbols-outlined">explore</span>
             <span>Kunci Pandangan</span>
           </button>
 
-          <button type="button" class="btn-place-video hidden" id="btn-anchor-pov" title="Kunci arah orientasi peranti semasa">
+          <button type="button" class="btn-place-video hidden" id="btn-anchor-pov"
+            title="Kunci arah orientasi peranti semasa">
             <span class="material-symbols-outlined">my_location</span>
             <span>Letak di Arah Ini</span>
           </button>
 
-          <button type="button" class="btn-secondary-action hidden" id="btn-cancel-pov" title="Batal pemilihan arah pandangan">
+          <button type="button" class="btn-secondary-action hidden" id="btn-cancel-pov"
+            title="Batal pemilihan arah pandangan">
             <span class="material-symbols-outlined">close</span>
             <span>Batal</span>
           </button>
 
-          <button type="button" class="btn-secondary-action hidden" id="btn-exit-pov" title="Keluar dari mod Kunci Pandangan">
+          <button type="button" class="btn-secondary-action hidden" id="btn-exit-pov"
+            title="Keluar dari mod Kunci Pandangan">
             <span class="material-symbols-outlined">lock_open</span>
             <span>Keluar Pandangan</span>
           </button>
@@ -673,7 +732,8 @@
             <span id="btn-change-content-text">Tukar Video</span>
           </button>
 
-          <button type="button" class="btn-secondary-action btn-close-panel" id="btn-close-panel" title="Tutup paparan panel">
+          <button type="button" class="btn-secondary-action btn-close-panel" id="btn-close-panel"
+            title="Tutup paparan panel">
             <span class="material-symbols-outlined">close</span>
             <span>Tutup</span>
           </button>
@@ -695,457 +755,505 @@
        ========================================================================= -->
   <div id="spatial-panels-layer" class="spatial-panels-layer">
 
-  <!-- =========================================================================
+    <!-- =========================================================================
        FASA 4E-B.1: PANEL POV 1 - VIDEO PEMBELAJARAN
        ========================================================================= -->
-  <!-- =========================================================================
+    <!-- =========================================================================
        FASA 4E-B.1: PANEL POV 1 - VIDEO PEMBELAJARAN (TEMA JINGGA #f97316)
        ========================================================================= -->
-  <div class="floating-ar-anchor pov-ar-anchor pov-spatial-panel pov-panel-container pov-panel-video hidden" id="pov-panel-video" data-panel-type="video">
-    <div class="floating-card-container size-medium pov-card-theme pov-card-video is-pinned" id="pov-card-container">
-      
-      <!-- A. FIXED HEADER (Non-scrollable) -->
-      <header class="panel-fixed-header pov-header-video" id="pov-fixed-header">
-        <div class="pov-header-bar">
-          <div class="category-tag pov-tag pov-tag-video">
-            <span class="material-symbols-outlined" style="font-size:16px;">explore</span>
-            <span>1. VIDEO PEMBELAJARAN • PANDANGAN 360°</span>
-          </div>
-          <div class="pov-sensor-pill" id="pov-sensor-pill">
-            <div class="ping" id="pov-sensor-ping"></div>
-            <span id="pov-sensor-text">Mengesan Sensor...</span>
-          </div>
-        </div>
+    <div class="floating-ar-anchor pov-ar-anchor pov-spatial-panel pov-panel-container pov-panel-video hidden"
+      id="pov-panel-video" data-panel-type="video">
+      <div class="floating-card-container size-medium pov-card-theme pov-card-video is-pinned" id="pov-card-container">
 
-        <!-- POV Toolbar: Size presets & Spatial Resizing (Phase 2.10) -->
-        <div class="pinned-toolbar" id="pov-toolbar">
-          <div class="size-controls-group">
-            <span class="tool-label">Saiz:</span>
-            <div class="size-segmented-control" role="group" aria-label="Ubah saiz panel Kunci Pandangan">
-              <button type="button" class="btn-size" data-size="small" id="pov-size-s" title="Saiz Kecil (320px)">S</button>
-              <button type="button" class="btn-size is-active" data-size="medium" id="pov-size-m" title="Saiz Sederhana (480px)">M</button>
-              <button type="button" class="btn-size" data-size="large" id="pov-size-l" title="Saiz Besar (580px)">L</button>
-              <button type="button" class="btn-size btn-size-mode" data-size="free" id="pov-size-free" title="Tarik sisi atau bucu panel untuk saiz bebas">Saiz Bebas</button>
-              <button type="button" class="btn-size btn-size-mode" data-size="immersive" id="pov-size-immersive" title="Besarkan panel melebihi skrin seperti skrin pawagam maya">Mod Imersif</button>
+        <!-- A. FIXED HEADER (Non-scrollable) -->
+        <header class="panel-fixed-header pov-header-video" id="pov-fixed-header">
+          <div class="pov-header-bar">
+            <div class="category-tag pov-tag pov-tag-video">
+              <span class="material-symbols-outlined" style="font-size:16px;">explore</span>
+              <span>1. VIDEO PEMBELAJARAN • PANDANGAN 360°</span>
+            </div>
+            <div class="pov-sensor-pill" id="pov-sensor-pill">
+              <div class="ping" id="pov-sensor-ping"></div>
+              <span id="pov-sensor-text">Mengesan Sensor...</span>
             </div>
           </div>
 
-          <div class="spatial-quick-actions" id="pov-spatial-actions">
-            <div class="spatial-scale-chips hidden" id="pov-spatial-scale-wrap" role="group" aria-label="Skala Mod Imersif Video">
-              <button type="button" class="btn-scale-chip" data-panel="video" data-scale="1.5">150%</button>
-              <button type="button" class="btn-scale-chip" data-panel="video" data-scale="2">200%</button>
-              <button type="button" class="btn-scale-chip" data-panel="video" data-scale="3">300%</button>
-              <span class="spatial-scale-badge" id="pov-scale-readout">100%</span>
-            </div>
-            <button type="button" class="btn-spatial-util" id="pov-btn-center-panel" title="Pusatkan semula panel ke hadapan anda">
-              <span class="material-symbols-outlined" style="font-size:15px;">center_focus_strong</span>
-              <span>Pusatkan Panel</span>
-            </button>
-            <button type="button" class="btn-spatial-util" id="pov-btn-reset-size" title="Set semula saiz panel ke saiz asal">
-              <span class="material-symbols-outlined" style="font-size:15px;">restart_alt</span>
-              <span>Reset Saiz</span>
-            </button>
-          </div>
-
-          <button type="button" class="btn-cam-toggle" id="pov-btn-toggle-cam" title="Tutup kamera untuk jimat bateri tanpa henti orientasi">
-            <span class="material-symbols-outlined" id="pov-cam-icon" style="font-size:15px;">videocam_off</span>
-            <span id="pov-cam-text">Tutup Kamera</span>
-          </button>
-        </div>
-      </header>
-
-      <!-- B. SCROLLABLE VIDEO & ORIENTATION BODY (min-height: 0; overflow-y: auto; flex: 1 1 auto) -->
-      <main class="panel-scrollable-body" id="pov-scrollable-body">
-        
-        <!-- VIEW 1: Active Video Player in POV Mode (Fasa C) -->
-        <div class="pov-active-player-view hidden" id="pov-active-player-view">
-          
-          <!-- Compact Spatial Telemetry HUD Bar -->
-          <div class="pov-telemetry-hud-strip" id="pov-telemetry-hud-strip">
-            <div class="hud-chip">
-              <span class="material-symbols-outlined hud-chip-icon">explore</span>
-              <span class="hud-chip-label">Arah:</span>
-              <span class="hud-chip-val" id="pov-val-yaw">0.0°</span>
-            </div>
-            <div class="hud-chip">
-              <span class="material-symbols-outlined hud-chip-icon">swap_vert</span>
-              <span class="hud-chip-label">Dongak:</span>
-              <span class="hud-chip-val" id="pov-val-pitch">0.0°</span>
-            </div>
-            <div class="hud-chip status-chip">
-              <span class="material-symbols-outlined hud-chip-icon" style="color:#10b981;">lock_open</span>
-              <span class="hud-chip-val" id="pov-val-status">Mod Imbasan AR — Panel Mengikuti Kad</span>
-            </div>
-          </div>
-
-          <!-- Instructional Guidance Banner -->
-          <div class="pov-status-banner" id="pov-status-banner">
-            <span class="material-symbols-outlined banner-icon" id="pov-banner-icon">qr_code_scanner</span>
-            <span class="banner-text" id="pov-banner-text">Mod Imbasan AR — Panel sedang mengikuti pergerakan kad AR anda.</span>
-            <div class="banner-action-buttons hidden" id="pov-banner-actions">
-              <button type="button" class="btn-banner-retry" id="pov-btn-retry-sensor">Cuba Semula</button>
-            </div>
-          </div>
-
-          <!-- Real Interactive Video Player Frame (16:9 responsive, YouTube / HTML5) -->
-          <div class="ar-player-frame pov-video-frame" id="pov-player-frame"></div>
-
-          <!-- Video Title & Description -->
-          <div class="active-video-details pov-video-details">
-            <h3 id="pov-player-title">Tajuk Video</h3>
-            <p id="pov-player-desc">Penerangan video pembelajaran sains ARSELNEL.</p>
-          </div>
-        </div>
-
-        <!-- VIEW 2: Video Selection View in POV Mode (Tukar Video) -->
-        <div class="video-selection-view hidden" id="pov-video-selection-view">
-          <div class="selection-title-box">
-            <h3>Pustaka Video Pembelajaran</h3>
-            <p>Tapis mengikut bab atau cari tajuk video tanpa menjejaskan Kunci Pandangan.</p>
-          </div>
-          <div class="ar-lib-controls" id="pov-video-lib-controls"></div>
-          <div class="video-cards-scroll" id="pov-video-cards-scroll">
-            <!-- Dynamic video items injected by kotak-arselnel.js -->
-          </div>
-        </div>
-
-        <!-- VIEW 9: CellQuest 3D Interactive Explorer View in POV (Fasa 4D-B) -->
-        <div class="cellquest-selection-view hidden" id="pov-cellquest-selection-view">
-          <!-- Compact Spatial Telemetry HUD Bar (CellQuest POV) -->
-          <div class="pov-telemetry-hud-strip" id="pov-cq-telemetry-hud-strip">
-            <div class="hud-chip">
-              <span class="material-symbols-outlined hud-chip-icon">explore</span>
-              <span class="hud-chip-label">Arah:</span>
-              <span class="hud-chip-val" id="pov-cq-val-yaw">0.0°</span>
-            </div>
-            <div class="hud-chip">
-              <span class="material-symbols-outlined hud-chip-icon">swap_vert</span>
-              <span class="hud-chip-label">Dongak:</span>
-              <span class="hud-chip-val" id="pov-cq-val-pitch">0.0°</span>
-            </div>
-            <div class="hud-chip status-chip">
-              <span class="material-symbols-outlined hud-chip-icon" style="color:#38bdf8;">lock_open</span>
-              <span class="hud-chip-val" id="pov-cq-val-status">Menghalakan</span>
-            </div>
-          </div>
-
-          <div class="cellquest-header-banner">
-            <div class="cellquest-badge">
-              <span class="material-symbols-outlined">view_in_ar</span>
-              <span>4. CELLQUEST 3D</span>
-            </div>
-            <h2 class="cellquest-headline">Penerokaan Sel 3D Interaktif</h2>
-            <p class="cellquest-subheadline">Terokai struktur Sel Haiwan dan Sel Tumbuhan dalam bentuk 3D interaktif.</p>
-          </div>
-
-          <div class="cellquest-selection-grid">
-            <button type="button" class="btn-cell-choice btn-choice-animal" id="pov-btn-choice-animal">
-              <div class="cell-choice-icon-wrap">
-                <span class="cell-choice-emoji">🐾</span>
+          <!-- POV Toolbar: Size presets & Spatial Resizing (Phase 2.10) -->
+          <div class="pinned-toolbar" id="pov-toolbar">
+            <div class="size-controls-group">
+              <span class="tool-label">Saiz:</span>
+              <div class="size-segmented-control" role="group" aria-label="Ubah saiz panel Kunci Pandangan">
+                <button type="button" class="btn-size" data-size="small" id="pov-size-s"
+                  title="Saiz Kecil (320px)">S</button>
+                <button type="button" class="btn-size is-active" data-size="medium" id="pov-size-m"
+                  title="Saiz Sederhana (480px)">M</button>
+                <button type="button" class="btn-size" data-size="large" id="pov-size-l"
+                  title="Saiz Besar (580px)">L</button>
+                <button type="button" class="btn-size btn-size-mode" data-size="free" id="pov-size-free"
+                  title="Tarik sisi atau bucu panel untuk saiz bebas">Saiz Bebas</button>
+                <button type="button" class="btn-size btn-size-mode" data-size="immersive" id="pov-size-immersive"
+                  title="Besarkan panel melebihi skrin seperti skrin pawagam maya">Mod Imersif</button>
               </div>
-              <div class="cell-choice-info">
-                <span class="cell-choice-title">Sel Haiwan</span>
-                <span class="cell-choice-desc">Nukleus, Mitokondrion, Membran, Sentriol &amp; Lisosom</span>
-              </div>
-              <span class="cell-choice-status-pill" id="pov-status-choice-animal">Model 3D (Fasa 4D-C)</span>
-            </button>
+            </div>
 
-            <button type="button" class="btn-cell-choice btn-choice-plant" id="pov-btn-choice-plant">
-              <div class="cell-choice-icon-wrap">
-                <span class="cell-choice-emoji">🌿</span>
+            <div class="spatial-quick-actions" id="pov-spatial-actions">
+              <div class="spatial-scale-chips hidden" id="pov-spatial-scale-wrap" role="group"
+                aria-label="Skala Mod Imersif Video">
+                <button type="button" class="btn-scale-chip" data-panel="video" data-scale="1.5">150%</button>
+                <button type="button" class="btn-scale-chip" data-panel="video" data-scale="2">200%</button>
+                <button type="button" class="btn-scale-chip" data-panel="video" data-scale="3">300%</button>
+                <span class="spatial-scale-badge" id="pov-scale-readout">100%</span>
               </div>
-              <div class="cell-choice-info">
-                <span class="cell-choice-title">Sel Tumbuhan</span>
-                <span class="cell-choice-desc">Dinding Selulosa, Kloroplas, Vakuol Pusat &amp; Nukleus</span>
-              </div>
-              <span class="cell-choice-status-pill" id="pov-status-choice-plant">Model 3D (Fasa 4D-C)</span>
+              <button type="button" class="btn-spatial-util" id="pov-btn-center-panel"
+                title="Pusatkan semula panel ke hadapan anda">
+                <span class="material-symbols-outlined" style="font-size:15px;">center_focus_strong</span>
+                <span>Pusatkan Panel</span>
+              </button>
+              <button type="button" class="btn-spatial-util" id="pov-btn-reset-size"
+                title="Set semula saiz panel ke saiz asal">
+                <span class="material-symbols-outlined" style="font-size:15px;">restart_alt</span>
+                <span>Reset Saiz</span>
+              </button>
+            </div>
+
+            <button type="button" class="btn-cam-toggle" id="pov-btn-toggle-cam"
+              title="Tutup kamera untuk jimat bateri tanpa henti orientasi">
+              <span class="material-symbols-outlined" id="pov-cam-icon" style="font-size:15px;">videocam_off</span>
+              <span id="pov-cam-text">Tutup Kamera</span>
             </button>
           </div>
+        </header>
 
-          <div class="cellquest-status-notice">
-            <span class="material-symbols-outlined">info</span>
-            <span id="pov-cellquest-status-notice-text">Model 3D sedia diterokai. Kad AR 4 berjaya dikesan!</span>
+        <!-- B. SCROLLABLE VIDEO & ORIENTATION BODY (min-height: 0; overflow-y: auto; flex: 1 1 auto) -->
+        <main class="panel-scrollable-body" id="pov-scrollable-body">
+
+          <!-- VIEW 1: Active Video Player in POV Mode (Fasa C) -->
+          <div class="pov-active-player-view hidden" id="pov-active-player-view">
+
+            <!-- Compact Spatial Telemetry HUD Bar -->
+            <div class="pov-telemetry-hud-strip" id="pov-telemetry-hud-strip">
+              <div class="hud-chip">
+                <span class="material-symbols-outlined hud-chip-icon">explore</span>
+                <span class="hud-chip-label">Arah:</span>
+                <span class="hud-chip-val" id="pov-val-yaw">0.0°</span>
+              </div>
+              <div class="hud-chip">
+                <span class="material-symbols-outlined hud-chip-icon">swap_vert</span>
+                <span class="hud-chip-label">Dongak:</span>
+                <span class="hud-chip-val" id="pov-val-pitch">0.0°</span>
+              </div>
+              <div class="hud-chip status-chip">
+                <span class="material-symbols-outlined hud-chip-icon" style="color:#10b981;">lock_open</span>
+                <span class="hud-chip-val" id="pov-val-status">Mod Imbasan AR — Panel Mengikuti Kad</span>
+              </div>
+            </div>
+
+            <!-- Instructional Guidance Banner -->
+            <div class="pov-status-banner" id="pov-status-banner">
+              <span class="material-symbols-outlined banner-icon" id="pov-banner-icon">qr_code_scanner</span>
+              <span class="banner-text" id="pov-banner-text">Mod Imbasan AR — Panel sedang mengikuti pergerakan kad AR
+                anda.</span>
+              <div class="banner-action-buttons hidden" id="pov-banner-actions">
+                <button type="button" class="btn-banner-retry" id="pov-btn-retry-sensor">Cuba Semula</button>
+              </div>
+            </div>
+
+            <!-- Real Interactive Video Player Frame (16:9 responsive, YouTube / HTML5) -->
+            <div class="ar-player-frame pov-video-frame" id="pov-player-frame"></div>
+
+            <!-- Video Title & Description -->
+            <div class="active-video-details pov-video-details">
+              <h3 id="pov-player-title">Tajuk Video</h3>
+              <p id="pov-player-desc">Penerangan video pembelajaran sains ARSELNEL.</p>
+            </div>
           </div>
+
+          <!-- VIEW 2: Video Selection View in POV Mode (Tukar Video) -->
+          <div class="video-selection-view hidden" id="pov-video-selection-view">
+            <div class="selection-title-box">
+              <h3>Pustaka Video Pembelajaran</h3>
+              <p>Tapis mengikut bab atau cari tajuk video tanpa menjejaskan Kunci Pandangan.</p>
+            </div>
+            <div class="ar-lib-controls" id="pov-video-lib-controls"></div>
+            <div class="video-cards-scroll" id="pov-video-cards-scroll">
+              <!-- Dynamic video items injected by kotak-arselnel.js -->
+            </div>
+          </div>
+
+          <!-- VIEW 9: CellQuest 3D Interactive Explorer View in POV (Fasa 4D-B) -->
+          <div class="cellquest-selection-view hidden" id="pov-cellquest-selection-view">
+            <!-- Compact Spatial Telemetry HUD Bar (CellQuest POV) -->
+            <div class="pov-telemetry-hud-strip" id="pov-cq-telemetry-hud-strip">
+              <div class="hud-chip">
+                <span class="material-symbols-outlined hud-chip-icon">explore</span>
+                <span class="hud-chip-label">Arah:</span>
+                <span class="hud-chip-val" id="pov-cq-val-yaw">0.0°</span>
+              </div>
+              <div class="hud-chip">
+                <span class="material-symbols-outlined hud-chip-icon">swap_vert</span>
+                <span class="hud-chip-label">Dongak:</span>
+                <span class="hud-chip-val" id="pov-cq-val-pitch">0.0°</span>
+              </div>
+              <div class="hud-chip status-chip">
+                <span class="material-symbols-outlined hud-chip-icon" style="color:#38bdf8;">lock_open</span>
+                <span class="hud-chip-val" id="pov-cq-val-status">Menghalakan</span>
+              </div>
+            </div>
+
+            <div class="cellquest-header-banner">
+              <div class="cellquest-badge">
+                <span class="material-symbols-outlined">view_in_ar</span>
+                <span>4. CELLQUEST 3D</span>
+              </div>
+              <h2 class="cellquest-headline">Penerokaan Sel 3D Interaktif</h2>
+              <p class="cellquest-subheadline">Terokai struktur Sel Haiwan dan Sel Tumbuhan dalam bentuk 3D interaktif.
+              </p>
+            </div>
+
+            <div class="cellquest-selection-grid">
+              <button type="button" class="btn-cell-choice btn-choice-animal" id="pov-btn-choice-animal">
+                <div class="cell-choice-icon-wrap">
+                  <span class="cell-choice-emoji">🐾</span>
+                </div>
+                <div class="cell-choice-info">
+                  <span class="cell-choice-title">Sel Haiwan</span>
+                  <span class="cell-choice-desc">Nukleus, Mitokondrion, Membran, Sentriol &amp; Lisosom</span>
+                </div>
+                <span class="cell-choice-status-pill" id="pov-status-choice-animal">Model 3D (Fasa 4D-C)</span>
+              </button>
+
+              <button type="button" class="btn-cell-choice btn-choice-plant" id="pov-btn-choice-plant">
+                <div class="cell-choice-icon-wrap">
+                  <span class="cell-choice-emoji">🌿</span>
+                </div>
+                <div class="cell-choice-info">
+                  <span class="cell-choice-title">Sel Tumbuhan</span>
+                  <span class="cell-choice-desc">Dinding Selulosa, Kloroplas, Vakuol Pusat &amp; Nukleus</span>
+                </div>
+                <span class="cell-choice-status-pill" id="pov-status-choice-plant">Model 3D (Fasa 4D-C)</span>
+              </button>
+            </div>
+
+            <div class="cellquest-status-notice">
+              <span class="material-symbols-outlined">info</span>
+              <span id="pov-cellquest-status-notice-text">Model 3D sedia diterokai. Kad AR 4 berjaya dikesan!</span>
+            </div>
+          </div>
+        </main>
+
+        <!-- C. STICKY FOOTER ACTIONS -->
+        <footer class="panel-sticky-footer" id="pov-sticky-footer">
+          <div class="player-actions-bar">
+            <button type="button" class="btn-pov-mode" id="pov-btn-start-pov"
+              title="Mulakan pemilihan arah Kunci Pandangan 360° secara manual">
+              <span class="material-symbols-outlined">explore</span>
+              <span>Kunci Pandangan</span>
+            </button>
+
+            <button type="button" class="btn-place-video hidden" id="pov-btn-anchor"
+              title="Kunci arah orientasi peranti semasa">
+              <span class="material-symbols-outlined" id="pov-anchor-icon">my_location</span>
+              <span id="pov-anchor-text">Letak di Arah Ini</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action hidden" id="pov-btn-cancel"
+              title="Batal pemilihan arah pandangan">
+              <span class="material-symbols-outlined">close</span>
+              <span>Batal</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action hidden" id="pov-btn-exit-pov"
+              title="Keluar dari mod Kunci Pandangan">
+              <span class="material-symbols-outlined">lock_open</span>
+              <span>Keluar Pandangan</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action" id="pov-btn-change-video"
+              title="Pilih video atau nota lain tanpa keluar mod Kunci Pandangan">
+              <span class="material-symbols-outlined">sync</span>
+              <span id="pov-btn-change-content-text">Tukar Video</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action btn-close-panel" id="pov-btn-close"
+              title="Tutup paparan panel">
+              <span class="material-symbols-outlined">close</span>
+              <span>Tutup</span>
+            </button>
+          </div>
+        </footer>
+
+        <!-- Interactive Resize Handles for Video POV (Top, Bottom, Left, Right, Corner) -->
+        <div class="edge-resize-handle edge-resize-top" id="pov-resize-top" data-resize-axis="top" data-panel="video"
+          title="Tarik ke atas untuk memanjangkan panel">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
         </div>
-      </main>
-
-      <!-- C. STICKY FOOTER ACTIONS -->
-      <footer class="panel-sticky-footer" id="pov-sticky-footer">
-        <div class="player-actions-bar">
-          <button type="button" class="btn-pov-mode" id="pov-btn-start-pov" title="Mulakan pemilihan arah Kunci Pandangan 360° secara manual">
-            <span class="material-symbols-outlined">explore</span>
-            <span>Kunci Pandangan</span>
-          </button>
-
-          <button type="button" class="btn-place-video hidden" id="pov-btn-anchor" title="Kunci arah orientasi peranti semasa">
-            <span class="material-symbols-outlined" id="pov-anchor-icon">my_location</span>
-            <span id="pov-anchor-text">Letak di Arah Ini</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action hidden" id="pov-btn-cancel" title="Batal pemilihan arah pandangan">
-            <span class="material-symbols-outlined">close</span>
-            <span>Batal</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action hidden" id="pov-btn-exit-pov" title="Keluar dari mod Kunci Pandangan">
-            <span class="material-symbols-outlined">lock_open</span>
-            <span>Keluar Pandangan</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action" id="pov-btn-change-video" title="Pilih video atau nota lain tanpa keluar mod Kunci Pandangan">
-            <span class="material-symbols-outlined">sync</span>
-            <span id="pov-btn-change-content-text">Tukar Video</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action btn-close-panel" id="pov-btn-close" title="Tutup paparan panel">
-            <span class="material-symbols-outlined">close</span>
-            <span>Tutup</span>
-          </button>
+        <div class="edge-resize-handle edge-resize-left" id="pov-resize-left" data-resize-axis="left" data-panel="video"
+          title="Tarik ke kiri untuk melebarkan panel">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
         </div>
-      </footer>
+        <div class="edge-resize-handle edge-resize-bottom" id="pov-resize-bottom" data-resize-axis="y"
+          data-panel="video" title="Tarik ke bawah untuk memanjangkan panel">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+        </div>
+        <div class="edge-resize-handle edge-resize-right" id="pov-resize-right" data-resize-axis="x" data-panel="video"
+          title="Tarik ke kanan untuk melebarkan panel">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+        </div>
+        <div class="corner-resize-handle" id="pov-corner-resize-handle" data-resize-axis="xy" data-panel="video"
+          title="Tarik untuk ubah saiz panel secara berkadar">
+          <span class="material-symbols-outlined">fit_screen</span>
+        </div>
 
-      <!-- Interactive Resize Handles for Video POV (Top, Bottom, Left, Right, Corner) -->
-      <div class="edge-resize-handle edge-resize-top" id="pov-resize-top" data-resize-axis="top" data-panel="video" title="Tarik ke atas untuk memanjangkan panel">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
       </div>
-      <div class="edge-resize-handle edge-resize-left" id="pov-resize-left" data-resize-axis="left" data-panel="video" title="Tarik ke kiri untuk melebarkan panel">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
-      </div>
-      <div class="edge-resize-handle edge-resize-bottom" id="pov-resize-bottom" data-resize-axis="y" data-panel="video" title="Tarik ke bawah untuk memanjangkan panel">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
-      </div>
-      <div class="edge-resize-handle edge-resize-right" id="pov-resize-right" data-resize-axis="x" data-panel="video" title="Tarik ke kanan untuk melebarkan panel">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
-      </div>
-      <div class="corner-resize-handle" id="pov-corner-resize-handle" data-resize-axis="xy" data-panel="video" title="Tarik untuk ubah saiz panel secara berkadar">
-        <span class="material-symbols-outlined">fit_screen</span>
-      </div>
-
     </div>
-  </div>
 
 
-  <!-- =========================================================================
+    <!-- =========================================================================
        FASA 4E-B.1: PANEL POV 2 - NOTA INTERAKTIF (TEMA TEAL #14b8a6)
        ========================================================================= -->
-  <div class="floating-ar-anchor pov-ar-anchor pov-panel-container pov-panel-nota hidden" id="pov-panel-nota" data-panel-type="nota">
-    <div class="floating-card-container size-medium pov-card-theme pov-card-nota is-pinned" id="pov-nota-card-container">
-      
-      <!-- A. FIXED HEADER NOTA -->
-      <header class="panel-fixed-header pov-header-nota" id="pov-nota-fixed-header">
-        <div class="pov-header-bar">
-          <div class="category-tag pov-tag pov-tag-nota">
-            <span class="material-symbols-outlined" style="font-size:16px;">auto_stories</span>
-            <span>2. NOTA INTERAKTIF • PANDANGAN 360°</span>
-          </div>
-          <div class="pov-sensor-pill pov-nota-sensor-pill" id="pov-nota-sensor-pill">
-            <div class="ping" id="pov-nota-sensor-ping"></div>
-            <span id="pov-nota-sensor-text">Mengesan Sensor...</span>
-          </div>
-        </div>
+    <div class="floating-ar-anchor pov-ar-anchor pov-panel-container pov-panel-nota hidden" id="pov-panel-nota"
+      data-panel-type="nota">
+      <div class="floating-card-container size-medium pov-card-theme pov-card-nota is-pinned"
+        id="pov-nota-card-container">
 
-        <!-- POV Nota Toolbar: Size presets & Spatial Resizing (Phase 2.10) -->
-        <div class="pinned-toolbar" id="pov-nota-toolbar">
-          <div class="size-controls-group">
-            <span class="tool-label">Saiz:</span>
-            <div class="size-segmented-control" role="group" aria-label="Ubah saiz panel Nota">
-              <button type="button" class="btn-size" data-size="small" id="pov-nota-size-s" title="Saiz Kecil (320px)">S</button>
-              <button type="button" class="btn-size is-active" data-size="medium" id="pov-nota-size-m" title="Saiz Sederhana (480px)">M</button>
-              <button type="button" class="btn-size" data-size="large" id="pov-nota-size-l" title="Saiz Besar (580px)">L</button>
-              <button type="button" class="btn-size btn-size-mode" data-size="free" id="pov-nota-size-free" title="Tarik sisi atau bucu panel untuk saiz bebas">Saiz Bebas</button>
-              <button type="button" class="btn-size btn-size-mode" data-size="immersive" id="pov-nota-size-immersive" title="Besarkan panel melebihi skrin seperti skrin pawagam maya">Mod Imersif</button>
+        <!-- A. FIXED HEADER NOTA -->
+        <header class="panel-fixed-header pov-header-nota" id="pov-nota-fixed-header">
+          <div class="pov-header-bar">
+            <div class="category-tag pov-tag pov-tag-nota">
+              <span class="material-symbols-outlined" style="font-size:16px;">auto_stories</span>
+              <span>2. NOTA INTERAKTIF • PANDANGAN 360°</span>
+            </div>
+            <div class="pov-sensor-pill pov-nota-sensor-pill" id="pov-nota-sensor-pill">
+              <div class="ping" id="pov-nota-sensor-ping"></div>
+              <span id="pov-nota-sensor-text">Mengesan Sensor...</span>
             </div>
           </div>
 
-          <div class="spatial-quick-actions" id="pov-nota-spatial-actions">
-            <div class="spatial-scale-chips hidden" id="pov-nota-spatial-scale-wrap" role="group" aria-label="Skala Mod Imersif Nota">
-              <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="1.5">150%</button>
-              <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="2">200%</button>
-              <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="3">300%</button>
-              <span class="spatial-scale-badge" id="pov-nota-scale-readout">100%</span>
+          <!-- POV Nota Toolbar: Size presets & Spatial Resizing (Phase 2.10) -->
+          <div class="pinned-toolbar" id="pov-nota-toolbar">
+            <div class="size-controls-group">
+              <span class="tool-label">Saiz:</span>
+              <div class="size-segmented-control" role="group" aria-label="Ubah saiz panel Nota">
+                <button type="button" class="btn-size" data-size="small" id="pov-nota-size-s"
+                  title="Saiz Kecil (320px)">S</button>
+                <button type="button" class="btn-size is-active" data-size="medium" id="pov-nota-size-m"
+                  title="Saiz Sederhana (480px)">M</button>
+                <button type="button" class="btn-size" data-size="large" id="pov-nota-size-l"
+                  title="Saiz Besar (580px)">L</button>
+                <button type="button" class="btn-size btn-size-mode" data-size="free" id="pov-nota-size-free"
+                  title="Tarik sisi atau bucu panel untuk saiz bebas">Saiz Bebas</button>
+                <button type="button" class="btn-size btn-size-mode" data-size="immersive" id="pov-nota-size-immersive"
+                  title="Besarkan panel melebihi skrin seperti skrin pawagam maya">Mod Imersif</button>
+              </div>
             </div>
-            <button type="button" class="btn-spatial-util" id="pov-nota-btn-center-panel" title="Pusatkan semula panel ke hadapan anda">
-              <span class="material-symbols-outlined" style="font-size:15px;">center_focus_strong</span>
-              <span>Pusatkan Panel</span>
+
+            <div class="spatial-quick-actions" id="pov-nota-spatial-actions">
+              <div class="spatial-scale-chips hidden" id="pov-nota-spatial-scale-wrap" role="group"
+                aria-label="Skala Mod Imersif Nota">
+                <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="1.5">150%</button>
+                <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="2">200%</button>
+                <button type="button" class="btn-scale-chip" data-panel="nota" data-scale="3">300%</button>
+                <span class="spatial-scale-badge" id="pov-nota-scale-readout">100%</span>
+              </div>
+              <button type="button" class="btn-spatial-util" id="pov-nota-btn-center-panel"
+                title="Pusatkan semula panel ke hadapan anda">
+                <span class="material-symbols-outlined" style="font-size:15px;">center_focus_strong</span>
+                <span>Pusatkan Panel</span>
+              </button>
+              <button type="button" class="btn-spatial-util" id="pov-nota-btn-reset-size"
+                title="Set semula saiz panel ke saiz asal">
+                <span class="material-symbols-outlined" style="font-size:15px;">restart_alt</span>
+                <span>Reset Saiz</span>
+              </button>
+            </div>
+
+            <button type="button" class="btn-cam-toggle" id="pov-nota-btn-toggle-cam"
+              title="Tutup kamera untuk jimat bateri tanpa henti orientasi">
+              <span class="material-symbols-outlined" id="pov-nota-cam-icon" style="font-size:15px;">videocam_off</span>
+              <span id="pov-nota-cam-text">Tutup Kamera</span>
             </button>
-            <button type="button" class="btn-spatial-util" id="pov-nota-btn-reset-size" title="Set semula saiz panel ke saiz asal">
-              <span class="material-symbols-outlined" style="font-size:15px;">restart_alt</span>
-              <span>Reset Saiz</span>
+          </div>
+        </header>
+
+        <!-- B. SCROLLABLE NOTA BODY -->
+        <main class="panel-scrollable-body" id="pov-nota-scrollable-body">
+          <!-- VIEW 3: Active Nota View in POV Mode (Fasa 4B) -->
+          <div class="pov-active-nota-view hidden" id="pov-active-nota-view">
+            <!-- Compact Spatial Telemetry HUD Bar (Nota) -->
+            <div class="pov-telemetry-hud-strip" id="pov-nota-telemetry-hud-strip">
+              <div class="hud-chip">
+                <span class="material-symbols-outlined hud-chip-icon">explore</span>
+                <span class="hud-chip-label">Arah:</span>
+                <span class="hud-chip-val" id="pov-nota-val-yaw">0.0°</span>
+              </div>
+              <div class="hud-chip">
+                <span class="material-symbols-outlined hud-chip-icon">swap_vert</span>
+                <span class="hud-chip-label">Dongak:</span>
+                <span class="hud-chip-val" id="pov-nota-val-pitch">0.0°</span>
+              </div>
+              <div class="hud-chip status-chip">
+                <span class="material-symbols-outlined hud-chip-icon" style="color:#10b981;">lock_open</span>
+                <span class="hud-chip-val" id="pov-nota-val-status">Mod Imbasan AR — Panel Mengikuti Kad</span>
+              </div>
+            </div>
+
+            <!-- Instructional Guidance Banner (Nota) -->
+            <div class="pov-status-banner" id="pov-nota-status-banner">
+              <span class="material-symbols-outlined banner-icon" id="pov-nota-banner-icon">qr_code_scanner</span>
+              <span class="banner-text" id="pov-nota-banner-text">Mod Imbasan AR — Panel sedang mengikuti pergerakan kad
+                AR anda.</span>
+              <div class="banner-action-buttons hidden" id="pov-nota-banner-actions">
+                <button type="button" class="btn-banner-retry" id="pov-nota-btn-retry-sensor">Cuba Semula</button>
+              </div>
+            </div>
+
+            <!-- POV Note Toolbar (Zoom, Page, Fullscreen Link) -->
+            <div class="nota-reader-toolbar pov-nota-toolbar">
+              <div class="nota-pagination-control">
+                <button type="button" class="btn-nota-nav" id="pov-btn-nota-prev" title="Halaman Sebelum">
+                  <span class="material-symbols-outlined">chevron_left</span>
+                  <span>Sebelum</span>
+                </button>
+                <span class="nota-page-indicator" id="pov-nota-page-indicator">Halaman 1 / 1</span>
+                <button type="button" class="btn-nota-nav" id="pov-btn-nota-next" title="Halaman Seterusnya">
+                  <span>Seterusnya</span>
+                  <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+              </div>
+
+              <div class="nota-zoom-control">
+                <button type="button" class="btn-zoom" id="pov-btn-nota-zoom-out" title="Kecilkan Teks (-)">
+                  <span class="material-symbols-outlined">zoom_out</span>
+                </button>
+                <button type="button" class="btn-zoom-reset" id="pov-btn-nota-zoom-reset"
+                  title="Tetapkan Semula (100%)">
+                  <span id="pov-nota-zoom-text">100%</span>
+                </button>
+                <button type="button" class="btn-zoom" id="pov-btn-nota-zoom-in" title="Besarkan Teks (+)">
+                  <span class="material-symbols-outlined">zoom_in</span>
+                </button>
+                <a href="#" id="pov-btn-nota-open-full" target="_blank" class="btn-nota-open-full"
+                  title="Buka Pratonton Penuh Slaid/Nota">
+                  <span class="material-symbols-outlined">open_in_new</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Note Content in POV -->
+            <div class="nota-content-wrapper pov-nota-content-wrapper" id="pov-nota-content-wrapper">
+              <div class="nota-content-header" id="pov-nota-content-header">
+                <div class="nota-badges-row">
+                  <span class="nota-chapter-badge" id="pov-nota-chapter-badge">Bab 2</span>
+                  <span class="nota-type-badge" id="pov-nota-type-badge">PDF</span>
+                  <span class="nota-time-badge" id="pov-nota-time-badge">
+                    <span class="material-symbols-outlined" style="font-size:13px;">schedule</span>
+                    <span id="pov-nota-time-text">5 Minit</span>
+                  </span>
+                </div>
+                <h2 class="nota-title" id="pov-nota-title">Tajuk Nota</h2>
+              </div>
+
+              <!-- PDF Canvas Container for POV -->
+              <div class="nota-pdf-container hidden" id="pov-nota-pdf-container">
+                <div class="nota-loading-spinner hidden" id="pov-nota-pdf-loading">
+                  <span class="material-symbols-outlined spin">progress_activity</span>
+                  <span>Memuatkan fail PDF...</span>
+                </div>
+                <div class="nota-pdf-canvas-wrap" id="pov-nota-pdf-canvas-wrap">
+                  <canvas id="pov-nota-pdf-canvas" class="nota-pdf-canvas"></canvas>
+                </div>
+              </div>
+
+              <!-- Embed Frame Container for POV -->
+              <div class="nota-embed-container hidden" id="pov-nota-embed-container">
+                <iframe id="pov-nota-embed-frame" class="nota-embed-frame" src="" allowfullscreen></iframe>
+              </div>
+
+              <!-- Rendered HTML / Markdown Layer in POV -->
+              <div class="nota-body-rendered" id="pov-nota-body-rendered">
+                <!-- Rendered note content -->
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 4: Nota Selection View in POV Mode (Tukar Nota) -->
+          <div class="nota-selection-view hidden" id="pov-nota-selection-view">
+            <div class="selection-title-box nota-title-box">
+              <h3>Pustaka Nota Pembelajaran</h3>
+              <p>Tapis mengikut bab atau cari tajuk nota tanpa menjejaskan Kunci Pandangan.</p>
+            </div>
+            <div class="ar-lib-controls" id="pov-nota-lib-controls"></div>
+            <div class="nota-cards-scroll" id="pov-nota-cards-scroll">
+              <!-- Dynamic note items injected by kotak-arselnel.js -->
+            </div>
+          </div>
+        </main>
+
+        <!-- C. STICKY FOOTER ACTIONS (NOTA) -->
+        <footer class="panel-sticky-footer" id="pov-nota-sticky-footer">
+          <div class="player-actions-bar">
+            <button type="button" class="btn-pov-mode" id="pov-nota-btn-start-pov"
+              title="Mulakan pemilihan arah Kunci Pandangan 360° secara manual">
+              <span class="material-symbols-outlined">explore</span>
+              <span>Kunci Pandangan</span>
+            </button>
+
+            <button type="button" class="btn-place-video btn-place-nota hidden" id="pov-nota-btn-anchor"
+              title="Kunci arah orientasi peranti semasa">
+              <span class="material-symbols-outlined" id="pov-nota-anchor-icon">my_location</span>
+              <span id="pov-nota-anchor-text">Letak di Arah Ini</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action hidden" id="pov-nota-btn-cancel"
+              title="Batal pemilihan arah pandangan">
+              <span class="material-symbols-outlined">close</span>
+              <span>Batal</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action hidden" id="pov-nota-btn-exit-pov"
+              title="Keluar dari mod Kunci Pandangan">
+              <span class="material-symbols-outlined">lock_open</span>
+              <span>Keluar Pandangan</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action" id="pov-nota-btn-change-content"
+              title="Pilih nota lain tanpa keluar mod Kunci Pandangan">
+              <span class="material-symbols-outlined">sync</span>
+              <span>Tukar Nota</span>
+            </button>
+
+            <button type="button" class="btn-secondary-action btn-close-panel" id="pov-nota-btn-close"
+              title="Tutup paparan panel">
+              <span class="material-symbols-outlined">close</span>
+              <span>Tutup</span>
             </button>
           </div>
+        </footer>
 
-          <button type="button" class="btn-cam-toggle" id="pov-nota-btn-toggle-cam" title="Tutup kamera untuk jimat bateri tanpa henti orientasi">
-            <span class="material-symbols-outlined" id="pov-nota-cam-icon" style="font-size:15px;">videocam_off</span>
-            <span id="pov-nota-cam-text">Tutup Kamera</span>
-          </button>
+        <!-- Interactive Resize Handles for Nota POV (Top, Bottom, Left, Right, Corner) -->
+        <div class="edge-resize-handle edge-resize-top" id="pov-nota-resize-top" data-resize-axis="top"
+          data-panel="nota" title="Tarik ke atas untuk memanjangkan permukaan nota">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
         </div>
-      </header>
-
-      <!-- B. SCROLLABLE NOTA BODY -->
-      <main class="panel-scrollable-body" id="pov-nota-scrollable-body">
-        <!-- VIEW 3: Active Nota View in POV Mode (Fasa 4B) -->
-        <div class="pov-active-nota-view hidden" id="pov-active-nota-view">
-          <!-- Compact Spatial Telemetry HUD Bar (Nota) -->
-          <div class="pov-telemetry-hud-strip" id="pov-nota-telemetry-hud-strip">
-            <div class="hud-chip">
-              <span class="material-symbols-outlined hud-chip-icon">explore</span>
-              <span class="hud-chip-label">Arah:</span>
-              <span class="hud-chip-val" id="pov-nota-val-yaw">0.0°</span>
-            </div>
-            <div class="hud-chip">
-              <span class="material-symbols-outlined hud-chip-icon">swap_vert</span>
-              <span class="hud-chip-label">Dongak:</span>
-              <span class="hud-chip-val" id="pov-nota-val-pitch">0.0°</span>
-            </div>
-            <div class="hud-chip status-chip">
-              <span class="material-symbols-outlined hud-chip-icon" style="color:#10b981;">lock_open</span>
-              <span class="hud-chip-val" id="pov-nota-val-status">Mod Imbasan AR — Panel Mengikuti Kad</span>
-            </div>
-          </div>
-
-          <!-- Instructional Guidance Banner (Nota) -->
-          <div class="pov-status-banner" id="pov-nota-status-banner">
-            <span class="material-symbols-outlined banner-icon" id="pov-nota-banner-icon">qr_code_scanner</span>
-            <span class="banner-text" id="pov-nota-banner-text">Mod Imbasan AR — Panel sedang mengikuti pergerakan kad AR anda.</span>
-            <div class="banner-action-buttons hidden" id="pov-nota-banner-actions">
-              <button type="button" class="btn-banner-retry" id="pov-nota-btn-retry-sensor">Cuba Semula</button>
-            </div>
-          </div>
-
-          <!-- POV Note Toolbar (Zoom, Page, Fullscreen Link) -->
-          <div class="nota-reader-toolbar pov-nota-toolbar">
-            <div class="nota-pagination-control">
-              <button type="button" class="btn-nota-nav" id="pov-btn-nota-prev" title="Halaman Sebelum">
-                <span class="material-symbols-outlined">chevron_left</span>
-                <span>Sebelum</span>
-              </button>
-              <span class="nota-page-indicator" id="pov-nota-page-indicator">Halaman 1 / 1</span>
-              <button type="button" class="btn-nota-nav" id="pov-btn-nota-next" title="Halaman Seterusnya">
-                <span>Seterusnya</span>
-                <span class="material-symbols-outlined">chevron_right</span>
-              </button>
-            </div>
-
-            <div class="nota-zoom-control">
-              <button type="button" class="btn-zoom" id="pov-btn-nota-zoom-out" title="Kecilkan Teks (-)">
-                <span class="material-symbols-outlined">zoom_out</span>
-              </button>
-              <button type="button" class="btn-zoom-reset" id="pov-btn-nota-zoom-reset" title="Tetapkan Semula (100%)">
-                <span id="pov-nota-zoom-text">100%</span>
-              </button>
-              <button type="button" class="btn-zoom" id="pov-btn-nota-zoom-in" title="Besarkan Teks (+)">
-                <span class="material-symbols-outlined">zoom_in</span>
-              </button>
-              <a href="#" id="pov-btn-nota-open-full" target="_blank" class="btn-nota-open-full" title="Buka Pratonton Penuh Slaid/Nota">
-                <span class="material-symbols-outlined">open_in_new</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Note Content in POV -->
-          <div class="nota-content-wrapper pov-nota-content-wrapper" id="pov-nota-content-wrapper">
-            <div class="nota-content-header" id="pov-nota-content-header">
-              <div class="nota-badges-row">
-                <span class="nota-chapter-badge" id="pov-nota-chapter-badge">Bab 2</span>
-                <span class="nota-type-badge" id="pov-nota-type-badge">PDF</span>
-                <span class="nota-time-badge" id="pov-nota-time-badge">
-                  <span class="material-symbols-outlined" style="font-size:13px;">schedule</span>
-                  <span id="pov-nota-time-text">5 Minit</span>
-                </span>
-              </div>
-              <h2 class="nota-title" id="pov-nota-title">Tajuk Nota</h2>
-            </div>
-
-            <!-- PDF Canvas Container for POV -->
-            <div class="nota-pdf-container hidden" id="pov-nota-pdf-container">
-              <div class="nota-loading-spinner hidden" id="pov-nota-pdf-loading">
-                <span class="material-symbols-outlined spin">progress_activity</span>
-                <span>Memuatkan fail PDF...</span>
-              </div>
-              <div class="nota-pdf-canvas-wrap" id="pov-nota-pdf-canvas-wrap">
-                <canvas id="pov-nota-pdf-canvas" class="nota-pdf-canvas"></canvas>
-              </div>
-            </div>
-
-            <!-- Embed Frame Container for POV -->
-            <div class="nota-embed-container hidden" id="pov-nota-embed-container">
-              <iframe id="pov-nota-embed-frame" class="nota-embed-frame" src="" allowfullscreen></iframe>
-            </div>
-
-            <!-- Rendered HTML / Markdown Layer in POV -->
-            <div class="nota-body-rendered" id="pov-nota-body-rendered">
-              <!-- Rendered note content -->
-            </div>
-          </div>
+        <div class="edge-resize-handle edge-resize-left" id="pov-nota-resize-left" data-resize-axis="left"
+          data-panel="nota" title="Tarik ke kiri untuk melebarkan panel nota">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+        </div>
+        <div class="edge-resize-handle edge-resize-bottom" id="pov-nota-resize-bottom" data-resize-axis="y"
+          data-panel="nota" title="Tarik ke bawah untuk memanjangkan permukaan nota">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+        </div>
+        <div class="edge-resize-handle edge-resize-right" id="pov-nota-resize-right" data-resize-axis="x"
+          data-panel="nota" title="Tarik ke kanan untuk melebarkan panel nota">
+          <span class="edge-resize-grip-bar" aria-hidden="true"></span>
+        </div>
+        <div class="corner-resize-handle" id="pov-nota-corner-resize-handle" data-resize-axis="xy" data-panel="nota"
+          title="Tarik untuk ubah saiz panel secara berkadar">
+          <span class="material-symbols-outlined">fit_screen</span>
         </div>
 
-        <!-- VIEW 4: Nota Selection View in POV Mode (Tukar Nota) -->
-        <div class="nota-selection-view hidden" id="pov-nota-selection-view">
-          <div class="selection-title-box nota-title-box">
-            <h3>Pustaka Nota Pembelajaran</h3>
-            <p>Tapis mengikut bab atau cari tajuk nota tanpa menjejaskan Kunci Pandangan.</p>
-          </div>
-          <div class="ar-lib-controls" id="pov-nota-lib-controls"></div>
-          <div class="nota-cards-scroll" id="pov-nota-cards-scroll">
-            <!-- Dynamic note items injected by kotak-arselnel.js -->
-          </div>
-        </div>
-      </main>
-
-      <!-- C. STICKY FOOTER ACTIONS (NOTA) -->
-      <footer class="panel-sticky-footer" id="pov-nota-sticky-footer">
-        <div class="player-actions-bar">
-          <button type="button" class="btn-pov-mode" id="pov-nota-btn-start-pov" title="Mulakan pemilihan arah Kunci Pandangan 360° secara manual">
-            <span class="material-symbols-outlined">explore</span>
-            <span>Kunci Pandangan</span>
-          </button>
-
-          <button type="button" class="btn-place-video btn-place-nota hidden" id="pov-nota-btn-anchor" title="Kunci arah orientasi peranti semasa">
-            <span class="material-symbols-outlined" id="pov-nota-anchor-icon">my_location</span>
-            <span id="pov-nota-anchor-text">Letak di Arah Ini</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action hidden" id="pov-nota-btn-cancel" title="Batal pemilihan arah pandangan">
-            <span class="material-symbols-outlined">close</span>
-            <span>Batal</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action hidden" id="pov-nota-btn-exit-pov" title="Keluar dari mod Kunci Pandangan">
-            <span class="material-symbols-outlined">lock_open</span>
-            <span>Keluar Pandangan</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action" id="pov-nota-btn-change-content" title="Pilih nota lain tanpa keluar mod Kunci Pandangan">
-            <span class="material-symbols-outlined">sync</span>
-            <span>Tukar Nota</span>
-          </button>
-
-          <button type="button" class="btn-secondary-action btn-close-panel" id="pov-nota-btn-close" title="Tutup paparan panel">
-            <span class="material-symbols-outlined">close</span>
-            <span>Tutup</span>
-          </button>
-        </div>
-      </footer>
-
-      <!-- Interactive Resize Handles for Nota POV (Top, Bottom, Left, Right, Corner) -->
-      <div class="edge-resize-handle edge-resize-top" id="pov-nota-resize-top" data-resize-axis="top" data-panel="nota" title="Tarik ke atas untuk memanjangkan permukaan nota">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
       </div>
-      <div class="edge-resize-handle edge-resize-left" id="pov-nota-resize-left" data-resize-axis="left" data-panel="nota" title="Tarik ke kiri untuk melebarkan panel nota">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
-      </div>
-      <div class="edge-resize-handle edge-resize-bottom" id="pov-nota-resize-bottom" data-resize-axis="y" data-panel="nota" title="Tarik ke bawah untuk memanjangkan permukaan nota">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
-      </div>
-      <div class="edge-resize-handle edge-resize-right" id="pov-nota-resize-right" data-resize-axis="x" data-panel="nota" title="Tarik ke kanan untuk melebarkan panel nota">
-        <span class="edge-resize-grip-bar" aria-hidden="true"></span>
-      </div>
-      <div class="corner-resize-handle" id="pov-nota-corner-resize-handle" data-resize-axis="xy" data-panel="nota" title="Tarik untuk ubah saiz panel secara berkadar">
-        <span class="material-symbols-outlined">fit_screen</span>
-      </div>
-
     </div>
-  </div>
 
 
 
@@ -1159,15 +1267,18 @@
       <span class="spatial-global-pill" id="spatial-global-active-label">Nota • 100%</span>
     </div>
     <div class="spatial-global-actions">
-      <button type="button" class="btn-spatial-global" id="spatial-global-recenter" title="Pusatkan panel ke arah pandangan semasa">
+      <button type="button" class="btn-spatial-global" id="spatial-global-recenter"
+        title="Pusatkan panel ke arah pandangan semasa">
         <span class="material-symbols-outlined">center_focus_strong</span>
         <span>Pusatkan Panel</span>
       </button>
-      <button type="button" class="btn-spatial-global" id="spatial-global-reset-size" title="Set semula saiz panel ke saiz normal">
+      <button type="button" class="btn-spatial-global" id="spatial-global-reset-size"
+        title="Set semula saiz panel ke saiz normal">
         <span class="material-symbols-outlined">restart_alt</span>
         <span>Reset Saiz</span>
       </button>
-      <button type="button" class="btn-spatial-global btn-spatial-exit" id="spatial-global-exit-pov" title="Keluar daripada mod Kunci Pandangan">
+      <button type="button" class="btn-spatial-global btn-spatial-exit" id="spatial-global-exit-pov"
+        title="Keluar daripada mod Kunci Pandangan">
         <span class="material-symbols-outlined">lock_open</span>
         <span>Keluar Pandangan</span>
       </button>
@@ -1195,7 +1306,8 @@
       <div class="sim-header-right">
         <span class="sim-angle-badge" id="pov-sim-angle-badge">0°</span>
         <button type="button" class="sim-toggle-btn" id="btn-toggle-sim-collapse" title="Kecilkan/Besarkan Simulator">
-          <span class="material-symbols-outlined" id="sim-collapse-icon" style="font-size:16px;">keyboard_arrow_down</span>
+          <span class="material-symbols-outlined" id="sim-collapse-icon"
+            style="font-size:16px;">keyboard_arrow_down</span>
         </button>
       </div>
     </div>
@@ -1232,71 +1344,112 @@
     </div>
     <div class="diag-body">
       <div class="diag-grid">
-        <div class="diag-row"><span class="k">Peranti:</span><span class="v" id="diag-device">Menganalisis...</span></div>
-        <div class="diag-row"><span class="k">Pelayar:</span><span class="v" id="diag-browser">Menganalisis...</span></div>
-        <div class="diag-row"><span class="k">Orientasi Skrin:</span><span class="v" id="diag-screen-orient">0° (Potret)</span></div>
-        <div class="diag-row"><span class="k">Status Kebenaran:</span><span class="v" id="diag-permission">Menyemak...</span></div>
-        <div class="diag-row"><span class="k">Sensor Aktif:</span><span class="v" id="diag-sensor-active">TIDAK</span></div>
-        <div class="diag-row"><span class="k">Acara Sensor:</span><span class="v" id="diag-event-count">0 acara</span></div>
-        <div class="diag-row"><span class="k">Mentah α, β, γ:</span><span class="v" id="diag-raw-angles">0.0°, 0.0°, 0.0°</span></div>
-        <div class="diag-row"><span class="k">Arah & Dongak:</span><span class="v"><span id="diag-yaw">0.0°</span>, <span id="diag-pitch">0.0°</span></span></div>
+        <div class="diag-row"><span class="k">Peranti:</span><span class="v" id="diag-device">Menganalisis...</span>
+        </div>
+        <div class="diag-row"><span class="k">Pelayar:</span><span class="v" id="diag-browser">Menganalisis...</span>
+        </div>
+        <div class="diag-row"><span class="k">Orientasi Skrin:</span><span class="v" id="diag-screen-orient">0°
+            (Potret)</span></div>
+        <div class="diag-row"><span class="k">Status Kebenaran:</span><span class="v"
+            id="diag-permission">Menyemak...</span></div>
+        <div class="diag-row"><span class="k">Sensor Aktif:</span><span class="v" id="diag-sensor-active">TIDAK</span>
+        </div>
+        <div class="diag-row"><span class="k">Acara Sensor:</span><span class="v" id="diag-event-count">0 acara</span>
+        </div>
+        <div class="diag-row"><span class="k">Mentah α, β, γ:</span><span class="v" id="diag-raw-angles">0.0°, 0.0°,
+            0.0°</span></div>
+        <div class="diag-row"><span class="k">Arah & Dongak:</span><span class="v"><span id="diag-yaw">0.0°</span>,
+            <span id="diag-pitch">0.0°</span></span></div>
         <div class="diag-row"><span class="k">Condong Semasa:</span><span class="v" id="diag-roll">0.0°</span></div>
-        <div class="diag-row"><span class="k">Rujukan Penambat:</span><span class="v" id="diag-anchor">Belum ditetapkan</span></div>
+        <div class="diag-row"><span class="k">Rujukan Penambat:</span><span class="v" id="diag-anchor">Belum
+            ditetapkan</span></div>
         <div class="diag-row"><span class="k">Relatif ΔArah:</span><span class="v" id="diag-delta-yaw">0.0°</span></div>
-        <div class="diag-row"><span class="k">Relatif ΔDongak:</span><span class="v" id="diag-delta-pitch">0.0°</span></div>
+        <div class="diag-row"><span class="k">Relatif ΔDongak:</span><span class="v" id="diag-delta-pitch">0.0°</span>
+        </div>
         <div class="diag-row"><span class="k">Mod Sistem:</span><span class="v" id="diag-mode">KAD AR</span></div>
         <div class="diag-row"><span class="k">Modul Semasa:</span><span class="v" id="diag-module">VIDEO</span></div>
-        <div class="diag-row"><span class="k">Kemas Kini Sensor:</span><span class="v" id="diag-last-update">Tiada</span></div>
-        <div class="diag-row"><span class="k">Posisi Panel (X,Y):</span><span class="v" id="diag-panel-pos">512px, 384px</span></div>
-        <div class="diag-row"><span class="k">Transformasi:</span><span class="v" id="diag-transform">translate(-50%, -50%)</span></div>
+        <div class="diag-row"><span class="k">Kemas Kini Sensor:</span><span class="v"
+            id="diag-last-update">Tiada</span></div>
+        <div class="diag-row"><span class="k">Posisi Panel (X,Y):</span><span class="v" id="diag-panel-pos">512px,
+            384px</span></div>
+        <div class="diag-row"><span class="k">Transformasi:</span><span class="v" id="diag-transform">translate(-50%,
+            -50%)</span></div>
         <div class="diag-row"><span class="k">Status Kamera:</span><span class="v" id="diag-cam">AKTIF</span></div>
-        <div class="diag-row"><span class="k">Paparan Panel:</span><span class="v" id="diag-panel-vis">TENGAH</span></div>
-        <div class="diag-row"><span class="k">Panel Video:</span><span class="v" id="diag-video-status">KAD AR</span></div>
-        <div class="diag-row"><span class="k">Panel Nota:</span><span class="v" id="diag-nota-status">TIDAK AKTIF</span></div>
+        <div class="diag-row"><span class="k">Paparan Panel:</span><span class="v" id="diag-panel-vis">TENGAH</span>
+        </div>
+        <div class="diag-row"><span class="k">Panel Video:</span><span class="v" id="diag-video-status">KAD AR</span>
+        </div>
+        <div class="diag-row"><span class="k">Panel Nota:</span><span class="v" id="diag-nota-status">TIDAK AKTIF</span>
+        </div>
       </div>
 
       <!-- Fasa 4E-D.1.1: TELEMETRI KAMERA & MINDAR WEBAR -->
-      <div class="diag-section-header" style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);font-weight:700;color:#38bdf8;font-size:12px;">
+      <div class="diag-section-header"
+        style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);font-weight:700;color:#38bdf8;font-size:12px;">
         <span>📹 TELEMETRI KAMERA & MINDAR</span>
       </div>
       <div class="diag-grid" style="margin-top:8px;">
-        <div class="diag-row"><span class="k">Status Aliran Kamera:</span><span class="v" id="diag-cam-status">MEMERIKSA...</span></div>
-        <div class="diag-row"><span class="k">Resolusi Video:</span><span class="v" id="diag-video-dim">0 x 0</span></div>
-        <div class="diag-row"><span class="k">Keadaan Video:</span><span class="v" id="diag-video-ready">0 (TIADA DATA)</span></div>
-        <div class="diag-row"><span class="k">Status Enjin MindAR:</span><span class="v" id="diag-mindar-status">MENUNGGU</span></div>
-        <div class="diag-row"><span class="k">Fail Kad AR .mind:</span><span class="v" id="diag-marker-mind-status">6 Sasaran Aktif</span></div>
-        <div class="diag-row"><span class="k">Konteks WebGL:</span><span class="v" id="diag-webgl-status">Normal</span></div>
-        <div class="diag-row"><span class="k">Ralat Terkini:</span><span class="v" id="diag-last-error">Tiada</span></div>
+        <div class="diag-row"><span class="k">Status Aliran Kamera:</span><span class="v"
+            id="diag-cam-status">MEMERIKSA...</span></div>
+        <div class="diag-row"><span class="k">Resolusi Video:</span><span class="v" id="diag-video-dim">0 x 0</span>
+        </div>
+        <div class="diag-row"><span class="k">Keadaan Video:</span><span class="v" id="diag-video-ready">0 (TIADA
+            DATA)</span></div>
+        <div class="diag-row"><span class="k">Status Enjin MindAR:</span><span class="v"
+            id="diag-mindar-status">MENUNGGU</span></div>
+        <div class="diag-row"><span class="k">Fail Kad AR .mind:</span><span class="v" id="diag-marker-mind-status">6
+            Sasaran Aktif</span></div>
+        <div class="diag-row"><span class="k">Konteks WebGL:</span><span class="v" id="diag-webgl-status">Normal</span>
+        </div>
+        <div class="diag-row"><span class="k">Ralat Terkini:</span><span class="v" id="diag-last-error">Tiada</span>
+        </div>
       </div>
 
       <!-- Fasa 4D-C.1: TELEMETRI CELLQUEST 3D -->
-      <div class="diag-section-header" style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);font-weight:700;color:#38bdf8;font-size:12px;display:flex;align-items:center;justify-content:space-between;">
+      <div class="diag-section-header"
+        style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);font-weight:700;color:#38bdf8;font-size:12px;display:flex;align-items:center;justify-content:space-between;">
         <span>🧬 TELEMETRI CELLQUEST 3D</span>
-        <button type="button" id="diag-btn-toggle-debug-cube" style="background:#2563eb;color:#ffffff;border:1px solid #60a5fa;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;">
+        <button type="button" id="diag-btn-toggle-debug-cube"
+          style="background:#2563eb;color:#ffffff;border:1px solid #60a5fa;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;">
           Kiub Ujian 3D
         </button>
       </div>
       <div class="diag-grid" style="margin-top:8px;">
-        <div class="diag-row"><span class="k">Status Muat Model 3D:</span><span class="v" id="diag-cq-glb-status">Belum Mula</span></div>
-        <div class="diag-row"><span class="k">Model Aktif:</span><span class="v" id="diag-cq-active-model">Sel Haiwan</span></div>
-        <div class="diag-row"><span class="k">Status Pengesanan:</span><span class="v" id="diag-cq-tracking-state">KAD AR HILANG</span></div>
-        <div class="diag-row"><span class="k">Mod Interaksi:</span><span class="v" id="diag-cq-interaction-mode">PUTAR</span></div>
-        <div class="diag-row"><span class="k">Semat Aktif:</span><span class="v" id="diag-cq-pin-enabled">TIDAK</span></div>
-        <div class="diag-row"><span class="k">Mod Ruang 3D:</span><span class="v" id="diag-cq-spatial-mode">MOD KAD AR</span></div>
-        <div class="diag-row"><span class="k">Arah Rujukan:</span><span class="v" id="diag-cq-anchor-heading">-</span></div>
+        <div class="diag-row"><span class="k">Status Muat Model 3D:</span><span class="v" id="diag-cq-glb-status">Belum
+            Mula</span></div>
+        <div class="diag-row"><span class="k">Model Aktif:</span><span class="v" id="diag-cq-active-model">Sel
+            Haiwan</span></div>
+        <div class="diag-row"><span class="k">Status Pengesanan:</span><span class="v" id="diag-cq-tracking-state">KAD
+            AR HILANG</span></div>
+        <div class="diag-row"><span class="k">Mod Interaksi:</span><span class="v"
+            id="diag-cq-interaction-mode">PUTAR</span></div>
+        <div class="diag-row"><span class="k">Semat Aktif:</span><span class="v" id="diag-cq-pin-enabled">TIDAK</span>
+        </div>
+        <div class="diag-row"><span class="k">Mod Ruang 3D:</span><span class="v" id="diag-cq-spatial-mode">MOD KAD
+            AR</span></div>
+        <div class="diag-row"><span class="k">Arah Rujukan:</span><span class="v" id="diag-cq-anchor-heading">-</span>
+        </div>
         <div class="diag-row"><span class="k">Kamera Maya (vCam):</span><span class="v" id="diag-cq-vcam">-</span></div>
-        <div class="diag-row"><span class="k">ΔArah / ΔDongak 3D:</span><span class="v" id="diag-cq-delta">-</span></div>
-        <div class="diag-row"><span class="k">Julat Kamera (Near/Far):</span><span class="v" id="diag-cq-cam-near-far">0.1 / 100000</span></div>
-        <div class="diag-row"><span class="k">Status Paparan:</span><span class="v" id="diag-cq-frustum">Dalam Skrin</span></div>
+        <div class="diag-row"><span class="k">ΔArah / ΔDongak 3D:</span><span class="v" id="diag-cq-delta">-</span>
+        </div>
+        <div class="diag-row"><span class="k">Julat Kamera (Near/Far):</span><span class="v"
+            id="diag-cq-cam-near-far">0.1 / 100000</span></div>
+        <div class="diag-row"><span class="k">Status Paparan:</span><span class="v" id="diag-cq-frustum">Dalam
+            Skrin</span></div>
         <div class="diag-row"><span class="k">Induk (Parent):</span><span class="v" id="diag-cq-parent">-</span></div>
-        <div class="diag-row"><span class="k">Bilangan Mesh:</span><span class="v" id="diag-cq-mesh-count">0 mesh</span></div>
-        <div class="diag-row"><span class="k">Kedudukan (X,Y,Z):</span><span class="v" id="diag-cq-pos">0, 0, 0</span></div>
+        <div class="diag-row"><span class="k">Bilangan Mesh:</span><span class="v" id="diag-cq-mesh-count">0 mesh</span>
+        </div>
+        <div class="diag-row"><span class="k">Kedudukan (X,Y,Z):</span><span class="v" id="diag-cq-pos">0, 0, 0</span>
+        </div>
         <div class="diag-row"><span class="k">Skala Model:</span><span class="v" id="diag-cq-scale">1.00x</span></div>
-        <div class="diag-row"><span class="k">Input Sentuhan:</span><span class="v" id="diag-cq-pointer-event">-</span></div>
+        <div class="diag-row"><span class="k">Input Sentuhan:</span><span class="v" id="diag-cq-pointer-event">-</span>
+        </div>
         <div class="diag-row"><span class="k">Kotak Sempadan:</span><span class="v" id="diag-cq-bounds">-</span></div>
         <div class="diag-row"><span class="k">Jejari Sfera:</span><span class="v" id="diag-cq-radius">-</span></div>
-        <div class="diag-row"><span class="k">Status Penambat:</span><span class="v" id="diag-cq-anchor">Hilang</span></div>
-        <div class="diag-row"><span class="k">Konteks WebGL:</span><span class="v" id="diag-cq-webgl">Normal (WebGL)</span></div>
+        <div class="diag-row"><span class="k">Status Penambat:</span><span class="v" id="diag-cq-anchor">Hilang</span>
+        </div>
+        <div class="diag-row"><span class="k">Konteks WebGL:</span><span class="v" id="diag-cq-webgl">Normal
+            (WebGL)</span></div>
       </div>
     </div>
   </div>
@@ -1308,7 +1461,8 @@
         <span class="material-symbols-outlined">logout</span>
       </div>
       <h3 class="exit-modal-title">Keluar daripada Kotak ARSELNEL?</h3>
-      <p class="exit-modal-desc">Sesi pembelajaran anda akan disimpan. Adakah anda pasti mahu kembali ke Halaman Utama ARSELNEL?</p>
+      <p class="exit-modal-desc">Sesi pembelajaran anda akan disimpan. Adakah anda pasti mahu kembali ke Halaman Utama
+        ARSELNEL?</p>
       <div class="exit-modal-actions">
         <button type="button" class="exit-btn-cancel" id="btn-exit-cancel">Teruskan Pembelajaran</button>
         <button type="button" class="exit-btn-confirm" id="btn-exit-confirm">Keluar ke Halaman Utama</button>
@@ -1317,7 +1471,8 @@
   </div>
 
   <!-- FASA 4E-E.2: JELAJAH 3D MARKER INTRODUCTION PANEL (TARGET INDEX 5) -->
-  <div class="exit-modal-backdrop hidden" id="jelajah3d-marker-intro-backdrop" role="dialog" aria-modal="true" aria-labelledby="jelajah3d-intro-title">
+  <div class="exit-modal-backdrop hidden" id="jelajah3d-marker-intro-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="jelajah3d-intro-title">
     <div class="exit-modal-card jelajah3d-intro-card" id="jelajah3d-marker-intro-card">
       <div class="jelajah3d-intro-header">
         <div class="jelajah3d-intro-badge">
@@ -1329,7 +1484,8 @@
         </div>
       </div>
       <h3 class="jelajah3d-intro-title" id="jelajah3d-intro-title">Makmal Eksplorasi 3D Maya</h3>
-      <p class="jelajah3d-intro-desc" id="jelajah3d-intro-desc">Terokai persekitaran makmal maya 3D dengan 8 stesen pembelajaran organel, kuiz interaktif dan Bilik Teras Sel.</p>
+      <p class="jelajah3d-intro-desc" id="jelajah3d-intro-desc">Terokai persekitaran makmal maya 3D dengan 8 stesen
+        pembelajaran organel, kuiz interaktif dan Bilik Teras Sel.</p>
       <ul class="jelajah3d-intro-features" id="jelajah3d-intro-features" aria-label="Ciri Makmal Eksplorasi 3D Maya">
         <li class="jelajah3d-intro-feature-item">
           <span class="material-symbols-outlined">science</span>
@@ -1349,23 +1505,28 @@
         </li>
       </ul>
       <div class="exit-modal-actions jelajah3d-intro-actions">
-        <button type="button" class="exit-btn-cancel jelajah3d-intro-btn-close" id="btn-jelajah3d-intro-close">Tutup</button>
-        <button type="button" class="exit-btn-confirm btn-jelajah3d-confirm jelajah3d-intro-btn-start" id="btn-jelajah3d-intro-start">Mula Jelajah 3D</button>
+        <button type="button" class="exit-btn-cancel jelajah3d-intro-btn-close"
+          id="btn-jelajah3d-intro-close">Tutup</button>
+        <button type="button" class="exit-btn-confirm btn-jelajah3d-confirm jelajah3d-intro-btn-start"
+          id="btn-jelajah3d-intro-start">Mula Jelajah 3D</button>
       </div>
     </div>
   </div>
 
   <!-- JELAJAH 3D / MAKMAL SEL LAUNCH CONFIRMATION MODAL (WHEN OVERLAYS ARE ACTIVE) -->
-  <div class="exit-modal-backdrop hidden" id="jelajah3d-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jelajah3d-modal-title">
+  <div class="exit-modal-backdrop hidden" id="jelajah3d-modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="jelajah3d-modal-title">
     <div class="exit-modal-card jelajah3d-modal-card">
       <div class="exit-modal-icon jelajah3d-modal-icon">
         <span class="material-symbols-outlined">explore</span>
       </div>
       <h3 class="exit-modal-title" id="jelajah3d-modal-title">Buka Makmal Eksplorasi 3D Maya?</h3>
-      <p class="exit-modal-desc" id="jelajah3d-modal-desc">Kamera AR dan paparan aktif semasa akan ditutup sebentar supaya Makmal Eksplorasi 3D Maya berjalan lancar. Anda boleh kembali ke Kotak ARSELNEL pada bila-bila masa.</p>
+      <p class="exit-modal-desc" id="jelajah3d-modal-desc">Kamera AR dan paparan aktif semasa akan ditutup sebentar
+        supaya Makmal Eksplorasi 3D Maya berjalan lancar. Anda boleh kembali ke Kotak ARSELNEL pada bila-bila masa.</p>
       <div class="exit-modal-actions">
         <button type="button" class="exit-btn-cancel" id="btn-jelajah3d-cancel">Kekal di Kotak AR</button>
-        <button type="button" class="exit-btn-confirm btn-jelajah3d-confirm" id="btn-jelajah3d-confirm">Mula Jelajah 3D</button>
+        <button type="button" class="exit-btn-confirm btn-jelajah3d-confirm" id="btn-jelajah3d-confirm">Mula Jelajah
+          3D</button>
       </div>
     </div>
   </div>
@@ -1381,19 +1542,23 @@
     </div>
     <div class="post-detect-content">
       <div class="post-detect-title" id="post-detect-title">Kad AR Berjaya Dikesan!</div>
-      <div class="post-detect-subtitle" id="post-detect-subtitle">Ketik mana-mana butang di bawah untuk mula meneroka.</div>
+      <div class="post-detect-subtitle" id="post-detect-subtitle">Ketik mana-mana butang di bawah untuk mula meneroka.
+      </div>
     </div>
-    <button type="button" class="btn-dismiss-post-detect" id="btn-dismiss-post-detect" aria-label="Tutup panduan kad AR">Fahami</button>
+    <button type="button" class="btn-dismiss-post-detect" id="btn-dismiss-post-detect"
+      aria-label="Tutup panduan kad AR">Fahami</button>
   </div>
 
   <!-- FASA 4E-F.1: 5-STEP INTERACTIVE POV GUIDE (KUNCI PANDANGAN) -->
-  <div class="ar-pov-interactive-guide hidden" id="ar-pov-interactive-guide" role="dialog" aria-label="Panduan Interaktif Kunci Pandangan">
+  <div class="ar-pov-interactive-guide hidden" id="ar-pov-interactive-guide" role="dialog"
+    aria-label="Panduan Interaktif Kunci Pandangan">
     <div class="pov-guide-header">
       <div class="pov-guide-step-badge" id="pov-guide-step-badge">Langkah 1/5</div>
       <button type="button" class="pov-guide-skip-btn" id="btn-pov-guide-skip">Tutup Panduan</button>
     </div>
     <h4 class="pov-guide-title" id="pov-guide-title">Apa itu Kunci Pandangan (3DoF)?</h4>
-    <p class="pov-guide-desc" id="pov-guide-desc">"Kunci Pandangan" meletakkan panel atau model di ruang sekeliling anda menggunakan sensor orientasi peranti.</p>
+    <p class="pov-guide-desc" id="pov-guide-desc">"Kunci Pandangan" meletakkan panel atau model di ruang sekeliling anda
+      menggunakan sensor orientasi peranti.</p>
     <div class="pov-guide-dots" id="pov-guide-dots" aria-hidden="true">
       <span class="pov-dot is-active"></span>
       <span class="pov-dot"></span>
@@ -1408,7 +1573,8 @@
   </div>
 
   <!-- FASA 4E-F.1: 6-STEP ONBOARDING MODAL (PENGGUNA BAHARU & BUTANG PANDUAN PENGGUNA) -->
-  <div class="kotak-onboarding-backdrop hidden" id="kotak-onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+  <div class="kotak-onboarding-backdrop hidden" id="kotak-onboarding-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="onboarding-title">
     <div class="kotak-onboarding-card" id="kotak-onboarding-card">
       <div class="onboarding-top-row">
         <span class="onboarding-kicker">PANDUAN KOTAK ARSELNEL</span>
@@ -1423,12 +1589,14 @@
           <span class="material-symbols-outlined" id="onboarding-visual-icon">view_in_ar</span>
         </div>
         <h2 class="onboarding-title" id="onboarding-title">Selamat Datang ke Kotak ARSELNEL!</h2>
-        <p class="onboarding-desc" id="onboarding-desc">Terokai pembelajaran Sains Tingkatan 1 secara Realiti Terimbuh (AR) menggunakan kad AR khas pada Kotak ARSELNEL anda.</p>
+        <p class="onboarding-desc" id="onboarding-desc">Terokai pembelajaran Sains Tingkatan 1 secara Realiti Terimbuh
+          (AR) menggunakan kad AR khas pada Kotak ARSELNEL anda.</p>
       </div>
 
       <div class="onboarding-tip-box" id="onboarding-tip-box">
         <span class="material-symbols-outlined">lightbulb</span>
-        <span id="onboarding-tip-text">Pastikan anda berada di tempat yang terang supaya kamera dapat membaca kad AR dengan jelas.</span>
+        <span id="onboarding-tip-text">Pastikan anda berada di tempat yang terang supaya kamera dapat membaca kad AR
+          dengan jelas.</span>
       </div>
 
       <div class="onboarding-step-dots" id="onboarding-step-dots" aria-hidden="true">
@@ -1464,6 +1632,7 @@
   <script src="../assets/js/guided-tour.js"></script>
   <script defer src="kotak-panduan-demo.js"></script>
   <script defer src="kotak-panduan.js"></script>
+  <script defer src="kotak-i18n-bridge.js"></script>
 </body>
-</html>
 
+</html>

@@ -286,7 +286,7 @@ function assert(cond, msg, detail = '') {
     await cdp.screenshot('phase212_panduan_menu_iphone.png');
 
     assert(ipadGeom.fits && !ipadGeom.overflowX, 'iPad (1180x820) guided tour fits cleanly within viewport with zero overflow');
-    assert(iphoneTourGeom.fits && !iphoneTourGeom.overflowX, 'iPhone (390x844) guided tour fits cleanly within viewport with zero overflow');
+    assert(iphoneTourGeom.fits && !iphoneTourGeom.overflowX, 'iPhone (390x844) guided tour fits cleanly within viewport with zero overflow', JSON.stringify(iphoneTourGeom));
     assert(iphoneMenuGeom.fits && !iphoneMenuGeom.overflowX, 'iPhone (390x844) Panduan Bergambar bottom-sheet fits cleanly with zero overflow');
 
     console.log(`\n========================================`);

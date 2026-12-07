@@ -92,6 +92,7 @@
   width: 100vw;
   height: 100vh;
   height: 100dvh;
+  overflow: hidden;
   z-index: var(--tour-z-backdrop);
   pointer-events: auto;
   opacity: 0;
@@ -120,7 +121,7 @@
 
 /* Glowing Border Frame around the transparent cutout hole */
 .ars-tour-spotlight-frame {
-  position: fixed;
+  position: absolute;
   z-index: var(--tour-z-spotlight);
   border-radius: 16px;
   pointer-events: none;
@@ -598,6 +599,7 @@
   .ars-tour-tooltip {
     width: calc(100vw - 20px) !important;
     left: 10px !important;
+    transition: opacity 0.2s ease !important;
     max-width: none;
     padding: 10px 12px;
     border-radius: 14px;
