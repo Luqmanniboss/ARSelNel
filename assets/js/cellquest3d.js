@@ -89,6 +89,34 @@
     }
   };
 
+  function cqT(key, fallback) {
+    if (window.ArselnelI18n && typeof window.ArselnelI18n.t === 'function') {
+      const val = window.ArselnelI18n.t(key);
+      if (val && val !== key) return val;
+    }
+    return fallback;
+  }
+
+  function cqLang() {
+    return (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function')
+      ? window.ArselnelI18n.getLang()
+      : 'ms';
+  }
+
+  function getOrg(id) {
+    const base = data[id];
+    if (!base) return null;
+    if (cqLang() === 'en') {
+      return {
+        icon: base.icon,
+        name: cqT(`cq.org.${id}.name`, base.name),
+        description: cqT(`cq.org.${id}.desc`, base.description),
+        fact: cqT(`cq.org.${id}.fact`, base.fact)
+      };
+    }
+    return base;
+  }
+
   // Sync published organelle facts from Supabase CMS
   if (window.CMSAdapter && typeof window.CMSAdapter.getCellQuestOrganelles === 'function') {
     window.CMSAdapter.getCellQuestOrganelles({ status: 'published' }).then(cmsList => {
@@ -378,8 +406,9 @@
       b.type = 'button';
       b.className = 'cq-model-label';
       b.dataset.id = id;
-      b.textContent = data[id] ? data[id].name : id;
-      b.setAttribute('aria-label', 'Pilih ' + (data[id] ? data[id].name : id));
+      const org = getOrg(id);
+      b.textContent = org ? org.name : id;
+      b.setAttribute('aria-label', (cqLang() === 'en' ? 'Select ' : 'Pilih ') + (org ? org.name : id));
       b.addEventListener('click', () => select(id));
       labelHost.appendChild(b);
       l.button = b;
@@ -748,27 +777,33 @@
 
     const keys = core[cell];
     const countEl = document.getElementById('core-count');
-    if (countEl) countEl.textContent = keys.length + ' struktur';
+    if (countEl) countEl.textContent = cqLang() === 'en' ? `${keys.length} structures` : `${keys.length} struktur`;
 
     keys.forEach(id => makeListButton(coreHost, id));
     advanced.forEach(id => makeListButton(advHost, id));
+    if (selected) {
+      document.querySelectorAll('.cq-organelle-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.id === selected);
+      });
+    }
   }
 
   function makeListButton(host, id) {
-    if (!data[id]) return;
+    const org = getOrg(id);
+    if (!org) return;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'cq-organelle-btn';
     b.dataset.id = id;
-    b.innerHTML = `<span class="emoji">${data[id].icon}</span><span>${data[id].name}</span>`;
+    b.innerHTML = `<span class="emoji">${org.icon}</span><span>${org.name}</span>`;
     b.addEventListener('click', () => select(id));
     host.appendChild(b);
   }
 
   function select(id) {
-    if (!data[id]) return;
+    const d = getOrg(id);
+    if (!d) return;
     selected = id;
-    const d = data[id];
 
     const iconEl = document.getElementById('organelle-icon');
     const nameEl = document.getElementById('organelle-name');
@@ -779,7 +814,9 @@
     if (nameEl) nameEl.textContent = d.name;
 
     let description = (id === 'vacuole' && cell === 'animal')
-      ? 'Sesetengah sel haiwan mempunyai vakuol kecil yang menyimpan bahan; vakuol ini tidak sebesar vakuol pusat sel tumbuhan.'
+      ? (cqLang() === 'en'
+          ? 'Some animal cells have small, temporary vacuoles that store substances; they are much smaller than the central vacuole in plant cells.'
+          : 'Sesetengah sel haiwan mempunyai vakuol kecil yang menyimpan bahan; vakuol ini tidak sebesar vakuol pusat sel tumbuhan.')
       : d.description;
 
     if (descEl) descEl.textContent = description;
@@ -844,24 +881,27 @@
     });
 
     const titleEl = document.getElementById('cell-title');
-    if (titleEl) titleEl.textContent = next === 'animal' ? 'Sel Haiwan' : 'Sel Tumbuhan';
+    if (titleEl) titleEl.textContent = next === 'animal' ? cqT('cq.animal_cell', 'Sel Haiwan') : cqT('cq.plant_cell', 'Sel Tumbuhan');
+
+    const captionEl = document.getElementById('stage-caption');
+    if (captionEl) captionEl.textContent = next === 'animal' ? cqT('cq.caption_animal', 'Keratan penerokaan sel haiwan') : cqT('cq.caption_plant', 'Keratan penerokaan sel tumbuhan');
 
     const iconEl = document.getElementById('organelle-icon');
     if (iconEl) iconEl.textContent = next === 'animal' ? '🧬' : '🌿';
 
     const nameEl = document.getElementById('organelle-name');
-    if (nameEl) nameEl.textContent = 'Pilih satu struktur';
+    if (nameEl) nameEl.textContent = cqT('cq.select_prompt', 'Pilih satu struktur');
 
     const descEl = document.getElementById('organelle-description');
-    if (descEl) descEl.textContent = 'Pilih label pada model atau nama struktur dalam senarai.';
+    if (descEl) descEl.textContent = cqT('cq.select_desc', 'Pilih label pada model atau nama struktur dalam senarai.');
 
     const factEl = document.getElementById('organelle-fact');
-    if (factEl) factEl.textContent = '💡 Model ini menunjukkan struktur biologi sel sebenar.';
+    if (factEl) factEl.textContent = cqT('cq.default_fact', '💡 Model ini menunjukkan struktur biologi sel sebenar.');
 
     const advToggle = document.getElementById('advanced-toggle');
     if (advToggle) {
       advToggle.setAttribute('aria-expanded', 'false');
-      advToggle.textContent = '＋ Struktur tambahan untuk penerokaan';
+      advToggle.textContent = cqT('cq.advanced_toggle_closed', '＋ Struktur tambahan untuk penerokaan');
     }
     const advNote = document.getElementById('advanced-note');
     if (advNote) advNote.hidden = true;
@@ -992,7 +1032,7 @@
     toggleLabelsBtn.addEventListener('click', e => {
       showLabels = !showLabels;
       e.currentTarget.setAttribute('aria-pressed', String(showLabels));
-      e.currentTarget.textContent = showLabels ? '🏷️ Sembunyikan label' : '🏷️ Paparkan label';
+      e.currentTarget.textContent = showLabels ? cqT('cq.btn_hide_labels', '🏷️ Sembunyikan label') : cqT('cq.btn_show_labels', '🏷️ Paparkan label');
       applyVisibility();
     });
   }
@@ -1002,7 +1042,7 @@
     toggleCutawayBtn.addEventListener('click', e => {
       cutaway = !cutaway;
       e.currentTarget.setAttribute('aria-pressed', String(cutaway));
-      e.currentTarget.textContent = cutaway ? '◐ Keratan: aktif' : '◐ Keratan: tutup';
+      e.currentTarget.textContent = cutaway ? cqT('cq.btn_cutaway_on', '◐ Keratan: aktif') : cqT('cq.btn_cutaway_off', '◐ Keratan: tutup');
       applyVisibility();
     });
   }
@@ -1012,7 +1052,7 @@
     togglePanBtn.addEventListener('click', e => {
       controls.enablePan = !controls.enablePan;
       e.currentTarget.setAttribute('aria-pressed', String(controls.enablePan));
-      e.currentTarget.textContent = controls.enablePan ? '✥ Anjak: aktif' : '✥ Anjak: tutup';
+      e.currentTarget.textContent = controls.enablePan ? cqT('cq.btn_pan_on', '✥ Anjak: aktif') : cqT('cq.btn_pan_off', '✥ Anjak: tutup');
     });
   }
 
@@ -1021,7 +1061,7 @@
     advToggleBtn.addEventListener('click', e => {
       showAdvanced = !showAdvanced;
       e.currentTarget.setAttribute('aria-expanded', String(showAdvanced));
-      e.currentTarget.textContent = showAdvanced ? '− Tutup struktur tambahan' : '＋ Struktur tambahan untuk penerokaan';
+      e.currentTarget.textContent = showAdvanced ? cqT('cq.advanced_toggle_open', '－ Sembunyikan struktur tambahan') : cqT('cq.advanced_toggle_closed', '＋ Struktur tambahan untuk penerokaan');
 
       const advNote = document.getElementById('advanced-note');
       if (advNote) advNote.hidden = !showAdvanced;
@@ -1033,11 +1073,53 @@
       if (selected && advanced.includes(selected) && !showAdvanced) {
         selected = '';
         const nameEl = document.getElementById('organelle-name');
-        if (nameEl) nameEl.textContent = 'Pilih satu struktur';
+        if (nameEl) nameEl.textContent = cqT('cq.select_prompt', 'Pilih satu struktur');
         const descEl = document.getElementById('organelle-description');
-        if (descEl) descEl.textContent = 'Pilih label pada model atau nama struktur dalam senarai.';
+        if (descEl) descEl.textContent = cqT('cq.select_desc', 'Pilih label pada model atau nama struktur dalam senarai.');
       }
     });
+  }
+
+  // Live language refresh WITHOUT reloading GLB, resetting camera/zoom, or losing selected organelle
+  function refreshLanguageUI() {
+    const titleEl = document.getElementById('cell-title');
+    if (titleEl) titleEl.textContent = cell === 'animal' ? cqT('cq.animal_cell', 'Sel Haiwan') : cqT('cq.plant_cell', 'Sel Tumbuhan');
+    const captionEl = document.getElementById('stage-caption');
+    if (captionEl) captionEl.textContent = cell === 'animal' ? cqT('cq.caption_animal', 'Keratan penerokaan sel haiwan') : cqT('cq.caption_plant', 'Keratan penerokaan sel tumbuhan');
+    if (toggleLabelsBtn) toggleLabelsBtn.textContent = showLabels ? cqT('cq.btn_hide_labels', '🏷️ Sembunyikan label') : cqT('cq.btn_show_labels', '🏷️ Paparkan label');
+    if (toggleCutawayBtn) toggleCutawayBtn.textContent = cutaway ? cqT('cq.btn_cutaway_on', '◐ Keratan: aktif') : cqT('cq.btn_cutaway_off', '◐ Keratan: tutup');
+    if (togglePanBtn) togglePanBtn.textContent = controls.enablePan ? cqT('cq.btn_pan_on', '✥ Anjak: aktif') : cqT('cq.btn_pan_off', '✥ Anjak: tutup');
+    if (advToggleBtn) advToggleBtn.textContent = showAdvanced ? cqT('cq.advanced_toggle_open', '－ Sembunyikan struktur tambahan') : cqT('cq.advanced_toggle_closed', '＋ Struktur tambahan untuk penerokaan');
+
+    // Update 3D floating label buttons in-place
+    Object.entries(labels).forEach(([id, l]) => {
+      if (l && l.button) {
+        const org = getOrg(id);
+        if (org) {
+          l.button.textContent = org.name;
+          l.button.setAttribute('aria-label', (cqLang() === 'en' ? 'Select ' : 'Pilih ') + org.name);
+        }
+      }
+    });
+
+    renderList();
+    if (selected && data[selected]) {
+      select(selected);
+    } else {
+      const nameEl = document.getElementById('organelle-name');
+      if (nameEl) nameEl.textContent = cqT('cq.select_prompt', 'Pilih satu struktur');
+      const descEl = document.getElementById('organelle-description');
+      if (descEl) descEl.textContent = cqT('cq.select_desc', 'Pilih label pada model atau nama struktur dalam senarai.');
+      const factEl = document.getElementById('organelle-fact');
+      if (factEl) factEl.textContent = cqT('cq.default_fact', '💡 Model ini menunjukkan struktur secara ringkas supaya mudah diterokai.');
+    }
+    if (window.CellQuestAR && typeof window.CellQuestAR.refreshLabels === 'function') {
+      window.CellQuestAR.refreshLabels();
+    }
+  }
+
+  if (window.ArselnelI18n && typeof window.ArselnelI18n.onChange === 'function') {
+    window.ArselnelI18n.onChange(() => refreshLanguageUI());
   }
 
   function resize() {
@@ -1200,9 +1282,13 @@
   // API Awam Window
   window.CellQuest3D = {
     getCell: () => cell,
+    getSelected: () => selected,
+    getCameraState: () => ({ x: +camera.position.x.toFixed(3), y: +camera.position.y.toFixed(3), z: +camera.position.z.toFixed(3) }),
+    getModelLoadCount: () => activeLoadRequestId,
+    refreshLanguageUI,
     switchCell,
     select,
-    getCore: () => core[cell].map(id => ({ id, ...data[id] })),
+    getCore: () => core[cell].map(id => ({ id, ...getOrg(id) })),
     setRepairDamage,
     placeRepairOrganelle,
     enterAR,

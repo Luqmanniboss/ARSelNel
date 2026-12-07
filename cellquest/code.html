@@ -2,7 +2,12 @@
 <html lang="ms" data-page-theme="cellquest">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CellQuest AR — Realiti Terimbuh & Model Sel 3D</title>
+  <title data-i18n="cq.page_title">CellQuest AR — Realiti Terimbuh & Model Sel 3D</title>
+  <script src="../assets/js/i18n/arselnel-i18n.js"></script>
+  <script src="../assets/js/i18n/locales/common.ms.js"></script>
+  <script src="../assets/js/i18n/locales/common.en.js"></script>
+  <script src="../assets/js/i18n/locales/cellquest.ms.js"></script>
+  <script src="../assets/js/i18n/locales/cellquest.en.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/student-shell.css"><link rel="stylesheet" href="../assets/css/cellquest.css">
@@ -18,9 +23,9 @@
 <main class="cq-main">
   <section class="cq-hero">
     <div>
-      <span class="cq-kicker">SAINS TINGKATAN 1 • BAB 2: SEL SEBAGAI UNIT ASAS HIDUPAN</span>
+      <span class="cq-kicker" data-i18n="cq.kicker">SAINS TINGKATAN 1 • BAB 2: SEL SEBAGAI UNIT ASAS HIDUPAN</span>
       <h1>CellQuest <span>AR</span></h1>
-      <p>Terokai struktur sel haiwan dan sel tumbuhan melalui Realiti Terimbuh (AR) kamera dan model 3D interaktif.</p>
+      <p data-i18n="cq.hero_desc">Terokai struktur sel haiwan dan sel tumbuhan melalui Realiti Terimbuh (AR) kamera dan model 3D interaktif.</p>
     </div>
     <div class="cq-hero-orb" aria-hidden="true">🔬</div>
   </section>
@@ -34,12 +39,12 @@
       <div class="cq-kotak-badge">
         <span class="badge-dot"></span>
         <span class="material-symbols-outlined" style="font-size:15px; color:#6D28D9;">view_in_ar</span>
-        <span>WEBAR • PEMBELAJARAN INTERAKTIF</span>
+        <span data-i18n="cq.kotak_badge">WEBAR • PEMBELAJARAN INTERAKTIF</span>
       </div>
-      <h2 class="cq-kotak-title">
+      <h2 class="cq-kotak-title" data-i18n="cq.kotak_title">
         Kotak ARSELNEL
       </h2>
-      <p class="cq-kotak-desc">
+      <p class="cq-kotak-desc" data-i18n="cq.kotak_desc">
         Imbas marker pada Kotak ARSELNEL untuk meneroka Video Pembelajaran, Nota Interaktif, Kuiz dan model Sel 3D melalui teknologi Realiti Terimbuh.
       </p>
       
@@ -47,19 +52,19 @@
       <div class="cq-kotak-pills">
         <div class="cq-kotak-pill" title="Target 0: Video Pembelajaran Sains KSSM">
           <span class="material-symbols-outlined" style="font-size:15px; color:#38BDF8;">play_circle</span>
-          <span>Video Pembelajaran</span>
+          <span data-i18n="cq.pill_video">Video Pembelajaran</span>
         </div>
         <div class="cq-kotak-pill" title="Target 1: Nota & Infografik Interaktif">
           <span class="material-symbols-outlined" style="font-size:15px; color:#2DD4BF;">auto_stories</span>
-          <span>Nota Interaktif</span>
+          <span data-i18n="cq.pill_notes">Nota Interaktif</span>
         </div>
         <div class="cq-kotak-pill" title="Target 2: Kuiz & Cabaran Minda">
           <span class="material-symbols-outlined" style="font-size:15px; color:#FACC15;">quiz</span>
-          <span>Kuiz &amp; Cabaran</span>
+          <span data-i18n="cq.pill_quiz">Kuiz &amp; Cabaran</span>
         </div>
         <div class="cq-kotak-pill" title="Target 3: Model 3D Sel Spasial POV">
           <span class="material-symbols-outlined" style="font-size:15px; color:#C084FC;">view_in_ar</span>
-          <span>CellQuest 3D AR</span>
+          <span data-i18n="cq.pill_ar">CellQuest 3D AR</span>
         </div>
       </div>
 
@@ -67,11 +72,11 @@
       <div class="cq-kotak-actions">
         <button type="button" class="cq-kotak-btn cq-kotak-btn-secondary" id="btn-open-print-modal" title="Buka Galeri & Cetak Kad AR Kotak ARSELNEL">
           <span class="material-symbols-outlined" style="font-size:22px">print</span>
-          <span>Cetak Kad AR</span>
+          <span data-i18n="cq.btn_print_cards">Cetak Kad AR</span>
         </button>
         <a href="../kotak_arselnel/code.html" class="cq-kotak-btn" id="btn-open-kotak-arselnel" title="Buka pengimbas WebAR Kotak ARSELNEL">
           <span class="material-symbols-outlined" style="font-size:22px">center_focus_strong</span>
-          <span>Imbas Kotak ARSELNEL</span>
+          <span data-i18n="cq.btn_scan_kotak">Imbas Kotak ARSELNEL</span>
           <span class="material-symbols-outlined btn-arrow" style="font-size:19px">arrow_forward</span>
         </a>
       </div>
@@ -143,63 +148,63 @@
   <div class="cq-direct-lab-bar hidden" id="cq-direct-lab-bar" aria-label="Navigasi Makmal Eksplorasi 3D Maya">
     <a href="../kotak_arselnel/code.html" class="cq-direct-back-btn" id="cq-direct-back-kotak">
       <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
-      <span>Kembali ke Kotak ARSelNel</span>
+      <span data-i18n="cq.direct_back">Kembali ke Kotak ARSelNel</span>
     </a>
     <div class="cq-direct-lab-title">
       <span class="material-symbols-outlined" style="font-size:18px;color:#059669;">view_in_ar</span>
-      <span>Makmal Eksplorasi 3D Maya</span>
+      <span data-i18n="cq.direct_lab_title">Makmal Eksplorasi 3D Maya</span>
     </div>
-    <button type="button" class="cq-direct-full-btn" id="cq-direct-show-full">Papar Halaman Penuh</button>
+    <button type="button" class="cq-direct-full-btn" id="cq-direct-show-full" data-i18n="cq.direct_show_full">Papar Halaman Penuh</button>
   </div>
 
   <div class="cq-model-tabs" id="makmal-eksplorasi-3d" role="tablist" aria-label="Pilih jenis sel">
-    <button class="cq-tab active" id="animal-tab" role="tab" aria-selected="true" data-cell="animal">🐾 Sel Haiwan</button>
-    <button class="cq-tab" id="plant-tab" role="tab" aria-selected="false" data-cell="plant">🌿 Sel Tumbuhan</button>
+    <button class="cq-tab active" id="animal-tab" role="tab" aria-selected="true" data-cell="animal" data-i18n="cq.tab_animal">🐾 Sel Haiwan</button>
+    <button class="cq-tab" id="plant-tab" role="tab" aria-selected="false" data-cell="plant" data-i18n="cq.tab_plant">🌿 Sel Tumbuhan</button>
   </div>
 
   <section class="cq-layout">
     <div class="cq-view-card">
       <div class="cq-view-head">
         <div>
-          <span class="cq-mini-label">MODEL 3D INTERAKTIF</span>
-          <h2 id="cell-title">Sel Haiwan</h2>
+          <span class="cq-mini-label" data-i18n="cq.model_kicker">MODEL 3D INTERAKTIF</span>
+          <h2 id="cell-title" data-i18n="cq.animal_cell">Sel Haiwan</h2>
         </div>
-        <span class="cq-drag-hint">Seret: pusing • Roda/cubit: zum • Seret kanan/dua jari: anjak</span>
+        <span class="cq-drag-hint" data-i18n="cq.drag_hint">Seret: pusing • Roda/cubit: zum • Seret kanan/dua jari: anjak</span>
       </div>
       <div class="cq-stage" id="cell-stage" aria-label="Model 3D sel. Seret untuk memusing dan anjak; gunakan roda atau cubit untuk zum">
-        <div class="cq-loading" id="cq-loading">Menyediakan model 3D…</div>
+        <div class="cq-loading" id="cq-loading" data-i18n="cq.loading">Menyediakan model 3D…</div>
         <div class="cq-label-layer" id="cq-label-layer" aria-label="Label model"></div>
-        <div class="cq-stage-caption" id="stage-caption">Keratan penerokaan sel haiwan</div>
+        <div class="cq-stage-caption" id="stage-caption" data-i18n="cq.caption_animal">Keratan penerokaan sel haiwan</div>
       </div>
       <div class="cq-controls">
-        <button type="button" id="reset-view">⟳ Tetapkan semula</button>
-        <button type="button" id="toggle-labels" aria-pressed="true">🏷️ Sembunyikan label</button>
-        <button type="button" id="toggle-cutaway" aria-pressed="true">◐ Keratan: aktif</button>
-        <button type="button" id="toggle-pan" aria-pressed="true">✥ Anjak: aktif</button>
+        <button type="button" id="reset-view" data-i18n="cq.btn_reset">⟳ Tetapkan semula</button>
+        <button type="button" id="toggle-labels" aria-pressed="true" data-i18n="cq.btn_hide_labels">🏷️ Sembunyikan label</button>
+        <button type="button" id="toggle-cutaway" aria-pressed="true" data-i18n="cq.btn_cutaway_on">◐ Keratan: aktif</button>
+        <button type="button" id="toggle-pan" aria-pressed="true" data-i18n="cq.btn_pan_on">✥ Anjak: aktif</button>
       </div>
-      <p class="cq-gesture-note">Pusing 360° dengan seretan tetikus atau satu jari. Zum dengan roda tetikus atau cubit. Anjak dengan seretan kanan atau dua jari.</p>
+      <p class="cq-gesture-note" data-i18n="cq.gesture_note">Pusing 360° dengan seretan tetikus atau satu jari. Zum dengan roda tetikus atau cubit. Anjak dengan seretan kanan atau dua jari.</p>
     </div>
 
     <aside class="cq-info-card">
       <div class="cq-info-top">
         <span class="cq-organelle-icon" id="organelle-icon">🧬</span>
         <div>
-          <span class="cq-mini-label">KENALI STRUKTUR SEL</span>
-          <h2 id="organelle-name">Pilih satu struktur</h2>
+          <span class="cq-mini-label" data-i18n="cq.info_kicker">KENALI STRUKTUR SEL</span>
+          <h2 id="organelle-name" data-i18n="cq.select_prompt">Pilih satu struktur</h2>
         </div>
       </div>
-      <p id="organelle-description" aria-live="polite">Pilih label pada model atau nama struktur dalam senarai.</p>
-      <div class="cq-fact" id="organelle-fact">💡 Model ini menunjukkan struktur secara ringkas supaya mudah diterokai.</div>
-      <div class="cq-list-heading">Struktur utama KSSM <span id="core-count"></span></div>
+      <p id="organelle-description" aria-live="polite" data-i18n="cq.select_desc">Pilih label pada model atau nama struktur dalam senarai.</p>
+      <div class="cq-fact" id="organelle-fact" data-i18n="cq.default_fact">💡 Model ini menunjukkan struktur secara ringkas supaya mudah diterokai.</div>
+      <div class="cq-list-heading"><span data-i18n="cq.core_heading">Struktur utama KSSM</span> <span id="core-count"></span></div>
       <div class="cq-organelle-list" id="core-list"></div>
-      <button class="cq-advanced-toggle" id="advanced-toggle" type="button" aria-expanded="false">＋ Struktur tambahan untuk penerokaan</button>
-      <div class="cq-advanced-note" id="advanced-note" hidden>Struktur ini menambah konteks biologi; fokus utama di sini ialah struktur sel dalam Bab 2 Tingkatan 1.</div>
+      <button class="cq-advanced-toggle" id="advanced-toggle" type="button" aria-expanded="false" data-i18n="cq.advanced_toggle_closed">＋ Struktur tambahan untuk penerokaan</button>
+      <div class="cq-advanced-note" id="advanced-note" hidden data-i18n="cq.advanced_note">Struktur ini menambah konteks biologi; fokus utama di sini ialah struktur sel dalam Bab 2 Tingkatan 1.</div>
       <div class="cq-organelle-list cq-advanced-list" id="advanced-list" hidden></div>
     </aside>
   </section>
 
   <footer class="cq-footer">
-    <strong>Model pendidikan yang dipermudah, bukan mengikut skala sebenar.</strong> Model menunjukkan struktur yang tidak semuanya dapat dilihat menggunakan mikroskop cahaya sekolah biasa. Saiz dan kedudukan organel dalam model bukan perbandingan skala yang tepat.
+    <strong data-i18n="cq.footer_strong">Model pendidikan yang dipermudah, bukan mengikut skala sebenar.</strong> <span data-i18n="cq.footer_body">Model menunjukkan struktur yang tidak semuanya dapat dilihat menggunakan mikroskop cahaya sekolah biasa. Saiz dan kedudukan organel dalam model bukan perbandingan skala yang tepat.</span>
   </footer>
 </main>
 

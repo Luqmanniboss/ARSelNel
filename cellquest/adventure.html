@@ -16,6 +16,11 @@
   <link rel="stylesheet" href="../assets/css/guided-tour.css">
 
   <!-- Core Libraries -->
+  <script src="../assets/js/i18n/arselnel-i18n.js"></script>
+  <script src="../assets/js/i18n/locales/common.ms.js"></script>
+  <script src="../assets/js/i18n/locales/common.en.js"></script>
+  <script src="../assets/js/i18n/locales/adventure.ms.js"></script>
+  <script src="../assets/js/i18n/locales/adventure.en.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/js/supabase-client.js"></script>
   <script src="../assets/js/auth-guard.js"></script>
@@ -72,6 +77,10 @@
 
           <!-- Kanan: Status Profil Murid & Butang Bantuan Tour -->
           <div class="cq-nav-right">
+            <div class="adv-lang-control" role="group" aria-label="Language switcher">
+              <button type="button" class="adv-lang-btn is-active" data-ars-lang-btn="ms" aria-pressed="true">BM</button>
+              <button type="button" class="adv-lang-btn" data-ars-lang-btn="en" aria-pressed="false">EN</button>
+            </div>
             <!-- Disembunyikan daripada paparan Terokai Dunia AR, mengekalkan elemen DOM untuk keserasian JS -->
             <div class="cq-lobby-user-pill" id="lobby-user-pill" style="display: none !important;">
               <span class="material-symbols-outlined user-avatar-icon">account_circle</span>
@@ -315,6 +324,10 @@
     </div>
 
     <div class="cq-hud-right">
+      <div class="adv-lang-control cq-desktop-only-btn" role="group" aria-label="Language switcher">
+        <button type="button" class="adv-lang-btn is-active" data-ars-lang-btn="ms" aria-pressed="true">BM</button>
+        <button type="button" class="adv-lang-btn" data-ars-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
       
       <button type="button" class="cq-icon-btn cq-calib-btn" id="gyro-reset-btn" title="Kalibrasi Semula Arah Pandangan Kamera">
         <span class="material-symbols-outlined">my_location</span>
@@ -337,6 +350,13 @@
 
   <!-- Compact Mobile Menu Popover (Lobi Makmal, Kalibrasi, Bunyi, Jeda, Bantuan) -->
   <div class="cq-mobile-menu-popover hidden" id="hud-mobile-menu-popover" role="menu" aria-label="Menu Makmal 3D Maya">
+    <div class="adv-mobile-lang-row">
+      <span class="material-symbols-outlined" style="font-size:18px;color:#38bdf8;">language</span>
+      <div class="adv-lang-control" role="group" aria-label="Language switcher">
+        <button type="button" class="adv-lang-btn is-active" data-ars-lang-btn="ms" aria-pressed="true">BM</button>
+        <button type="button" class="adv-lang-btn" data-ars-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
     <button type="button" class="cq-mobile-menu-item" data-proxy-click="hud-3d-back-btn" role="menuitem">
       <span class="material-symbols-outlined">arrow_back</span>
       <span>Lobi Makmal</span>
@@ -986,6 +1006,7 @@
 
   <!-- Game Engine Script -->
   <script src="../assets/js/cellquest-adventure.js"></script>
+  <script src="../assets/js/adventure-i18n-bridge.js"></script>
   <!-- Guided Tour Scripts -->
   <script src="../assets/js/guided-tour-config.js"></script>
   <script src="../assets/js/guided-tour.js"></script>

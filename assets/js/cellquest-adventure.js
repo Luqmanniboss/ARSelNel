@@ -172,6 +172,125 @@
     }
   ];
 
+  // ============================================================================
+  // PHASE 3.3: BILINGUAL HELPERS, 3D SIGN REGISTRY (GPU-SAFE) & TTS (ms-MY/en-GB)
+  // ============================================================================
+  const OPTION_IDS = ['option_a', 'option_b', 'option_c', 'option_d'];
+  const dynamicSignRegistry = [];
+  let disposedSignTexturesCount = 0;
+  let signRefreshCount = 0;
+  let ttsStopCount = 0;
+
+  function advLang() {
+    return (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function')
+      ? window.ArselnelI18n.getLang()
+      : 'ms';
+  }
+
+  function advT(key, fallback) {
+    if (window.ArselnelI18n && typeof window.ArselnelI18n.t === 'function') {
+      const v = window.ArselnelI18n.t(key);
+      if (v && v !== key) return v;
+    }
+    return fallback;
+  }
+
+  function getLocalizedStation(stn) {
+    if (!stn) return stn;
+    const prefix = `adv.stn.${stn.id}`;
+    const qId = `station_0${stn.number}_q01`;
+    const correctOptionId = OPTION_IDS[stn.correct] || 'option_a';
+    if (advLang() !== 'en') {
+      return { ...stn, questionId: qId, optionIds: OPTION_IDS, correctOptionId };
+    }
+    return {
+      ...stn,
+      questionId: qId,
+      optionIds: OPTION_IDS,
+      correctOptionId,
+      title: advT(`${prefix}.title`, stn.title),
+      organelle: advT(`${prefix}.organelle`, stn.organelle),
+      description: advT(`${prefix}.desc`, stn.description),
+      question: advT(`${prefix}.q`, stn.question),
+      options: [
+        advT(`${prefix}.opt0`, stn.options[0]),
+        advT(`${prefix}.opt1`, stn.options[1]),
+        advT(`${prefix}.opt2`, stn.options[2]),
+        advT(`${prefix}.opt3`, stn.options[3])
+      ],
+      explanation: advT(`${prefix}.exp`, stn.explanation)
+    };
+  }
+
+  function registerDynamic3DSign(material, redrawCanvasFn) {
+    if (!material || typeof redrawCanvasFn !== 'function') return;
+    dynamicSignRegistry.push({ material, redrawCanvasFn });
+  }
+
+  function refreshAll3DSigns() {
+    signRefreshCount++;
+    dynamicSignRegistry.forEach((entry) => {
+      if (!entry || !entry.material) return;
+      try {
+        const oldTex = entry.material.map;
+        const nextCanvas = entry.redrawCanvasFn();
+        const nextTex = initTextureForGPU(new THREE.CanvasTexture(nextCanvas));
+        entry.material.map = nextTex;
+        entry.material.needsUpdate = true;
+        if (oldTex && typeof oldTex.dispose === 'function') {
+          oldTex.dispose();
+          disposedSignTexturesCount++;
+        }
+      } catch (e) {
+        console.warn('[Phase 3.3] 3D sign texture refresh warning:', e);
+      }
+    });
+  }
+
+  function stopTTS() {
+    ttsStopCount++;
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+  }
+
+  function speakExplanation(text) {
+    if (!text || typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      return false;
+    }
+    stopTTS();
+    const lang = advLang();
+    const targetBcp47 = lang === 'en' ? 'en-GB' : 'ms-MY';
+    const targetPrefix = lang === 'en' ? 'en' : 'ms';
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    // If browser has voices loaded, ensure we only speak when a matching language voice exists (never wrong language)
+    if (Array.isArray(voices) && voices.length > 0) {
+      const exactVoice = voices.find((v) => (v.lang || '').toLowerCase() === targetBcp47.toLowerCase());
+      const prefixVoice = voices.find((v) => (v.lang || '').toLowerCase().startsWith(targetPrefix));
+      const chosen = exactVoice || prefixVoice;
+      if (!chosen) {
+        if (typeof alertToast === 'function') {
+          alertToast(advT('adv.tts_unavailable', 'Voice for this language is unavailable on this device.'));
+        }
+        return false;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = chosen.lang || targetBcp47;
+      utter.voice = chosen;
+      utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+      return true;
+    }
+    // Voices not populated yet (some mobile browsers): set explicit lang tag
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = targetBcp47;
+    utter.rate = 0.96;
+    window.speechSynthesis.speak(utter);
+    return true;
+  }
+
   // 2. AUDIO SYNTHESIZER (WEB AUDIO API - ZERO ASSET DEPENDENCY)
   const SoundFX = {
     ctx: null,
@@ -4404,11 +4523,16 @@
       screenMesh.position.set(0, 2.38, -0.34);
       stnGroup.add(screenMesh);
 
-      // Station Screen Label Canvas Texture
-      const textCanvas = createStationCanvas(stn.number, stn.title, stn.color);
+      // Station Screen Label Canvas Texture (Dynamic Bilingual + GPU Disposal)
+      const drawStationScreen = () => {
+        const locStn = getLocalizedStation(stn);
+        return createStationCanvas(locStn.number, locStn.title, locStn.color);
+      };
+      const textCanvas = drawStationScreen();
       const textTexture = initTextureForGPU(new THREE.CanvasTexture(textCanvas));
       const screenFaceGeo = new THREE.PlaneGeometry(1.9, 1.0);
       const screenFaceMat = new THREE.MeshBasicMaterial({ map: textTexture });
+      registerDynamic3DSign(screenFaceMat, drawStationScreen);
       const screenFace = new THREE.Mesh(screenFaceGeo, screenFaceMat);
       screenFace.position.set(0, 2.38, -0.28);
       screenFace.frustumCulled = false;
@@ -5122,11 +5246,11 @@
     ctx.fillStyle = colorStr;
     ctx.font = 'bold 22px Nunito, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`STESEN ${number} • KSSM T1`, 115, 50);
+    ctx.fillText(advLang() === 'en' ? `STATION ${number} • FORM 1 DLP` : `STESEN ${number} • KSSM T1`, 115, 50);
 
     // Station Title
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 36px Nunito, sans-serif';
+    ctx.font = '900 34px Nunito, sans-serif';
     ctx.fillText(title, 115, 90);
 
     // Instruction Banner
@@ -5136,38 +5260,59 @@
     ctx.fill();
 
     ctx.fillStyle = '#facc15';
-    ctx.font = 'bold 26px Nunito, sans-serif';
+    ctx.font = 'bold 24px Nunito, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🔍 DEKATI & KETIK UNTUK TEROKA', 256, 185);
+    ctx.fillText(advLang() === 'en' ? '🔍 APPROACH & TAP TO EXPLORE' : '🔍 DEKATI & KETIK UNTUK TEROKA', 256, 185);
 
     return canvas;
   }
 
-  // Create Text Plane Helper
+  // Create Text Plane Helper (Bilingual + GPU-safe live refresh)
+  function translate3DSignText(bmText) {
+    if (advLang() !== 'en') return bmText;
+    const map = {
+      'PINTU PAKAR SEL': 'CELL CORE DOOR',
+      'PINTU TERAS SEL': 'CELL CORE DOOR',
+      'BILIK TERAS SEL': 'CELL CORE ROOM',
+      'MAKMAL EKSPLORASI SEL': 'VIRTUAL 3D EXPLORATION LAB',
+      'MAKMAL EKSPLORASI 3D': 'VIRTUAL 3D EXPLORATION LAB',
+      'KRISTAL TERAS SEL': 'CELL CORE CRYSTAL',
+      'SEL HAIWAN': 'ANIMAL CELL',
+      'SEL TUMBUHAN': 'PLANT CELL'
+    };
+    const up = String(bmText || '').trim().toUpperCase();
+    for (const [k, v] of Object.entries(map)) {
+      if (up.includes(k)) return String(bmText).replace(new RegExp(k, 'i'), v);
+    }
+    return bmText;
+  }
+
   function createTextPlane(text, colorStr, width, height) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 128;
-    const ctx = canvas.getContext('2d');
+    const drawCanvas = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-    ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.fillRect(0, 0, 512, 128);
 
-    ctx.strokeStyle = colorStr;
-    ctx.lineWidth = 8;
-    ctx.strokeRect(4, 4, 504, 120);
+      ctx.strokeStyle = colorStr;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 504, 120);
 
-    ctx.fillStyle = colorStr;
-    ctx.font = 'bold 32px Nunito, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, 64);
+      ctx.fillStyle = colorStr;
+      ctx.font = 'bold 28px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(translate3DSignText(text), 256, 64);
+      return canvas;
+    };
 
-    const texture = initTextureForGPU(new THREE.CanvasTexture(canvas));
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(width, height),
-      new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide })
-    );
+    const texture = initTextureForGPU(new THREE.CanvasTexture(drawCanvas()));
+    const mat = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
+    registerDynamic3DSign(mat, drawCanvas);
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
     plane.frustumCulled = false;
     return plane;
   }
@@ -6876,22 +7021,27 @@
     State.isSubmittingQuiz = false;
     recordDiagEvent('open_station_modal', { stationNumber: stn.number, stationId: stn.id });
 
+    const locStn = getLocalizedStation(stn);
     DOM.stationModal.style.setProperty('--current-color', stn.color);
-    DOM.stationNumberChip.textContent = `STESEN ${stn.number} • ${stn.organelle.toUpperCase()}`;
+    DOM.stationNumberChip.textContent = advLang() === 'en'
+      ? `STATION ${stn.number} • ${locStn.organelle.toUpperCase()}`
+      : `STESEN ${stn.number} • ${locStn.organelle.toUpperCase()}`;
     DOM.stationNumberChip.style.background = `${stn.color}22`;
     DOM.stationNumberChip.style.color = stn.color;
-    DOM.stationTitle.textContent = stn.title;
-    DOM.stationDesc.textContent = stn.description;
+    DOM.stationTitle.textContent = locStn.title;
+    DOM.stationDesc.textContent = locStn.description;
 
     const stnSpeechBtn = document.getElementById('stn-speech-btn');
     if (stnSpeechBtn) {
       stnSpeechBtn.onclick = (e) => {
         e.stopPropagation();
-        speakExplanation(`${stn.title}. ${stn.description}`);
+        const curLoc = getLocalizedStation(stn);
+        speakExplanation(`${curLoc.title}. ${curLoc.description}`);
       };
     }
 
-    DOM.quizQuestion.textContent = stn.question;
+    DOM.quizQuestion.textContent = locStn.question;
+    DOM.quizQuestion.dataset.questionId = locStn.questionId;
     renderQuizOptions(stn);
     DOM.stationModal.classList.add('open');
 
@@ -6904,6 +7054,7 @@
   }
 
   function closeStationModal() {
+    stopTTS();
     logARDiagnostic('MODAL', 'close_station_modal', { activeStation: State.activeStationIndex });
     recordDiagEvent('close_station_modal', { activeStation: State.activeStationIndex });
     DOM.stationModal.classList.remove('open');
@@ -6954,17 +7105,20 @@
 
   function renderQuizOptions(stn) {
     DOM.quizOptions.innerHTML = '';
+    const locStn = getLocalizedStation(stn);
     const letters = ['A', 'B', 'C', 'D'];
     const alreadySubmitted = State.submittedAnswers[stn.id] !== undefined;
     const alreadyCompleted = State.completedStations.has(stn.number);
     const savedSelected = State.selectedAnswers[stn.id];
     const submittedIdx = State.submittedAnswers[stn.id];
 
-    stn.options.forEach((optText, optIdx) => {
+    locStn.options.forEach((optText, optIdx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cq-quiz-opt';
       btn.dataset.optionIndex = String(optIdx);
+      btn.dataset.optionId = OPTION_IDS[optIdx];
+      btn.dataset.questionId = locStn.questionId;
       btn.dataset.stationId = stn.id;
       btn.setAttribute('aria-pressed', savedSelected === optIdx ? 'true' : 'false');
       btn.innerHTML = `<span class="cq-opt-letter">${letters[optIdx]}</span><span>${optText.replace(/^[A-D]\.\s*/, '')}</span>`;
@@ -7012,9 +7166,18 @@
       const rec = State.answerRecords[stn.id];
       const earnedPts = rec && rec.points ? rec.points : 100;
       DOM.quizFeedback.className = 'cq-feedback-box correct';
-      DOM.quizFeedback.innerHTML = `
+      DOM.quizFeedback.innerHTML = advLang() === 'en'
+        ? `
+        <strong>🎉 Well done! Your answer is correct.</strong>
+        <p style="margin-top: 6px;">${locStn.explanation}</p>
+        <div class="cq-feedback-badge-reward">
+          <span style="font-size: 22px;">🎖️</span>
+          <span>Station ${stn.number} completed (${earnedPts} Points recorded).</span>
+        </div>
+      `
+        : `
         <strong>🎉 Tahniah! Jawapan anda betul.</strong>
-        <p style="margin-top: 6px;">${stn.explanation}</p>
+        <p style="margin-top: 6px;">${locStn.explanation}</p>
         <div class="cq-feedback-badge-reward">
           <span style="font-size: 22px;">🎖️</span>
           <span>Stesen ${stn.number} telah diselesaikan (${earnedPts} Mata direkodkan).</span>
@@ -7029,10 +7192,21 @@
   }
 
   function renderIncorrectFeedback(stn) {
+    const locStn = getLocalizedStation(stn);
     DOM.quizFeedback.className = 'cq-feedback-box incorrect';
-    DOM.quizFeedback.innerHTML = `
+    DOM.quizFeedback.innerHTML = advLang() === 'en'
+      ? `
+      <strong>❌ Not quite right.</strong>
+      <p style="margin-top: 6px;">${locStn.explanation}</p>
+      <div class="cq-feedback-next-wrap">
+        <button type="button" class="cq-btn-secondary" id="retry-question-btn" style="padding: 8px 16px; font-size: 13.5px; min-height: 42px;">
+          🔄 Try Again
+        </button>
+      </div>
+    `
+      : `
       <strong>❌ Jawapan anda kurang tepat.</strong>
-      <p style="margin-top: 6px;">${stn.explanation}</p>
+      <p style="margin-top: 6px;">${locStn.explanation}</p>
       <div class="cq-feedback-next-wrap">
         <button type="button" class="cq-btn-secondary" id="retry-question-btn" style="padding: 8px 16px; font-size: 13.5px; min-height: 42px;">
           🔄 Cuba Lagi
@@ -8569,6 +8743,8 @@
     resumeSavedSession: (snap) => resumeSavedAdventure(snap),
     openRestartConfirm: () => openRestartConfirmDialog(),
     closeRestartConfirm: () => closeRestartConfirmDialog(),
+    openStationModal: (idx) => openStationModal(idx),
+    closeStationModal: () => closeStationModal(),
     selectQuizOption: (idx) => {
       const stn = State.stations[State.activeStationIndex];
       if (stn) selectQuizOption(stn, idx);
@@ -8586,10 +8762,57 @@
       activeStationIndex: State.activeStationIndex,
       selectedAnswers: { ...(State.selectedAnswers || {}) },
       submittedAnswers: { ...(State.submittedAnswers || {}) },
-      attemptsCount: { ...(State.attemptsCount || {}) }
-    })
+      attemptsCount: { ...(State.attemptsCount || {}) },
+      cellCoreChamberUnlocked: Boolean(State.cellCoreChamberUnlocked),
+      cellCoreActivated: Boolean(State.cellCoreActivated),
+      playerPos: camera ? { x: +camera.position.x.toFixed(2), z: +camera.position.z.toFixed(2) } : null
+    }),
+    getI18nStats: () => ({
+      lang: advLang(),
+      registered3DSigns: dynamicSignRegistry.length,
+      signRefreshCount,
+      disposedSignTexturesCount,
+      ttsStopCount,
+      gpuTextures: (renderer && renderer.info && renderer.info.memory) ? renderer.info.memory.textures : -1,
+      gpuGeometries: (renderer && renderer.info && renderer.info.memory) ? renderer.info.memory.geometries : -1,
+      canvasCount: document.querySelectorAll('canvas').length
+    }),
+    refreshAll3DSigns: () => refreshAll3DSigns(),
+    speakExplanation: (txt) => speakExplanation(txt)
   };
   window.CellQuestTestAPI = window.CellQuestAR;
+
+  // Live bilingual handler for Virtual 3D Exploration Lab (NO scene rebuild, NO state reset!)
+  if (window.ArselnelI18n && typeof window.ArselnelI18n.onChange === 'function') {
+    window.ArselnelI18n.onChange(() => {
+      stopTTS();
+      refreshAll3DSigns();
+      // If a station modal is currently open, re-render its localized text while preserving unsubmitted selected answer!
+      if (State.activeStationIndex >= 0 && DOM.stationModal && DOM.stationModal.classList.contains('open')) {
+        const stn = State.stations[State.activeStationIndex];
+        if (stn) {
+          const locStn = getLocalizedStation(stn);
+          if (DOM.stationNumberChip) {
+            DOM.stationNumberChip.textContent = advLang() === 'en'
+              ? `STATION ${stn.number} • ${locStn.organelle.toUpperCase()}`
+              : `STESEN ${stn.number} • ${locStn.organelle.toUpperCase()}`;
+          }
+          if (DOM.stationTitle) DOM.stationTitle.textContent = locStn.title;
+          if (DOM.stationDesc) DOM.stationDesc.textContent = locStn.description;
+          if (DOM.quizQuestion) {
+            DOM.quizQuestion.textContent = locStn.question;
+            DOM.quizQuestion.dataset.questionId = locStn.questionId;
+          }
+          renderQuizOptions(stn);
+        }
+      }
+      // Refresh proximity prompt title if near a station
+      if (State.nearbyStationIndex >= 0 && DOM.promptTitle) {
+        const nearStn = State.stations[State.nearbyStationIndex];
+        if (nearStn) DOM.promptTitle.textContent = getLocalizedStation(nearStn).title;
+      }
+    });
+  }
 
   // Run initialization when DOM is ready
   if (document.readyState === 'loading') {
