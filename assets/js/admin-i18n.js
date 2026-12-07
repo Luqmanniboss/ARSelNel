@@ -400,9 +400,23 @@
       if (langSelect && langSelect.value !== this.currentLang) {
         langSelect.value = this.currentLang;
       }
+      if (document && document.title && /Pentadbir|Admin/i.test(document.title)) {
+        document.title = this.currentLang === 'en'
+          ? 'CMS Admin & Teacher Dashboard | ARSelNel'
+          : 'Papan Pemuka Pentadbir CMS | ARSelNel';
+      }
     }
   }
 
   global.AdminI18n = new AdminI18n();
+
+  // Two-way sync with global ArselnelI18n (zero reload)
+  global.addEventListener('arselnel:langchange', (e) => {
+    const next = e && e.detail && e.detail.lang;
+    if ((next === 'ms' || next === 'en') && global.AdminI18n && global.AdminI18n.getLanguage() !== next) {
+      global.AdminI18n.currentLang = next;
+      global.AdminI18n.applyTranslations();
+    }
+  });
 
 })(typeof window !== 'undefined' ? window : this);

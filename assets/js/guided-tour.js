@@ -104,7 +104,7 @@
           const user = global.AuthGuard.getUser();
           if (user && user.id) return String(user.id);
         }
-      } catch (_) {}
+      } catch (_) { }
       return 'guest';
     }
 
@@ -116,7 +116,7 @@
       try {
         const raw = localStorage.getItem(this.getStorageKey());
         if (raw) return JSON.parse(raw);
-      } catch (_) {}
+      } catch (_) { }
       return { userId: this.getCurrentUserId(), tours: {} };
     }
 
@@ -357,7 +357,7 @@
       if (targetEl) {
         try {
           targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-        } catch (_) {}
+        } catch (_) { }
       }
 
       // Update DOM Text & UI
@@ -378,9 +378,11 @@
       if (counterEl) counterEl.textContent = `${currentHuman}/${totalSteps}`;
       if (progressFill) progressFill.style.width = `${progressPercent}%`;
       const tFn = (k, fb) => (window.ArselnelI18n ? window.ArselnelI18n.t(k, null, fb) : fb);
-      const stepTitle = step.titleKey ? tFn(step.titleKey, step.title) : step.title;
-      const stepDesc = step.descKey ? tFn(step.descKey, step.desc) : step.desc;
-      const stepTip = step.tipKey ? tFn(step.tipKey, step.tip) : step.tip;
+      const isEn = window.ArselnelI18n && window.ArselnelI18n.getLang() === 'en';
+      const enOverride = isEn ? this.getEnglishStepOverride(this.currentTour.id, this.currentStepIndex) : null;
+      const stepTitle = (enOverride && enOverride.title) || (step.titleKey ? tFn(step.titleKey, step.title) : step.title);
+      const stepDesc = (enOverride && enOverride.desc) || (step.descKey ? tFn(step.descKey, step.desc) : step.desc);
+      const stepTip = (enOverride && enOverride.tip) || (step.tipKey ? tFn(step.tipKey, step.tip) : step.tip);
       if (titleEl) titleEl.textContent = stepTitle;
       if (descEl) descEl.textContent = stepDesc;
       if (window.ArselnelI18n && this.tooltipEl) window.ArselnelI18n.applyDOM(this.tooltipEl);
@@ -388,11 +390,11 @@
       if (tipBox && tipText) {
         if (!targetEl && step.requiresMarker) {
           tipBox.style.display = 'flex';
-          const reqLbl = tFn('tour.scan_required_label', 'Imbas Kad AR Diperlukan:');
+          const reqLbl = isEn ? 'AR Card Scan Required:' : tFn('tour.scan_required_label', 'Imbas Kad AR Diperlukan:');
           tipText.innerHTML = `<strong>${reqLbl}</strong> <em>${step.requiresMarker}</em>`;
         } else if (stepTip) {
           tipBox.style.display = 'flex';
-          const tipLbl = tFn('tour.tip_label', 'Tip Saintis Muda:');
+          const tipLbl = isEn ? 'Young Scientist’s Tip:' : tFn('tour.tip_label', 'Tip Saintis Muda:');
           tipText.innerHTML = `<strong>${tipLbl}</strong> ${stepTip}`;
         } else {
           tipBox.style.display = 'none';
@@ -400,7 +402,17 @@
       }
 
       if (themeLabel) {
-        themeLabel.textContent = this.currentTour.title ? this.currentTour.title.split(' ')[1] || 'Panduan' : 'Panduan';
+        if (isEn) {
+          const enBadgeMap = {
+            dashboard: 'Dashboard', notes: 'Notes', videos: 'Videos', video_player: 'Video',
+            cellquest: 'CellQuest', ai: 'SelBot AI', games: 'Games', lab: 'Lab', maze: 'Maze',
+            profile: 'Profile', settings: 'Settings', kotak_arselnel: 'Basics', kotak_video: 'Video',
+            kotak_nota: 'Notes', kotak_sel3d: '3D Cells', kotak_pelbagai_modul: 'Multi-Module'
+          };
+          themeLabel.textContent = enBadgeMap[this.currentTour.id] || 'Guide';
+        } else {
+          themeLabel.textContent = this.currentTour.title ? this.currentTour.title.split(' ')[1] || 'Panduan' : 'Panduan';
+        }
       }
 
       if (prevBtn) {
@@ -413,13 +425,13 @@
 
       if (nextBtn) {
         if (this.currentStepIndex === totalSteps - 1) {
-          const finishLabel = step.finishText ? tFn('tour.done', step.finishText) : tFn('tour.done', 'Selesai');
+          const finishLabel = isEn ? 'Done' : (step.finishText ? tFn('tour.done', step.finishText) : tFn('tour.done', 'Selesai'));
           nextBtn.innerHTML = `<span>${finishLabel}</span>${TOUR_SVGS.check}`;
           nextBtn.setAttribute('data-tour-action', 'finish');
           nextBtn.classList.add('ars-tour-btn-finish');
           nextBtn.classList.remove('ars-tour-btn-next');
         } else {
-          nextBtn.innerHTML = `<span>${tFn('tour.next', 'Seterusnya')}</span>${TOUR_SVGS.arrow_forward}`;
+          nextBtn.innerHTML = `<span>${isEn ? 'Next' : tFn('tour.next', 'Seterusnya')}</span>${TOUR_SVGS.arrow_forward}`;
           nextBtn.setAttribute('data-tour-action', 'next');
           nextBtn.classList.remove('ars-tour-btn-finish');
           nextBtn.classList.add('ars-tour-btn-next');
@@ -454,7 +466,7 @@
           if (candidate && this.isElementVisible(candidate)) {
             return candidate;
           }
-        } catch (_) {}
+        } catch (_) { }
       }
       return null;
     }
@@ -754,12 +766,82 @@
       this.currentTour = null;
       this.activeTarget = null;
     }
+
+    getEnglishStepOverride(tourId, idx) {
+      const EN_TOURS = {
+        notes: [
+          { title: 'Interactive Notes Library', desc: 'Browse Form 1 Science notes arranged by Chapter 1 and Chapter 2.', tip: 'Filter by chapter or search any topic title.' },
+          { title: 'Chapter Tabs & Search', desc: 'Switch between Chapter 1 and Chapter 2 or search for specific cell biology terms.', tip: 'Notes follow the KSSM Form 1 syllabus order.' },
+          { title: 'Read & Download Notes', desc: 'Tap any note card to read slides/PDFs and track your reading progress.', tip: 'Your completed notes update automatically on your dashboard.' }
+        ],
+        videos: [
+          { title: 'Search Learning Videos', desc: 'Type any keyword to find Form 1 Science videos quickly.', tip: 'Try searching "nucleus", "mitochondria", or "plant cell".' },
+          { title: 'Category & Topic Filters', desc: 'Filter videos by Cell Structure, Organelle Functions, or Cell Organisation.', tip: 'Each video matches the Form 1 KSSM syllabus.' },
+          { title: 'Watch Interactive Videos', desc: 'Tap any video card to open the player with key concept summaries.', tip: 'Watch videos before taking quizzes for higher scores.' }
+        ],
+        video_player: [
+          { title: 'Video Title & Category', desc: 'See the exact topic and syllabus chapter covered in this video.', tip: 'Aligned with Form 1 Science KSSM standards.' },
+          { title: 'Concept Explanation', desc: 'Read concise notes and key takeaways linked to this video.', tip: 'Jot down key scientific terms in your notebook.' },
+          { title: 'Recommended Next Videos', desc: 'Continue learning by choosing a related video below.', tip: 'Tap any suggested video to start watching immediately.' }
+        ],
+        cellquest: [
+          { title: 'Choose Cell Type', desc: 'Switch between the 3D Animal Cell and Plant Cell models with one tap.', tip: 'Notice the rigid cell wall and chloroplasts in the plant cell.' },
+          { title: 'Interactive 3D Stage', desc: 'Drag to rotate 360°, scroll or pinch to zoom, and right-drag or two-finger drag to pan.', tip: 'Tap any organelle to view its biological function.' },
+          { title: 'Reset Camera View', desc: 'Tap Reset view to return the 3D model to its default angle.', tip: 'Helpful after zooming closely into tiny organelles.' },
+          { title: 'Labels & Cutaway View', desc: 'Show or hide organelle labels and toggle cutaway view to inspect inside the cell.', tip: 'Cutaway mode makes the nucleus and vacuole easier to see.' },
+          { title: 'Organelle Information Panel', desc: 'Read the name, scientific function, and key fact for the selected organelle.', tip: 'Pick any organelle from the list to highlight it.' },
+          { title: 'AR Card Gallery & Print', desc: 'Open the AR marker gallery to print the 5 official ARSelNel Box cards.', tip: 'Print at 100% Actual Size on A4 paper for best scanning.' },
+          { title: 'ARSelNel Box AR Scanner', desc: 'Tap Scan ARSelNel Box to launch the WebAR camera scanner.', tip: 'Use good room lighting for fast AR card detection.' }
+        ],
+        ai: [
+          { title: 'Smart Chat Area', desc: 'All answers, concept explanations, and analogies from SelBot appear here in a friendly chat.', tip: 'SelBot is tuned for Form 1 Science (KSSM DLP).' },
+          { title: 'Quick Actions', desc: 'Ask SelBot to explain more simply, give daily examples, create analogies, or ask HOTS questions!', tip: 'One click with no long typing needed.' },
+          { title: 'Suggested Questions', desc: 'Tap any suggestion chip to ask popular questions like nucleus functions or cell differences.', tip: 'Great when you are unsure what to ask next.' },
+          { title: 'Ask a Question', desc: 'Type any Form 1 Science question here and press Send or Enter.', tip: 'Clear, specific questions get the most helpful answers.' },
+          { title: 'Start a New Chat', desc: 'Tap New to start a fresh conversation on another science topic.', tip: 'Previous chats are saved automatically in your history.' },
+          { title: 'Chat History', desc: 'Open the history drawer anytime to review your past discussions with SelBot.', tip: 'Synced safely with your student account.' }
+        ],
+        games: [
+          { title: 'Young Scientist Leaderboard', desc: 'View top scores, earned badges, and your game history.', tip: 'Collect points across all games to climb the leaderboard!' },
+          { title: 'Game: Label the Organelles', desc: 'Drag and drop organelle labels onto the right animal and plant cell parts.', tip: 'Earn up to +150 points within 3 minutes.' },
+          { title: 'Game: Maze Chase 2D', desc: 'Guide your avatar through the maze, dodge viruses, and reach the right answer zone!', tip: 'Earn up to +1000 points in this action challenge.' },
+          { title: 'Game: Organisation of Life', desc: 'Arrange the biological hierarchy from Cell, Tissue, Organ, System to Organism.', tip: 'Master cellular organisation in multicellular organisms.' },
+          { title: 'Young Scientist Quiz', desc: 'Answer multiple-choice questions accurately to test your Chapter 2 mastery.', tip: 'Review your notes first for maximum marks.' },
+          { title: 'Adventure: Science Lab Mission', desc: 'Help tidy the 2D lab! Collect 10 apparatus items and solve cell biology questions.', tip: 'Use the joystick or arrow keys to move around.' }
+        ],
+        profile: [
+          { title: 'Avatar & Profile Photo', desc: 'View or update your Young Scientist avatar photo here.', tip: 'Use a clear PNG or JPG image.' },
+          { title: 'Nickname & Details', desc: 'Update your nickname and class details for leaderboards and greetings.', tip: 'A friendly nickname helps classmates recognise you.' },
+          { title: 'Learning Activity Stats', desc: 'Track completed quizzes, notes read, and your best scores.', tip: 'Stats update automatically as you learn.' },
+          { title: 'Achievement Badges', desc: 'View unlocked badges like Top Scientist, Cell Master, and Lab Explorer!', tip: 'Complete more quizzes and missions to unlock all badges.' }
+        ],
+        settings: [
+          { title: 'Appearance Theme (Light / Dark)', desc: 'Choose Light mode for daytime study or Dark mode for comfortable evening reading.', tip: 'Your theme preference applies across ARSelNel.' },
+          { title: 'Font Size (Typography)', desc: 'Adjust text size (Small, Medium, Large) for comfortable reading.', tip: 'A comfortable font size reduces eye strain.' },
+          { title: 'Accessibility & Reduced Motion', desc: 'Enable high contrast or reduce animations if you prefer calmer screens.', tip: 'Designed so every student can learn comfortably.' },
+          { title: 'Sound & Progress Management', desc: 'Control game sound effects or reset your local learning progress.', tip: 'Preferences are saved safely on your device.' }
+        ]
+      };
+      const arr = EN_TOURS[tourId];
+      return (arr && arr[idx]) ? arr[idx] : null;
+    }
+
+    refreshLanguageInPlace() {
+      if (!this.currentTour || !this.portalEl || !this.portalEl.classList.contains('is-active')) return;
+      // Re-render current step text, tip & buttons WITHOUT changing currentStepIndex or spotlight!
+      if (typeof this.goToStep === 'function') this.goToStep(this.currentStepIndex);
+    }
   }
 
   if (!global.ArselnelTour) {
     const tourInstance = new GuidedTourManager();
     global.ArselnelTour = tourInstance;
     global.__ARSELNEL_TOUR__ = tourInstance;
+    global.addEventListener('arselnel:langchange', () => {
+      if (tourInstance && tourInstance.currentTour) {
+        tourInstance.refreshLanguageInPlace();
+      }
+    });
   }
 
 })(typeof window !== 'undefined' ? window : this);

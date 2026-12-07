@@ -176,6 +176,8 @@
     ['Tiada sejarah perbualan lagi.', 'No chat history yet.'],
     ['Mulakan soalan sains pertama anda!', 'Ask your first science question!'],
     ['Tekan Enter untuk hantar', 'Press Enter to send'],
+    ['Mod Kurikulum', 'Curriculum Mode'],
+    ['Seterusnya', 'Next'],
     ['Status: Sedia', 'Status: Ready'],
     ['Sejarah Sembang', 'Chat History'],
     ['Sejarah', 'History'],
@@ -295,6 +297,7 @@
           const bmPh = origPlaceholder.get(inp);
           const nextPh = lang === 'en'
             ? bmPh
+                .replace(/Tanya apa-apa soalan.*/i, 'Ask any Form 1 Science question about cells...')
                 .replace(/Taip soalan sains.*/i, 'Type your science question here...')
                 .replace(/Tanya SelBot.*/i, 'Ask SelBot a science question...')
                 .replace(/Cari tajuk nota.*/i, 'Search note title...')
