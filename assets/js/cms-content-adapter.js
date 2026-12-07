@@ -2580,5 +2580,80 @@
   }
 
   // Attach global instance
-  global.CMSAdapter = new CMSContentAdapter();
+  const adapterInstance = new CMSContentAdapter();
+
+  // Phase 3.6: Wire BilingualContentResolver + Supabase cms_content_translations into every CMS read path
+  const TABLE_FOR_COLLECTION = {
+    notes: 'learning_notes',
+    videos: 'cms_videos',
+    quizzes: 'cms_quizzes',
+    games: 'cms_game_questions',
+    organelles: 'cms_cellquest_organelles'
+  };
+
+  async function fetchLiveTranslationsMap(collectionKey) {
+    const tableName = TABLE_FOR_COLLECTION[collectionKey];
+    const sb = (typeof global.getSupabaseClient === 'function') ? global.getSupabaseClient() : global.supabaseClient;
+    if (!tableName || !sb || typeof sb.from !== 'function') return {};
+    try {
+      const { data, error } = await sb
+        .from('cms_content_translations')
+        .select('*')
+        .eq('content_type', tableName)
+        .eq('lang', 'en');
+      if (error || !Array.isArray(data)) return {};
+      const map = {};
+      data.forEach((tr) => {
+        map[tr.content_id] = {
+          en_status: tr.status,
+          title_en: tr.title,
+          name_en: tr.title,
+          description_en: tr.description,
+          content_en: tr.content_body,
+          file_url_en: tr.source_url,
+          url_en: tr.source_url,
+          question_en: tr.question,
+          options_en: tr.options,
+          explanation_en: tr.explanation,
+          fact_en: tr.fact
+        };
+      });
+      return map;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  const wrapBilingualRead = (methodName, resolverFnName, collectionKey) => {
+    const orig = adapterInstance[methodName];
+    if (typeof orig !== 'function') return;
+    adapterInstance[methodName] = async function (...args) {
+      const rows = await orig.apply(this, args);
+      if (!Array.isArray(rows) || !global.BilingualContentResolver) return rows;
+      const opts = (args[0] && typeof args[0] === 'object') ? args[0] : {};
+      const isAdmin = Boolean(opts.includeDraftEn || opts.isAdmin);
+      const lang = (global.ArselnelI18n && typeof global.ArselnelI18n.getLang === 'function')
+        ? global.ArselnelI18n.getLang()
+        : 'ms';
+      const resolverFn = global.BilingualContentResolver[resolverFnName];
+      if (typeof resolverFn !== 'function') return rows;
+      // Prefer real Supabase cms_content_translations when EN is active; gracefully falls back to BM if table absent
+      const liveMap = (lang === 'en' || isAdmin) ? await fetchLiveTranslationsMap(collectionKey) : {};
+      return rows.map((row) => {
+        if (!row || !row.id) return row;
+        const merged = liveMap[row.id] ? { ...row, ...liveMap[row.id], id: row.id } : row;
+        const safe = isAdmin ? merged : global.BilingualContentResolver.stripDraftEnForStudent(merged);
+        const resolved = resolverFn(safe, lang, { isAdmin });
+        return resolved ? { ...safe, ...resolved, _bilingualResolved: true } : safe;
+      });
+    };
+  };
+
+  wrapBilingualRead('getNotes', 'resolveNote', 'notes');
+  wrapBilingualRead('getVideos', 'resolveVideo', 'videos');
+  wrapBilingualRead('getQuizzes', 'resolveQuiz', 'quizzes');
+  wrapBilingualRead('getGameQuestions', 'resolveQuiz', 'games');
+  wrapBilingualRead('getCellQuestOrganelles', 'resolveOrganelle', 'organelles');
+
+  global.CMSAdapter = adapterInstance;
 })(typeof window !== 'undefined' ? window : this);

@@ -136,7 +136,7 @@ async function getWsUrl() {
     // 1. Hab Permainan (Desktop EN + BM)
     console.log('\n=== 1. Hab Permainan & 4 Science Games ===');
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/hab_permainan/code.html` });
-    await wait(700);
+    await wait(1400);
     const hubCheck = await ev(`(async () => {
       window.__noReload = 'ALIVE';
       window.ArselnelI18n.setLang('en');
