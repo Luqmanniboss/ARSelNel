@@ -4,6 +4,12 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>SelBot — Pembantu Pembelajaran ARSelNel</title>
+  <script src="../assets/js/i18n/arselnel-i18n.js"></script>
+  <script src="../assets/js/i18n/locales/common.ms.js"></script>
+  <script src="../assets/js/i18n/locales/common.en.js"></script>
+  <script src="../assets/js/i18n/locales/selbot.ms.js"></script>
+  <script src="../assets/js/i18n/locales/selbot.en.js"></script>
+  <script defer src="../assets/js/phase34-i18n-bridge.js"></script>
   
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -1613,11 +1619,16 @@
           headers['Authorization'] = `Bearer ${userToken}`;
         }
 
+        const activeLang = (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function')
+          ? window.ArselnelI18n.getLang()
+          : (localStorage.getItem('arselnel_lang') || 'ms');
+
         const response = await fetch('/api/selbot/chat', {
           method: 'POST',
           headers,
           body: JSON.stringify({
             message: cleanVal,
+            language: activeLang,
             conversation_id: targetConvId || undefined,
             history: conversationHistory
           }),
@@ -1740,24 +1751,37 @@
         const lastUserTurn = [...conversationHistory].reverse().find(h => h.role === 'user');
         const topicContext = lastUserTurn ? `berkaitan soalan "${lastUserTurn.content.slice(0, 60)}..."` : 'tentang sel Sains Tingkatan 1';
 
+        const isEn = window.ArselnelI18n && window.ArselnelI18n.getLang() === 'en';
         switch (action) {
           case 'explain_easy':
-            promptText = `Boleh terangkan semula topik tadi ${topicContext} dengan cara yang lebih mudah dan santai untuk murid Tingkatan 1?`;
+            promptText = isEn
+              ? `Could you explain the previous topic ${topicContext} more simply for a Form 1 student?`
+              : `Boleh terangkan semula topik tadi ${topicContext} dengan cara yang lebih mudah dan santai untuk murid Tingkatan 1?`;
             break;
           case 'give_example':
-            promptText = `Boleh berikan contoh-contoh praktikal dalam kehidupan harian ${topicContext}?`;
+            promptText = isEn
+              ? `Could you give practical everyday life examples ${topicContext}?`
+              : `Boleh berikan contoh-contoh praktikal dalam kehidupan harian ${topicContext}?`;
             break;
           case 'make_analogy':
-            promptText = `Boleh bina analogi yang menarik dan mudah diingat ${topicContext}?`;
+            promptText = isEn
+              ? `Could you create a fun, easy-to-remember analogy ${topicContext}?`
+              : `Boleh bina analogi yang menarik dan mudah diingat ${topicContext}?`;
             break;
           case 'ask_kbat':
-            promptText = `Boleh berikan saya satu soalan Kemahiran Berfikir Aras Tinggi (KBAT) ${topicContext} untuk menguji kefahaman saya?`;
+            promptText = isEn
+              ? `Could you give me one Higher-Order Thinking Skills (HOTS) question ${topicContext} to test my understanding?`
+              : `Boleh berikan saya satu soalan Kemahiran Berfikir Aras Tinggi (KBAT) ${topicContext} untuk menguji kefahaman saya?`;
             break;
           case 'quiz_me':
-            promptText = `Boleh uji saya dengan satu soalan kuiz aneka pilihan (A, B, C, D) ${topicContext}?`;
+            promptText = isEn
+              ? `Could you quiz me with one multiple-choice question (A, B, C, D) ${topicContext}?`
+              : `Boleh uji saya dengan satu soalan kuiz aneka pilihan (A, B, C, D) ${topicContext}?`;
             break;
           default:
-            promptText = 'Boleh bantu saya mengulang kaji Sains Tingkatan 1?';
+            promptText = isEn
+              ? 'Could you help me revise Form 1 Science (DLP)?'
+              : 'Boleh bantu saya mengulang kaji Sains Tingkatan 1?';
         }
 
         submitQuestion(promptText);
