@@ -468,7 +468,7 @@
                 currentQIdx++;
 
                 // Guest limitation check: Question 4 prompts guest limit modal
-                if (currentQIdx >= 3 && window.AuthGuard && window.AuthGuard.isGuest()) {
+                if (currentQIdx >= 3 && window.AuthGuard && (typeof window.AuthGuard.isLearningLimited === 'function' ? window.AuthGuard.isLearningLimited() : window.AuthGuard.isGuest())) {
                   window.AuthGuard.showGuestLimitModal(
                     'Kuiz Interaktif Penuh (Soalan 4-10)',
                     'Tahniah! Anda telah menjawab <strong>3 soalan percubaan Mod Tetamu</strong>. Sila log masuk atau daftar akaun percuma untuk menjawab 10 soalan penuh dan menyimpan skor ke Papan Pendahulu!'

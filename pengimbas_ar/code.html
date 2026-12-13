@@ -658,7 +658,7 @@
       if (markerStr.includes('PLANT') || markerStr.includes('TUMBUHAN')) {
         // SEL TUMBUHAN DETECTED
         // Check Guest Mode Guard
-        if (window.AuthGuard && window.AuthGuard.isGuest()) {
+        if (window.AuthGuard && (typeof window.AuthGuard.isLearningLimited === 'function' ? window.AuthGuard.isLearningLimited() : window.AuthGuard.isGuest())) {
           playSciFiAudio(false);
           scanFrameBox.classList.add('detected-mode');
           showDetectionBadge('Sel Tumbuhan Dikesan', 'Akses terhad untuk Mod Tetamu...');

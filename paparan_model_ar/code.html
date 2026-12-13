@@ -554,7 +554,7 @@
     function switchModel(type) {
       if (type === 'plant') {
         // Enforce Guest Mode Restriction
-        if (window.AuthGuard && window.AuthGuard.isGuest()) {
+        if (window.AuthGuard && (typeof window.AuthGuard.isLearningLimited === 'function' ? window.AuthGuard.isLearningLimited() : window.AuthGuard.isGuest())) {
           window.AuthGuard.showGuestLimitModal(
             'Model AR Sel Tumbuhan',
             'Sebagai pengguna <strong>Mod Tetamu</strong>, anda hanya dibenarkan mengakses model 3D Sel Haiwan. Sila daftar akaun percuma untuk membuka semua penanda dan paparan 3D interaktif!'

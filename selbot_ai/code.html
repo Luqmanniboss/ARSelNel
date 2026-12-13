@@ -1492,7 +1492,7 @@
       lastSentMessage = cleanVal;
 
       // Guest mode restriction check
-      if (window.AuthGuard && window.AuthGuard.isGuest()) {
+      if (window.AuthGuard && (typeof window.AuthGuard.isLearningLimited === 'function' ? window.AuthGuard.isLearningLimited() : window.AuthGuard.isGuest())) {
         const guestPromptCount = window.AuthGuard.incrementGuestAiPrompts();
         if (guestPromptCount > 2) {
           if (!isRetry) appendMessage(cleanVal, true);

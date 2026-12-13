@@ -375,7 +375,7 @@
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-headline font-bold text-xs uppercase tracking-wider mb-2 border border-emerald-400/30">
             <span>🏆</span> Papan Pendahulu Sekolah
           </div>
-          <h1 class="font-headline text-2xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 id="leaderboard-main-title" class="font-headline text-2xl sm:text-4xl font-extrabold tracking-tight">
             Papan Skor Saintis Muda
           </h1>
           <p class="font-body text-xs sm:text-sm text-emerald-100/90 mt-1 leading-relaxed">
@@ -1047,12 +1047,77 @@
       await loadLeaderboard(activeLeaderboardGame);
     }
 
-    async function loadLeaderboard(gameKey) {
-      if (!window.ARSupabase || typeof window.ARSupabase.getGameLeaderboard !== 'function') {
-        console.warn('ARSupabase.getGameLeaderboard tidak tersedia');
-        return;
+    function buildLocalExperimentalLeaderboard(gameKey) {
+      const lang = (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function')
+        ? (window.ArselnelI18n.getLang() === 'en' ? 'en' : 'ms')
+        : ((localStorage.getItem('arselnel_lang') || 'ms') === 'en' ? 'en' : 'ms');
+
+      const titleEl = document.getElementById('leaderboard-main-title');
+      if (titleEl) {
+        titleEl.textContent = lang === 'en'
+          ? 'Experimental Leaderboard — This Device'
+          : 'Papan Skor Eksperimen — Rekod Peranti Ini';
       }
 
+      // Collect ONLY real local scores earned on this device (ZERO fake players)
+      const rows = [];
+      try {
+        const subs = JSON.parse(localStorage.getItem('arselnel_game_submissions') || '[]');
+        if (Array.isArray(subs)) {
+          subs.forEach((s) => {
+            if (!s) return;
+            const gId = s.gameId || s.game_id || s.game || '';
+            if (gId === gameKey) {
+              rows.push({
+                playerName: s.playerName || s.player_name || s.nickname || (lang === 'en' ? 'Experimental Tester (This Device)' : 'Penguji Eksperimen (Peranti Ini)'),
+                score: Number(s.score) || 0,
+                accuracy: Number(s.accuracy) || 0,
+                completedAt: s.completedAt || s.created_at || new Date().toISOString(),
+                isMe: true
+              });
+            }
+          });
+        }
+      } catch (_) {}
+
+      try {
+        const latest = JSON.parse(localStorage.getItem('arselnel_latest_attempt') || 'null');
+        if (latest && (latest.gameId === gameKey || latest.game_id === gameKey) && rows.length === 0) {
+          rows.push({
+            playerName: latest.playerName || latest.nickname || (lang === 'en' ? 'Experimental Tester (This Device)' : 'Penguji Eksperimen (Peranti Ini)'),
+            score: Number(latest.score) || 0,
+            accuracy: Number(latest.accuracy) || 0,
+            completedAt: latest.completedAt || new Date().toISOString(),
+            isMe: true
+          });
+        }
+      } catch (_) {}
+
+      rows.sort((a, b) => b.score - a.score);
+      const ranked = rows.map((r, i) => ({
+        rank: i + 1,
+        name: r.playerName,
+        nickname: r.playerName,
+        score: r.score,
+        accuracy: r.accuracy,
+        isCurrentUser: true,
+        updatedAt: r.completedAt
+      }));
+
+      return {
+        podium: {
+          first: ranked[0] || null,
+          second: ranked[1] || null,
+          third: ranked[2] || null
+        },
+        remaining: ranked.slice(3),
+        myStanding: ranked[0] ? { rank: 1, score: ranked[0].score } : null,
+        totalPlayers: ranked.length,
+        isLocalExperimental: true
+      };
+    }
+
+    async function loadLeaderboard(gameKey) {
       const loadingEl = document.getElementById('leaderboard-loading-state');
       const errorEl = document.getElementById('leaderboard-error-state');
       const zeroEl = document.getElementById('leaderboard-zero-state');
@@ -1064,6 +1129,36 @@
       if (zeroEl) zeroEl.classList.add('hidden');
       if (podiumSec) podiumSec.classList.add('hidden');
       if (tableCont) tableCont.classList.add('hidden');
+
+      // In Safe Demo Mode (no Staging DB), show honest local-device records only (zero fake players)
+      if (window.ARSELNEL_SAFE_DEMO_MODE === true) {
+        const localRes = buildLocalExperimentalLeaderboard(gameKey);
+        if (loadingEl) loadingEl.classList.add('hidden');
+        renderLeaderboardView(localRes);
+        if (localRes.totalPlayers === 0) {
+          const lang = (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function')
+            ? (window.ArselnelI18n.getLang() === 'en' ? 'en' : 'ms')
+            : ((localStorage.getItem('arselnel_lang') || 'ms') === 'en' ? 'en' : 'ms');
+          const zTitle = document.getElementById('zero-state-title');
+          const zDesc = document.getElementById('zero-state-desc');
+          if (zTitle) {
+            zTitle.textContent = lang === 'en'
+              ? 'Experimental Leaderboard — This Device'
+              : 'Papan Skor Eksperimen — Rekod Peranti Ini';
+          }
+          if (zDesc) {
+            zDesc.textContent = lang === 'en'
+              ? 'Cloud leaderboard is not connected in Experimental Preview. Play any game on this device to record your real local score here.'
+              : 'Papan skor awan belum disambungkan dalam versi eksperimen. Main mana-mana permainan pada peranti ini untuk merekodkan markah sebenar anda secara lokal.';
+          }
+        }
+        return;
+      }
+
+      if (!window.ARSupabase || typeof window.ARSupabase.getGameLeaderboard !== 'function') {
+        console.warn('ARSupabase.getGameLeaderboard tidak tersedia');
+        return;
+      }
 
       try {
         const res = await window.ARSupabase.getGameLeaderboard(gameKey, 50);

@@ -525,7 +525,7 @@
         return;
       }
 
-      const isGuestUser = window.AuthGuard && window.AuthGuard.isGuest();
+      const isGuestUser = window.AuthGuard && (typeof window.AuthGuard.isLearningLimited === 'function' ? window.AuthGuard.isLearningLimited() : window.AuthGuard.isGuest());
 
       relContainer.innerHTML = related.map((v) => {
         let thumb = (v.thumbnail || '').trim();
@@ -640,7 +640,7 @@
       }
 
       if (selected) {
-        const isGuest = window.AuthGuard && window.AuthGuard.isGuest();
+        const isGuest = window.AuthGuard && (typeof window.AuthGuard.isLearningLimited === 'function' ? window.AuthGuard.isLearningLimited() : window.AuthGuard.isGuest());
         const videoIndex = cachedVideos.findIndex(v => v.id === selected.id);
 
         renderVideoMeta(selected);

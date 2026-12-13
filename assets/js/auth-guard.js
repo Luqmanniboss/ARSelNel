@@ -94,6 +94,16 @@
       return !!(user && (user.role === 'guest' || user.isGuest === true));
     }
 
+    /**
+     * In Experimental Preview, guests receive full learning access (notes, videos,
+     * quizzes, games, AR, 3D, Virtual Lab) without registration popups, while
+     * sensitive Admin/CMS/Production APIs remain strictly blocked server-side.
+     */
+    isLearningLimited() {
+      if (global.ARSELNEL_EXPERIMENTAL_PREVIEW === true) return false;
+      return this.isGuest();
+    }
+
     isAdmin() {
       const user = this.getUser();
       return !!(user && (user.role === 'admin' || user.role === 'guru' || user.role === 'teacher'));
@@ -236,6 +246,36 @@
     renderGuestBanner() {
       if (document.getElementById('arselnel-guest-banner')) return;
 
+      // In Experimental Preview, replace restricted Guest Banner with compact bilingual
+      // "Mod Eksperimen — Akses Pembelajaran Penuh" / "Experimental Mode — Full Learning Access"
+      if (global.ARSELNEL_EXPERIMENTAL_PREVIEW === true) {
+        const banner = document.createElement('div');
+        banner.id = 'arselnel-guest-banner';
+        banner.className = 'fixed bottom-4 right-4 z-40 backdrop-blur-md text-white px-3 py-2 rounded-xl shadow-lg border border-emerald-400/50 flex items-center gap-2 text-[11px] max-w-[min(320px,calc(100vw-24px))]';
+        banner.style.background = 'rgba(6, 78, 59, 0.94)';
+
+        const updateBannerText = () => {
+          const lang = (global.ArselnelI18n && typeof global.ArselnelI18n.getLang === 'function')
+            ? (global.ArselnelI18n.getLang() === 'en' ? 'en' : 'ms')
+            : ((localStorage.getItem('arselnel_lang') || 'ms') === 'en' ? 'en' : 'ms');
+          const label = lang === 'en'
+            ? 'Experimental Mode — Full Learning Access'
+            : 'Mod Eksperimen — Akses Pembelajaran Penuh';
+          banner.innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="font-bold truncate">${label}</span>
+            <button type="button" aria-label="Close" onclick="this.parentElement.remove()" class="text-white/75 hover:text-white pl-1 text-sm leading-none">&times;</button>
+          `;
+        };
+        updateBannerText();
+        document.body.appendChild(banner);
+        window.addEventListener('arselnel:langchange', updateBannerText);
+        if (global.ArselnelI18n && typeof global.ArselnelI18n.onChange === 'function') {
+          global.ArselnelI18n.onChange(updateBannerText);
+        }
+        return;
+      }
+
       const banner = document.createElement('div');
       banner.id = 'arselnel-guest-banner';
       banner.className = 'fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:w-96 z-40 bg-gradient-to-r from-amber-500/95 to-amber-600/95 backdrop-blur-md text-white p-3.5 rounded-2xl shadow-xl border border-amber-300/40 flex items-center justify-between gap-3 text-xs animate-bounce-subtle';
@@ -270,6 +310,9 @@
      * Shared guest limitation modal popup
      */
     showGuestLimitModal(featureName = 'Kandungan Penuh', customMessage = null) {
+      if (global.ARSELNEL_EXPERIMENTAL_PREVIEW === true) {
+        return false;
+      }
       let modal = document.getElementById('arselnel-guest-modal');
       const loginUrl = this.getRelativePath('auth/login.html');
       const registerUrl = this.getRelativePath('auth/register.html');

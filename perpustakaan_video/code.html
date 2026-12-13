@@ -596,7 +596,7 @@
         return;
       }
 
-      const isGuestUser = window.AuthGuard && window.AuthGuard.isGuest();
+      const isGuestUser = window.AuthGuard && (typeof window.AuthGuard.isLearningLimited === 'function' ? window.AuthGuard.isLearningLimited() : window.AuthGuard.isGuest());
 
       videoGridContainer.innerHTML = filtered.map((vid, index) => {
         let thumb = (vid.thumbnail || '').trim();

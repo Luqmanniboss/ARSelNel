@@ -882,7 +882,7 @@
     async getVideos(filters = {}) {
       await this.initPromise;
       let videos = [];
-      const allowDemo = filters.allowDemoFallback === true;
+      const allowDemo = filters.allowDemoFallback === true || global.ARSELNEL_SAFE_DEMO_MODE === true || this.connectionStatus === 'demo';
 
       if (this.supabaseClient && this.connectionStatus === 'connected') {
         try {
@@ -985,8 +985,8 @@
         }
       }
 
-      // Semak senarai video yang ada
-      const all = await this.getVideos({ allowDemoFallback: false });
+      // Semak senarai video yang ada (benarkan bundled fallback dalam Safe Demo Mode)
+      const all = await this.getVideos({ allowDemoFallback: global.ARSELNEL_SAFE_DEMO_MODE === true || this.connectionStatus === 'demo' });
       return all.find(v => v.id === id) || null;
     }
 
