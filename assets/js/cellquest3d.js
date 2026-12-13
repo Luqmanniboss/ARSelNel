@@ -586,6 +586,7 @@
   // Phase 4.1.1 — Feature-flag-gated Exploded View, Dynamic Labels, Focus & Auto-Framing
   let _explodedCtrl = null;
   let _organelleInspector = null;
+  let _livingAnimator = null;
   let _preInspectCamSnap = null;
   let _exploreBtnEl = null;
   let _explodedDock = null;
@@ -772,6 +773,8 @@
     ];
     const inspectEnabled = !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled("organelleInspection"));
     if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
+    const livingEnabled = !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled("livingCell"));
+    if (livingEnabled) scripts.push("../assets/js/immersive/ar-living-cell.js");
     window.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
       if (cell !== cellType || !window.ArExplodedViewController) return;
       if (!_explodedDock && window.ImmersiveExplodedDock) {
@@ -831,6 +834,25 @@
               controls.update();
             },
             onResetOrganelle: (oid) => { focusOrganelle(oid); },
+            onStartLiving: ({ organelleId }) => {
+              if (!window.ArLivingCellAnimator) return false;
+              if (!_livingAnimator) {
+                _livingAnimator = new window.ArLivingCellAnimator({
+                  context: "cellquest",
+                  onStepChange: (info) => { if (_organelleInspector) _organelleInspector.updateLivingCaption(info); }
+                });
+              }
+              const b = getPrimaryOrganelleBox(organelleId);
+              const c = b ? b.getCenter(new THREE.Vector3()) : new THREE.Vector3();
+              const sz = b ? b.getSize(new THREE.Vector3()) : new THREE.Vector3(0.6, 0.6, 0.6);
+              const localC = root.worldToLocal(c.clone());
+              return _livingAnimator.start({ organelleId, mountParent: root, centerLocal: localC, radius: Math.max(0.32, sz.length() * 0.42) });
+            },
+            onLivingPause: () => { if (_livingAnimator) _livingAnimator.pause(); },
+            onLivingResume: () => { if (_livingAnimator) _livingAnimator.resume(); },
+            onLivingReplay: () => { if (_livingAnimator) _livingAnimator.replay(); },
+            onStopLiving: () => { if (_livingAnimator) _livingAnimator.stop(); },
+            getLivingStepInfo: () => (_livingAnimator ? _livingAnimator.getCurrentStepInfo() : null),
             onExit: () => {
               if (_preInspectCamSnap) {
                 controls.minDistance = _preInspectCamSnap.minDistance;
@@ -1583,6 +1605,7 @@
     const _dtFrame = _explodedLastTime ? Math.min(0.05, Math.max(0.004, (_nowFrame - _explodedLastTime) * 0.001)) : 0.016;
     _explodedLastTime = _nowFrame;
     stepCameraAnim(_dtFrame);
+    if (_livingAnimator) _livingAnimator.tick(_dtFrame);
     if (_explodedCtrl) {
       const nowMs = typeof time === 'number' ? time : performance.now();
       const dtSec = _explodedLastTime ? Math.min(0.05, Math.max(0.004, (nowMs - _explodedLastTime) * 0.001)) : 0.016;
@@ -1637,6 +1660,7 @@
     enterOrganelleInspection,
     exitOrganelleInspection,
     getOrganelleInspector: () => _organelleInspector,
+    getLivingAnimator: () => _livingAnimator,
     focusOrganelle,
     backToCell,
     fitAll,

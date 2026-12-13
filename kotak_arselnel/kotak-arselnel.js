@@ -9298,6 +9298,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       ];
       const inspectEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("organelleInspection"));
       if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
+      const livingEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("livingCell"));
+      if (livingEnabled) scripts.push("../assets/js/immersive/ar-living-cell.js");
       global.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
         if (!global.ArExplodedViewController) return;
         if (!this.explodedDock && global.ImmersiveExplodedDock) {
@@ -9326,6 +9328,25 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           this.organelleInspector = new global.ArOrganelleInspector({
             context: "kotak",
             callbacks: {
+              onStartLiving: ({ organelleId }) => {
+                if (!global.ArLivingCellAnimator || !this.organelleInspector || !this.organelleInspector.arPivot) return false;
+                if (!this.livingAnimator) {
+                  this.livingAnimator = new global.ArLivingCellAnimator({
+                    context: "kotak",
+                    onStepChange: (info) => { if (this.organelleInspector) this.organelleInspector.updateLivingCaption(info); }
+                  });
+                }
+                const box = new THREE.Box3().setFromObject(this.organelleInspector.arPivot);
+                const sz = box.isEmpty() ? new THREE.Vector3(0.4, 0.4, 0.4) : box.getSize(new THREE.Vector3());
+                const baseScale = this.organelleInspector.arBaseScale || 1;
+                const localR = Math.max(0.06, (sz.length() * 0.45) / baseScale);
+                return this.livingAnimator.start({ organelleId, mountParent: this.organelleInspector.arPivot, centerLocal: new THREE.Vector3(0, 0, 0), radius: localR });
+              },
+              onLivingPause: () => { if (this.livingAnimator) this.livingAnimator.pause(); },
+              onLivingResume: () => { if (this.livingAnimator) this.livingAnimator.resume(); },
+              onLivingReplay: () => { if (this.livingAnimator) this.livingAnimator.replay(); },
+              onStopLiving: () => { if (this.livingAnimator) this.livingAnimator.stop(); },
+              getLivingStepInfo: () => (this.livingAnimator ? this.livingAnimator.getCurrentStepInfo() : null),
               onExit: () => {
                 if (this.explodedDock) {
                   this.explodedDock.setSuspended("organelle-inspect", false);
@@ -9715,6 +9736,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         this._lastExplodeTick = time;
         if (this.explodedControllers.animal) this.explodedControllers.animal.tick(dtSec);
         if (this.explodedControllers.plant) this.explodedControllers.plant.tick(dtSec);
+        if (this.livingAnimator) this.livingAnimator.tick(dtSec);
       }
     }
   };

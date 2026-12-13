@@ -108,7 +108,12 @@
       rotRight: 'Pusing Kanan',
       resetOrg: 'Reset',
       backCell: '← Kembali ke Sel',
-      arGestureHint: 'Seret 1 jari: pusing 360° • Cubit/2 jari: zum & anjak.'
+      arGestureHint: 'Seret 1 jari: pusing 360° • Cubit/2 jari: zum & anjak.',
+      seeFunction: '✨ Lihat Fungsi',
+      play: '▶ Main',
+      pause: '❚❚ Jeda',
+      replay: '↺ Ulang',
+      exitAnim: '✕ Keluar Animasi'
     },
     en: {
       exploreBtn: '🔬 Explore Organelle',
@@ -121,7 +126,12 @@
       rotRight: 'Rotate Right',
       resetOrg: 'Reset',
       backCell: '← Back to Cell',
-      arGestureHint: '1-finger drag: 360° rotate • Pinch / 2-finger: zoom & pan.'
+      arGestureHint: '1-finger drag: 360° rotate • Pinch / 2-finger: zoom & pan.',
+      seeFunction: '✨ See Function',
+      play: '▶ Play',
+      pause: '❚❚ Pause',
+      replay: '↺ Replay',
+      exitAnim: '✕ Exit Animation'
     }
   };
 
@@ -281,6 +291,47 @@
         border: 1px solid rgba(14, 116, 144, 0.25);
         color: #0f172a;
       }
+      .ars-insp-btn.living {
+        background: linear-gradient(135deg, #059669, #0891b2);
+        border-color: transparent;
+        color: #fff;
+      }
+      .ars-insp-living-box {
+        margin-bottom: 7px;
+        padding: 7px 9px;
+        border-radius: 10px;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.42);
+        font-size: 11px;
+        line-height: 1.38;
+      }
+      .ars-insp-inline .ars-insp-living-box {
+        background: #ecfdf5;
+        border-color: rgba(16, 185, 129, 0.40);
+        color: #064e3b;
+      }
+      .ars-insp-living-box.hidden { display: none !important; }
+      .ars-insp-living-tag {
+        display: inline-block;
+        font-size: 9.5px;
+        font-weight: 800;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #059669;
+        color: #fff;
+        margin-bottom: 4px;
+      }
+      .ars-insp-living-extra {
+        margin-top: 4px;
+        font-size: 10px;
+        opacity: 0.88;
+        font-style: italic;
+      }
+      .ars-insp-living-ctrls {
+        display: flex;
+        gap: 5px;
+        margin-top: 6px;
+      }
       .ars-insp-btn.back {
         background: linear-gradient(135deg, #7c3aed, #2563eb);
         border-color: transparent;
@@ -338,12 +389,23 @@
           <span class="ars-insp-tier" data-insp="tier"></span>
         </div>
         <div class="ars-insp-detail" data-insp="detail"></div>
+        <div class="ars-insp-living-box hidden" data-insp="livingBox">
+          <span class="ars-insp-living-tag" data-insp="livingTag">Visualisasi Konseptual</span>
+          <div data-insp="livingStep"></div>
+          <div class="ars-insp-living-extra" data-insp="livingExtra"></div>
+          <div class="ars-insp-living-ctrls">
+            <button type="button" class="ars-insp-btn" data-insp="livingPlayPause">❚❚ Jeda</button>
+            <button type="button" class="ars-insp-btn" data-insp="livingReplay">↺ Ulang</button>
+            <button type="button" class="ars-insp-btn" data-insp="livingExit">✕ Keluar Animasi</button>
+          </div>
+        </div>
         <div class="ars-insp-controls">
           <button type="button" class="ars-insp-btn" data-insp="zoomOut">−</button>
           <button type="button" class="ars-insp-btn" data-insp="zoomIn">＋</button>
           <button type="button" class="ars-insp-btn" data-insp="rotLeft">⟲</button>
           <button type="button" class="ars-insp-btn" data-insp="rotRight">⟳</button>
           <button type="button" class="ars-insp-btn" data-insp="resetOrg">↺</button>
+          <button type="button" class="ars-insp-btn living hidden" data-insp="livingBtn">✨ Lihat Fungsi</button>
           <button type="button" class="ars-insp-btn back" data-insp="backCell">← Back</button>
         </div>
       `;
@@ -368,7 +430,15 @@
         rotLeft: el.querySelector('[data-insp="rotLeft"]'),
         rotRight: el.querySelector('[data-insp="rotRight"]'),
         resetOrg: el.querySelector('[data-insp="resetOrg"]'),
-        backCell: el.querySelector('[data-insp="backCell"]')
+        backCell: el.querySelector('[data-insp="backCell"]'),
+        livingBtn: el.querySelector('[data-insp="livingBtn"]'),
+        livingBox: el.querySelector('[data-insp="livingBox"]'),
+        livingTag: el.querySelector('[data-insp="livingTag"]'),
+        livingStep: el.querySelector('[data-insp="livingStep"]'),
+        livingExtra: el.querySelector('[data-insp="livingExtra"]'),
+        livingPlayPause: el.querySelector('[data-insp="livingPlayPause"]'),
+        livingReplay: el.querySelector('[data-insp="livingReplay"]'),
+        livingExit: el.querySelector('[data-insp="livingExit"]')
       };
 
       this.els.zoomIn.addEventListener('click', () => this.zoomBy(1.2));
@@ -377,6 +447,12 @@
       this.els.rotRight.addEventListener('click', () => this.rotateBy(0.45, 0));
       this.els.resetOrg.addEventListener('click', () => this.resetOrganelleView());
       this.els.backCell.addEventListener('click', () => this.exitInspection());
+      this.livingActive = false;
+      this.livingPaused = false;
+      this.els.livingBtn.addEventListener('click', () => this.startLivingFunction());
+      this.els.livingPlayPause.addEventListener('click', () => this.toggleLivingPlayPause());
+      this.els.livingReplay.addEventListener('click', () => { if (this.callbacks.onLivingReplay) this.callbacks.onLivingReplay(); });
+      this.els.livingExit.addEventListener('click', () => this.stopLivingFunction());
     }
 
     /**
@@ -703,8 +779,51 @@
       }
     }
 
+    startLivingFunction() {
+      if (!this.active || !this.organelleId) return false;
+      if (!this.callbacks.onStartLiving) return false;
+      const ok = this.callbacks.onStartLiving({ organelleId: this.organelleId, cellType: this.cellType });
+      if (ok) {
+        this.livingActive = true;
+        this.livingPaused = false;
+        this.refreshCopy();
+        if (this.context === "kotak") this.updateBarPosition();
+      }
+      return !!ok;
+    }
+
+    toggleLivingPlayPause() {
+      if (!this.livingActive) return;
+      this.livingPaused = !this.livingPaused;
+      if (this.livingPaused && this.callbacks.onLivingPause) this.callbacks.onLivingPause();
+      if (!this.livingPaused && this.callbacks.onLivingResume) this.callbacks.onLivingResume();
+      this.refreshCopy();
+    }
+
+    stopLivingFunction() {
+      if (!this.livingActive) return;
+      this.livingActive = false;
+      this.livingPaused = false;
+      if (this.callbacks.onStopLiving) this.callbacks.onStopLiving();
+      this.refreshCopy();
+      if (this.context === "kotak") this.updateBarPosition();
+    }
+
+    updateLivingCaption(stepInfo) {
+      if (!stepInfo || !this.els) return;
+      this.els.livingTag.textContent = stepInfo.conceptualLabel || "";
+      this.els.livingStep.textContent = stepInfo.stepText || "";
+      if (stepInfo.extraText) {
+        this.els.livingExtra.textContent = stepInfo.extraText;
+        this.els.livingExtra.style.display = "";
+      } else {
+        this.els.livingExtra.style.display = "none";
+      }
+    }
+
     exitInspection() {
       if (!this.active) return false;
+      this.stopLivingFunction();
       this.restoreDimmedSiblings();
 
       if (this.arStage) {
@@ -778,6 +897,21 @@
       this.els.rotRight.title = c.rotRight;
       this.els.resetOrg.textContent = `↺ ${c.resetOrg}`;
       this.els.backCell.textContent = c.backCell;
+      const canLiving = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("livingCell") && global.ArLivingCellAnimator && global.ArLivingCellAnimator.isSupported(this.organelleId));
+      if (this.els.livingBtn) {
+        this.els.livingBtn.textContent = c.seeFunction;
+        this.els.livingBtn.classList.toggle("hidden", !canLiving || this.livingActive);
+      }
+      if (this.els.livingBox) {
+        this.els.livingBox.classList.toggle("hidden", !this.livingActive);
+      }
+      if (this.els.livingPlayPause) this.els.livingPlayPause.textContent = this.livingPaused ? c.play : c.pause;
+      if (this.els.livingReplay) this.els.livingReplay.textContent = c.replay;
+      if (this.els.livingExit) this.els.livingExit.textContent = c.exitAnim;
+      if (this.livingActive && this.callbacks.getLivingStepInfo) {
+        const info = this.callbacks.getLivingStepInfo();
+        if (info) this.updateLivingCaption(info);
+      }
     }
 
     getState() {

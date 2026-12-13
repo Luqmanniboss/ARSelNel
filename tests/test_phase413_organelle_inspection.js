@@ -133,9 +133,9 @@ async function run() {
     await wait(300);
     await ev(`localStorage.clear(); localStorage.setItem('arselnel_current_user', JSON.stringify({ id: 'p413-student', name: 'Aina Sofea', role: 'student', authProvider: 'guest' }));`);
 
-    // ── PART 1: FLAG DEFAULT OFF VERIFICATION ────────────────────────────────
-    console.log('\n=== PART 1: organelleInspection Flag Default OFF ===');
-    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/cellquest/code.html` });
+    // ── PART 1: FLAG OPT-OUT (?ff_inspect=0) VERIFICATION ────────────────────
+    console.log('\n=== PART 1: organelleInspection Opt-Out (?ff_inspect=0) ===');
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/cellquest/code.html?ff_inspect=0` });
     for (let i = 0; i < 40; i++) {
       const ready = await ev(`!!(window.CellQuest3D && window.CellQuest3D.getExplodedController()?.getState().attached)`);
       if (ready) break;
@@ -148,7 +148,7 @@ async function run() {
       hasExploreBtn: !!document.getElementById('cq-explore-organelle-btn')
     })`);
     assert(offRes.explodedFlag === true && offRes.inspectFlag === false && !offRes.inspectorScriptLoaded && !offRes.hasExploreBtn,
-      'TC01: organelleInspection defaults OFF (0 inspector script/UI) while explodedView stays default ON',
+      'TC01: ?ff_inspect=0 cleanly disables organelleInspection (0 script/UI) while explodedView stays ON',
       JSON.stringify(offRes));
 
     // ── PART 2: CELLQUEST 3D ORGANELLE INSPECTION (?ff_inspect=1) ────────────
