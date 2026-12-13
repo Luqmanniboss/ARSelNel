@@ -851,6 +851,10 @@
             onLivingPause: () => { if (_livingAnimator) _livingAnimator.pause(); },
             onLivingResume: () => { if (_livingAnimator) _livingAnimator.resume(); },
             onLivingReplay: () => { if (_livingAnimator) _livingAnimator.replay(); },
+            onLivingPrev: () => { if (_livingAnimator) _livingAnimator.prevStep(); },
+            onLivingNext: () => { if (_livingAnimator) _livingAnimator.nextStep(); },
+            onLivingSetMode: (m) => { if (_livingAnimator) _livingAnimator.setMode(m); },
+            onLivingSpeak: () => { if (_livingAnimator) _livingAnimator.speakCurrentStep(); },
             onStopLiving: () => { if (_livingAnimator) _livingAnimator.stop(); },
             getLivingStepInfo: () => (_livingAnimator ? _livingAnimator.getCurrentStepInfo() : null),
             onExit: () => {

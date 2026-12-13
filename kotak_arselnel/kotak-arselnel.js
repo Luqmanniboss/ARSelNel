@@ -9345,6 +9345,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               onLivingPause: () => { if (this.livingAnimator) this.livingAnimator.pause(); },
               onLivingResume: () => { if (this.livingAnimator) this.livingAnimator.resume(); },
               onLivingReplay: () => { if (this.livingAnimator) this.livingAnimator.replay(); },
+              onLivingPrev: () => { if (this.livingAnimator) this.livingAnimator.prevStep(); },
+              onLivingNext: () => { if (this.livingAnimator) this.livingAnimator.nextStep(); },
+              onLivingSetMode: (m) => { if (this.livingAnimator) this.livingAnimator.setMode(m); },
+              onLivingSpeak: () => { if (this.livingAnimator) this.livingAnimator.speakCurrentStep(); },
               onStopLiving: () => { if (this.livingAnimator) this.livingAnimator.stop(); },
               getLivingStepInfo: () => (this.livingAnimator ? this.livingAnimator.getCurrentStepInfo() : null),
               onExit: () => {

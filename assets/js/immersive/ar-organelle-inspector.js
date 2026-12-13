@@ -113,7 +113,14 @@
       play: '▶ Main',
       pause: '❚❚ Jeda',
       replay: '↺ Ulang',
-      exitAnim: '✕ Keluar Animasi'
+      exitAnim: '✕ Keluar',
+      prevStep: '← Sebelum',
+      nextStep: 'Seterusnya →',
+      modeGuided: 'Berpandu',
+      modeAuto: 'Auto',
+      speakBtn: '🔊',
+      stopSpeakBtn: '🔇',
+      stepWord: 'Langkah'
     },
     en: {
       exploreBtn: '🔬 Explore Organelle',
@@ -131,7 +138,14 @@
       play: '▶ Play',
       pause: '❚❚ Pause',
       replay: '↺ Replay',
-      exitAnim: '✕ Exit Animation'
+      exitAnim: '✕ Exit',
+      prevStep: '← Prev',
+      nextStep: 'Next →',
+      modeGuided: 'Guided',
+      modeAuto: 'Auto',
+      speakBtn: '🔊',
+      stopSpeakBtn: '🔇',
+      stepWord: 'Step'
     }
   };
 
@@ -327,6 +341,14 @@
         opacity: 0.88;
         font-style: italic;
       }
+      .ars-insp-living-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; }
+      .ars-insp-living-proc { font-size:10.5px; font-weight:800; opacity:0.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .ars-insp-living-prog { height:4px; border-radius:999px; background:rgba(16,185,129,0.22); overflow:hidden; margin-bottom:5px; }
+      .ars-insp-living-prog-fill { height:100%; background:linear-gradient(90deg,#10b981,#06b6d4); transition:width 0.25s ease; }
+      .ars-insp-living-title { font-size:12px; font-weight:800; margin-bottom:2px; }
+      .ars-insp-living-eq { margin-top:5px; padding:4px 7px; border-radius:8px; background:rgba(6,182,212,0.16); border:1px solid rgba(6,182,212,0.35); font-size:10.5px; font-weight:800; text-align:center; }
+      .ars-insp-living-inset { margin-top:5px; padding:5px; border-radius:8px; background:rgba(255,255,255,0.92); color:#0f172a; }
+      .ars-insp-living-inset.hidden { display:none !important; }
       .ars-insp-living-ctrls {
         display: flex;
         gap: 5px;
@@ -390,13 +412,24 @@
         </div>
         <div class="ars-insp-detail" data-insp="detail"></div>
         <div class="ars-insp-living-box hidden" data-insp="livingBox">
-          <span class="ars-insp-living-tag" data-insp="livingTag">Visualisasi Konseptual</span>
+          <div class="ars-insp-living-head">
+            <span class="ars-insp-living-tag" data-insp="livingTag">Visualisasi Konseptual</span>
+            <span class="ars-insp-living-proc" data-insp="livingProc"></span>
+          </div>
+          <div class="ars-insp-living-prog"><div class="ars-insp-living-prog-fill" data-insp="livingProgFill" style="width:25%;"></div></div>
+          <div class="ars-insp-living-title" data-insp="livingTitle"></div>
           <div data-insp="livingStep"></div>
+          <div class="ars-insp-living-eq" data-insp="livingEq" style="display:none;"></div>
+          <div class="ars-insp-living-inset hidden" data-insp="livingInset"></div>
           <div class="ars-insp-living-extra" data-insp="livingExtra"></div>
-          <div class="ars-insp-living-ctrls">
+          <div class="ars-insp-living-ctrls" style="flex-wrap:wrap;">
+            <button type="button" class="ars-insp-btn" data-insp="livingPrev">← Sebelum</button>
+            <button type="button" class="ars-insp-btn living" data-insp="livingNext">Seterusnya →</button>
+            <button type="button" class="ars-insp-btn" data-insp="livingMode">Berpandu</button>
             <button type="button" class="ars-insp-btn" data-insp="livingPlayPause">❚❚ Jeda</button>
+            <button type="button" class="ars-insp-btn" data-insp="livingSpeak" title="Narasi Suara">🔊</button>
             <button type="button" class="ars-insp-btn" data-insp="livingReplay">↺ Ulang</button>
-            <button type="button" class="ars-insp-btn" data-insp="livingExit">✕ Keluar Animasi</button>
+            <button type="button" class="ars-insp-btn" data-insp="livingExit">✕ Keluar</button>
           </div>
         </div>
         <div class="ars-insp-controls">
@@ -438,7 +471,16 @@
         livingExtra: el.querySelector('[data-insp="livingExtra"]'),
         livingPlayPause: el.querySelector('[data-insp="livingPlayPause"]'),
         livingReplay: el.querySelector('[data-insp="livingReplay"]'),
-        livingExit: el.querySelector('[data-insp="livingExit"]')
+        livingExit: el.querySelector('[data-insp="livingExit"]'),
+        livingProc: el.querySelector('[data-insp="livingProc"]'),
+        livingProgFill: el.querySelector('[data-insp="livingProgFill"]'),
+        livingTitle: el.querySelector('[data-insp="livingTitle"]'),
+        livingEq: el.querySelector('[data-insp="livingEq"]'),
+        livingInset: el.querySelector('[data-insp="livingInset"]'),
+        livingPrev: el.querySelector('[data-insp="livingPrev"]'),
+        livingNext: el.querySelector('[data-insp="livingNext"]'),
+        livingMode: el.querySelector('[data-insp="livingMode"]'),
+        livingSpeak: el.querySelector('[data-insp="livingSpeak"]')
       };
 
       this.els.zoomIn.addEventListener('click', () => this.zoomBy(1.2));
@@ -453,6 +495,15 @@
       this.els.livingPlayPause.addEventListener('click', () => this.toggleLivingPlayPause());
       this.els.livingReplay.addEventListener('click', () => { if (this.callbacks.onLivingReplay) this.callbacks.onLivingReplay(); });
       this.els.livingExit.addEventListener('click', () => this.stopLivingFunction());
+      this.livingMode = 'guided';
+      this.els.livingPrev.addEventListener('click', () => { if (this.callbacks.onLivingPrev) this.callbacks.onLivingPrev(); });
+      this.els.livingNext.addEventListener('click', () => { if (this.callbacks.onLivingNext) this.callbacks.onLivingNext(); });
+      this.els.livingMode.addEventListener('click', () => {
+        this.livingMode = this.livingMode === 'guided' ? 'auto' : 'guided';
+        if (this.callbacks.onLivingSetMode) this.callbacks.onLivingSetMode(this.livingMode);
+        this.refreshCopy();
+      });
+      this.els.livingSpeak.addEventListener('click', () => { if (this.callbacks.onLivingSpeak) this.callbacks.onLivingSpeak(); });
     }
 
     /**
@@ -809,16 +860,64 @@
       if (this.context === "kotak") this.updateBarPosition();
     }
 
+    _renderConceptualInset(type, lang) {
+      if (type === "membrane_transport") {
+        const pLabel = lang === "en" ? "Transport Protein (Conceptual)" : "Protein Pengangkut (Konseptual)";
+        const oLabel = lang === "en" ? "O₂ Diffusion" : "Resapan O₂";
+        return `<svg viewBox="0 0 260 56" style="width:100%;height:46px;display:block;" aria-label="${pLabel}">` +
+          `<rect x="0" y="20" width="260" height="16" rx="4" fill="#cffafe" stroke="#06b6d4"/>` +
+          `<rect x="112" y="14" width="36" height="28" rx="8" fill="#10b981"/>` +
+          `<text x="130" y="31" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">Glukosa</text>` +
+          `<text x="48" y="14" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0284c7">${oLabel} ↓</text>` +
+          `<text x="206" y="14" text-anchor="middle" font-size="8" font-weight="700" fill="#dc2626">✕ ${lang === "en" ? "Blocked" : "Disekat"}</text>` +
+          `<text x="130" y="52" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">${pLabel}</text></svg>`;
+      }
+      if (type === "vacuole_turgor") {
+        const t1 = lang === "en" ? "Turgid (Full Water)" : "Sel Segah (Cukup Air)";
+        const t2 = lang === "en" ? "Flaccid (Water Loss)" : "Sel Flasid (Kurang Air)";
+        return `<svg viewBox="0 0 260 54" style="width:100%;height:44px;display:block;">` +
+          `<rect x="14" y="6" width="104" height="32" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>` +
+          `<rect x="28" y="12" width="76" height="20" rx="6" fill="#38bdf8"/>` +
+          `<text x="66" y="50" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803d">${t1}</text>` +
+          `<rect x="144" y="8" width="102" height="28" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2" stroke-dasharray="4 2"/>` +
+          `<ellipse cx="195" cy="22" rx="22" ry="7" fill="#7dd3fc"/>` +
+          `<text x="195" y="50" text-anchor="middle" font-size="8.5" font-weight="700" fill="#a16207">${t2}</text></svg>`;
+      }
+      return "";
+    }
+
     updateLivingCaption(stepInfo) {
       if (!stepInfo || !this.els) return;
-      this.els.livingTag.textContent = stepInfo.conceptualLabel || "";
-      this.els.livingStep.textContent = stepInfo.stepText || "";
+      const lang = getLang();
+      const c = COPY[lang];
+      const total = stepInfo.totalSteps || 4;
+      const idx = stepInfo.stepIndex || 0;
+      this.els.livingTag.textContent = `${stepInfo.conceptualLabel || ""} • ${c.stepWord} ${idx + 1}/${total}`;
+      if (this.els.livingProc) this.els.livingProc.textContent = stepInfo.processName || "";
+      if (this.els.livingProgFill) this.els.livingProgFill.style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+      if (this.els.livingTitle) this.els.livingTitle.textContent = stepInfo.stepTitle || "";
+      this.els.livingStep.textContent = stepInfo.coreText || stepInfo.stepText || "";
+      if (this.els.livingEq) {
+        if (stepInfo.equationText) {
+          this.els.livingEq.textContent = stepInfo.equationText;
+          this.els.livingEq.style.display = "";
+        } else {
+          this.els.livingEq.style.display = "none";
+        }
+      }
+      if (this.els.livingInset) {
+        const svg = stepInfo.insetType ? this._renderConceptualInset(stepInfo.insetType, lang) : "";
+        this.els.livingInset.innerHTML = svg;
+        this.els.livingInset.classList.toggle("hidden", !svg);
+      }
       if (stepInfo.extraText) {
         this.els.livingExtra.textContent = stepInfo.extraText;
         this.els.livingExtra.style.display = "";
       } else {
         this.els.livingExtra.style.display = "none";
       }
+      if (this.els.livingPrev) this.els.livingPrev.disabled = idx <= 0;
+      if (this.els.livingNext) this.els.livingNext.disabled = idx >= total - 1;
     }
 
     exitInspection() {
@@ -908,6 +1007,13 @@
       if (this.els.livingPlayPause) this.els.livingPlayPause.textContent = this.livingPaused ? c.play : c.pause;
       if (this.els.livingReplay) this.els.livingReplay.textContent = c.replay;
       if (this.els.livingExit) this.els.livingExit.textContent = c.exitAnim;
+      if (this.els.livingPrev) this.els.livingPrev.textContent = c.prevStep;
+      if (this.els.livingNext) this.els.livingNext.textContent = c.nextStep;
+      if (this.els.livingMode) this.els.livingMode.textContent = this.livingMode === "auto" ? c.modeAuto : c.modeGuided;
+      if (this.els.livingSpeak) {
+        this.els.livingSpeak.style.display = (typeof global.speechSynthesis !== "undefined") ? "" : "none";
+        this.els.livingSpeak.textContent = c.speakBtn;
+      }
       if (this.livingActive && this.callbacks.getLivingStepInfo) {
         const info = this.callbacks.getLivingStepInfo();
         if (info) this.updateLivingCaption(info);
