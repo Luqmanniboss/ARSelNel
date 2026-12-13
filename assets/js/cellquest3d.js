@@ -577,40 +577,210 @@
         box.getCenter(labelData.position);
       });
     }
+    Object.values(labels).forEach((l) => {
+      if (l && l.position) l.origPosition = l.position.clone();
+    });
     attachExplodedViewIfEnabled(type, instance);
   }
 
-  // Phase 4.1 — Feature-flag-gated Exploded View hook (ZERO work/scripts when flag is OFF)
+  // Phase 4.1.1 — Feature-flag-gated Exploded View, Dynamic Labels, Focus & Auto-Framing
   let _explodedCtrl = null;
   let _explodedDock = null;
   let _explodedLastTime = 0;
+  let _isFocusedOnOrganelle = false;
+  let _pendingAutoFit = false;
+  let _camAnim = null;
+  let _leaderSvg = null;
+  const _dynBox = new THREE.Box3();
+  const _dynVec = new THREE.Vector3();
+
+  // User manual camera interaction ALWAYS cancels any active camera animation immediately
+  controls.addEventListener("start", () => { _camAnim = null; _pendingAutoFit = false; });
+
+  function animateCameraTo(targetPos, targetLookAt, durationMs = 420) {
+    _camAnim = {
+      startPos: camera.position.clone(),
+      endPos: targetPos.clone(),
+      startTarget: controls.target.clone(),
+      endTarget: targetLookAt.clone(),
+      startTime: performance.now(),
+      durationMs: Math.max(120, durationMs)
+    };
+  }
+
+  function stepCameraAnim() {
+    if (!_camAnim) return;
+    const rawT = Math.min(1, (performance.now() - _camAnim.startTime) / _camAnim.durationMs);
+    const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+    camera.position.lerpVectors(_camAnim.startPos, _camAnim.endPos, t);
+    controls.target.lerpVectors(_camAnim.startTarget, _camAnim.endTarget, t);
+    controls.update();
+    if (rawT >= 1) _camAnim = null;
+  }
+
+  function getPrimaryOrganelleBox(id) {
+    if (!id) return null;
+    root.updateMatrixWorld(true);
+    // Prefer a single cohesive group from _explodedCtrl for multi-copy organelles (e.g., chloroplast)
+    if (_explodedCtrl && _explodedCtrl.registry && _explodedCtrl.registry.groups) {
+      const matchingGroups = _explodedCtrl.registry.groups.filter(g => g.organelleId === id && g.members.length > 0);
+      if (matchingGroups.length > 0) {
+        const chosen = matchingGroups.find(g => !g.isAnchor) || matchingGroups[0];
+        const b = new THREE.Box3();
+        chosen.members.forEach(m => b.expandByObject(m.node));
+        if (!b.isEmpty()) return b;
+      }
+    }
+    const meshes = objects.filter(m => m.visible && m.userData && m.userData.id === id);
+    if (!meshes.length) return null;
+    const b = new THREE.Box3();
+    meshes.forEach(m => b.expandByObject(m));
+    return b.isEmpty() ? null : b;
+  }
+
+  function syncDynamicLabelAnchors() {
+    if (!_explodedCtrl || !_explodedCtrl.registry) return;
+    const st = _explodedCtrl.getState();
+    if (st.currentPercent <= 0) {
+      Object.values(labels).forEach((l) => {
+        if (l && l.origPosition) l.position.copy(l.origPosition);
+      });
+      return;
+    }
+    root.updateMatrixWorld(true);
+    Object.entries(labels).forEach(([id, l]) => {
+      if (!l || !l.position) return;
+      const b = getPrimaryOrganelleBox(id);
+      if (b) b.getCenter(l.position);
+    });
+  }
+
+  function fitAll(immediate = false) {
+    root.updateMatrixWorld(true);
+    _dynBox.setFromObject(root);
+    if (_dynBox.isEmpty()) return;
+    const center = _dynBox.getCenter(new THREE.Vector3());
+    const size = _dynBox.getSize(new THREE.Vector3());
+    const radius = Math.max(0.8, size.length() * 0.5);
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const aspect = Math.max(0.4, camera.aspect || 1);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+    const dockH = _explodedDock ? _explodedDock.getDockHeight() : 0;
+    const stageH = Math.max(240, renderer.domElement.clientHeight || 500);
+    const usableRatio = Math.max(0.55, (stageH - dockH - 24) / stageH);
+    const distV = (radius / Math.sin(vFov / 2)) / usableRatio;
+    const distH = radius / Math.sin(hFov / 2);
+    const dist = Math.min(controls.maxDistance - 0.5, Math.max(2.6, Math.max(distV, distH) * 0.88));
+    // Shift target slightly down so model sits centered above the bottom UI dock
+    const dockShiftY = dockH > 0 ? -(radius * 0.16) : 0;
+    const targetLook = new THREE.Vector3(center.x, center.y + dockShiftY, center.z);
+    const viewDir = camera.position.clone().sub(controls.target);
+    if (viewDir.lengthSq() < 1e-4) viewDir.set(4.3, 3.1, 5.5);
+    viewDir.normalize();
+    const targetCam = targetLook.clone().addScaledVector(viewDir, dist);
+    controls.minDistance = 1.6;
+    _isFocusedOnOrganelle = false;
+    if (_explodedDock) _explodedDock.setFocusedState(false);
+    if (immediate) {
+      _camAnim = null;
+      camera.position.copy(targetCam);
+      controls.target.copy(targetLook);
+      controls.update();
+    } else {
+      animateCameraTo(targetCam, targetLook, 440);
+    }
+  }
+
+  function focusOrganelle(id) {
+    const targetId = id || selected;
+    if (!targetId) return false;
+    if (selected !== targetId) select(targetId);
+    const b = getPrimaryOrganelleBox(targetId);
+    if (!b) return false;
+    const center = b.getCenter(new THREE.Vector3());
+    const size = b.getSize(new THREE.Vector3());
+    const radius = Math.max(0.18, size.length() * 0.5);
+    const dist = Math.max(0.95, Math.min(5.2, radius * 3.4));
+    const viewDir = camera.position.clone().sub(controls.target);
+    if (viewDir.lengthSq() < 1e-4) viewDir.set(0.6, 0.5, 0.8);
+    viewDir.normalize();
+    const targetCam = center.clone().addScaledVector(viewDir, dist);
+    controls.minDistance = Math.max(0.45, Math.min(1.4, radius * 1.25));
+    _isFocusedOnOrganelle = true;
+    if (_explodedDock) _explodedDock.setFocusedState(true);
+    animateCameraTo(targetCam, center, 420);
+    return true;
+  }
+
+  function backToCell() {
+    // Preserves current Exploded View percentage while returning camera to whole cell
+    fitAll(false);
+  }
+
+  function resetCameraOnly() {
+    // Restores default camera without resetting current Exploded View percentage
+    controls.minDistance = 1.6;
+    _isFocusedOnOrganelle = false;
+    if (_explodedDock) _explodedDock.setFocusedState(false);
+    animateCameraTo(new THREE.Vector3(4.3, 3.1, 5.5), new THREE.Vector3(0, 0.05, 0), 380);
+  }
+
+  function toggleLabels(forceState) {
+    showLabels = typeof forceState === "boolean" ? forceState : !showLabels;
+    const legacyBtn = document.getElementById("toggle-labels");
+    if (legacyBtn) legacyBtn.setAttribute("aria-pressed", String(showLabels));
+    if (_explodedDock) _explodedDock.setLabelsVisible(showLabels);
+    updateLabels();
+    return showLabels;
+  }
 
   function attachExplodedViewIfEnabled(cellType, modelInstance) {
-    if (!window.ArselnelFeatureFlags || !window.ArselnelFeatureFlags.isEnabled('explodedView')) return;
+    if (!window.ArselnelFeatureFlags || !window.ArselnelFeatureFlags.isEnabled("explodedView")) return;
     const scripts = [
-      '../assets/js/immersive/cell-organelle-groups.js',
-      '../assets/js/immersive/ar-exploded-view.js',
-      '../assets/js/immersive/immersive-ui-dock.js'
+      "../assets/js/immersive/cell-organelle-groups.js",
+      "../assets/js/immersive/ar-exploded-view.js",
+      "../assets/js/immersive/immersive-ui-dock.js"
     ];
     window.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
       if (cell !== cellType || !window.ArExplodedViewController) return;
       if (!_explodedDock && window.ImmersiveExplodedDock) {
-        _explodedDock = new window.ImmersiveExplodedDock({ context: 'cellquest' });
+        _explodedDock = new window.ImmersiveExplodedDock({
+          context: "cellquest",
+          callbacks: {
+            onExplode: () => { _pendingAutoFit = true; },
+            onReassemble: () => { _pendingAutoFit = false; backToCell(); },
+            onResetView: () => { resetCameraOnly(); },
+            onFocusOrganelle: (oid) => { focusOrganelle(oid); },
+            onBackToCell: () => { backToCell(); },
+            onFitAll: () => { fitAll(false); },
+            onToggleLabels: () => { toggleLabels(); }
+          }
+        });
+        _explodedDock.setLabelsVisible(showLabels);
       }
       if (!_explodedCtrl) {
         _explodedCtrl = new window.ArExplodedViewController({
-          instanceId: 'cellquest-3d',
-          onChange: () => { if (_explodedDock) _explodedDock.syncFromActive(); }
+          instanceId: "cellquest-3d",
+          onChange: (st) => {
+            syncDynamicLabelAnchors();
+            if (_explodedDock) _explodedDock.syncFromActive();
+            if (_pendingAutoFit && st.currentPercent >= 95) {
+              _pendingAutoFit = false;
+              fitAll(false);
+            }
+          }
         });
       }
       _explodedCtrl.attachModel(modelInstance, cellType);
       if (_explodedDock) {
-        _explodedDock.registerController('active', _explodedCtrl);
-        _explodedDock.setActiveKey('active');
+        _explodedDock.registerController("active", _explodedCtrl);
+        _explodedDock.setActiveKey("active");
+        _explodedDock.setSelectedOrganelle(selected);
+        _explodedDock.setFocusedState(false);
         _explodedDock.syncVisibility(true);
       }
     }).catch((err) => {
-      console.warn('[CellQuest3D] Exploded View lazy-load skipped:', err.message);
+      console.warn("[CellQuest3D] Exploded View lazy-load skipped:", err.message);
     });
   }
 
@@ -839,6 +1009,7 @@
     const d = getOrg(id);
     if (!d) return;
     selected = id;
+    if (_explodedDock) _explodedDock.setSelectedOrganelle(id);
 
     const iconEl = document.getElementById('organelle-icon');
     const nameEl = document.getElementById('organelle-name');
@@ -955,9 +1126,21 @@
     if (window.CellQuestAR) CellQuestAR.refreshLabels();
   }
 
+  function ensureLeaderSvg() {
+    if (_leaderSvg && _leaderSvg.parentNode) return _leaderSvg;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.id = "cq-label-leaders";
+    svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible;";
+    stage.appendChild(svg);
+    _leaderSvg = svg;
+    return svg;
+  }
+
   function updateLabels() {
     const width = renderer.domElement.clientWidth;
     const height = renderer.domElement.clientHeight;
+    const dockReserve = (_explodedDock && _explodedDock.getDockHeight() > 0) ? Math.min(height * 0.28, 118) : 0;
+    const maxLabelY = Math.max(80, height - dockReserve - 16);
     const placed = [];
     const candidates = [
       [0, 0], [0, -34], [0, 34], [56, 0], [-56, 0],
@@ -973,12 +1156,16 @@
     Object.entries(labels).forEach(([, l]) => {
       if (l.button) l.button.hidden = true;
     });
+    if (_leaderSvg) _leaderSvg.innerHTML = "";
 
     if (!showLabels) return;
+    const svg = _explodedCtrl ? ensureLeaderSvg() : null;
+    const lineParts = [];
 
     entries.forEach(([id, l]) => {
-      const v = l.position.clone().project(camera);
-      if (v.z <= -1 || v.z >= 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) return;
+      const v = _dynVec.copy(l.position).project(camera);
+      // Hide labels behind camera or strictly outside viewport
+      if (v.z <= -1 || v.z >= 1 || Math.abs(v.x) > 1.04 || Math.abs(v.y) > 1.04) return;
 
       const b = l.button;
       b.hidden = false;
@@ -990,7 +1177,7 @@
       let chosen = null;
       for (const [dx, dy] of candidates) {
         const x = Math.min(width - bw / 2 - 4, Math.max(bw / 2 + 4, baseX + dx));
-        const y = Math.min(height - bh / 2 - 4, Math.max(bh / 2 + 4, baseY + dy));
+        const y = Math.min(maxLabelY - bh / 2, Math.max(bh / 2 + 6, baseY + dy));
         const box = { left: x - bw / 2 - 4, right: x + bw / 2 + 4, top: y - bh / 2 - 3, bottom: y + bh / 2 + 3 };
         if (!placed.some(p => box.left < p.right && box.right > p.left && box.top < p.bottom && box.bottom > p.top)) {
           chosen = { x, y, box };
@@ -1001,10 +1188,15 @@
         b.hidden = true;
         return;
       }
-      b.style.left = chosen.x + 'px';
-      b.style.top = chosen.y + 'px';
+      b.style.left = chosen.x + "px";
+      b.style.top = chosen.y + "px";
       placed.push(chosen.box);
+
+      if (svg && Math.hypot(chosen.x - baseX, chosen.y - baseY) > 14) {
+        lineParts.push(`<line x1="${baseX.toFixed(1)}" y1="${baseY.toFixed(1)}" x2="${chosen.x.toFixed(1)}" y2="${chosen.y.toFixed(1)}" stroke="rgba(124,58,237,0.55)" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="${baseX.toFixed(1)}" cy="${baseY.toFixed(1)}" r="3" fill="#06b6d4"/>`);
+      }
     });
+    if (svg && lineParts.length) svg.innerHTML = lineParts.join("");
   }
 
   // 8. Interaksi Tetikus & Sentuhan (Raycasting Pintar)
@@ -1305,6 +1497,10 @@
       });
     });
 
+    const _nowFrame = typeof time === "number" ? time : performance.now();
+    const _dtFrame = _explodedLastTime ? Math.min(0.05, Math.max(0.004, (_nowFrame - _explodedLastTime) * 0.001)) : 0.016;
+    _explodedLastTime = _nowFrame;
+    stepCameraAnim(_dtFrame);
     if (_explodedCtrl) {
       const nowMs = typeof time === 'number' ? time : performance.now();
       const dtSec = _explodedLastTime ? Math.min(0.05, Math.max(0.004, (nowMs - _explodedLastTime) * 0.001)) : 0.016;
@@ -1356,6 +1552,19 @@
       controls.update();
     },
     getExplodedController: () => _explodedCtrl,
+    focusOrganelle,
+    backToCell,
+    fitAll,
+    resetCameraOnly,
+    toggleLabels,
+    getCameraTarget: () => ({ x: +controls.target.x.toFixed(3), y: +controls.target.y.toFixed(3), z: +controls.target.z.toFixed(3) }),
+    getLabelPositions: () => {
+      const out = {};
+      Object.entries(labels).forEach(([k, l]) => {
+        if (l && l.position) out[k] = { x: +l.position.x.toFixed(3), y: +l.position.y.toFixed(3), z: +l.position.z.toFixed(3), hidden: !!(l.button && l.button.hidden) };
+      });
+      return out;
+    },
     getExplodedDock: () => _explodedDock,
     getRendererMemory: () => (renderer && renderer.info ? {
       geometries: renderer.info.memory.geometries,

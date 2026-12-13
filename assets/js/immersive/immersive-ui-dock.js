@@ -1,10 +1,13 @@
 /**
- * ARSelNel Phase 4.1 — Competition-Quality Bilingual Exploded View UI Dock
+ * ARSelNel Phase 4.1.1 — Competition-Quality Bilingual Exploded View UI Dock
  *
  * - Desktop: Compact floating dock at bottom-center (never obscures 3D model or organelle panel).
  * - Mobile: Collapsible bottom sheet with safe-area-inset, touch-friendly slider, zero horizontal overflow.
+ * - Kotak ARSelNel: High z-index (2700, above 2650 AR HUDs, below 9980+ modals) and elevated bottom
+ *   clearance so camera/lock/HUD buttons remain 100% accessible.
+ * - Supports Focus Organelle, Back to Cell, Fit All, Show/Hide Labels, Reset View, Normal View,
+ *   Explode Cell / Reassemble Cell, and independent dual-cell tabs in Kotak ARSelNel.
  * - Bilingual BM/EN synced live with ArselnelI18n (no reload required).
- * - Supports multi-cell independent control in Kotak ARSelNel (Animal & Plant simultaneously).
  */
 (function (global) {
   'use strict';
@@ -15,13 +18,18 @@
       normal: 'Paparan Normal',
       explode: 'Pisahkan Organel',
       reassemble: 'Cantumkan Semula',
-      reset: 'Tetapkan Semula',
+      resetView: 'Reset Pandangan',
+      focus: 'Fokus Organel',
+      backCell: 'Kembali ke Sel',
+      fitAll: 'Muatkan Semua',
+      showLabels: 'Papar Label',
+      hideLabels: 'Sembunyi Label',
       sliderLabel: 'Tahap Pemisahan',
       animal: 'Sel Haiwan',
       plant: 'Sel Tumbuhan',
       disclaimer: 'Visualisasi pendidikan — dalam sel hidup, organel kekal berada di dalam sitoplasma.',
       helpTitle: 'Panduan Ringkas',
-      helpBody: 'Seret pelungsur (0–100%) untuk memisahkan organel. Ketik mana-mana organel untuk melihat nama dan fungsinya.',
+      helpBody: 'Seret pelungsur (0–100%) untuk memisahkan organel. Ketik organel lalu tekan Fokus Organel untuk mendekatinya.',
       toggleOpen: 'Buka Kawalan Pisah Organel',
       toggleClose: 'Lipat Kawalan'
     },
@@ -30,13 +38,18 @@
       normal: 'Normal View',
       explode: 'Explode Cell',
       reassemble: 'Reassemble Cell',
-      reset: 'Reset View',
+      resetView: 'Reset View',
+      focus: 'Focus Organelle',
+      backCell: 'Back to Cell',
+      fitAll: 'Fit All',
+      showLabels: 'Show Labels',
+      hideLabels: 'Hide Labels',
       sliderLabel: 'Separation Level',
       animal: 'Animal Cell',
       plant: 'Plant Cell',
       disclaimer: 'Educational visualisation — in a living cell, organelles remain inside the cytoplasm.',
       helpTitle: 'Quick Guide',
-      helpBody: 'Drag the slider (0–100%) to separate organelles. Tap any organelle to inspect its name and function.',
+      helpBody: 'Drag the slider (0–100%) to separate organelles. Tap an organelle then press Focus Organelle to inspect it closely.',
       toggleOpen: 'Open Explode Cell Controls',
       toggleClose: 'Collapse Controls'
     }
@@ -61,23 +74,29 @@
       .ars-exp-dock {
         position: fixed;
         left: 50%;
-        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         transform: translateX(-50%);
         z-index: 950;
-        width: min(520px, calc(100vw - 24px));
+        width: min(560px, calc(100vw - 24px));
         max-width: calc(100vw - 16px);
-        background: rgba(15, 23, 42, 0.88);
+        background: rgba(15, 23, 42, 0.90);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(167, 139, 250, 0.35);
+        border: 1px solid rgba(167, 139, 250, 0.40);
         border-radius: 18px;
         color: #f8fafc;
-        box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+        box-shadow: 0 12px 32px rgba(2, 6, 23, 0.50);
         font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-        padding: 10px 14px;
+        padding: 9px 13px;
         box-sizing: border-box;
         transition: transform 0.25s ease, opacity 0.25s ease;
         pointer-events: auto;
+      }
+      /* Kotak ARSelNel: above 2650 AR HUDs, below 9980+ modals, clear of bottom camera bar */
+      .ars-exp-dock.ars-exp-ctx-kotak {
+        z-index: 2700;
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        width: min(480px, calc(100vw - 20px));
       }
       .ars-exp-dock.ars-exp-hidden {
         display: none !important;
@@ -87,12 +106,12 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 7px;
       }
       .ars-exp-title-wrap {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         min-width: 0;
       }
       .ars-exp-pill {
@@ -152,7 +171,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        margin-bottom: 8px;
+        margin-bottom: 7px;
       }
       .ars-exp-slider {
         flex: 1;
@@ -164,34 +183,45 @@
       .ars-exp-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 5px;
+      }
+      .ars-exp-actions-secondary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 5px;
       }
       .ars-exp-btn {
         flex: 1 1 auto;
-        min-height: 34px;
-        padding: 6px 10px;
+        min-height: 32px;
+        padding: 5px 9px;
         border-radius: 10px;
         border: 1px solid rgba(255,255,255,0.16);
         background: rgba(255,255,255,0.09);
         color: #f8fafc;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 700;
         cursor: pointer;
         white-space: nowrap;
-        transition: background 0.15s ease, border-color 0.15s ease;
+        transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
       }
-      .ars-exp-btn:hover { background: rgba(255,255,255,0.16); }
+      .ars-exp-btn:hover:not(:disabled) { background: rgba(255,255,255,0.17); }
+      .ars-exp-btn:disabled { opacity: 0.42; cursor: not-allowed; }
       .ars-exp-btn.primary {
         background: linear-gradient(135deg, #7c3aed, #2563eb);
         border-color: rgba(167, 139, 250, 0.6);
+      }
+      .ars-exp-btn.accent {
+        background: linear-gradient(135deg, #0891b2, #0d9488);
+        border-color: rgba(103, 232, 249, 0.55);
       }
       .ars-exp-btn.active-mode {
         border-color: #22d3ee;
         box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.45);
       }
       .ars-exp-note {
-        margin-top: 7px;
-        font-size: 11px;
+        margin-top: 6px;
+        font-size: 10.5px;
         line-height: 1.35;
         color: #cbd5e1;
       }
@@ -213,10 +243,14 @@
         .ars-exp-dock {
           bottom: calc(8px + env(safe-area-inset-bottom, 0px));
           width: calc(100vw - 16px);
-          padding: 9px 11px;
+          padding: 8px 10px;
           border-radius: 16px;
         }
-        .ars-exp-btn { font-size: 11px; padding: 6px 8px; min-height: 36px; }
+        .ars-exp-dock.ars-exp-ctx-kotak {
+          bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+          width: calc(100vw - 16px);
+        }
+        .ars-exp-btn { font-size: 11px; padding: 5px 7px; min-height: 34px; }
         .ars-exp-slider { height: 10px; }
       }
     `;
@@ -226,10 +260,14 @@
   class ImmersiveExplodedDock {
     constructor(options) {
       this.hostContext = (options && options.context) || 'cellquest';
-      this.controllers = new Map(); // key ('animal'|'plant') -> ArExplodedViewController
+      this.callbacks = (options && options.callbacks) || {};
+      this.controllers = new Map();
       this.activeKey = null;
       this.collapsed = (typeof window !== 'undefined' && window.innerWidth <= 640);
       this.helpOpen = false;
+      this.selectedOrganelleId = null;
+      this.isFocusedOnOrganelle = false;
+      this.labelsVisible = true;
       this.rootEl = null;
       this._langHandler = null;
       injectStyles();
@@ -240,8 +278,13 @@
     _buildDom() {
       const el = document.createElement('section');
       el.id = 'arselnel-exploded-dock';
-      el.className = 'ars-exp-dock ars-exp-hidden' + (this.collapsed ? ' collapsed' : '');
+      el.className = 'ars-exp-dock ars-exp-hidden'
+        + (this.hostContext === 'kotak' ? ' ars-exp-ctx-kotak' : '')
+        + (this.collapsed ? ' collapsed' : '');
       el.setAttribute('aria-label', 'Exploded View Controls');
+
+      const hasCameraNav = !!(this.callbacks.onFocusOrganelle || this.callbacks.onFitAll || this.callbacks.onToggleLabels);
+
       el.innerHTML = `
         <div class="ars-exp-header">
           <div class="ars-exp-title-wrap">
@@ -261,8 +304,15 @@
           <div class="ars-exp-actions">
             <button type="button" class="ars-exp-btn active-mode" data-exp="normalBtn">Normal View</button>
             <button type="button" class="ars-exp-btn primary" data-exp="explodeBtn">Explode Cell</button>
-            <button type="button" class="ars-exp-btn" data-exp="resetBtn">Reset</button>
+            <button type="button" class="ars-exp-btn" data-exp="resetBtn">Reset View</button>
           </div>
+          ${hasCameraNav ? `
+          <div class="ars-exp-actions-secondary" data-exp="navRow">
+            <button type="button" class="ars-exp-btn accent" data-exp="focusBtn" disabled>Focus Organelle</button>
+            <button type="button" class="ars-exp-btn" data-exp="backCellBtn" style="display:none;">Back to Cell</button>
+            <button type="button" class="ars-exp-btn" data-exp="fitAllBtn">Fit All</button>
+            <button type="button" class="ars-exp-btn" data-exp="labelsBtn">Hide Labels</button>
+          </div>` : ''}
           <div class="ars-exp-note" data-exp="disclaimer"></div>
           <div class="ars-exp-help-box" data-exp="helpBox"></div>
         </div>
@@ -270,7 +320,6 @@
       document.body.appendChild(el);
       this.rootEl = el;
 
-      // Prevent pointer/touch events on dock from orbiting/dragging the 3D scene behind it
       ['pointerdown', 'touchstart', 'mousedown', 'wheel'].forEach((evt) => {
         el.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
       });
@@ -285,18 +334,25 @@
         normalBtn: el.querySelector('[data-exp="normalBtn"]'),
         explodeBtn: el.querySelector('[data-exp="explodeBtn"]'),
         resetBtn: el.querySelector('[data-exp="resetBtn"]'),
+        focusBtn: el.querySelector('[data-exp="focusBtn"]'),
+        backCellBtn: el.querySelector('[data-exp="backCellBtn"]'),
+        fitAllBtn: el.querySelector('[data-exp="fitAllBtn"]'),
+        labelsBtn: el.querySelector('[data-exp="labelsBtn"]'),
         disclaimer: el.querySelector('[data-exp="disclaimer"]'),
         helpBox: el.querySelector('[data-exp="helpBox"]')
       };
 
       this.els.slider.addEventListener('input', (e) => {
         const ctrl = this.getActiveController();
-        if (ctrl) ctrl.setTargetPercent(Number(e.target.value), { immediate: true });
+        const val = Number(e.target.value);
+        if (ctrl) ctrl.setTargetPercent(val, { immediate: true });
+        if (this.callbacks.onSliderChange) this.callbacks.onSliderChange(val);
       });
 
       this.els.normalBtn.addEventListener('click', () => {
         const ctrl = this.getActiveController();
         if (ctrl) ctrl.reassemble();
+        if (this.callbacks.onReassemble) this.callbacks.onReassemble();
       });
 
       this.els.explodeBtn.addEventListener('click', () => {
@@ -305,15 +361,43 @@
         const st = ctrl.getState();
         if (st.targetPercent >= 50) {
           ctrl.reassemble();
+          if (this.callbacks.onReassemble) this.callbacks.onReassemble();
         } else {
           ctrl.explode();
+          if (this.callbacks.onExplode) this.callbacks.onExplode();
         }
       });
 
       this.els.resetBtn.addEventListener('click', () => {
-        const ctrl = this.getActiveController();
-        if (ctrl) ctrl.reset();
+        if (this.callbacks.onResetView) {
+          // Camera Reset View (preserves current exploded percentage per Phase 4.1.1 Section C)
+          this.callbacks.onResetView();
+        } else {
+          const ctrl = this.getActiveController();
+          if (ctrl) ctrl.reset();
+        }
       });
+
+      if (this.els.focusBtn) {
+        this.els.focusBtn.addEventListener('click', () => {
+          if (this.callbacks.onFocusOrganelle) this.callbacks.onFocusOrganelle(this.selectedOrganelleId);
+        });
+      }
+      if (this.els.backCellBtn) {
+        this.els.backCellBtn.addEventListener('click', () => {
+          if (this.callbacks.onBackToCell) this.callbacks.onBackToCell();
+        });
+      }
+      if (this.els.fitAllBtn) {
+        this.els.fitAllBtn.addEventListener('click', () => {
+          if (this.callbacks.onFitAll) this.callbacks.onFitAll();
+        });
+      }
+      if (this.els.labelsBtn) {
+        this.els.labelsBtn.addEventListener('click', () => {
+          if (this.callbacks.onToggleLabels) this.callbacks.onToggleLabels();
+        });
+      }
 
       this.els.collapseBtn.addEventListener('click', () => {
         this.setCollapsed(!this.collapsed);
@@ -335,10 +419,32 @@
 
     setCollapsed(collapsed) {
       this.collapsed = !!collapsed;
-      if (this.rootEl) {
-        this.rootEl.classList.toggle('collapsed', this.collapsed);
-      }
+      if (this.rootEl) this.rootEl.classList.toggle('collapsed', this.collapsed);
       this.refreshCopy();
+    }
+
+    setSelectedOrganelle(id) {
+      this.selectedOrganelleId = id || null;
+      if (this.els && this.els.focusBtn) {
+        this.els.focusBtn.disabled = !this.selectedOrganelleId;
+      }
+    }
+
+    setFocusedState(focused) {
+      this.isFocusedOnOrganelle = !!focused;
+      if (this.els && this.els.backCellBtn) {
+        this.els.backCellBtn.style.display = this.isFocusedOnOrganelle ? '' : 'none';
+      }
+    }
+
+    setLabelsVisible(visible) {
+      this.labelsVisible = !!visible;
+      this.refreshCopy();
+    }
+
+    getDockHeight() {
+      if (!this.rootEl || this.rootEl.classList.contains('ars-exp-hidden')) return 0;
+      return this.rootEl.getBoundingClientRect().height || 0;
     }
 
     registerController(key, controller) {
@@ -421,7 +527,11 @@
       const c = COPY[getLang()];
       this.els.badge.textContent = c.badge;
       this.els.normalBtn.textContent = c.normal;
-      this.els.resetBtn.textContent = c.reset;
+      this.els.resetBtn.textContent = c.resetView;
+      if (this.els.focusBtn) this.els.focusBtn.textContent = c.focus;
+      if (this.els.backCellBtn) this.els.backCellBtn.textContent = c.backCell;
+      if (this.els.fitAllBtn) this.els.fitAllBtn.textContent = c.fitAll;
+      if (this.els.labelsBtn) this.els.labelsBtn.textContent = this.labelsVisible ? c.hideLabels : c.showLabels;
       this.els.slider.setAttribute('aria-label', c.sliderLabel);
       this.els.disclaimer.textContent = c.disclaimer;
       this.els.helpBox.textContent = `${c.helpTitle}: ${c.helpBody}`;

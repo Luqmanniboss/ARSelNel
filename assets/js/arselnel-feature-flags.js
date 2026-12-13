@@ -146,4 +146,24 @@
 
   global.ArselnelFeatureFlags = api;
   global.ARSELNEL_FLAGS = getAll();
+
+  // Preserve explicit ?ff_exploded=1 across CellQuest <-> Kotak ARSelNel navigation ONLY for testers
+  if (!MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_exploded')) === true && typeof document !== 'undefined') {
+    const propagateFlagLinks = () => {
+      document.querySelectorAll('a[href*="kotak_arselnel/code.html"], a[href*="cellquest/code.html"]').forEach((a) => {
+        try {
+          const u = new URL(a.getAttribute('href'), global.location.href);
+          if (!u.searchParams.has('ff_exploded')) {
+            u.searchParams.set('ff_exploded', '1');
+            a.setAttribute('href', u.pathname + u.search + u.hash);
+          }
+        } catch (_) {}
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', propagateFlagLinks, { once: true });
+    } else {
+      propagateFlagLinks();
+    }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

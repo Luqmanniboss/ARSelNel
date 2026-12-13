@@ -8984,6 +8984,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (!cell.loaded) {
         this.loadSingleCell(cellType);
       } else {
+        this.syncExplodedDockForActiveCells(cellType);
         updateDiagnosticsData();
       }
     },
@@ -9261,34 +9262,66 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       console.log(`[CellQuestAR] Model ${cellType} dibina dengan ${this.interactiveObjects.length} komponen interaktif`);
     },
 
-    // Phase 4.1 — Independent per-cell Exploded View hook (strictly gated by Feature Flag)
+    // Phase 4.1.1 — Independent per-cell Exploded View hook (strictly gated by Feature Flag)
+    preloadExplodedViewIfEnabled() {
+      if (!global.ArselnelFeatureFlags || !global.ArselnelFeatureFlags.isEnabled("explodedView")) return;
+      global.ArselnelFeatureFlags.loadScriptsSequentially([
+        "../assets/js/immersive/cell-organelle-groups.js",
+        "../assets/js/immersive/ar-exploded-view.js",
+        "../assets/js/immersive/immersive-ui-dock.js"
+      ]).catch(() => {});
+    },
+
+    syncExplodedDockForActiveCells(preferredType) {
+      if (!this.explodedDock) return;
+      const animalOn = !!(this.cells.animal && this.cells.animal.isActive && this.explodedControllers && this.explodedControllers.animal && this.explodedControllers.animal.getState().attached);
+      const plantOn = !!(this.cells.plant && this.cells.plant.isActive && this.explodedControllers && this.explodedControllers.plant && this.explodedControllers.plant.getState().attached);
+      if (preferredType && this.explodedControllers && this.explodedControllers[preferredType]) {
+        this.explodedDock.setActiveKey(preferredType);
+      } else if (animalOn && !plantOn) {
+        this.explodedDock.setActiveKey("animal");
+      } else if (plantOn && !animalOn) {
+        this.explodedDock.setActiveKey("plant");
+      }
+      this.explodedDock.renderCellTabs();
+      this.explodedDock.syncFromActive();
+      this.explodedDock.syncVisibility(animalOn || plantOn);
+    },
+
     attachExplodedViewIfEnabled(cellType, modelInstance) {
-      if (!global.ArselnelFeatureFlags || !global.ArselnelFeatureFlags.isEnabled('explodedView')) return;
+      if (!global.ArselnelFeatureFlags || !global.ArselnelFeatureFlags.isEnabled("explodedView")) return;
       if (!this.explodedControllers) this.explodedControllers = { animal: null, plant: null };
       const scripts = [
-        '../assets/js/immersive/cell-organelle-groups.js',
-        '../assets/js/immersive/ar-exploded-view.js',
-        '../assets/js/immersive/immersive-ui-dock.js'
+        "../assets/js/immersive/cell-organelle-groups.js",
+        "../assets/js/immersive/ar-exploded-view.js",
+        "../assets/js/immersive/immersive-ui-dock.js"
       ];
       global.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
         if (!global.ArExplodedViewController) return;
         if (!this.explodedDock && global.ImmersiveExplodedDock) {
-          this.explodedDock = new global.ImmersiveExplodedDock({ context: 'kotak' });
+          this.explodedDock = new global.ImmersiveExplodedDock({
+            context: "kotak",
+            callbacks: {
+              onResetView: () => {
+                const c = this.explodedDock.getActiveController();
+                if (c) c.reset();
+              }
+            }
+          });
         }
         if (!this.explodedControllers[cellType]) {
           this.explodedControllers[cellType] = new global.ArExplodedViewController({
-            instanceId: 'kotak-' + cellType,
+            instanceId: "kotak-" + cellType,
             onChange: () => { if (this.explodedDock) this.explodedDock.syncFromActive(); }
           });
         }
         this.explodedControllers[cellType].attachModel(modelInstance, cellType);
         if (this.explodedDock) {
           this.explodedDock.registerController(cellType, this.explodedControllers[cellType]);
-          this.explodedDock.setActiveKey(cellType);
-          this.explodedDock.syncVisibility(true);
+          this.syncExplodedDockForActiveCells(cellType);
         }
       }).catch((err) => {
-        console.warn('[CellQuestAR] Exploded View lazy-load skipped:', err.message);
+        console.warn("[CellQuestAR] Exploded View lazy-load skipped:", err.message);
       });
     },
 
@@ -9377,6 +9410,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
 
       targetHolder.add(holder);
+      this.attachExplodedViewIfEnabled(cellType, holder);
       this.updateModelsLayout();
       this.rootGroup.visible = true;
       updateDiagnosticsData();
@@ -15389,6 +15423,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   global.handleCellChoice = handleCellChoice;
   global.CellQuestARController = CellQuestARController;
   global.CELLQUEST_ORGANELLES = CELLQUEST_ORGANELLES;
+  global.CellQuestARController = CellQuestARController;
+  if (CellQuestARController && typeof CellQuestARController.preloadExplodedViewIfEnabled === "function") {
+    CellQuestARController.preloadExplodedViewIfEnabled();
+  }
   global.SpatialPanelManager = SpatialPanelManager;
   global.pauseVideo = pauseVideo;
   global.resumeVideo = resumeVideo;
