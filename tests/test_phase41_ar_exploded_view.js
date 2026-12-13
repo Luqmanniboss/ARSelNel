@@ -148,9 +148,9 @@ async function run() {
     await wait(300);
     await ev(`localStorage.clear(); localStorage.setItem('arselnel_current_user', JSON.stringify({ id: 'p41-student', name: 'Aina Sofea', role: 'student', authProvider: 'guest' }));`);
 
-    // ── 1. FLAG OFF (DEFAULT) ────────────────────────────────────────────────
-    console.log('\n=== PART 1: Feature Flag OFF (Default Safety) ===');
-    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/cellquest/code.html` });
+    // ── 1. FLAG OFF (?ff_exploded=0 opt-out safety) ──────────────────────────
+    console.log('\n=== PART 1: Feature Flag OFF (?ff_exploded=0 Opt-Out Safety) ===');
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/cellquest/code.html?ff_exploded=0` });
     await wait(2500);
     const offCheck = await ev(`({
       flagVal: window.ArselnelFeatureFlags ? window.ArselnelFeatureFlags.isEnabled('explodedView') : null,
@@ -159,7 +159,7 @@ async function run() {
       hasDock: !!document.getElementById('arselnel-exploded-dock'),
       ctrl: window.CellQuest3D ? window.CellQuest3D.getExplodedController() : 'missing'
     })`);
-    assert(offCheck.flagVal === false, 'TC01: explodedView flag defaults to OFF (false)');
+    assert(offCheck.flagVal === false, 'TC01: explodedView flag can be turned OFF via ?ff_exploded=0');
     assert(offCheck.allFlags && !offCheck.allFlags.livingCell && !offCheck.allFlags.cellOrganisation && !offCheck.allFlags.journeyInsideCell,
       'TC02: All Phase 4 flags (livingCell, cellOrganisation, journeyInsideCell) default to OFF');
     assert(offCheck.immersiveScripts === 0 && !offCheck.hasDock && offCheck.ctrl === null,

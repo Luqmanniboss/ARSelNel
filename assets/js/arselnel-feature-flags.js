@@ -24,7 +24,7 @@
   const MASTER_KILL_SWITCH = false;
 
   const FLAG_DEFINITIONS = Object.freeze({
-    explodedView: { defaultValue: false, queryKey: 'ff_exploded', storageKey: 'arselnel_ff_explodedView' },
+    explodedView: { defaultValue: true, queryKey: 'ff_exploded', storageKey: 'arselnel_ff_explodedView' },
     livingCell: { defaultValue: false, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' },
     cellOrganisation: { defaultValue: false, queryKey: 'ff_org', storageKey: 'arselnel_ff_cellOrganisation' },
     journeyInsideCell: { defaultValue: false, queryKey: 'ff_journey', storageKey: 'arselnel_ff_journeyInsideCell' }

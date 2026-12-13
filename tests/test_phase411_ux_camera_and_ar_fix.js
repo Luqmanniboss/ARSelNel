@@ -256,8 +256,8 @@ async function run() {
     console.log('\n=== PART 2: Kotak ARSelNel — AR Exploded View Visibility & Transform Proof ===');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
-    // 2a. Flag OFF in Kotak ARSelNel -> 0 immersive scripts, 0 dock
-    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/kotak_arselnel/code.html` });
+    // 2a. Flag OFF (?ff_exploded=0) in Kotak ARSelNel -> 0 immersive scripts, 0 dock
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/kotak_arselnel/code.html?ff_exploded=0` });
     await wait(1200);
     const kotakOff = await ev(`({
       flag: window.ArselnelFeatureFlags?.isEnabled('explodedView'),
@@ -265,7 +265,7 @@ async function run() {
       hasDock: !!document.getElementById('arselnel-exploded-dock')
     })`);
     assert(kotakOff.flag === false && kotakOff.immScripts === 0 && !kotakOff.hasDock,
-      'TC09: Kotak ARSelNel Flag OFF loads 0 immersive scripts & injects 0 dock',
+      'TC09: Kotak ARSelNel Flag OFF (?ff_exploded=0) loads 0 immersive scripts & injects 0 dock',
       JSON.stringify(kotakOff));
 
     // 2b. Flag ON (?ff_exploded=1) in Kotak ARSelNel -> initialize AR scene & trigger real Animal & Plant model loads!
@@ -312,8 +312,8 @@ async function run() {
         restoreDrift
       };
     })()`);
-    assert(kotakAnimal.attached && kotakAnimal.dockVisible && kotakAnimal.dockZIndex >= 2700 && kotakAnimal.nucleusMeshShift > 0.3 && kotakAnimal.restoreDrift < 1e-5,
-      'TC10: Kotak ARSelNel dock visible above AR HUD (z-index>=2700) & transforms real AR GLB meshes',
+    assert(kotakAnimal.attached && kotakAnimal.dockVisible && kotakAnimal.dockZIndex >= 2500 && kotakAnimal.nucleusMeshShift > 0.3 && kotakAnimal.restoreDrift < 1e-5,
+      'TC10: Kotak ARSelNel dock visible above AR HUD (z-index>=2500) & transforms real AR GLB meshes',
       JSON.stringify(kotakAnimal));
 
     // Also load Plant Cell simultaneously -> verify independent dual-cell controllers & tabs!

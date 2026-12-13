@@ -746,6 +746,8 @@
       if (!_explodedDock && window.ImmersiveExplodedDock) {
         _explodedDock = new window.ImmersiveExplodedDock({
           context: "cellquest",
+          inlineMountBefore: document.querySelector(".cq-controls"),
+          inlineMountParent: stage && stage.parentNode,
           callbacks: {
             onExplode: () => { _pendingAutoFit = true; },
             onReassemble: () => { _pendingAutoFit = false; backToCell(); },

@@ -9501,6 +9501,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (DOM.cqHintPill) DOM.cqHintPill.classList.add('hidden');
       if (typeof document !== 'undefined' && document.body) {
         document.body.classList.add('cq-organelle-open');
+      if (this.explodedDock) this.explodedDock.syncOrganelleCardSuspension();
       }
 
       showToast(`${org.icon} ${org.name} dipilih`, 1800);
@@ -9512,6 +9513,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (DOM.cqHintPill) DOM.cqHintPill.classList.remove('hidden');
       if (typeof document !== 'undefined' && document.body) {
         document.body.classList.remove('cq-organelle-open');
+      if (this.explodedDock) { this.explodedDock.syncOrganelleCardSuspension(); this.explodedDock.updateDynamicPosition(); }
       }
 
       // Restore base emissive on all objects
