@@ -577,6 +577,41 @@
         box.getCenter(labelData.position);
       });
     }
+    attachExplodedViewIfEnabled(type, instance);
+  }
+
+  // Phase 4.1 — Feature-flag-gated Exploded View hook (ZERO work/scripts when flag is OFF)
+  let _explodedCtrl = null;
+  let _explodedDock = null;
+  let _explodedLastTime = 0;
+
+  function attachExplodedViewIfEnabled(cellType, modelInstance) {
+    if (!window.ArselnelFeatureFlags || !window.ArselnelFeatureFlags.isEnabled('explodedView')) return;
+    const scripts = [
+      '../assets/js/immersive/cell-organelle-groups.js',
+      '../assets/js/immersive/ar-exploded-view.js',
+      '../assets/js/immersive/immersive-ui-dock.js'
+    ];
+    window.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
+      if (cell !== cellType || !window.ArExplodedViewController) return;
+      if (!_explodedDock && window.ImmersiveExplodedDock) {
+        _explodedDock = new window.ImmersiveExplodedDock({ context: 'cellquest' });
+      }
+      if (!_explodedCtrl) {
+        _explodedCtrl = new window.ArExplodedViewController({
+          instanceId: 'cellquest-3d',
+          onChange: () => { if (_explodedDock) _explodedDock.syncFromActive(); }
+        });
+      }
+      _explodedCtrl.attachModel(modelInstance, cellType);
+      if (_explodedDock) {
+        _explodedDock.registerController('active', _explodedCtrl);
+        _explodedDock.setActiveKey('active');
+        _explodedDock.syncVisibility(true);
+      }
+    }).catch((err) => {
+      console.warn('[CellQuest3D] Exploded View lazy-load skipped:', err.message);
+    });
   }
 
   // 5. Sandaran Prosedural (Procedural Fallback jika GLB gagal)
@@ -1270,6 +1305,13 @@
       });
     });
 
+    if (_explodedCtrl) {
+      const nowMs = typeof time === 'number' ? time : performance.now();
+      const dtSec = _explodedLastTime ? Math.min(0.05, Math.max(0.004, (nowMs - _explodedLastTime) * 0.001)) : 0.016;
+      _explodedLastTime = nowMs;
+      _explodedCtrl.tick(dtSec);
+    }
+
     updateLabels();
     renderer.render(scene, camera);
   }
@@ -1312,6 +1354,12 @@
     rotateBy: (rad) => {
       camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), rad);
       controls.update();
-    }
+    },
+    getExplodedController: () => _explodedCtrl,
+    getExplodedDock: () => _explodedDock,
+    getRendererMemory: () => (renderer && renderer.info ? {
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures
+    } : null)
   };
 })();

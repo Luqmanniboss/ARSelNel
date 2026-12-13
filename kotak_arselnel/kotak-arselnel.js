@@ -9257,7 +9257,39 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       this.updateModelsLayout();
       this.rootGroup.visible = true;
       updateDiagnosticsData();
+      this.attachExplodedViewIfEnabled(cellType, instance);
       console.log(`[CellQuestAR] Model ${cellType} dibina dengan ${this.interactiveObjects.length} komponen interaktif`);
+    },
+
+    // Phase 4.1 — Independent per-cell Exploded View hook (strictly gated by Feature Flag)
+    attachExplodedViewIfEnabled(cellType, modelInstance) {
+      if (!global.ArselnelFeatureFlags || !global.ArselnelFeatureFlags.isEnabled('explodedView')) return;
+      if (!this.explodedControllers) this.explodedControllers = { animal: null, plant: null };
+      const scripts = [
+        '../assets/js/immersive/cell-organelle-groups.js',
+        '../assets/js/immersive/ar-exploded-view.js',
+        '../assets/js/immersive/immersive-ui-dock.js'
+      ];
+      global.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
+        if (!global.ArExplodedViewController) return;
+        if (!this.explodedDock && global.ImmersiveExplodedDock) {
+          this.explodedDock = new global.ImmersiveExplodedDock({ context: 'kotak' });
+        }
+        if (!this.explodedControllers[cellType]) {
+          this.explodedControllers[cellType] = new global.ArExplodedViewController({
+            instanceId: 'kotak-' + cellType,
+            onChange: () => { if (this.explodedDock) this.explodedDock.syncFromActive(); }
+          });
+        }
+        this.explodedControllers[cellType].attachModel(modelInstance, cellType);
+        if (this.explodedDock) {
+          this.explodedDock.registerController(cellType, this.explodedControllers[cellType]);
+          this.explodedDock.setActiveKey(cellType);
+          this.explodedDock.syncVisibility(true);
+        }
+      }).catch((err) => {
+        console.warn('[CellQuestAR] Exploded View lazy-load skipped:', err.message);
+      });
     },
 
     buildProceduralBackup(cellType) {
@@ -9575,6 +9607,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             });
           }
         });
+      }
+
+      // Phase 4.1 — Tick independent Exploded View controllers inside existing render loop
+      if (this.explodedControllers) {
+        const dtSec = this._lastExplodeTick ? Math.min(0.05, Math.max(0.004, (time - this._lastExplodeTick) * 0.001)) : 0.016;
+        this._lastExplodeTick = time;
+        if (this.explodedControllers.animal) this.explodedControllers.animal.tick(dtSec);
+        if (this.explodedControllers.plant) this.explodedControllers.plant.tick(dtSec);
       }
     }
   };
