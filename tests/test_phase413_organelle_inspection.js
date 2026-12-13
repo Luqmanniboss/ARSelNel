@@ -283,21 +283,23 @@ async function run() {
       const pOrigPos = fgP.position.clone();
       const pOrigScale = fgP.scale.clone();
 
-      // Enter inspection on Animal Golgi
+      // Enter inspection on Animal Golgi (Phase 4.1.4 dedicated pivot stage)
       window.CellQuestARController.enterOrganelleInspection('golgi', 'animal');
-      const scaleDuring = +(fgA.scale.x / aOrigScale.x).toFixed(3);
+      const inspState = window.CellQuestARController.organelleInspector.getState();
+      const scaleDuring = inspState.arBaseScale;
+      const fitGroupUntouched = fgA.position.distanceTo(aOrigPos) === 0 && fgA.scale.distanceTo(aOrigScale) === 0 && fgA.visible === false;
       const plantUntouched = fgP.position.distanceTo(pOrigPos) === 0 && fgP.scale.distanceTo(pOrigScale) === 0;
       const barRect = document.getElementById('arselnel-inspector-bar').getBoundingClientRect();
       const povRect = povDock.getBoundingClientRect();
       const overlapsPov = barRect.bottom > povRect.top - 1;
       const dockSuspended = window.getComputedStyle(window.CellQuestARController.explodedDock.rootEl).display === 'none';
 
-      return { scaleDuring, plantUntouched, overlapsPov, dockSuspended };
+      return { scaleDuring, fitGroupUntouched, plantUntouched, overlapsPov, dockSuspended, hasPivotStage: inspState.hasPivotStage };
     })()`);
     await snap('phase413_kotak_inspect_mobile.png');
 
-    assert(kotakInsp.scaleDuring > 1.25 && kotakInsp.plantUntouched && !kotakInsp.overlapsPov && kotakInsp.dockSuspended,
-      'TC06: Kotak AR inspection zooms Animal fitGroup, keeps Plant untouched, 0px overlap with POV dock',
+    assert(kotakInsp.hasPivotStage && kotakInsp.scaleDuring >= 0.85 && kotakInsp.fitGroupUntouched && kotakInsp.plantUntouched && !kotakInsp.overlapsPov && kotakInsp.dockSuspended,
+      'TC06: Kotak AR inspection mounts dedicated pivot stage, keeps fitGroup & Plant untouched, 0px overlap with POV dock',
       JSON.stringify(kotakInsp));
 
     // 20x Kotak AR inspection cycles -> verify EXACT zero drift on fitGroup & preserved 80%/50%

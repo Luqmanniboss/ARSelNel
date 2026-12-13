@@ -1,19 +1,25 @@
 /**
- * ARSelNel Phase 4.1.3 — Immersive Organelle Inspection & Individual Zoom Engine
+ * ARSelNel Phase 4.1.4 — True Individual Organelle Focus & Dedicated Pivot Inspection Engine
  *
  * Strictly gated by Feature Flag `organelleInspection` (default OFF until physical phone test passes).
  * Supports BOTH:
- *   1. CellQuest 3D: Smooth OrbitControls focus on selected organelle's live Box3 centroid,
- *      non-destructive dimming of sibling organelles, Zoom +/-, Reset Organelle View, Back to Cell.
- *   2. Kotak ARSelNel: Zero OrbitControls on MindAR camera! Transforms ONLY the active cell's
- *      internal `fitGroup` (centering & scaling the selected organelle cleanly in AR space),
- *      with 360° rotation, Zoom +/-, Reset Organelle View, and exact restoration on Back to Cell.
- *      Preserves MindAR tracking, 3DoF POV Lock, dual-cell manual lock, and active Notes/Videos.
+ *   1. CellQuest 3D (UNCHANGED from Phase 4.1.3): Smooth OrbitControls focus on selected organelle's
+ *      live Box3 centroid, non-destructive dimming of sibling organelles, Zoom +/-, Rotate, Reset, Back.
+ *   2. Kotak ARSelNel (Phase 4.1.4 True Individual Focus):
+ *      - Creates a dedicated `inspectionStage` + `inspectionPivot` centered at the selected organelle's
+ *        exact geometric Box3 centroid (0, 0, 0) using lightweight mesh clones that SHARE the original
+ *        BufferGeometry & Material references (0 GLB duplication, 0 GPU geometry/texture allocation!).
+ *      - Automatically scales even tiny organelles (centrioles, lysosomes, mitochondria) to fill the AR
+ *        inspection space cleanly without clipping.
+ *      - Never mutates `fitGroup`, never adds OrbitControls to MindAR camera, never touches the second
+ *        cell model, POV Lock, or active Notes/Videos.
+ *      - Isolates 1-finger 360° orbit, 2-finger pinch zoom, and 2-finger pan on a dedicated gesture
+ *        layer so inspection never conflicts with POV Lock or model drag.
+ *      - Restores exact original cell state with guaranteed 0.000000 drift on Back to Cell.
  */
 (function (global) {
   'use strict';
 
-  // Verified scientific metadata directly audited from animal_cell_final.glb & plant_cell_arselnel.glb
   const ORGANELLE_INSPECT_META = {
     nucleus: {
       tier: 'dskp',
@@ -93,7 +99,7 @@
   const COPY = {
     ms: {
       exploreBtn: '🔬 Terokai Organel',
-      inspecting: 'PEMERIKSAAN ORGANEL',
+      inspecting: 'FOKUS ORGANEL',
       dskpTag: 'DSKP T1',
       extraTag: 'Penerokaan',
       zoomIn: 'Zum Masuk',
@@ -102,11 +108,11 @@
       rotRight: 'Pusing Kanan',
       resetOrg: 'Reset',
       backCell: '← Kembali ke Sel',
-      arTip: 'Tip: Untuk paparan paling stabil, aktifkan Kunci Pandangan dahulu.'
+      arGestureHint: 'Seret 1 jari: pusing 360° • Cubit/2 jari: zum & anjak.'
     },
     en: {
       exploreBtn: '🔬 Explore Organelle',
-      inspecting: 'ORGANELLE INSPECTION',
+      inspecting: 'ORGANELLE FOCUS',
       dskpTag: 'Form 1 Core',
       extraTag: 'Exploration',
       zoomIn: 'Zoom In',
@@ -115,7 +121,7 @@
       rotRight: 'Rotate Right',
       resetOrg: 'Reset',
       backCell: '← Back to Cell',
-      arTip: 'Tip: For the steadiest close-up, enable Lock View first.'
+      arGestureHint: '1-finger drag: 360° rotate • Pinch / 2-finger: zoom & pan.'
     }
   };
 
@@ -155,6 +161,18 @@
       }
       .ars-insp-trigger-btn:hover { transform: translateY(-1px); }
       .ars-insp-trigger-btn.hidden { display: none !important; }
+
+      /* Dedicated isolated touch/pinch/pan gesture overlay for Kotak AR individual inspection */
+      .ars-insp-gesture-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 2540;
+        touch-action: none;
+        background: transparent;
+        cursor: grab;
+      }
+      .ars-insp-gesture-layer:active { cursor: grabbing; }
+      .ars-insp-gesture-layer.hidden { display: none !important; }
 
       .ars-insp-bar {
         position: fixed;
@@ -282,17 +300,27 @@
       this.organelleName = '';
       this.cellType = 'animal';
       this.dimmedSnapshots = [];
-      this.arTargetSnapshot = null; // Exact pre-inspection snapshot of fitGroup for Kotak AR
-      this.arInspectScaleFactor = 1;
-      this.arInspectBaseScale = 1;
-      this.arInspectRotY = 0;
-      this.arInspectRotX = 0;
-      this.arInspectCenterOffset = null;
+
+      // Dedicated Kotak AR Individual Organelle Pivot Stage (zero mutation to fitGroup!)
+      this.arStage = null;
+      this.arPivot = null;
+      this.arHiddenFitGroup = null;
+      this.arHiddenFitGroupPrevVis = true;
+      this.arBaseScale = 1;
+      this.arZoomFactor = 1;
+      this.arRotY = 0;
+      this.arRotX = 0;
+      this.arPanX = 0;
+      this.arPanY = 0;
+      this.arClonedMeshCount = 0;
+
       this.barEl = null;
+      this.gestureEl = null;
       this._langHandler = null;
       this._layoutHandler = null;
       injectStyles();
       this._buildBar();
+      if (this.context === 'kotak') this._buildGestureLayer();
       this._bindListeners();
     }
 
@@ -343,12 +371,115 @@
         backCell: el.querySelector('[data-insp="backCell"]')
       };
 
-      this.els.zoomIn.addEventListener('click', () => this.zoomBy(1.18));
-      this.els.zoomOut.addEventListener('click', () => this.zoomBy(1 / 1.18));
-      this.els.rotLeft.addEventListener('click', () => this.rotateBy(-0.45));
-      this.els.rotRight.addEventListener('click', () => this.rotateBy(0.45));
+      this.els.zoomIn.addEventListener('click', () => this.zoomBy(1.2));
+      this.els.zoomOut.addEventListener('click', () => this.zoomBy(1 / 1.2));
+      this.els.rotLeft.addEventListener('click', () => this.rotateBy(-0.45, 0));
+      this.els.rotRight.addEventListener('click', () => this.rotateBy(0.45, 0));
       this.els.resetOrg.addEventListener('click', () => this.resetOrganelleView());
       this.els.backCell.addEventListener('click', () => this.exitInspection());
+    }
+
+    /**
+     * Dedicated isolated gesture layer for Kotak ARSelNel:
+     * - 1-finger drag / mouse drag -> 360° rotation around organelle's exact (0,0,0) pivot
+     * - 2-finger pinch / mouse wheel -> individual organelle zoom
+     * - 2-finger drag -> smooth left/right/up/down pan
+     * Completely isolated from POV Lock, model drag, and panel resize!
+     */
+    _buildGestureLayer() {
+      const layer = document.createElement('div');
+      layer.id = 'arselnel-inspect-gesture-layer';
+      layer.className = 'ars-insp-gesture-layer hidden';
+      document.body.appendChild(layer);
+      this.gestureEl = layer;
+
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let pinchDist = 0;
+      let lastMidX = 0;
+      let lastMidY = 0;
+
+      layer.addEventListener('mousedown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        e.stopPropagation();
+      });
+      global.addEventListener('mousemove', (e) => {
+        if (!dragging || !this.active) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (e.buttons === 2 || e.shiftKey) {
+          this.panBy(dx * 0.0025, -dy * 0.0025);
+        } else {
+          this.rotateBy(dx * 0.012, dy * 0.01);
+        }
+      });
+      global.addEventListener('mouseup', () => { dragging = false; });
+
+      layer.addEventListener('wheel', (e) => {
+        if (!this.active) return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+      }, { passive: false });
+
+      layer.addEventListener('touchstart', (e) => {
+        if (!this.active) return;
+        e.stopPropagation();
+        if (e.touches.length === 1) {
+          dragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          pinchDist = 0;
+        } else if (e.touches.length === 2) {
+          dragging = false;
+          const t0 = e.touches[0], t1 = e.touches[1];
+          pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          lastMidX = (t0.clientX + t1.clientX) * 0.5;
+          lastMidY = (t0.clientY + t1.clientY) * 0.5;
+        }
+      }, { passive: true });
+
+      layer.addEventListener('touchmove', (e) => {
+        if (!this.active) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.touches.length === 1 && dragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          this.rotateBy(dx * 0.014, dy * 0.012);
+        } else if (e.touches.length === 2) {
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          const midX = (t0.clientX + t1.clientX) * 0.5;
+          const midY = (t0.clientY + t1.clientY) * 0.5;
+          if (pinchDist > 8 && dist > 8) {
+            this.zoomBy(dist / pinchDist);
+          }
+          this.panBy((midX - lastMidX) * 0.0022, -(midY - lastMidY) * 0.0022);
+          pinchDist = dist;
+          lastMidX = midX;
+          lastMidY = midY;
+        }
+      }, { passive: false });
+
+      layer.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0) {
+          dragging = false;
+          pinchDist = 0;
+        } else if (e.touches.length === 1) {
+          dragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          pinchDist = 0;
+        }
+      }, { passive: true });
     }
 
     _bindListeners() {
@@ -362,9 +493,6 @@
       }
     }
 
-    /**
-     * Non-destructively dims all meshes that do NOT belong to `keepOrganelleId`.
-     */
     dimSiblings(allMeshes, keepOrganelleId, targetCellType) {
       this.restoreDimmedSiblings();
       if (!Array.isArray(allMeshes)) return;
@@ -405,9 +533,98 @@
     }
 
     /**
-     * Starts inspection for CellQuest 3D OR Kotak ARSelNel.
-     * In Kotak ARSelNel, transforms ONLY `fitGroup` (never MindAR camera or marker anchor!).
+     * Builds the Dedicated Lightweight Organelle Pivot Stage for Kotak ARSelNel:
+     * - Shares original BufferGeometry & Material references (0 GPU geometry/texture allocation!)
+     * - Centers organelle meshes at exact (0, 0, 0) inside `arPivot`
+     * - Auto-fits scale so even tiny centrioles/lysosomes fill the AR view clearly
+     * - Hides `fitGroup` temporarily without mutating a single transform on `fitGroup`!
      */
+    _buildKotakPivotStage(opts) {
+      const THREE = global.THREE;
+      const mountParent = opts.mountParent || (opts.fitGroup && opts.fitGroup.parent);
+      const targetMeshes = opts.organelleMeshes || [];
+      if (!THREE || !mountParent || !targetMeshes.length) return false;
+
+      mountParent.updateMatrixWorld(true);
+      const parentInv = new THREE.Matrix4();
+      if (typeof parentInv.invert === 'function') {
+        parentInv.copy(mountParent.matrixWorld).invert();
+      } else {
+        parentInv.getInverse(mountParent.matrixWorld);
+      }
+
+      // Compute organelle combined Box3 in mountParent's local coordinate space
+      const localBox = new THREE.Box3();
+      const tmpBox = new THREE.Box3();
+      targetMeshes.forEach((m) => {
+        m.updateMatrixWorld(true);
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        if (m.geometry.boundingBox) {
+          const relMat = new THREE.Matrix4().multiplyMatrices(parentInv, m.matrixWorld);
+          tmpBox.copy(m.geometry.boundingBox).applyMatrix4(relMat);
+          localBox.union(tmpBox);
+        }
+      });
+
+      if (localBox.isEmpty()) return false;
+      const centroid = localBox.getCenter(new THREE.Vector3());
+      const size = localBox.getSize(new THREE.Vector3());
+      const maxDim = Math.max(0.02, size.x, size.y, size.z);
+
+      // Desired visual diameter in AR space (~0.72 units fills mobile AR view clearly without clipping)
+      const targetVisualSize = opts.targetVisualSize || 0.72;
+      this.arBaseScale = Math.max(0.85, Math.min(12.0, targetVisualSize / maxDim));
+      this.arZoomFactor = 1.0;
+      this.arRotY = 0;
+      this.arRotX = 0.18; // Slight isometric tilt so internal cutaways are immediately visible
+      this.arPanX = 0;
+      this.arPanY = 0.06;
+
+      const stage = new THREE.Group();
+      stage.name = 'ARSelNel_OrganelleInspectionStage';
+      const pivot = new THREE.Group();
+      pivot.name = 'ARSelNel_OrganelleInspectionPivot';
+      stage.add(pivot);
+
+      const centerOffsetMat = new THREE.Matrix4().makeTranslation(-centroid.x, -centroid.y, -centroid.z);
+      let clonedCount = 0;
+      targetMeshes.forEach((origMesh) => {
+        // Lightweight clone SHARING original BufferGeometry & Material (0 GPU buffer duplication!)
+        const clone = new THREE.Mesh(origMesh.geometry, origMesh.material);
+        clone.frustumCulled = false;
+        const relMat = new THREE.Matrix4().multiplyMatrices(parentInv, origMesh.matrixWorld);
+        relMat.premultiply(centerOffsetMat);
+        clone.matrixAutoUpdate = false;
+        clone.matrix.copy(relMat);
+        clone.matrixWorldNeedsUpdate = true;
+        pivot.add(clone);
+        clonedCount++;
+      });
+
+      this.arStage = stage;
+      this.arPivot = pivot;
+      this.arClonedMeshCount = clonedCount;
+
+      // Hide original cell's fitGroup temporarily WITHOUT mutating its transform!
+      if (opts.fitGroup) {
+        this.arHiddenFitGroup = opts.fitGroup;
+        this.arHiddenFitGroupPrevVis = opts.fitGroup.visible;
+        opts.fitGroup.visible = false;
+      }
+
+      mountParent.add(stage);
+      this._applyKotakStageTransform();
+      return true;
+    }
+
+    _applyKotakStageTransform() {
+      if (!this.arStage || !this.arPivot) return;
+      const finalScale = Math.max(0.45, Math.min(20.0, this.arBaseScale * this.arZoomFactor));
+      this.arStage.scale.setScalar(finalScale);
+      this.arStage.position.set(this.arPanX, this.arPanY, 0);
+      this.arPivot.rotation.set(this.arRotX, this.arRotY, 0);
+    }
+
     enterInspection(opts) {
       if (!opts || !opts.organelleId) return false;
       if (this.active) this.exitInspection();
@@ -417,36 +634,16 @@
       this.organelleName = opts.organelleName || opts.organelleId;
       this.cellType = opts.cellType || 'animal';
 
-      if (Array.isArray(opts.allMeshes)) {
-        this.dimSiblings(opts.allMeshes, this.organelleId, this.context === 'kotak' ? this.cellType : null);
-      }
-
-      // Kotak ARSelNel internal fitGroup inspection transform (ZERO OrbitControls on MindAR!)
-      if (this.context === 'kotak' && opts.fitGroup && opts.organelleBox && global.THREE) {
-        const fg = opts.fitGroup;
-        this.arTargetSnapshot = {
-          fitGroup: fg,
-          origPos: fg.position.clone(),
-          origScale: fg.scale.clone(),
-          origRot: fg.rotation.clone()
-        };
-        const THREE = global.THREE;
-        const size = opts.organelleBox.getSize(new THREE.Vector3());
-        const centerWorld = opts.organelleBox.getCenter(new THREE.Vector3());
-        const orgDiameter = Math.max(0.08, size.length());
-        const parent = fg.parent;
-        const centerInHolder = centerWorld.clone();
-        if (parent) parent.worldToLocal(centerInHolder);
-
-        // Compute safe bounded zoom scale so even tiny centrioles/lysosomes fill AR view without clipping
-        const desiredDiameter = 0.58;
-        const zoomMult = Math.max(1.35, Math.min(3.4, desiredDiameter / orgDiameter));
-        this.arInspectBaseScale = zoomMult;
-        this.arInspectScaleFactor = 1.0;
-        this.arInspectRotY = 0;
-        this.arInspectRotX = 0;
-        this.arInspectCenterOffset = centerInHolder.clone();
-        this._applyKotakTransform();
+      if (this.context === 'kotak') {
+        const built = this._buildKotakPivotStage(opts);
+        if (!built) {
+          this.active = false;
+          this.organelleId = null;
+          return false;
+        }
+        if (this.gestureEl) this.gestureEl.classList.remove('hidden');
+      } else if (Array.isArray(opts.allMeshes)) {
+        this.dimSiblings(opts.allMeshes, this.organelleId, null);
       }
 
       if (this.callbacks.onEnter) {
@@ -462,26 +659,11 @@
       return true;
     }
 
-    _applyKotakTransform() {
-      if (!this.arTargetSnapshot) return;
-      const snap = this.arTargetSnapshot;
-      const fg = snap.fitGroup;
-      const totalMult = Math.max(0.75, Math.min(4.2, this.arInspectBaseScale * this.arInspectScaleFactor));
-      fg.scale.copy(snap.origScale).multiplyScalar(totalMult);
-      // Shift fitGroup so the inspected organelle's centroid sits cleanly at the center of the cell holder
-      fg.position.copy(snap.origPos).addScaledVector(this.arInspectCenterOffset, -totalMult);
-      fg.rotation.set(
-        snap.origRot.x + this.arInspectRotX,
-        snap.origRot.y + this.arInspectRotY,
-        snap.origRot.z
-      );
-    }
-
     zoomBy(factor) {
       if (!this.active) return;
-      if (this.context === 'kotak' && this.arTargetSnapshot) {
-        this.arInspectScaleFactor = Math.max(0.65, Math.min(2.2, this.arInspectScaleFactor * factor));
-        this._applyKotakTransform();
+      if (this.context === 'kotak' && this.arStage) {
+        this.arZoomFactor = Math.max(0.5, Math.min(2.8, this.arZoomFactor * factor));
+        this._applyKotakStageTransform();
       } else if (this.callbacks.onZoom) {
         this.callbacks.onZoom(factor);
       }
@@ -489,22 +671,33 @@
 
     rotateBy(radY, radX = 0) {
       if (!this.active) return;
-      if (this.context === 'kotak' && this.arTargetSnapshot) {
-        this.arInspectRotY += radY;
-        this.arInspectRotX = Math.max(-0.9, Math.min(0.9, this.arInspectRotX + radX));
-        this._applyKotakTransform();
+      if (this.context === 'kotak' && this.arPivot) {
+        this.arRotY += radY;
+        this.arRotX = Math.max(-1.35, Math.min(1.35, this.arRotX + radX));
+        this._applyKotakStageTransform();
       } else if (this.callbacks.onRotate) {
         this.callbacks.onRotate(radY);
       }
     }
 
+    panBy(dx, dy) {
+      if (!this.active) return;
+      if (this.context === 'kotak' && this.arStage) {
+        this.arPanX = Math.max(-0.55, Math.min(0.55, this.arPanX + dx));
+        this.arPanY = Math.max(-0.45, Math.min(0.55, this.arPanY + dy));
+        this._applyKotakStageTransform();
+      }
+    }
+
     resetOrganelleView() {
       if (!this.active) return;
-      if (this.context === 'kotak' && this.arTargetSnapshot) {
-        this.arInspectScaleFactor = 1.0;
-        this.arInspectRotY = 0;
-        this.arInspectRotX = 0;
-        this._applyKotakTransform();
+      if (this.context === 'kotak' && this.arStage) {
+        this.arZoomFactor = 1.0;
+        this.arRotY = 0;
+        this.arRotX = 0.18;
+        this.arPanX = 0;
+        this.arPanY = 0.06;
+        this._applyKotakStageTransform();
       } else if (this.callbacks.onResetOrganelle) {
         this.callbacks.onResetOrganelle(this.organelleId);
       }
@@ -514,13 +707,17 @@
       if (!this.active) return false;
       this.restoreDimmedSiblings();
 
-      if (this.arTargetSnapshot) {
-        const snap = this.arTargetSnapshot;
-        snap.fitGroup.position.copy(snap.origPos);
-        snap.fitGroup.scale.copy(snap.origScale);
-        snap.fitGroup.rotation.copy(snap.origRot);
-        this.arTargetSnapshot = null;
+      if (this.arStage) {
+        if (this.arStage.parent) this.arStage.parent.remove(this.arStage);
+        this.arStage = null;
+        this.arPivot = null;
+        this.arClonedMeshCount = 0;
       }
+      if (this.arHiddenFitGroup) {
+        this.arHiddenFitGroup.visible = this.arHiddenFitGroupPrevVis;
+        this.arHiddenFitGroup = null;
+      }
+      if (this.gestureEl) this.gestureEl.classList.add('hidden');
 
       const prevId = this.organelleId;
       this.active = false;
@@ -572,7 +769,7 @@
         if (cellDetail) detailTxt = cellDetail[lang] || cellDetail.ms;
       }
       if (this.context === 'kotak') {
-        detailTxt = detailTxt ? `${detailTxt} ${c.arTip}` : c.arTip;
+        detailTxt = detailTxt ? `${detailTxt} ${c.arGestureHint}` : c.arGestureHint;
       }
       this.els.detail.textContent = detailTxt;
       this.els.zoomIn.title = c.zoomIn;
@@ -589,7 +786,15 @@
         context: this.context,
         organelleId: this.organelleId,
         cellType: this.cellType,
-        dimmedCount: this.dimmedSnapshots.length
+        dimmedCount: this.dimmedSnapshots.length,
+        arBaseScale: +this.arBaseScale.toFixed(3),
+        arZoomFactor: +this.arZoomFactor.toFixed(3),
+        arRotY: +this.arRotY.toFixed(3),
+        arRotX: +this.arRotX.toFixed(3),
+        arPanX: +this.arPanX.toFixed(3),
+        arPanY: +this.arPanY.toFixed(3),
+        arClonedMeshCount: this.arClonedMeshCount,
+        hasPivotStage: !!this.arPivot
       };
     }
 
@@ -603,9 +808,8 @@
         global.removeEventListener('resize', this._layoutHandler);
         global.removeEventListener('orientationchange', this._layoutHandler);
       }
-      if (this.barEl && this.barEl.parentNode) {
-        this.barEl.parentNode.removeChild(this.barEl);
-      }
+      if (this.barEl && this.barEl.parentNode) this.barEl.parentNode.removeChild(this.barEl);
+      if (this.gestureEl && this.gestureEl.parentNode) this.gestureEl.parentNode.removeChild(this.gestureEl);
     }
   }
 

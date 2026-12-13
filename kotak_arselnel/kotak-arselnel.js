@@ -9356,12 +9356,20 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (!oid || !this.organelleInspector) return false;
       const cellObj = this.cells[cType];
       if (!cellObj || !cellObj.fitGroup) return false;
-      const meshes = this.interactiveObjects.filter(m => m && m.userData && m.userData.id === oid && m.userData.cellType === cType);
-      if (!meshes.length) return false;
-      cellObj.fitGroup.updateMatrixWorld(true);
-      const box = new THREE.Box3();
-      meshes.forEach(m => box.expandByObject(m));
-      if (box.isEmpty()) return false;
+      // Prefer a single cohesive organelle group from explodedControllers (e.g., Group003 53 chloroplast meshes)
+      let targetMeshes = [];
+      const expCtrl = this.explodedControllers && this.explodedControllers[cType];
+      if (expCtrl && expCtrl.registry && expCtrl.registry.groups) {
+        const matches = expCtrl.registry.groups.filter(g => g.organelleId === oid && g.members.length > 0);
+        if (matches.length > 0) {
+          const nonAnchor = matches.filter(g => !g.isAnchor); const pool = nonAnchor.length ? nonAnchor : matches; pool.sort((a, b) => b.members.length - a.members.length); const chosen = pool[0];
+          targetMeshes = chosen.members.map(m => m.node);
+        }
+      }
+      if (!targetMeshes.length) {
+        targetMeshes = this.interactiveObjects.filter(m => m && m.userData && m.userData.id === oid && m.userData.cellType === cType);
+      }
+      if (!targetMeshes.length) return false;
       const orgMeta = CELLQUEST_ORGANELLES[oid];
       const orgName = orgMeta ? orgMeta.name : oid;
       if (this.explodedDock) this.explodedDock.setSuspended("organelle-inspect", true);
@@ -9370,9 +9378,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         organelleId: oid,
         organelleName: orgName,
         cellType: cType,
-        allMeshes: this.interactiveObjects,
+        organelleMeshes: targetMeshes,
         fitGroup: cellObj.fitGroup,
-        organelleBox: box
+        mountParent: cellObj.rootGroup || cellObj.fitGroup.parent
       });
     },
 
