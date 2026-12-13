@@ -9296,6 +9296,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         "../assets/js/immersive/ar-exploded-view.js",
         "../assets/js/immersive/immersive-ui-dock.js"
       ];
+      const inspectEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("organelleInspection"));
+      if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
       global.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
         if (!global.ArExplodedViewController) return;
         if (!this.explodedDock && global.ImmersiveExplodedDock) {
@@ -9320,9 +9322,63 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           this.explodedDock.registerController(cellType, this.explodedControllers[cellType]);
           this.syncExplodedDockForActiveCells(cellType);
         }
+        if (inspectEnabled && global.ArOrganelleInspector && !this.organelleInspector) {
+          this.organelleInspector = new global.ArOrganelleInspector({
+            context: "kotak",
+            callbacks: {
+              onExit: () => {
+                if (this.explodedDock) {
+                  this.explodedDock.setSuspended("organelle-inspect", false);
+                  this.explodedDock.updateDynamicPosition();
+                }
+              }
+            }
+          });
+          const orgCard = document.getElementById("cq-organelle-card");
+          if (orgCard && !document.getElementById("kotak-explore-organelle-btn")) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.id = "kotak-explore-organelle-btn";
+            btn.className = "ars-insp-trigger-btn";
+            btn.textContent = (global.ArselnelI18n && global.ArselnelI18n.getLang() === "en") ? "🔬 Explore Organelle" : "🔬 Terokai Organel";
+            btn.addEventListener("click", () => this.enterOrganelleInspection(this.selectedOrganelleId, this.selectedOrganelleCell || this.focusedCell));
+            orgCard.appendChild(btn);
+          }
+        }
       }).catch((err) => {
         console.warn("[CellQuestAR] Exploded View lazy-load skipped:", err.message);
       });
+    },
+
+    enterOrganelleInspection(organelleId, cellType) {
+      const oid = organelleId || this.selectedOrganelleId;
+      const cType = cellType || this.selectedOrganelleCell || this.focusedCell || "animal";
+      if (!oid || !this.organelleInspector) return false;
+      const cellObj = this.cells[cType];
+      if (!cellObj || !cellObj.fitGroup) return false;
+      const meshes = this.interactiveObjects.filter(m => m && m.userData && m.userData.id === oid && m.userData.cellType === cType);
+      if (!meshes.length) return false;
+      cellObj.fitGroup.updateMatrixWorld(true);
+      const box = new THREE.Box3();
+      meshes.forEach(m => box.expandByObject(m));
+      if (box.isEmpty()) return false;
+      const orgMeta = CELLQUEST_ORGANELLES[oid];
+      const orgName = orgMeta ? orgMeta.name : oid;
+      if (this.explodedDock) this.explodedDock.setSuspended("organelle-inspect", true);
+      this.clearSelection();
+      return this.organelleInspector.enterInspection({
+        organelleId: oid,
+        organelleName: orgName,
+        cellType: cType,
+        allMeshes: this.interactiveObjects,
+        fitGroup: cellObj.fitGroup,
+        organelleBox: box
+      });
+    },
+
+    exitOrganelleInspection() {
+      if (!this.organelleInspector || !this.organelleInspector.active) return false;
+      return this.organelleInspector.exitInspection();
     },
 
     buildProceduralBackup(cellType) {

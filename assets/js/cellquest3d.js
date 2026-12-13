@@ -585,6 +585,9 @@
 
   // Phase 4.1.1 — Feature-flag-gated Exploded View, Dynamic Labels, Focus & Auto-Framing
   let _explodedCtrl = null;
+  let _organelleInspector = null;
+  let _preInspectCamSnap = null;
+  let _exploreBtnEl = null;
   let _explodedDock = null;
   let _explodedLastTime = 0;
   let _isFocusedOnOrganelle = false;
@@ -734,6 +737,32 @@
     return showLabels;
   }
 
+  function enterOrganelleInspection(id) {
+    const targetId = id || selected;
+    if (!targetId || !_organelleInspector) return false;
+    if (selected !== targetId) select(targetId);
+    _preInspectCamSnap = {
+      camPos: camera.position.clone(),
+      target: controls.target.clone(),
+      minDistance: controls.minDistance
+    };
+    const orgInfo = getOrg(targetId);
+    if (_explodedDock) _explodedDock.syncVisibility(false);
+    _organelleInspector.enterInspection({
+      organelleId: targetId,
+      organelleName: orgInfo ? orgInfo.name : targetId,
+      cellType: cell,
+      allMeshes: objects
+    });
+    focusOrganelle(targetId);
+    return true;
+  }
+
+  function exitOrganelleInspection() {
+    if (!_organelleInspector || !_organelleInspector.active) return false;
+    return _organelleInspector.exitInspection();
+  }
+
   function attachExplodedViewIfEnabled(cellType, modelInstance) {
     if (!window.ArselnelFeatureFlags || !window.ArselnelFeatureFlags.isEnabled("explodedView")) return;
     const scripts = [
@@ -741,6 +770,8 @@
       "../assets/js/immersive/ar-exploded-view.js",
       "../assets/js/immersive/immersive-ui-dock.js"
     ];
+    const inspectEnabled = !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled("organelleInspection"));
+    if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
     window.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
       if (cell !== cellType || !window.ArExplodedViewController) return;
       if (!_explodedDock && window.ImmersiveExplodedDock) {
@@ -781,6 +812,51 @@
         _explodedDock.setFocusedState(false);
         _explodedDock.syncVisibility(true);
       }
+      if (inspectEnabled && window.ArOrganelleInspector && !_organelleInspector) {
+        _organelleInspector = new window.ArOrganelleInspector({
+          context: "cellquest",
+          inlineMountBefore: document.querySelector(".cq-controls"),
+          callbacks: {
+            onZoom: (factor) => {
+              const offset = camera.position.clone().sub(controls.target);
+              const nextLen = Math.max(controls.minDistance, Math.min(controls.maxDistance, offset.length() / factor));
+              offset.setLength(nextLen);
+              camera.position.copy(controls.target).add(offset);
+              controls.update();
+            },
+            onRotate: (radY) => {
+              const offset = camera.position.clone().sub(controls.target);
+              offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), radY);
+              camera.position.copy(controls.target).add(offset);
+              controls.update();
+            },
+            onResetOrganelle: (oid) => { focusOrganelle(oid); },
+            onExit: () => {
+              if (_preInspectCamSnap) {
+                controls.minDistance = _preInspectCamSnap.minDistance;
+                animateCameraTo(_preInspectCamSnap.camPos, _preInspectCamSnap.target, 380);
+                _preInspectCamSnap = null;
+              } else {
+                backToCell();
+              }
+              _isFocusedOnOrganelle = false;
+              if (_explodedDock) { _explodedDock.setFocusedState(false); _explodedDock.syncVisibility(true); }
+            }
+          }
+        });
+        const factEl = document.getElementById("organelle-fact");
+        if (factEl && factEl.parentNode && !document.getElementById("cq-explore-organelle-btn")) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.id = "cq-explore-organelle-btn";
+          btn.className = "ars-insp-trigger-btn hidden";
+          btn.textContent = cqLang() === "en" ? "🔬 Explore Organelle" : "🔬 Terokai Organel";
+          btn.addEventListener("click", () => enterOrganelleInspection(selected));
+          factEl.insertAdjacentElement("afterend", btn);
+          _exploreBtnEl = btn;
+        }
+      }
+      if (_organelleInspector && _organelleInspector.active) _organelleInspector.exitInspection();
     }).catch((err) => {
       console.warn("[CellQuest3D] Exploded View lazy-load skipped:", err.message);
     });
@@ -1012,6 +1088,10 @@
     if (!d) return;
     selected = id;
     if (_explodedDock) _explodedDock.setSelectedOrganelle(id);
+    if (_exploreBtnEl) {
+      _exploreBtnEl.textContent = cqLang() === "en" ? "🔬 Explore Organelle" : "🔬 Terokai Organel";
+      _exploreBtnEl.classList.toggle("hidden", !id);
+    }
 
     const iconEl = document.getElementById('organelle-icon');
     const nameEl = document.getElementById('organelle-name');
@@ -1554,6 +1634,9 @@
       controls.update();
     },
     getExplodedController: () => _explodedCtrl,
+    enterOrganelleInspection,
+    exitOrganelleInspection,
+    getOrganelleInspector: () => _organelleInspector,
     focusOrganelle,
     backToCell,
     fitAll,

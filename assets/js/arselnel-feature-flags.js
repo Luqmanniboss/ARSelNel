@@ -25,6 +25,7 @@
 
   const FLAG_DEFINITIONS = Object.freeze({
     explodedView: { defaultValue: true, queryKey: 'ff_exploded', storageKey: 'arselnel_ff_explodedView' },
+    organelleInspection: { defaultValue: false, queryKey: 'ff_inspect', storageKey: 'arselnel_ff_organelleInspection' },
     livingCell: { defaultValue: false, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' },
     cellOrganisation: { defaultValue: false, queryKey: 'ff_org', storageKey: 'arselnel_ff_cellOrganisation' },
     journeyInsideCell: { defaultValue: false, queryKey: 'ff_journey', storageKey: 'arselnel_ff_journeyInsideCell' }
@@ -147,16 +148,17 @@
   global.ArselnelFeatureFlags = api;
   global.ARSELNEL_FLAGS = getAll();
 
-  // Preserve explicit ?ff_exploded=1 across CellQuest <-> Kotak ARSelNel navigation ONLY for testers
-  if (!MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_exploded')) === true && typeof document !== 'undefined') {
+  // Preserve explicit ?ff_exploded=1 or ?ff_inspect=1 across CellQuest <-> Kotak ARSelNel navigation ONLY for testers
+  const carryExploded = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_exploded')) === true;
+  const carryInspect = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_inspect')) === true;
+  if ((carryExploded || carryInspect) && typeof document !== 'undefined') {
     const propagateFlagLinks = () => {
       document.querySelectorAll('a[href*="kotak_arselnel/code.html"], a[href*="cellquest/code.html"]').forEach((a) => {
         try {
           const u = new URL(a.getAttribute('href'), global.location.href);
-          if (!u.searchParams.has('ff_exploded')) {
-            u.searchParams.set('ff_exploded', '1');
-            a.setAttribute('href', u.pathname + u.search + u.hash);
-          }
+          if (carryExploded && !u.searchParams.has('ff_exploded')) u.searchParams.set('ff_exploded', '1');
+          if (carryInspect && !u.searchParams.has('ff_inspect')) u.searchParams.set('ff_inspect', '1');
+          a.setAttribute('href', u.pathname + u.search + u.hash);
         } catch (_) {}
       });
     };
