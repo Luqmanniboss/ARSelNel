@@ -377,9 +377,96 @@
     return global.AuthGuard.showGuestLimitModal(featureName, msg);
   };
 
-  // Auto-protect page when DOM loads
+  // ARSelNel Immersive — Experimental Preview Banner & Safe Demo Mode Identity
+  global.ARSELNEL_EXPERIMENTAL_PREVIEW = true;
+  if (typeof global.ARSELNEL_SAFE_DEMO_MODE === 'undefined') {
+    global.ARSELNEL_SAFE_DEMO_MODE = true;
+  }
+
+  function getPreviewLang() {
+    try {
+      if (global.ArselnelI18n && typeof global.ArselnelI18n.getLang === 'function') {
+        return global.ArselnelI18n.getLang() === 'en' ? 'en' : 'ms';
+      }
+      return (localStorage.getItem('arselnel_lang') || 'ms') === 'en' ? 'en' : 'ms';
+    } catch (_) {
+      return 'ms';
+    }
+  }
+
+  function mountExperimentalPreviewBanner() {
+    if (!document || !document.body || document.getElementById('arselnel-preview-banner')) return;
+
+    const pathLower = (window.location && window.location.pathname || '').toLowerCase();
+    const isImmersiveHudPage = /kotak_arselnel|cellquest|adventure|pengimbas_ar|paparan_model_ar/.test(pathLower);
+
+    const wrap = document.createElement('div');
+    wrap.id = 'arselnel-preview-banner';
+    wrap.setAttribute('role', 'status');
+    wrap.setAttribute('aria-live', 'polite');
+    wrap.style.cssText = [
+      'position:fixed',
+      'z-index:9998',
+      isImmersiveHudPage
+        ? 'top:max(6px, env(safe-area-inset-top));left:50%;transform:translateX(-50%)'
+        : 'bottom:max(10px, env(safe-area-inset-bottom));left:10px',
+      'max-width:min(360px, calc(100vw - 20px))',
+      'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif',
+      'pointer-events:auto'
+    ].join(';');
+
+    let collapsed = isImmersiveHudPage;
+
+    function render() {
+      const lang = getPreviewLang();
+      const title = 'ARSelNel Immersive — Experimental Preview';
+      const sub = lang === 'en'
+        ? 'Experimental version. Data is not saved to the main system.'
+        : 'Versi eksperimen. Data tidak disimpan ke sistem utama.';
+
+      if (collapsed) {
+        wrap.innerHTML = '';
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.setAttribute('aria-label', title);
+        chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid rgba(251,191,36,0.55);background:rgba(15,23,42,0.84);color:#fef3c7;font-size:11px;font-weight:700;letter-spacing:0.02em;backdrop-filter:blur(8px);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.22);';
+        chip.innerHTML = '<span style="width:7px;height:7px;border-radius:999px;background:#f59e0b;display:inline-block;"></span><span>PREVIEW DEMO</span>';
+        chip.addEventListener('click', () => { collapsed = false; render(); });
+        wrap.appendChild(chip);
+      } else {
+        wrap.innerHTML = '';
+        const card = document.createElement('div');
+        card.style.cssText = 'display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid rgba(251,191,36,0.5);background:rgba(15,23,42,0.9);color:#f8fafc;backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,0.28);font-size:11px;line-height:1.35;';
+        card.innerHTML = `
+          <span style="width:8px;height:8px;margin-top:4px;border-radius:999px;background:#f59e0b;flex-shrink:0;"></span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;color:#fde68a;font-size:11.5px;">${title}</div>
+            <div style="color:#e2e8f0;margin-top:1px;">${sub}</div>
+          </div>
+          <button type="button" id="arselnel-preview-banner-min" aria-label="Minimize preview banner" style="background:transparent;border:none;color:#cbd5e1;font-size:14px;line-height:1;padding:0 2px;cursor:pointer;flex-shrink:0;">&times;</button>
+        `;
+        wrap.appendChild(card);
+        const btn = card.querySelector('#arselnel-preview-banner-min');
+        if (btn) btn.addEventListener('click', () => { collapsed = true; render(); });
+      }
+    }
+
+    render();
+    document.body.appendChild(wrap);
+    window.addEventListener('arselnel:langchange', render);
+    window.addEventListener('arselnel:languageChanged', render);
+    if (global.ArselnelI18n && typeof global.ArselnelI18n.onChange === 'function') {
+      global.ArselnelI18n.onChange(render);
+    }
+    window.addEventListener('storage', (e) => {
+      if (e && e.key === 'arselnel_lang') render();
+    });
+  }
+
+  // Auto-protect page & mount preview banner when DOM loads
   window.addEventListener('DOMContentLoaded', () => {
     global.AuthGuard.protectPage();
+    mountExperimentalPreviewBanner();
   });
 
 })(typeof window !== 'undefined' ? window : this);

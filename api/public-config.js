@@ -1,3 +1,5 @@
+const { getStagingSupabaseConfig } = require('./_preview-guard');
+
 module.exports = (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -8,19 +10,26 @@ module.exports = (req, res) => {
     return res.status(204).end();
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://kxjhlbudsiojpvzwqwva.supabase.co';
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_XDyfEuHJHOSZdefeu1k3Og_kWXMzM0U';
-
-  const validUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(supabaseUrl);
-  const validKey = /^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(publishableKey);
-
-  if (validUrl && validKey) {
+  // Fail-closed: NEVER return production Supabase URL or key on feature/immersive-cell.
+  const cfg = getStagingSupabaseConfig();
+  if (cfg.allowed) {
     return res.status(200).json({
       configured: true,
-      url: supabaseUrl,
-      publishableKey
+      staging: true,
+      demoMode: false,
+      experimentalPreview: true,
+      productionBlocked: true,
+      url: cfg.url,
+      publishableKey: cfg.publishableKey
     });
   }
 
-  return res.status(200).json({ configured: false });
+  return res.status(200).json({
+    configured: false,
+    staging: false,
+    demoMode: true,
+    experimentalPreview: true,
+    productionBlocked: true,
+    message: cfg.reason
+  });
 };

@@ -1,7 +1,41 @@
 (function (global) {
   'use strict';
 
-  const state = { client: null, configured: false, error: null, ready: null };
+  const BLOCKED_PROD_REFS = ['kxjhlbudsiojpvzwqwva'];
+  function isBlockedProdHost(urlVal) {
+    const s = String(urlVal || '').toLowerCase();
+    return BLOCKED_PROD_REFS.some((ref) => s.includes(ref));
+  }
+
+  // Runtime Fail-Closed Network Firewall: block ANY browser request to Production Supabase
+  if (typeof global.fetch === 'function' && !global.__arselnelPreviewFetchGuarded) {
+    const origFetch = global.fetch.bind(global);
+    global.fetch = function (input, init) {
+      const targetUrl = typeof input === 'string' ? input : (input && input.url) || '';
+      if (isBlockedProdHost(targetUrl)) {
+        console.warn('[ARSelNel Preview Guard] Blocked network request to Production Supabase.');
+        return Promise.reject(new Error('BLOCKED: Production Supabase is isolated in ARSelNel Immersive Experimental Preview.'));
+      }
+      return origFetch(input, init);
+    };
+    global.__arselnelPreviewFetchGuarded = true;
+  }
+  if (typeof global.XMLHttpRequest === 'function' && !global.__arselnelPreviewXhrGuarded) {
+    const origOpen = global.XMLHttpRequest.prototype.open;
+    global.XMLHttpRequest.prototype.open = function (method, url) {
+      if (isBlockedProdHost(url)) {
+        console.warn('[ARSelNel Preview Guard] Blocked XHR request to Production Supabase.');
+        throw new Error('BLOCKED: Production Supabase is isolated in ARSelNel Immersive Experimental Preview.');
+      }
+      return origOpen.apply(this, arguments);
+    };
+    global.__arselnelPreviewXhrGuarded = true;
+  }
+
+  global.ARSELNEL_EXPERIMENTAL_PREVIEW = true;
+  global.ARSELNEL_SAFE_DEMO_MODE = true;
+
+  const state = { client: null, configured: false, demoMode: true, experimentalPreview: true, error: null, ready: null };
   const PENDING_KEY = 'arselnel_supabase_pending_writes';
   function status(stateName, message) {
     global.dispatchEvent(new CustomEvent('arselnel:persistence', { detail: { state: stateName, message } }));
@@ -54,13 +88,13 @@
         }
       } catch (_) {}
 
-      // Fallback if running via file:// or non-Node server
-      if (!config || !config.configured || !config.url) {
-        config = {
-          configured: true,
-          url: 'https://kxjhlbudsiojpvzwqwva.supabase.co',
-          publishableKey: 'sb_publishable_XDyfEuHJHOSZdefeu1k3Og_kWXMzM0U'
-        };
+      // Fail-Closed Experimental Preview Isolation: NEVER fall back to Production Supabase
+      if (!config || !config.configured || config.demoMode || !config.url || !config.publishableKey || isBlockedProdHost(config.url)) {
+        state.client = null;
+        state.configured = false;
+        state.demoMode = true;
+        global.ARSELNEL_SAFE_DEMO_MODE = true;
+        return state;
       }
       if (!global.supabase || typeof global.supabase.createClient !== 'function') {
         throw new Error('Pustaka Supabase tidak dapat dimuat. Semak sambungan internet dan cuba lagi.');
@@ -70,6 +104,8 @@
         auth: { storage: global.localStorage || global.sessionStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
       });
       state.configured = true;
+      state.demoMode = false;
+      global.ARSELNEL_SAFE_DEMO_MODE = false;
       return state;
     } catch (error) {
       state.error = error;

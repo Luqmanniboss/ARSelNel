@@ -81,70 +81,40 @@ const appHandler = async (req, res) => {
     return res.end();
   }
 
-  // --- RESTful API Routes ---
+  // --- RESTful API Routes (Fail-Closed Experimental Preview Isolation) ---
   if (pathname.startsWith('/api/')) {
+    const previewGuard = require('./api/_preview-guard.js');
+
     // Health Check
     if (pathname === '/api/health') {
-      return sendJSON(res, 200, { status: 'ok', time: new Date().toISOString() });
+      const cfg = previewGuard.getStagingSupabaseConfig();
+      return sendJSON(res, 200, {
+        status: 'ok',
+        environment: 'experimental-preview',
+        branch: cfg.branch,
+        safeDemoMode: cfg.demoMode,
+        stagingConfigured: cfg.allowed,
+        productionBackendBlocked: true,
+        time: new Date().toISOString()
+      });
     }
 
-    // Publishable credentials are designed for browser clients. Never add a
-    // secret/service-role key to this response.
+    // Fail-closed: NEVER return production Supabase credentials in Experimental Preview
     if (pathname === '/api/public-config' && req.method === 'GET') {
-      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-      const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
-      const validUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(supabaseUrl);
-      const validKey = /^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(publishableKey);
-      return sendJSON(res, 200, validUrl && validKey
-        ? { configured: true, url: supabaseUrl, publishableKey }
-        : { configured: false });
+      const cfg = previewGuard.getStagingSupabaseConfig();
+      return sendJSON(res, 200, cfg.allowed
+        ? { configured: true, staging: true, demoMode: false, experimentalPreview: true, productionBlocked: true, url: cfg.url, publishableKey: cfg.publishableKey }
+        : { configured: false, staging: false, demoMode: true, experimentalPreview: true, productionBlocked: true, message: cfg.reason });
     }
 
     if (pathname === '/api/slides/upload' && req.method === 'POST') {
-      let body = '';
-      req.on('data', chunk => {
-        body += chunk;
-        if (body.length > 50 * 1024 * 1024) { // 50MB limit
-          res.writeHead(413, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: false, error: 'Saiz fail melebihi had maksimum 50MB.' }));
-          req.destroy();
-        }
+      return sendJSON(res, 403, {
+        success: false,
+        blocked: true,
+        demoMode: true,
+        experimentalPreview: true,
+        error: 'Muat naik ke storan produksi dinyahaktifkan dalam ARSelNel Immersive Experimental Preview (Safe Demo Mode).'
       });
-      req.on('end', () => {
-        try {
-          const parsed = JSON.parse(body);
-          const { filename, dataUrl } = parsed;
-          if (!filename || !dataUrl) {
-            return sendJSON(res, 400, { success: false, error: 'Nama fail dan dataUrl diperlukan.' });
-          }
-          const cleanName = path.basename(filename).replace(/[^a-zA-Z0-9._-]/g, '_');
-          const ext = path.extname(cleanName).toLowerCase();
-          if (!['.pdf', '.pptx', '.ppt'].includes(ext)) {
-            return sendJSON(res, 400, { success: false, error: 'Hanya fail format PDF atau PowerPoint (.pptx) dibenarkan.' });
-          }
-          const uploadDir = path.join(ROOT_DIR, 'uploads', 'slides');
-          if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-          }
-          const matches = dataUrl.match(/^data:([A-Za-z-+/0-9]+);base64,(.+)$/);
-          const base64Data = matches ? matches[2] : dataUrl;
-          const buffer = Buffer.from(base64Data, 'base64');
-          const finalFilename = `${Date.now()}_${cleanName}`;
-          const targetPath = path.join(uploadDir, finalFilename);
-          fs.writeFileSync(targetPath, buffer);
-
-          return sendJSON(res, 200, {
-            success: true,
-            url: `/uploads/slides/${finalFilename}`,
-            filename: cleanName,
-            size: buffer.length,
-            message: 'Fail slaid berjaya dimuat naik!'
-          });
-        } catch (e) {
-          return sendJSON(res, 500, { success: false, error: 'Ralat semasa memproses fail muat naik: ' + e.message });
-        }
-      });
-      return;
     }
 
     if (pathname.startsWith('/api/admin/users')) {

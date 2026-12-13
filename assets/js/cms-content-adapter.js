@@ -485,13 +485,13 @@
           if (res.ok) config = await parseApiResponse(res);
         } catch (_) {}
 
-        // Resilient fallback if running via file:// protocol or alternative local server
-        if (!config || !config.configured || !config.url) {
-          config = {
-            configured: true,
-            url: 'https://kxjhlbudsiojpvzwqwva.supabase.co',
-            publishableKey: 'sb_publishable_XDyfEuHJHOSZdefeu1k3Og_kWXMzM0U'
-          };
+        // Fail-Closed Experimental Preview Isolation: NEVER fall back to Production Supabase
+        const isProdBlocked = config && config.url && String(config.url).toLowerCase().includes('kxjhlbudsiojpvzwqwva');
+        if (!config || !config.configured || config.demoMode || !config.url || !config.publishableKey || isProdBlocked) {
+          this.supabaseClient = null;
+          this.connectionDetails.configured = false;
+          this.setConnection('demo', 'ARSelNel Immersive Preview — Safe Demo Mode (Aset Statik)');
+          return;
         }
 
         this.connectionDetails.configured = true;

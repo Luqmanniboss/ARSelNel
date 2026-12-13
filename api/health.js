@@ -1,3 +1,5 @@
+const { getStagingSupabaseConfig } = require('./_preview-guard');
+
 module.exports = (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -8,9 +10,14 @@ module.exports = (req, res) => {
     return res.status(204).end();
   }
 
+  const cfg = getStagingSupabaseConfig();
   return res.status(200).json({
     status: 'ok',
-    environment: 'vercel',
+    environment: 'experimental-preview',
+    branch: cfg.branch,
+    safeDemoMode: cfg.demoMode,
+    stagingConfigured: cfg.allowed,
+    productionBackendBlocked: true,
     time: new Date().toISOString()
   });
 };
