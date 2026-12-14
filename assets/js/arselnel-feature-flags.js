@@ -26,7 +26,8 @@
   const FLAG_DEFINITIONS = Object.freeze({
     explodedView: { defaultValue: true, queryKey: 'ff_exploded', storageKey: 'arselnel_ff_explodedView' },
     organelleInspection: { defaultValue: true, queryKey: 'ff_inspect', storageKey: 'arselnel_ff_organelleInspection' },
-    livingCell: { defaultValue: true, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' }
+    livingCell: { defaultValue: true, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' },
+    dailyStreak: { defaultValue: false, queryKey: 'ff_streak', storageKey: 'arselnel_ff_dailyStreak' }
   });
 
   function parseBoolToken(raw) {
@@ -146,18 +147,28 @@
   global.ArselnelFeatureFlags = api;
   global.ARSELNEL_FLAGS = getAll();
 
-  // Preserve explicit ?ff_exploded=1, ?ff_inspect=1 or ?ff_living=1 across CellQuest <-> Kotak ARSelNel navigation ONLY for testers
+  // Preserve explicit ?ff_exploded=1, ?ff_inspect=1, ?ff_living=1 or ?ff_streak=1 across student navigation ONLY for testers
   const carryExploded = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_exploded')) === true;
   const carryInspect = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_inspect')) === true;
   const carryLiving = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_living')) === true;
-  if ((carryExploded || carryInspect || carryLiving) && typeof document !== 'undefined') {
+  const carryStreak = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_streak')) === true;
+  if ((carryExploded || carryInspect || carryLiving || carryStreak) && typeof document !== 'undefined') {
     const propagateFlagLinks = () => {
-      document.querySelectorAll('a[href*="kotak_arselnel/code.html"], a[href*="cellquest/code.html"]').forEach((a) => {
+      document.querySelectorAll('a[href*=".html"]').forEach((a) => {
         try {
-          const u = new URL(a.getAttribute('href'), global.location.href);
-          if (carryExploded && !u.searchParams.has('ff_exploded')) u.searchParams.set('ff_exploded', '1');
-          if (carryInspect && !u.searchParams.has('ff_inspect')) u.searchParams.set('ff_inspect', '1');
-          if (carryLiving && !u.searchParams.has('ff_living')) u.searchParams.set('ff_living', '1');
+          const href = a.getAttribute('href') || '';
+          if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('mailto:')) return;
+          const u = new URL(href, global.location.href);
+          if (u.origin !== global.location.origin) return;
+          const isArLink = /kotak_arselnel\/code\.html|cellquest\/code\.html/.test(u.pathname);
+          if (isArLink) {
+            if (carryExploded && !u.searchParams.has('ff_exploded')) u.searchParams.set('ff_exploded', '1');
+            if (carryInspect && !u.searchParams.has('ff_inspect')) u.searchParams.set('ff_inspect', '1');
+            if (carryLiving && !u.searchParams.has('ff_living')) u.searchParams.set('ff_living', '1');
+          }
+          if (carryStreak && !/kotak_arselnel\/code\.html/.test(u.pathname) && !u.searchParams.has('ff_streak')) {
+            u.searchParams.set('ff_streak', '1');
+          }
           a.setAttribute('href', u.pathname + u.search + u.hash);
         } catch (_) {}
       });

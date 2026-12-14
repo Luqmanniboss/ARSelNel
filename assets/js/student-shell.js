@@ -395,4 +395,45 @@
       /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value)
     );
   }
+
+  // Phase 5.2.3: Lazy-load Daily Active Streak ONLY when `dailyStreak` feature flag is enabled (?ff_streak=1)
+  (function bootDailyStreakIfEnabled() {
+    const loadScript = (src) => new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = false; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+    const runWhenFlagsReady = () => {
+      if (!window.ArselnelFeatureFlags || !window.ArselnelFeatureFlags.isEnabled('dailyStreak')) return;
+      if (!document.querySelector('link[href*="streak.css"]')) {
+        const lk = document.createElement('link');
+        lk.rel = 'stylesheet';
+        lk.href = `${relative}assets/css/streak.css`;
+        document.head.appendChild(lk);
+      }
+      window.ArselnelFeatureFlags.loadScriptsSequentially([
+        `${relative}assets/js/arselnel-streak.js`,
+        `${relative}assets/js/streak-ui.js`
+      ]).then(() => {
+        document.querySelectorAll('[data-ars-logout]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.ArselnelStreak && window.ArselnelStreak.service) {
+              window.ArselnelStreak.service.clearOnLogout();
+            }
+          });
+        });
+      }).catch(() => {});
+    };
+    if (window.ArselnelFeatureFlags) {
+      runWhenFlagsReady();
+    } else {
+      // Only load feature-flags.js if ?ff_streak=1 or localStorage override is present (0 overhead when OFF!)
+      const hasOptIn = /ff_streak=(1|true|on|yes)/i.test(location.search || '') || (() => {
+        try { return localStorage.getItem('arselnel_ff_dailyStreak') === 'true'; } catch (_) { return false; }
+      })();
+      if (hasOptIn) {
+        loadScript(`${relative}assets/js/arselnel-feature-flags.js`).then(runWhenFlagsReady).catch(() => {});
+      }
+    }
+  })();
 })();
