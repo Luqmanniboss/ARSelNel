@@ -128,7 +128,7 @@ async function run() {
   const sqlPath = path.join(ROOT, 'supabase/proposals/202612150001_daily_active_streak_NOT_EXECUTED.sql');
   const sql = fs.readFileSync(sqlPath, 'utf8');
   const sqlSecure = /ENABLE ROW LEVEL SECURITY/i.test(sql) &&
-    /USING \(auth\.uid\(\) = user_id\)/i.test(sql) &&
+    /USING \((?:\(SELECT )?auth\.uid\(\)\)? = user_id\)/i.test(sql) &&
     !/CREATE POLICY[\s\S]{0,120}FOR (INSERT|UPDATE|DELETE)/i.test(sql) &&
     /SECURITY DEFINER/i.test(sql) &&
     /SET search_path = public, pg_temp/i.test(sql) &&

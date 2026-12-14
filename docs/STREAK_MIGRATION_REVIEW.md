@@ -1,0 +1,51 @@
+# ARSelNel Phase 5.2.4 — Daily Active Streak Migration Review Package
+
+> [!CAUTION]
+> **STATUS:** `NOT_EXECUTED` — Do NOT apply to production Supabase until explicit user approval and isolated staging/PostgreSQL verification are completed.
+
+## 1. Proposal Location
+- SQL Migration Proposal: `supabase/proposals/202612150001_daily_active_streak_NOT_EXECUTED.sql` *(intentionally kept outside `supabase/migrations/` so automated tools cannot execute it).*
+
+## 2. RLS & Function Privilege Matrix
+| Database Object | `anon` / `PUBLIC` | `authenticated` (Student) | `SECURITY DEFINER` RPC |
+|---|---|---|---|
+| `public.user_daily_streaks` | REVOKE ALL | `SELECT` own row only (`auth.uid() = user_id`) | Advisory-locked `INSERT`/`UPDATE` |
+| `public.user_daily_streak_days` | REVOKE ALL | `SELECT` own rows only (`auth.uid() = user_id`) | `INSERT ... ON CONFLICT DO NOTHING` |
+| `public.user_streak_achievements` | REVOKE ALL | `SELECT` own rows only (`auth.uid() = user_id`) | `INSERT ... ON CONFLICT DO NOTHING` |
+| `record_daily_streak_checkin(boolean)` | REVOKE ALL | `EXECUTE` (checks `auth.uid()` + student role) | Writes via `NOW() AT TIME ZONE 'Asia/Kuala_Lumpur'` |
+| `claim_streak_celebration()` | REVOKE ALL | `EXECUTE` (atomic `last_celebrated_date` claim) | Advisory-locked single-winner claim |
+| `get_my_streak_overview(int, int)` | REVOKE ALL | `EXECUTE` (validates `year 2020..2100`, `month 1..12`) | Read-only own rows |
+
+## 3. Pre-Migration Checks & Backup Instructions
+1. In Supabase Dashboard → **Database → Backups**, confirm an automated daily backup exists (or trigger a manual point-in-time snapshot before running any DDL).
+2. Run read-only pre-check query to confirm no naming collisions:
+   ```sql
+   SELECT table_name FROM information_schema.tables
+   WHERE table_schema = 'public'
+     AND table_name IN ('user_daily_streaks', 'user_daily_streak_days', 'user_streak_achievements');
+   ```
+   Expected result: `0 rows`.
+
+## 4. Manual Execution Steps (Only After Approval)
+1. Test first on an isolated Supabase Staging project or local PostgreSQL instance using synthetic student/teacher/anon tokens.
+2. Execute `supabase/proposals/202612150001_daily_active_streak_NOT_EXECUTED.sql` inside Supabase SQL Editor.
+3. Run Post-Migration Verification Queries:
+   ```sql
+   -- Confirm RLS is enabled on all 3 tables
+   SELECT tablename, rowsecurity FROM pg_tables
+   WHERE schemaname = 'public'
+     AND tablename IN ('user_daily_streaks', 'user_daily_streak_days', 'user_streak_achievements');
+
+   -- Confirm zero INSERT/UPDATE/DELETE privileges for authenticated or anon
+   SELECT grantee, table_name, privilege_type FROM information_schema.role_table_grants
+   WHERE table_schema = 'public'
+     AND table_name IN ('user_daily_streaks', 'user_daily_streak_days', 'user_streak_achievements')
+     AND grantee IN ('anon', 'authenticated', 'PUBLIC');
+   ```
+   Expected: `rowsecurity = true` for all 3 tables; `privilege_type = 'SELECT'` for `authenticated` ONLY; `0` rows for `anon`/`PUBLIC`.
+
+## 5. Rollback & Emergency Disable Strategy
+- **Non-Destructive Disable (Recommended for incidents — preserves all student history):**
+  - Keep `dailyStreak: false` (or flip `MASTER_KILL_SWITCH = true`) in `assets/js/arselnel-feature-flags.js`, and optionally `REVOKE EXECUTE` on the 3 RPC functions.
+- **Destructive Rollback (Permanent data deletion — ONLY if removing feature permanently):**
+  - Execute Strategy B (`DROP FUNCTION` + `DROP TABLE`) documented at the bottom of the SQL proposal file.

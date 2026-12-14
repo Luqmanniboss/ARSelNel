@@ -324,7 +324,17 @@
       }
     }
 
-    _isLocalPreviewAllowed() {
+    _isLocalPreviewOrigin(hostnameOverride) {
+      try {
+        const host = typeof hostnameOverride === 'string'
+          ? hostnameOverride
+          : ((global.location && global.location.hostname) || '');
+        return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+      } catch (_) { return false; }
+    }
+
+    _isLocalPreviewAllowed(hostnameOverride) {
+      if (!this._isLocalPreviewOrigin(hostnameOverride)) return false;
       try {
         const params = new URLSearchParams((global.location && global.location.search) || '');
         return params.get('ff_streak') === '1' || params.get('ff_streak') === 'true';
@@ -342,12 +352,39 @@
         const session = sessRes && sessRes.data && sessRes.data.session;
         if (!session || !session.user) return { available: false, expired: true };
 
-        const { data, error } = await client.rpc('record_daily_streak_checkin');
+        const claimNow = !isUnsafeCelebrationContext();
+        const { data, error } = await client.rpc('record_daily_streak_checkin', { p_claim_celebration: claimNow });
         if (error) return { available: false, error: error.message };
+        if (data && data.eligible === false) {
+          return { available: true, ineligible: true, reason: data.reason || 'non_student_role' };
+        }
         const ov = await client.rpc('get_my_streak_overview');
         return { available: true, checkin: data, overview: ov && ov.data ? ov.data : null };
       } catch (err) {
         return { available: false, error: err && err.message ? err.message : 'network_error' };
+      }
+    }
+
+    async fetchMonthOverview(year, month) {
+      const y = Number(year), m = Number(month);
+      if (!Number.isInteger(y) || y < 2020 || y > 2100 || !Number.isInteger(m) || m < 1 || m > 12) {
+        return { ok: false, error: 'invalid_year_or_month' };
+      }
+      if (!this.state || this.state.source !== 'supabase') {
+        return { ok: true, source: this.state ? this.state.source : 'none', grid: this.getMonthGrid(y, m) };
+      }
+      try {
+        const client = global.ArselnelSupabase && global.ArselnelSupabase.getClient && global.ArselnelSupabase.getClient();
+        if (!client || typeof client.rpc !== 'function') return { ok: false, error: 'client_unavailable' };
+        const { data, error } = await client.rpc('get_my_streak_overview', { p_year: y, p_month: m });
+        if (error || !data) return { ok: false, error: error ? error.message : 'empty_response' };
+        if (Array.isArray(data.days) && this.state.record) {
+          data.days.forEach((d) => { if (d && d.date) this.state.record.days[d.date] = d.status; });
+          this._emit();
+        }
+        return { ok: true, source: 'supabase', grid: this.getMonthGrid(y, m, data.today) };
+      } catch (err) {
+        return { ok: false, error: err && err.message ? err.message : 'network_error' };
       }
     }
 
@@ -390,9 +427,14 @@
           return this.getSnapshot();
         }
 
-        // 1. Try real authenticated Supabase RPC first (unless test explicitly requests local preview)
-        if (!opts.useLocalPreview) {
+        // 1. Try real authenticated Supabase RPC first (unless test explicitly requests local preview on localhost)
+        if (!(opts.useLocalPreview && this._isLocalPreviewOrigin())) {
           const rpcRes = await this._trySupabaseRpcCheckin();
+          if (rpcRes.available && rpcRes.ineligible) {
+            this.state = { status: rpcRes.reason || 'non_student_role', source: 'supabase', record: null, lastCheckin: null };
+            this._emit();
+            return this.getSnapshot();
+          }
           if (rpcRes.available && rpcRes.checkin) {
             const ov = rpcRes.overview || {};
             const daysMap = {};
@@ -481,7 +523,7 @@
         this._writeCache(STORAGE_PREFIX + this.activeUserId, this.state.record);
         try {
           const client = global.ArselnelSupabase && global.ArselnelSupabase.getClient && global.ArselnelSupabase.getClient();
-          if (client && typeof client.rpc === 'function') await client.rpc('mark_streak_celebrated');
+          if (client && typeof client.rpc === 'function') await client.rpc('claim_streak_celebration');
         } catch (_) {}
       }
     }
