@@ -26,7 +26,7 @@
   const FLAG_DEFINITIONS = Object.freeze({
     explodedView: { defaultValue: true, queryKey: 'ff_exploded', storageKey: 'arselnel_ff_explodedView' },
     organelleInspection: { defaultValue: true, queryKey: 'ff_inspect', storageKey: 'arselnel_ff_organelleInspection' },
-    livingCell: { defaultValue: false, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' },
+    livingCell: { defaultValue: true, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' },
     cellOrganisation: { defaultValue: false, queryKey: 'ff_org', storageKey: 'arselnel_ff_cellOrganisation' },
     journeyInsideCell: { defaultValue: false, queryKey: 'ff_journey', storageKey: 'arselnel_ff_journeyInsideCell' }
   });

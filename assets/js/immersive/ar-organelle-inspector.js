@@ -613,7 +613,20 @@
         }
       }, { passive: false });
 
+      // Strictly block pointer/click propagation to underlying window raycast handlers during inspection
+      ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click'].forEach((evtName) => {
+        layer.addEventListener(evtName, (e) => {
+          if (!this.active) return;
+          e.stopPropagation();
+          if (evtName === 'pointerup' || evtName === 'click') {
+            this.lastGestureEndTime = performance.now();
+          }
+        }, { passive: true });
+      });
+
       layer.addEventListener('touchend', (e) => {
+        e.stopPropagation();
+        this.lastGestureEndTime = performance.now();
         if (e.touches.length === 0) {
           dragging = false;
           pinchDist = 0;
@@ -732,6 +745,12 @@
         // Lightweight clone SHARING original BufferGeometry & Material (0 GPU buffer duplication!)
         const clone = new THREE.Mesh(origMesh.geometry, origMesh.material);
         clone.frustumCulled = false;
+        clone.userData = {
+          id: opts.organelleId,
+          cellType: opts.cellType || 'animal',
+          pickable: true,
+          isInspectionClone: true
+        };
         const relMat = new THREE.Matrix4().multiplyMatrices(parentInv, origMesh.matrixWorld);
         relMat.premultiply(centerOffsetMat);
         clone.matrixAutoUpdate = false;

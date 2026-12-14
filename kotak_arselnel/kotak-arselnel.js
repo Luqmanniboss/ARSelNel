@@ -7446,7 +7446,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           el.closest('#diagnostics-drawer') ||
           el.closest('#ar-toast') ||
           el.closest('.guided-tour-spotlight-overlay') ||
-          el.closest('.guided-tour-tooltip')
+          el.closest('.guided-tour-tooltip') ||
+          el.closest('#arselnel-inspect-gesture-layer') ||
+          el.closest('#arselnel-inspector-bar') ||
+          el.closest('#arselnel-exploded-dock')
         );
       };
 
@@ -7575,19 +7578,34 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       this.camera.updateMatrixWorld(true);
       this.raycaster.setFromCamera(this.pointer, this.camera);
 
+      const inspActive = !!(this.organelleInspector && this.organelleInspector.active);
+      const inspectedCell = inspActive ? this.organelleInspector.cellType : null;
+      if (inspActive && this.organelleInspector.lastGestureEndTime && (performance.now() - this.organelleInspector.lastGestureEndTime) < 280) {
+        return; // Suppress ghost click immediately after inspection drag/pinch
+      }
+      const isActuallyVisible = (obj) => {
+        for (let cur = obj; cur; cur = cur.parent) {
+          if (cur.visible === false) return false;
+        }
+        return true;
+      };
       const testHolders = [];
       ['animal', 'plant'].forEach((type) => {
+        if (inspActive && type === inspectedCell) return; // Exclude inspected cell's hidden original meshes
         const c = this.cells[type];
         if (c && c.isActive && c.rootGroup && c.rootGroup.visible && c.modelHolder && c.modelHolder.visible) {
           testHolders.push(c.modelHolder);
         }
       });
-      if (testHolders.length === 0) {
+      if (!inspActive && testHolders.length === 0) {
         if (this.animalHolder && this.animalHolder.visible) testHolders.push(this.animalHolder);
         if (this.plantHolder && this.plantHolder.visible) testHolders.push(this.plantHolder);
       }
+      if (inspActive && testHolders.length === 0) return;
 
-      const hits = this.raycaster.intersectObjects(testHolders, true);
+      const rawHits = this.raycaster.intersectObjects(testHolders, true);
+      const hits = rawHits.filter(h => h && h.object && isActuallyVisible(h.object));
+      if (inspActive && hits.length === 0) return;
 
       if (hits.length > 0) {
         const resolveHitMeta = (hit) => {
@@ -9397,6 +9415,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const orgMeta = CELLQUEST_ORGANELLES[oid];
       const orgName = orgMeta ? orgMeta.name : oid;
       if (this.explodedDock) this.explodedDock.setSuspended("organelle-inspect", true);
+      if (DOM.cqOrganelleCard) DOM.cqOrganelleCard.classList.add('hidden');
+      if (typeof document !== 'undefined' && document.body) document.body.classList.remove('cq-organelle-open');
+      this.isPointerDown = false;
       this.clearSelection();
       this._lastInspectCtx = { oid, cType };
       return this.organelleInspector.enterInspection({
@@ -9560,6 +9581,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     selectOrganelle(id, cellType) {
       const org = CELLQUEST_ORGANELLES[id];
       if (!org) return;
+      if (this.organelleInspector && this.organelleInspector.active && (!cellType || this.organelleInspector.cellType === cellType)) {
+        return; // Strictly locked to inspected organelle — never pop up info card behind FOKUS ORGANEL
+      }
 
       // Remove highlight from any previously selected organelle before highlighting the new one
       this.clearSelection();

@@ -160,8 +160,8 @@ async function run() {
       ctrl: window.CellQuest3D ? window.CellQuest3D.getExplodedController() : 'missing'
     })`);
     assert(offCheck.flagVal === false, 'TC01: explodedView flag can be turned OFF via ?ff_exploded=0');
-    assert(offCheck.allFlags && !offCheck.allFlags.livingCell && !offCheck.allFlags.cellOrganisation && !offCheck.allFlags.journeyInsideCell,
-      'TC02: All Phase 4 flags (livingCell, cellOrganisation, journeyInsideCell) default to OFF');
+    assert(offCheck.allFlags && !offCheck.allFlags.cellOrganisation && !offCheck.allFlags.journeyInsideCell,
+      'TC02: Future Phase 4 flags (cellOrganisation, journeyInsideCell) remain OFF by default');
     assert(offCheck.immersiveScripts === 0 && !offCheck.hasDock && offCheck.ctrl === null,
       'TC03: Flag OFF loads 0 immersive scripts, injects 0 dock DOM, creates 0 controllers');
 

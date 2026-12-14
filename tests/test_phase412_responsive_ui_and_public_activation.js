@@ -172,8 +172,8 @@ async function run() {
         overlapsStage: dockRect.top < stageRect.bottom - 1
       };
     })()`);
-    assert(pubCheck.flags.explodedView === true && !pubCheck.flags.livingCell && !pubCheck.flags.cellOrganisation && !pubCheck.flags.journeyInsideCell,
-      'TC01: explodedView is default ON without URL params while Phase 4.2/4.3/4.4 remain OFF',
+    assert(pubCheck.flags.explodedView === true && !pubCheck.flags.cellOrganisation && !pubCheck.flags.journeyInsideCell,
+      'TC01: explodedView is default ON without URL params while Phase 4.3/4.4 remain OFF',
       JSON.stringify(pubCheck.flags));
     assert(pubCheck.initialPct === 0,
       'TC02: Model starts at 0% Normal View (not auto-exploded)', `initialPct=${pubCheck.initialPct}`);
