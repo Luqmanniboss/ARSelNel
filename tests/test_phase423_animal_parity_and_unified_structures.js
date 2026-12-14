@@ -204,13 +204,14 @@ async function connectCDP(wsUrl) {
       return {
         name: document.getElementById('organelle-name')?.textContent?.trim(),
         icon: document.getElementById('organelle-icon')?.textContent?.trim(),
+        hasSvgIcon: !!document.querySelector('#organelle-icon svg[data-org-icon="golgi"]'),
         desc: document.getElementById('organelle-description')?.textContent?.trim(),
         exploreVisible: !document.getElementById('cq-explore-organelle-btn')?.classList.contains('hidden'),
         selected: window.CellQuest3D.getSelected()
       };
     })()`);
     assert(
-      golgiSync.selected === 'golgi' && /Golgi/i.test(golgiSync.name) && golgiSync.icon === '📦' && golgiSync.exploreVisible,
+      golgiSync.selected === 'golgi' && /Golgi/i.test(golgiSync.name) && (golgiSync.hasSvgIcon || golgiSync.icon === '📦') && golgiSync.exploreVisible,
       'TC02: Clicking Jasad Golgi syncs panel name, icon, description & enables Explore Organelle button',
       JSON.stringify(golgiSync)
     );

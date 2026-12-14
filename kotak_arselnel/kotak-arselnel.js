@@ -9580,7 +9580,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       });
 
-      if (DOM.cqCardIcon) DOM.cqCardIcon.textContent = org.icon;
+      if (DOM.cqCardIcon) { if (window.ArselnelOrganelleIcons && typeof window.ArselnelOrganelleIcons.render === 'function') { DOM.cqCardIcon.innerHTML = window.ArselnelOrganelleIcons.render(id, { size: 28, decorative: false }); } else { DOM.cqCardIcon.textContent = org.icon; } }
       const typeBadge = cellType ? (cellType === 'animal' ? ' (Sel Haiwan)' : ' (Sel Tumbuhan)') : '';
       if (DOM.cqCardName) DOM.cqCardName.textContent = org.name.toUpperCase() + typeBadge;
       if (DOM.cqCardCategory) DOM.cqCardCategory.textContent = org.category;

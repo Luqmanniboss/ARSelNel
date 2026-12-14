@@ -1131,6 +1131,14 @@
     }
   }
 
+  function renderOrgIcon(id, size = 22, decorative = true) {
+    if (window.ArselnelOrganelleIcons && typeof window.ArselnelOrganelleIcons.render === 'function') {
+      return window.ArselnelOrganelleIcons.render(id, { size, lang: cqLang(), decorative });
+    }
+    const org = data[id];
+    return org ? org.icon : '';
+  }
+
   function makeListButton(host, id) {
     const org = getOrg(id);
     if (!org) return;
@@ -1138,7 +1146,7 @@
     b.type = 'button';
     b.className = 'cq-organelle-btn';
     b.dataset.id = id;
-    b.innerHTML = `<span class="emoji">${org.icon}</span><span>${org.name}</span>`;
+    b.innerHTML = `<span class="emoji" style="display:inline-flex;align-items:center;justify-content:center;">${renderOrgIcon(id, 22, true)}</span><span>${org.name}</span>`;
     b.addEventListener('click', () => select(id));
     host.appendChild(b);
   }
@@ -1158,13 +1166,13 @@
     const descEl = document.getElementById('organelle-description');
     const factEl = document.getElementById('organelle-fact');
 
-    if (iconEl) iconEl.textContent = d.icon;
+    if (iconEl) iconEl.innerHTML = renderOrgIcon(id, 28, false);
     if (nameEl) nameEl.textContent = d.name;
 
     let description = (id === 'vacuole' && cell === 'animal')
       ? (cqLang() === 'en'
-          ? 'Some animal cells have small, temporary vacuoles that store substances; they are much smaller than the central vacuole in plant cells.'
-          : 'Sesetengah sel haiwan mempunyai vakuol kecil yang menyimpan bahan; vakuol ini tidak sebesar vakuol pusat sel tumbuhan.')
+        ? 'Some animal cells have small, temporary vacuoles that store substances; they are much smaller than the central vacuole in plant cells.'
+        : 'Sesetengah sel haiwan mempunyai vakuol kecil yang menyimpan bahan; vakuol ini tidak sebesar vakuol pusat sel tumbuhan.')
       : d.description;
 
     if (descEl) descEl.textContent = description;
@@ -1246,7 +1254,7 @@
     if (captionEl) captionEl.textContent = next === 'animal' ? cqT('cq.caption_animal', 'Keratan penerokaan sel haiwan') : cqT('cq.caption_plant', 'Keratan penerokaan sel tumbuhan');
 
     const iconEl = document.getElementById('organelle-icon');
-    if (iconEl) iconEl.textContent = next === 'animal' ? '🧬' : '🌿';
+    if (iconEl) iconEl.innerHTML = renderOrgIcon(next === 'animal' ? 'nucleus' : 'chloroplast', 28, false);
 
     const nameEl = document.getElementById('organelle-name');
     if (nameEl) nameEl.textContent = cqT('cq.select_prompt', 'Pilih satu struktur');

@@ -29,7 +29,8 @@
   'use strict';
 
   const SUPPORTED_ORGANELLES = new Set([
-    'nucleus', 'mitochondria', 'chloroplast', 'membrane', 'vacuole', 'cytoplasm', 'wall'
+    'nucleus', 'mitochondria', 'chloroplast', 'membrane', 'vacuole', 'cytoplasm', 'wall',
+    'golgi', 'er', 'lysosome', 'centrioles'
   ]);
 
   const STORYBOARDS = {
@@ -682,6 +683,383 @@
             labels: [{ text: 'Sokongan & Bentuk Tetap', enText: 'Support & Fixed Shape', bg: '#059669', pos: [0, 0.4, 0.15], role: 'static' }],
             movers: [],
             arrows: []
+          }
+        }
+      ]
+    },
+
+    golgi: {
+      processName: { ms: 'Pengubahsuaian, Pengisihan & Pembungkusan Protein', en: 'Protein Modification, Sorting & Packaging' },
+      color: 0xd97706,
+      steps: [
+        {
+          id: 'gol_1',
+          durationSec: 5.5,
+          title: { ms: 'Vesikel Pengangkutan dari RE', en: 'Transport Vesicle from ER' },
+          core: {
+            ms: 'Vesikel pengangkutan membawa protein yang telah disintesis dari Retikulum Endoplasma menuju ke Jasad Golgi.',
+            en: 'Transport vesicles carry newly synthesised proteins from the Endoplasmic Reticulum towards the Golgi apparatus.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Jasad Golgi tidak menghasilkan protein — protein disintesis oleh ribosom pada Retikulum Endoplasma.',
+            en: 'Additional Knowledge: The Golgi apparatus does not synthesise proteins — proteins are made by ribosomes on the Endoplasmic Reticulum.'
+          },
+          scene: {
+            highlight: { color: 0xf59e0b, opacity: 0.16 },
+            labels: [{ text: 'Dari RE', enText: 'From ER', bg: '#2563eb', pos: [-0.85, 0.42, 0.1], role: 'static' }],
+            movers: [{ text: 'Vesikel Protein', enText: 'Protein Vesicle', bg: '#d97706', from: [-1.15, 0.22, 0.1], to: [-0.28, 0.12, 0.1] }],
+            arrows: [{ from: [-1.05, 0.22, 0.1], to: [-0.35, 0.12, 0.1], color: 0xfbbf24 }]
+          }
+        },
+        {
+          id: 'gol_2',
+          durationSec: 5.5,
+          title: { ms: 'Kemasukan ke Bahagian Penerimaan', en: 'Entry at Receiving Face' },
+          core: {
+            ms: 'Vesikel pengangkutan bercantum dengan bahagian penerimaan Jasad Golgi dan melepaskan protein ke dalamnya.',
+            en: 'The transport vesicle fuses with the receiving face of the Golgi apparatus and releases proteins inside.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Bahagian penerimaan Jasad Golgi yang menghadap RE dikenali sebagai permukaan cis.',
+            en: 'Additional Knowledge: The receiving face of the Golgi apparatus facing the ER is known as the cis face.'
+          },
+          scene: {
+            highlight: { color: 0xf59e0b, opacity: 0.20 },
+            labels: [{ text: 'Permukaan Penerimaan', enText: 'Receiving Face', bg: '#b45309', pos: [-0.32, 0.45, 0.12], role: 'static' }],
+            movers: [{ text: 'Protein Masuk', enText: 'Protein Entry', bg: '#0284c7', from: [-0.65, 0.12, 0.1], to: [0, 0.08, 0.1] }],
+            arrows: [{ from: [-0.6, 0.12, 0.1], to: [-0.08, 0.08, 0.1], color: 0x38bdf8 }]
+          }
+        },
+        {
+          id: 'gol_3',
+          durationSec: 6.0,
+          title: { ms: 'Pengubahsuaian & Pembungkusan di Sisterna', en: 'Modification & Packaging in Cisternae' },
+          core: {
+            ms: 'Di dalam susunan kantung pipih (sisterna), protein diubah suai, diisih dan dibungkus mengikut destinasi sel.',
+            en: 'Inside the stacked flattened sacs (cisternae), proteins are modified, sorted and packaged for their destinations.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Pengubahsuaian termasuk penambahan label molekul supaya protein sampai ke sasaran yang betul.',
+            en: 'Additional Knowledge: Modifications include adding molecular tags so each protein reaches the right destination.'
+          },
+          scene: {
+            highlight: { color: 0xd97706, opacity: 0.22 },
+            labels: [
+              { text: 'Susunan Sisterna', enText: 'Stacked Cisternae', bg: '#b45309', pos: [0, 0.52, 0.12], role: 'static' },
+              { text: 'Ubah Suai & Isih', enText: 'Modify & Sort', bg: '#059669', pos: [0, -0.45, 0.12], role: 'static' }
+            ],
+            movers: [{ text: 'Protein Diisih', enText: 'Sorted Protein', bg: '#16a34a', from: [-0.28, 0.05, 0.12], to: [0.32, 0.05, 0.12] }],
+            arrows: [{ from: [-0.3, 0.05, 0.12], to: [0.3, 0.05, 0.12], color: 0x34d399 }]
+          }
+        },
+        {
+          id: 'gol_4',
+          durationSec: 5.5,
+          title: { ms: 'Penghantaran Vesikel & Rumusan', en: 'Vesicle Delivery & Summary' },
+          core: {
+            ms: 'Kesimpulan: Vesikel rembesan keluar dari Jasad Golgi untuk menghantar protein terbungkus ke bahagian sel atau luar sel.',
+            en: 'Conclusion: Secretory vesicles bud off the Golgi apparatus to deliver packaged proteins inside or outside the cell.'
+          },
+          extra: null,
+          equation: { ms: 'Vesikel dari RE → Ubah Suai & Bungkus (Jasad Golgi) → Vesikel Penghantaran', en: 'Vesicle from ER → Modify & Package (Golgi) → Delivery Vesicle' },
+          scene: {
+            highlight: { color: 0x10b981, opacity: 0.18 },
+            labels: [{ text: 'Pusat Pembungkusan Sel', enText: 'Cell Packaging Centre', bg: '#b45309', pos: [0, 0.48, 0.12], role: 'static' }],
+            movers: [{ text: 'Vesikel Rembesan', enText: 'Secretory Vesicle', bg: '#059669', from: [0.22, 0.05, 0.12], to: [1.12, 0.28, 0.15] }],
+            arrows: [{ from: [0.28, 0.06, 0.12], to: [1.05, 0.26, 0.15], color: 0x34d399 }]
+          }
+        }
+      ]
+    },
+
+    er: {
+      processName: { ms: 'Sintesis & Pengangkutan Bahan Sel', en: 'Synthesis & Transport of Cell Substances' },
+      color: 0x3b82f6,
+      steps: [
+        {
+          id: 'er_1',
+          durationSec: 5.5,
+          title: { ms: 'Jaringan Membran Retikulum Endoplasma', en: 'Endoplasmic Reticulum Membrane Network' },
+          core: {
+            ms: 'Retikulum Endoplasma (RE) ialah jaringan kantung dan saluran membran berlipat yang bersambung berhampiran nukleus.',
+            en: 'The Endoplasmic Reticulum (ER) is a folded network of membrane sacs and channels connected near the nucleus.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Terdapat dua jenis utama iaitu RE kasar (beribosom) dan RE licin (tanpa ribosom).',
+            en: 'Additional Knowledge: There are two main types: Rough ER (with ribosomes) and Smooth ER (without ribosomes).'
+          },
+          scene: {
+            highlight: { color: 0x3b82f6, opacity: 0.18 },
+            labels: [{ text: 'Jaringan Membran RE', enText: 'ER Membrane Network', bg: '#1d4ed8', pos: [0, 0.48, 0.12], role: 'static' }],
+            movers: [],
+            arrows: []
+          }
+        },
+        {
+          id: 'er_2',
+          durationSec: 6.0,
+          title: { ms: 'Ribosom pada RE Kasar & Sintesis Protein', en: 'Ribosomes on Rough ER & Protein Synthesis' },
+          core: {
+            ms: 'Ribosom yang melekat pada permukaan RE kasar membantu sintesis protein berdasarkan arahan genetik dari nukleus.',
+            en: 'Ribosomes attached to the surface of Rough ER assist in synthesising proteins using genetic instructions from the nucleus.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Model 3D GLB ini dipermudah dan tidak memaparkan ribosom individu; rujuk rajah konseptual di bawah.',
+            en: 'Additional Knowledge: This simplified 3D GLB model does not render individual ribosomes; see the conceptual diagram below.'
+          },
+          insetType: 'er_rough_smooth',
+          scene: {
+            highlight: { color: 0x6366f1, opacity: 0.20 },
+            labels: [
+              { text: 'RE Kasar + Ribosom', enText: 'Rough ER + Ribosomes', bg: '#4f46e5', pos: [-0.35, 0.48, 0.12], role: 'static' },
+              { text: 'Sintesis Protein', enText: 'Protein Synthesis', bg: '#7c3aed', pos: [0.35, -0.42, 0.12], role: 'static' }
+            ],
+            movers: [{ text: 'Protein Baharu', enText: 'New Protein', bg: '#2563eb', from: [-0.55, 0.15, 0.12], to: [0.15, 0.1, 0.12] }],
+            arrows: [{ from: [-0.5, 0.15, 0.12], to: [0.1, 0.1, 0.12], color: 0x818cf8 }]
+          }
+        },
+        {
+          id: 'er_3',
+          durationSec: 5.5,
+          title: { ms: 'Pemprosesan & Laluan Protein dalam RE', en: 'Protein Processing & Channel Transport' },
+          core: {
+            ms: 'Protein yang terhasil dilipat, diproses dan diangkut melalui saluran dalaman RE kasar.',
+            en: 'Newly formed proteins are folded, processed and transported through the internal channels of Rough ER.'
+          },
+          extra: null,
+          scene: {
+            highlight: { color: 0x0ea5e9, opacity: 0.18 },
+            labels: [{ text: 'Saluran Pengangkutan RE', enText: 'ER Transport Channels', bg: '#0369a1', pos: [0, 0.48, 0.12], role: 'static' }],
+            movers: [{ text: 'Protein Diproses', enText: 'Processed Protein', bg: '#0284c7', from: [-0.5, -0.05, 0.12], to: [0.55, 0.15, 0.12] }],
+            arrows: [{ from: [-0.45, -0.05, 0.12], to: [0.5, 0.15, 0.12], color: 0x38bdf8 }]
+          }
+        },
+        {
+          id: 'er_4',
+          durationSec: 5.5,
+          title: { ms: 'Vesikel Menuju ke Jasad Golgi', en: 'Transport Vesicle to Golgi Apparatus' },
+          core: {
+            ms: 'Bahagian hujung RE membentuk vesikel pengangkutan untuk membawa protein menuju ke Jasad Golgi.',
+            en: 'Transport vesicles bud off the ER to carry processed proteins onwards to the Golgi apparatus.'
+          },
+          extra: null,
+          scene: {
+            highlight: { color: 0xf59e0b, opacity: 0.16 },
+            labels: [{ text: 'Ke Jasad Golgi', enText: 'To Golgi Apparatus', bg: '#d97706', pos: [0.78, 0.45, 0.12], role: 'static' }],
+            movers: [{ text: 'Vesikel Pengangkutan', enText: 'Transport Vesicle', bg: '#d97706', from: [0.1, 0.08, 0.12], to: [1.1, 0.25, 0.14] }],
+            arrows: [{ from: [0.18, 0.1, 0.12], to: [1.02, 0.24, 0.14], color: 0xfbbf24 }]
+          }
+        },
+        {
+          id: 'er_5',
+          durationSec: 6.0,
+          title: { ms: 'RE Licin (Lipid) & Rumusan Fungsi RE', en: 'Smooth ER (Lipids) & Summary' },
+          core: {
+            ms: 'Kesimpulan: RE kasar membantu sintesis dan pengangkutan protein, manakala RE licin membantu sintesis lipid sel.',
+            en: 'Conclusion: Rough ER assists protein synthesis and transport, while Smooth ER assists cellular lipid synthesis.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Lipid yang disintesis oleh RE licin penting untuk membina membran sel.',
+            en: 'Additional Knowledge: Lipids synthesised by Smooth ER are essential for building cell membranes.'
+          },
+          insetType: 'er_rough_smooth',
+          equation: { ms: 'RE Kasar (Protein) + RE Licin (Lipid) → Pengangkutan Vesikel ke Jasad Golgi', en: 'Rough ER (Proteins) + Smooth ER (Lipids) → Vesicle Transport to Golgi' },
+          scene: {
+            highlight: { color: 0x10b981, opacity: 0.18 },
+            labels: [
+              { text: 'RE Kasar → Protein', enText: 'Rough ER → Protein', bg: '#2563eb', pos: [-0.42, 0.45, 0.12], role: 'static' },
+              { text: 'RE Licin → Lipid', enText: 'Smooth ER → Lipid', bg: '#059669', pos: [0.45, -0.42, 0.12], role: 'static' }
+            ],
+            movers: [],
+            arrows: []
+          }
+        }
+      ]
+    },
+
+    lysosome: {
+      processName: { ms: 'Pencernaan & Kitar Semula Bahan Sel', en: 'Cellular Digestion & Recycling' },
+      color: 0xc026d3,
+      steps: [
+        {
+          id: 'lys_1',
+          durationSec: 5.5,
+          title: { ms: 'Pengenalpastian Bahan Buangan Sel', en: 'Identifying Cellular Waste' },
+          core: {
+            ms: 'Bahan buangan, zarah asing atau komponen sel yang telah usang dikenal pasti untuk diuraikan secara terkawal.',
+            en: 'Cellular waste, foreign particles or worn-out cell components are identified for controlled breakdown.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Lisosom hanya menguraikan bahan sasaran di dalam vesikel — ia tidak memusnahkan organel sihat secara rawak.',
+            en: 'Additional Knowledge: Lysosomes only break down targeted materials inside vesicles — they do not randomly destroy healthy organelles.'
+          },
+          scene: {
+            highlight: { color: 0xd946ef, opacity: 0.16 },
+            labels: [{ text: 'Bahan Usang / Buangan', enText: 'Worn-out / Waste', bg: '#64748b', pos: [-0.75, 0.42, 0.12], role: 'static' }],
+            movers: [],
+            arrows: []
+          }
+        },
+        {
+          id: 'lys_2',
+          durationSec: 5.5,
+          title: { ms: 'Penghantaran Melalui Vesikel ke Lisosom', en: 'Vesicle Delivery to Lysosome' },
+          core: {
+            ms: 'Bahan sasaran dibungkus dalam vesikel dan dihantar untuk bercantum dengan lisosom.',
+            en: 'Targeted waste is enclosed in a vesicle and delivered to fuse safely with the lysosome.'
+          },
+          extra: null,
+          scene: {
+            highlight: { color: 0xc026d3, opacity: 0.18 },
+            labels: [{ text: 'Cantuman Vesikel', enText: 'Vesicle Fusion', bg: '#a21caf', pos: [0, 0.48, 0.12], role: 'static' }],
+            movers: [{ text: 'Vesikel Bahan', enText: 'Waste Vesicle', bg: '#64748b', from: [-1.1, 0.18, 0.12], to: [-0.08, 0.05, 0.12] }],
+            arrows: [{ from: [-1.0, 0.18, 0.12], to: [-0.15, 0.05, 0.12], color: 0xe879f9 }]
+          }
+        },
+        {
+          id: 'lys_3',
+          durationSec: 6.0,
+          title: { ms: 'Penguraian oleh Enzim Pencernaan', en: 'Breakdown by Digestive Enzymes' },
+          core: {
+            ms: 'Enzim pencernaan (enzim hidrolitik) di dalam lisosom menguraikan bahan buangan kepada molekul lebih ringkas.',
+            en: 'Digestive (hydrolytic) enzymes inside the lysosome break down waste into simpler molecules.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Membran lisosom melindungi bahagian lain sel daripada enzim pencernaan berasid di dalamnya.',
+            en: 'Additional Knowledge: The lysosomal membrane protects the rest of the cell from the acidic digestive enzymes inside.'
+          },
+          scene: {
+            highlight: { color: 0xa21caf, opacity: 0.24 },
+            labels: [
+              { text: 'Enzim Pencernaan', enText: 'Digestive Enzymes', bg: '#9333ea', pos: [0, 0.5, 0.12], role: 'static' },
+              { text: 'Penguraian Terkawal', enText: 'Controlled Breakdown', bg: '#c026d3', pos: [0, -0.45, 0.12], role: 'static' }
+            ],
+            movers: [],
+            arrows: []
+          }
+        },
+        {
+          id: 'lys_4',
+          durationSec: 5.5,
+          title: { ms: 'Kitar Semula Komponen & Rumusan', en: 'Recycling Components & Summary' },
+          core: {
+            ms: 'Kesimpulan: Molekul ringkas yang masih berguna dikitar semula oleh sel, manakala sisa lain disingkirkan.',
+            en: 'Conclusion: Useful simple molecules are recycled by the cell, while remaining waste is cleared away.'
+          },
+          extra: null,
+          equation: { ms: 'Bahan Buangan + Enzim Lisosom → Molekul Ringkas (Kitar Semula Sel)', en: 'Cell Waste + Lysosomal Enzymes → Simple Molecules (Cell Recycling)' },
+          scene: {
+            highlight: { color: 0x10b981, opacity: 0.18 },
+            labels: [{ text: 'Kitar Semula Sel', enText: 'Cell Recycling', bg: '#059669', pos: [0, 0.48, 0.12], role: 'static' }],
+            movers: [
+              { text: 'Bahan Berguna', enText: 'Recycled Units', bg: '#16a34a', from: [0.05, 0.05, 0.12], to: [1.05, 0.3, 0.14] },
+              { text: 'Sisa Disingkir', enText: 'Waste Cleared', bg: '#64748b', from: [0.05, -0.05, 0.12], to: [1.0, -0.32, 0.14] }
+            ],
+            arrows: [
+              { from: [0.15, 0.08, 0.12], to: [0.95, 0.28, 0.14], color: 0x34d399 },
+              { from: [0.15, -0.08, 0.12], to: [0.92, -0.28, 0.14], color: 0x94a3b8 }
+            ]
+          }
+        }
+      ]
+    },
+
+    centrioles: {
+      processName: { ms: 'Organisasi Gentian Gelendong & Pembahagian Sel', en: 'Spindle Fibre Organisation & Cell Division' },
+      color: 0xeab308,
+      steps: [
+        {
+          id: 'cen_1',
+          durationSec: 5.5,
+          title: { ms: 'Pasangan Sentriol dalam Sentrosom', en: 'Pair of Centrioles in the Centrosome' },
+          core: {
+            ms: 'Sentriol ialah sepasang struktur silinder kecil yang terletak berserenjang di dalam kawasan sentrosom sel haiwan.',
+            en: 'Centrioles are a pair of small cylindrical structures positioned nearly perpendicular inside the animal cell centrosome.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Sentriol lazimnya hadir dalam sel haiwan tetapi tiada dalam kebanyakan sel tumbuhan berbunga.',
+            en: 'Additional Knowledge: Centrioles are typically found in animal cells and absent in most flowering plant cells.'
+          },
+          scene: {
+            highlight: { color: 0xfacc15, opacity: 0.18 },
+            labels: [{ text: 'Pasangan Sentriol (Sentrosom)', enText: 'Centriole Pair (Centrosome)', bg: '#b45309', pos: [0, 0.52, 0.12], role: 'static' }],
+            movers: [],
+            arrows: []
+          }
+        },
+        {
+          id: 'cen_2',
+          durationSec: 5.5,
+          title: { ms: 'Penduaan Sebelum Pembahagian Sel', en: 'Duplication Before Cell Division' },
+          core: {
+            ms: 'Sebelum pembahagian sel bermula, pasangan sentriol mengganda secara konseptual dan bergerak ke dua kutub sel bertentangan.',
+            en: 'Before cell division begins, the centriole pair duplicates conceptually and moves towards opposite poles of the cell.'
+          },
+          extra: null,
+          insetType: 'centrioles_spindle',
+          scene: {
+            highlight: { color: 0xeab308, opacity: 0.20 },
+            labels: [{ text: 'Bergerak ke Kutub Sel', enText: 'Move to Cell Poles', bg: '#ca8a04', pos: [0, 0.5, 0.12], role: 'static' }],
+            movers: [
+              { text: 'Kutub Kiri', enText: 'Left Pole', bg: '#d97706', from: [-0.12, 0, 0.12], to: [-1.0, 0.15, 0.12] },
+              { text: 'Kutub Kanan', enText: 'Right Pole', bg: '#d97706', from: [0.12, 0, 0.12], to: [1.0, 0.15, 0.12] }
+            ],
+            arrows: [
+              { from: [-0.18, 0, 0.12], to: [-0.92, 0.14, 0.12], color: 0xfbbf24 },
+              { from: [0.18, 0, 0.12], to: [0.92, 0.14, 0.12], color: 0xfbbf24 }
+            ]
+          }
+        },
+        {
+          id: 'cen_3',
+          durationSec: 6.0,
+          title: { ms: 'Pembentukan Gentian Gelendong', en: 'Spindle Fibre Formation' },
+          core: {
+            ms: 'Sentrosom yang mengandungi sentriol menyusun mikrotubul untuk membentuk rangkaian gentian gelendong.',
+            en: 'The centrosome containing centrioles organises microtubules to form the network of spindle fibres.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Gentian gelendong terhasil daripada mikrotubul yang disusun oleh sentrosom (rujuk rajah konseptual).',
+            en: 'Additional Knowledge: Spindle fibres are built from microtubules organised by the centrosome (see conceptual diagram).'
+          },
+          insetType: 'centrioles_spindle',
+          scene: {
+            highlight: { color: 0x06b6d4, opacity: 0.18 },
+            labels: [{ text: 'Gentian Gelendong (Mikrotubul)', enText: 'Spindle Fibres (Microtubules)', bg: '#0284c7', pos: [0, 0.52, 0.12], role: 'static' }],
+            movers: [],
+            arrows: [
+              { from: [-0.15, 0.05, 0.12], to: [-0.95, 0.35, 0.12], color: 0x38bdf8 },
+              { from: [-0.15, -0.05, 0.12], to: [-0.95, -0.35, 0.12], color: 0x38bdf8 },
+              { from: [0.15, 0.05, 0.12], to: [0.95, 0.35, 0.12], color: 0x38bdf8 },
+              { from: [0.15, -0.05, 0.12], to: [0.95, -0.35, 0.12], color: 0x38bdf8 }
+            ]
+          }
+        },
+        {
+          id: 'cen_4',
+          durationSec: 6.0,
+          title: { ms: 'Pengasingan Kromosom & Rumusan', en: 'Chromosome Separation & Summary' },
+          core: {
+            ms: 'Kesimpulan: Gentian gelendong membantu mengasingkan kromosom secara teratur ke sel anak semasa pembahagian sel haiwan.',
+            en: 'Conclusion: Spindle fibres help separate chromosomes accurately into daughter cells during animal cell division.'
+          },
+          extra: {
+            ms: 'Pengetahuan Tambahan: Sentriol membantu organisasi sentrosom; gentian gelendonglah yang melekat dan membantu pengasingan kromosom.',
+            en: 'Additional Knowledge: Centrioles help organise the centrosome; it is the spindle fibres that attach and assist chromosome separation.'
+          },
+          insetType: 'centrioles_spindle',
+          equation: { ms: 'Sentrosom (Sentriol) → Susun Mikrotubul → Gentian Gelendong → Pengasingan Kromosom', en: 'Centrosome (Centrioles) → Organise Microtubules → Spindle Fibres → Chromosome Separation' },
+          scene: {
+            highlight: { color: 0x10b981, opacity: 0.18 },
+            labels: [{ text: 'Pembahagian Sel Teratur', enText: 'Orderly Cell Division', bg: '#059669', pos: [0, 0.52, 0.12], role: 'static' }],
+            movers: [
+              { text: 'Kromosom ←', enText: 'Chromosome ←', bg: '#7c3aed', from: [-0.08, 0, 0.12], to: [-0.92, 0, 0.12] },
+              { text: '→ Kromosom', enText: '→ Chromosome', bg: '#7c3aed', from: [0.08, 0, 0.12], to: [0.92, 0, 0.12] }
+            ],
+            arrows: [
+              { from: [-0.15, 0, 0.12], to: [-0.85, 0, 0.12], color: 0xa78bfa },
+              { from: [0.15, 0, 0.12], to: [0.85, 0, 0.12], color: 0xa78bfa }
+            ]
           }
         }
       ]

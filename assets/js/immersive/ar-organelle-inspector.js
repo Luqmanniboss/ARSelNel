@@ -898,6 +898,33 @@
           `<ellipse cx="195" cy="22" rx="22" ry="7" fill="#7dd3fc"/>` +
           `<text x="195" y="50" text-anchor="middle" font-size="8.5" font-weight="700" fill="#a16207">${t2}</text></svg>`;
       }
+      if (type === "er_rough_smooth") {
+        const t1 = lang === "en" ? "Rough ER + Ribosomes (Protein)" : "RE Kasar + Ribosom (Protein)";
+        const t2 = lang === "en" ? "Smooth ER (Lipids)" : "RE Licin (Lipid)";
+        return `<svg viewBox="0 0 260 56" style="width:100%;height:46px;display:block;" aria-label="${t1}">` +
+          `<g fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round">` +
+          `<path d="M18,14 C38,6 58,22 78,14 C94,8 106,18 118,14"/>` +
+          `<path d="M18,28 C38,20 58,36 78,28 C94,22 106,32 118,28"/></g>` +
+          `<g fill="#5b21b6"><circle cx="28" cy="9" r="2.2"/><circle cx="52" cy="14" r="2.2"/><circle cx="78" cy="11" r="2.2"/><circle cx="102" cy="12" r="2.2"/><circle cx="38" cy="24" r="2.2"/><circle cx="68" cy="29" r="2.2"/><circle cx="96" cy="25" r="2.2"/></g>` +
+          `<text x="68" y="50" text-anchor="middle" font-size="8" font-weight="700" fill="#1d4ed8">${t1}</text>` +
+          `<g fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round">` +
+          `<path d="M150,15 C170,8 190,22 210,15 C225,10 236,18 246,15"/>` +
+          `<path d="M150,29 C170,22 190,36 210,29 C225,24 236,32 246,29"/></g>` +
+          `<text x="198" y="50" text-anchor="middle" font-size="8" font-weight="700" fill="#047857">${t2}</text></svg>`;
+      }
+      if (type === "centrioles_spindle") {
+        const cap = lang === "en" ? "Centrosome → Spindle Fibres → Chromosome Separation (Conceptual)" : "Sentrosom → Gentian Gelendong → Pengasingan Kromosom (Konseptual)";
+        return `<svg viewBox="0 0 260 56" style="width:100%;height:46px;display:block;" aria-label="${cap}">` +
+          `<ellipse cx="130" cy="22" rx="108" ry="18" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="3 2"/>` +
+          `<g stroke="#0284c7" stroke-width="1.2" opacity="0.85">` +
+          `<line x1="38" y1="22" x2="112" y2="14"/><line x1="38" y1="22" x2="112" y2="22"/><line x1="38" y1="22" x2="112" y2="30"/>` +
+          `<line x1="222" y1="22" x2="148" y2="14"/><line x1="222" y1="22" x2="148" y2="22"/><line x1="222" y1="22" x2="148" y2="30"/></g>` +
+          `<rect x="31" y="17" width="8" height="10" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>` +
+          `<rect x="221" y="17" width="8" height="10" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>` +
+          `<path d="M112,12 L117,17 L112,22 M112,24 L117,28 L112,32" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/>` +
+          `<path d="M148,12 L143,17 L148,22 M148,24 L143,28 L148,32" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/>` +
+          `<text x="130" y="52" text-anchor="middle" font-size="7.5" font-weight="700" fill="#854d0e">${cap}</text></svg>`;
+      }
       return "";
     }
 
@@ -991,7 +1018,10 @@
       const c = COPY[lang];
       const meta = ORGANELLE_INSPECT_META[this.organelleId] || null;
       this.els.badge.textContent = c.inspecting;
-      this.els.name.textContent = this.organelleName || '';
+      const iconHtml = (global.ArselnelOrganelleIcons && this.organelleId)
+        ? global.ArselnelOrganelleIcons.render(this.organelleId, { size: 20, lang, decorative: true }) + ' '
+        : '';
+      this.els.name.innerHTML = iconHtml + (this.organelleName || '');
       const isExtra = meta && meta.tier === 'extra';
       this.els.tier.textContent = isExtra ? c.extraTag : c.dskpTag;
       this.els.tier.classList.toggle('extra', !!isExtra);
