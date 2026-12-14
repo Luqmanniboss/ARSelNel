@@ -20,6 +20,20 @@
 (function (global) {
   'use strict';
 
+  const ORGANELLE_THEME_PALETTES = {
+    nucleus:      ['#A855F7', '#6366F1', 'rgba(168, 85, 247, 0.28)'],
+    mitochondria: ['#F59E0B', '#F97316', 'rgba(245, 158, 11, 0.28)'],
+    chloroplast:  ['#22C55E', '#14B8A6', 'rgba(34, 197, 94, 0.28)'],
+    membrane:     ['#06B6D4', '#818CF8', 'rgba(6, 182, 212, 0.28)'],
+    vacuole:      ['#38BDF8', '#2563EB', 'rgba(56, 189, 248, 0.28)'],
+    cytoplasm:    ['#2DD4BF', '#0891B2', 'rgba(45, 212, 191, 0.28)'],
+    wall:         ['#84CC16', '#16A34A', 'rgba(132, 204, 22, 0.28)'],
+    golgi:        ['#FBBF24', '#D97706', 'rgba(251, 191, 36, 0.28)'],
+    er:           ['#FB7185', '#E11D48', 'rgba(251, 113, 133, 0.28)'],
+    lysosome:     ['#F472B6', '#A855F7', 'rgba(244, 114, 182, 0.28)'],
+    centrioles:   ['#818CF8', '#38BDF8', 'rgba(129, 140, 248, 0.28)']
+  };
+
   const ORGANELLE_INSPECT_META = {
     nucleus: {
       tier: 'dskp',
@@ -122,7 +136,12 @@
       stopSpeakBtn: '🔇',
       stepWord: 'Langkah',
       viewCrossSection: 'Keratan Rentas',
-      viewExterior: 'Pandangan Luar'
+      viewExterior: 'Pandangan Luar',
+      expandBtn: 'Penerangan',
+      collapseBtn: 'Ringkas',
+      focusBtn: 'Fokus',
+      exitFocusBtn: 'Keluar Fokus',
+      toolsBtn: 'Kawalan'
     },
     en: {
       exploreBtn: '🔬 Explore Organelle',
@@ -149,7 +168,12 @@
       stopSpeakBtn: '🔇',
       stepWord: 'Step',
       viewCrossSection: 'Cross-section',
-      viewExterior: 'Exterior View'
+      viewExterior: 'Exterior View',
+      expandBtn: 'Details',
+      collapseBtn: 'Compact',
+      focusBtn: 'Focus',
+      exitFocusBtn: 'Exit Focus',
+      toolsBtn: 'Controls'
     }
   };
 
@@ -204,21 +228,26 @@
       .ars-insp-gesture-layer.hidden { display: none !important; }
 
       .ars-insp-bar {
+        --org-c1: #06B6D4;
+        --org-c2: #7C3AED;
+        --org-glow: rgba(6, 182, 212, 0.25);
         position: fixed;
         left: 50%;
-        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         transform: translateX(-50%);
         z-index: 2580;
-        width: min(460px, calc(100vw - 18px));
-        max-width: calc(100vw - 16px);
-        background: rgba(15, 23, 42, 0.93);
+        width: min(460px, calc(100vw - 16px));
+        max-width: calc(100vw - 14px);
+        background:
+          linear-gradient(rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.94)) padding-box,
+          linear-gradient(135deg, var(--org-c1), var(--org-c2)) border-box;
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(34, 211, 238, 0.45);
+        border: 1.5px solid transparent;
         border-radius: 16px;
         color: #f8fafc;
-        box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
-        padding: 9px 12px;
+        box-shadow: 0 10px 28px rgba(2, 6, 23, 0.55), 0 0 18px var(--org-glow);
+        padding: 8px 11px;
         box-sizing: border-box;
         font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
         pointer-events: auto;
@@ -232,10 +261,12 @@
         max-width: 100%;
         margin: 8px 0 4px 0;
         z-index: 6;
-        background: linear-gradient(135deg, #ecfeff 0%, #f5f3ff 100%);
-        border: 1px solid rgba(6, 182, 212, 0.42);
+        background:
+          linear-gradient(135deg, #ecfeff 0%, #f5f3ff 100%) padding-box,
+          linear-gradient(135deg, var(--org-c1), var(--org-c2)) border-box;
+        border: 1.5px solid transparent;
         color: #0f172a;
-        box-shadow: 0 4px 14px rgba(8, 145, 178, 0.12);
+        box-shadow: 0 4px 14px var(--org-glow);
       }
       .ars-insp-bar.hidden { display: none !important; }
       .ars-insp-head {
@@ -257,7 +288,7 @@
         letter-spacing: 0.05em;
         padding: 2px 7px;
         border-radius: 999px;
-        background: linear-gradient(135deg, #06b6d4, #7c3aed);
+        background: linear-gradient(135deg, var(--org-c1), var(--org-c2));
         color: #fff;
         white-space: nowrap;
       }
@@ -311,22 +342,22 @@
         color: #0f172a;
       }
       .ars-insp-btn.living {
-        background: linear-gradient(135deg, #059669, #0891b2);
+        background: linear-gradient(135deg, var(--org-c1), var(--org-c2));
         border-color: transparent;
         color: #fff;
       }
       .ars-insp-living-box {
-        margin-bottom: 7px;
+        margin-bottom: 6px;
         padding: 7px 9px;
-        border-radius: 10px;
-        background: rgba(16, 185, 129, 0.14);
-        border: 1px solid rgba(52, 211, 153, 0.42);
+        border-radius: 11px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid var(--org-c1);
         font-size: 11px;
-        line-height: 1.38;
+        line-height: 1.36;
       }
       .ars-insp-inline .ars-insp-living-box {
         background: #ecfdf5;
-        border-color: rgba(16, 185, 129, 0.40);
+        border-color: var(--org-c1);
         color: #064e3b;
       }
       .ars-insp-living-box.hidden { display: none !important; }
@@ -334,11 +365,11 @@
         display: inline-block;
         font-size: 9.5px;
         font-weight: 800;
-        padding: 1px 6px;
+        padding: 1.5px 7px;
         border-radius: 999px;
-        background: #059669;
+        background: linear-gradient(135deg, var(--org-c1), var(--org-c2));
         color: #fff;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
       }
       .ars-insp-living-extra {
         margin-top: 4px;
@@ -346,23 +377,131 @@
         opacity: 0.88;
         font-style: italic;
       }
-      .ars-insp-living-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; }
+      .ars-insp-living-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; }
       .ars-insp-living-proc { font-size:10.5px; font-weight:800; opacity:0.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      .ars-insp-living-prog { height:4px; border-radius:999px; background:rgba(16,185,129,0.22); overflow:hidden; margin-bottom:5px; }
-      .ars-insp-living-prog-fill { height:100%; background:linear-gradient(90deg,#10b981,#06b6d4); transition:width 0.25s ease; }
+      .ars-insp-living-prog { height:3.5px; border-radius:999px; background:rgba(255,255,255,0.14); overflow:hidden; margin-bottom:4px; }
+      .ars-insp-living-prog-fill { height:100%; background:linear-gradient(90deg, var(--org-c1), var(--org-c2)); transition:width 0.25s ease; }
       .ars-insp-living-title { font-size:12px; font-weight:800; margin-bottom:2px; }
-      .ars-insp-living-eq { margin-top:5px; padding:4px 7px; border-radius:8px; background:rgba(6,182,212,0.16); border:1px solid rgba(6,182,212,0.35); font-size:10.5px; font-weight:800; text-align:center; }
-      .ars-insp-living-inset { margin-top:5px; padding:5px; border-radius:8px; background:rgba(255,255,255,0.92); color:#0f172a; }
+      .ars-insp-living-eq { margin-top:5px; padding:4px 7px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid var(--org-c1); font-size:10.5px; font-weight:800; text-align:center; }
+      .ars-insp-living-inset { margin-top:5px; padding:5px; border-radius:8px; background:rgba(255,255,255,0.94); color:#0f172a; }
       .ars-insp-living-inset.hidden { display:none !important; }
       .ars-insp-living-ctrls {
         display: flex;
-        gap: 5px;
-        margin-top: 6px;
+        gap: 4px;
+        margin-top: 5px;
       }
       .ars-insp-btn.back {
         background: linear-gradient(135deg, #7c3aed, #2563eb);
         border-color: transparent;
         color: #fff;
+      }
+      .ars-insp-sheet-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+      .ars-insp-mini-btn {
+        min-height: 24px;
+        padding: 2px 7px;
+        border-radius: 7px;
+        border: 1px solid rgba(255,255,255,0.22);
+        background: rgba(255,255,255,0.10);
+        color: #f8fafc;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .ars-insp-mini-btn.active {
+        background: linear-gradient(135deg, var(--org-c1), var(--org-c2));
+        border-color: transparent;
+        color: #fff;
+      }
+      .ars-insp-mini-btn.hidden { display: none !important; }
+
+      /* ── Phase 4.2.7 AR-First 3-State Expandable Bottom Sheet (Kotak ARSelNel ONLY) ── */
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"] .ars-insp-detail { display: none !important; }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"] .ars-insp-badge { display: none !important; }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"] .ars-insp-tier { display: none !important; }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"]:not([data-tools="1"]) .ars-insp-controls { display: none !important; }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"] .ars-insp-living-box { margin-bottom: 0; padding: 6px 8px; }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-tools="1"] .ars-insp-controls { margin-top: 6px; }
+
+      /* Compact Mode (Default in Kotak AR Living Cell — maximizes AR model & animation visibility!) */
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] .ars-insp-head { margin-bottom: 4px; }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] .ars-insp-living-head { display: none !important; }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] [data-insp="livingStep"] {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] .ars-insp-living-eq,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] .ars-insp-living-inset,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] .ars-insp-living-extra,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] [data-insp="livingMode"],
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] [data-insp="livingReplay"] {
+        display: none !important;
+      }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="compact"] .ars-insp-btn {
+        min-height: 29px;
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+
+      /* Expanded Mode (Scrollable full educational details) */
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="expanded"] {
+        max-height: 54vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Animation Focus Mode (Ultra-compact floating strip — >75% AR screen clear!) */
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] {
+        padding: 6px 9px;
+      }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-living-head,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-living-title,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] [data-insp="livingStep"],
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-living-eq,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-living-inset,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-living-extra,
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] [data-insp="livingMode"],
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] [data-insp="livingReplay"] {
+        display: none !important;
+      }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-living-box {
+        padding: 0;
+        background: transparent;
+        border: none;
+      }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-living-ctrls {
+        margin-top: 3px;
+      }
+      .ars-insp-bar:not(.ars-insp-inline)[data-living="1"][data-sheet-mode="focus"] .ars-insp-btn {
+        min-height: 27px;
+        padding: 3px 6px;
+        font-size: 10.5px;
+      }
+
+      /* Hide original tap-hint pill & compact POV Lock dock while inspecting in Kotak AR */
+      body.ars-inspect-active #cq-hint-pill { display: none !important; }
+      body.ars-inspect-active #cq-bottom-pov-dock {
+        padding: 4px 9px !important;
+        gap: 3px !important;
+        border-radius: 13px !important;
+      }
+      body.ars-inspect-active #cq-bottom-pov-dock .cq-dock-overline { display: none !important; }
+      body.ars-inspect-active #cq-bottom-pov-dock .cq-dock-cell-row {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+      }
+      body.ars-inspect-active #cq-bottom-pov-dock .cq-dock-cell-name { font-size: 11px !important; }
+      body.ars-inspect-active #cq-bottom-pov-dock .cq-dock-lock-badge {
+        font-size: 9.5px !important;
+        padding: 1.5px 6px !important;
+      }
+      body.ars-inspect-active #cq-bottom-pov-dock .cq-dock-actions { gap: 5px !important; }
+      body.ars-inspect-active #cq-bottom-pov-dock .cq-dock-btn {
+        min-height: 28px !important;
+        padding: 3px 7px !important;
+        font-size: 10.5px !important;
       }
     `;
     document.head.appendChild(s);
@@ -412,8 +551,14 @@
           <div class="ars-insp-title-row">
             <span class="ars-insp-badge" data-insp="badge">INSPECT</span>
             <span class="ars-insp-name" data-insp="name"></span>
+            <span class="ars-insp-living-tag hidden" data-insp="stepPill" style="margin:0;">1/4</span>
           </div>
-          <span class="ars-insp-tier" data-insp="tier"></span>
+          <div class="ars-insp-sheet-actions">
+            <button type="button" class="ars-insp-mini-btn hidden" data-insp="sheetExpand">Penerangan</button>
+            <button type="button" class="ars-insp-mini-btn hidden" data-insp="sheetFocus">Fokus</button>
+            <button type="button" class="ars-insp-mini-btn hidden" data-insp="toolsToggle" title="Kawalan">⚙</button>
+            <span class="ars-insp-tier" data-insp="tier"></span>
+          </div>
         </div>
         <div class="ars-insp-detail" data-insp="detail"></div>
         <div class="ars-insp-living-box hidden" data-insp="livingBox">
@@ -487,8 +632,33 @@
         livingNext: el.querySelector('[data-insp="livingNext"]'),
         livingMode: el.querySelector('[data-insp="livingMode"]'),
         livingSpeak: el.querySelector('[data-insp="livingSpeak"]'),
-        variantBtn: el.querySelector('[data-insp="variantBtn"]')
+        variantBtn: el.querySelector('[data-insp="variantBtn"]'),
+        stepPill: el.querySelector('[data-insp="stepPill"]'),
+        sheetExpand: el.querySelector('[data-insp="sheetExpand"]'),
+        sheetFocus: el.querySelector('[data-insp="sheetFocus"]'),
+        toolsToggle: el.querySelector('[data-insp="toolsToggle"]')
       };
+
+      this.sheetMode = 'compact';
+      this.toolsOpen = false;
+      if (this.els.sheetExpand) {
+        this.els.sheetExpand.addEventListener('click', () => {
+          this.setSheetMode(this.sheetMode === 'expanded' ? 'compact' : 'expanded');
+        });
+      }
+      if (this.els.sheetFocus) {
+        this.els.sheetFocus.addEventListener('click', () => {
+          this.setSheetMode(this.sheetMode === 'focus' ? 'compact' : 'focus');
+        });
+      }
+      if (this.els.toolsToggle) {
+        this.els.toolsToggle.addEventListener('click', () => {
+          this.toolsOpen = !this.toolsOpen;
+          if (this.barEl) this.barEl.setAttribute('data-tools', this.toolsOpen ? '1' : '0');
+          this.els.toolsToggle.classList.toggle('active', this.toolsOpen);
+          if (this.context === 'kotak') this.updateBarPosition();
+        });
+      }
 
       this.els.zoomIn.addEventListener('click', () => this.zoomBy(1.2));
       this.els.zoomOut.addEventListener('click', () => this.zoomBy(1 / 1.2));
@@ -731,7 +901,7 @@
       this.arRotY = 0;
       this.arRotX = 0.18; // Slight isometric tilt so internal cutaways are immediately visible
       this.arPanX = 0;
-      this.arPanY = 0.06;
+      this.arPanY = 0.14; // Elevated into upper-middle AR clear zone above compact bottom sheet
 
       const stage = new THREE.Group();
       stage.name = 'ARSelNel_OrganelleInspectionStage';
@@ -803,6 +973,9 @@
           return false;
         }
         if (this.gestureEl) this.gestureEl.classList.remove('hidden');
+        if (typeof document !== 'undefined' && document.body) {
+          document.body.classList.add('ars-inspect-active');
+        }
       } else if (Array.isArray(opts.allMeshes)) {
         this.isolateTargetMeshes(opts.allMeshes, opts.organelleMeshes, this.organelleId);
       }
@@ -857,11 +1030,32 @@
         this.arRotY = 0;
         this.arRotX = 0.18;
         this.arPanX = 0;
-        this.arPanY = 0.06;
+        this.arPanY = 0.14;
         this._applyKotakStageTransform();
       } else if (this.callbacks.onResetOrganelle) {
         this.callbacks.onResetOrganelle(this.organelleId);
       }
+    }
+
+    setSheetMode(mode) {
+      const next = (mode === 'expanded' || mode === 'focus') ? mode : 'compact';
+      this.sheetMode = next;
+      if (next === 'focus') this.toolsOpen = false;
+      if (this.barEl) {
+        this.barEl.setAttribute('data-sheet-mode', this.sheetMode);
+        this.barEl.setAttribute('data-tools', this.toolsOpen ? '1' : '0');
+      }
+      this.refreshCopy();
+      if (this.context === 'kotak') this.updateBarPosition();
+    }
+
+    applyOrganelleTheme(organelleId) {
+      if (!this.barEl) return;
+      const pal = ORGANELLE_THEME_PALETTES[organelleId] || ['#06B6D4', '#7C3AED', 'rgba(6, 182, 212, 0.28)'];
+      this.barEl.style.setProperty('--org-c1', pal[0]);
+      this.barEl.style.setProperty('--org-c2', pal[1]);
+      this.barEl.style.setProperty('--org-glow', pal[2]);
+      this.barEl.setAttribute('data-organelle-theme', organelleId || 'default');
     }
 
     startLivingFunction() {
@@ -871,6 +1065,8 @@
       if (ok) {
         this.livingActive = true;
         this.livingPaused = false;
+        this.sheetMode = 'compact';
+        this.toolsOpen = false;
         this.refreshCopy();
         if (this.context === "kotak") this.updateBarPosition();
       }
@@ -954,6 +1150,7 @@
       const total = stepInfo.totalSteps || 4;
       const idx = stepInfo.stepIndex || 0;
       this.els.livingTag.textContent = `${stepInfo.conceptualLabel || ""} • ${c.stepWord} ${idx + 1}/${total}`;
+      if (this.els.stepPill) this.els.stepPill.textContent = `${idx + 1}/${total}`;
       if (this.els.livingProc) this.els.livingProc.textContent = stepInfo.processName || "";
       if (this.els.livingProgFill) this.els.livingProgFill.style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
       if (this.els.livingTitle) this.els.livingTitle.textContent = stepInfo.stepTitle || "";
@@ -997,6 +1194,9 @@
         this.arHiddenFitGroup = null;
       }
       if (this.gestureEl) this.gestureEl.classList.add('hidden');
+      if (this.context === 'kotak' && typeof document !== 'undefined' && document.body) {
+        document.body.classList.remove('ars-inspect-active');
+      }
 
       const prevId = this.organelleId;
       this.active = false;
@@ -1011,8 +1211,8 @@
 
     updateBarPosition() {
       if (!this.barEl || this.context !== 'kotak' || !this.active) return;
-      const winH = global.innerHeight || 800;
-      const bottomIds = ['cq-bottom-pov-dock', 'cq-bottom-controls', 'cq-hint-pill'];
+      const winH = (global.visualViewport && global.visualViewport.height) || global.innerHeight || 800;
+      const bottomIds = ['cq-bottom-pov-dock', 'cq-bottom-controls'];
       let highestTop = winH;
       let found = false;
       for (let i = 0; i < bottomIds.length; i++) {
@@ -1026,15 +1226,38 @@
           found = true;
         }
       }
-      const bottomPx = found ? Math.round((winH - highestTop) + 10) : 14;
+      const bottomPx = found ? Math.round((winH - highestTop) + 8) : 12;
       const barH = this.barEl.getBoundingClientRect().height || 90;
-      this.barEl.style.bottom = Math.min(Math.max(12, bottomPx), Math.max(16, winH - barH - 110)) + 'px';
+      this.barEl.style.bottom = Math.min(Math.max(10, bottomPx), Math.max(14, winH - barH - 96)) + 'px';
     }
 
     refreshCopy() {
       if (!this.els) return;
       const lang = getLang();
       const c = COPY[lang];
+      this.applyOrganelleTheme(this.organelleId);
+      const isKotakLiving = this.context === 'kotak' && this.livingActive;
+      if (this.barEl) {
+        this.barEl.setAttribute('data-living', this.livingActive ? '1' : '0');
+        this.barEl.setAttribute('data-sheet-mode', this.sheetMode || 'compact');
+        this.barEl.setAttribute('data-tools', this.toolsOpen ? '1' : '0');
+      }
+      if (this.els.stepPill) this.els.stepPill.classList.toggle('hidden', !isKotakLiving);
+      if (this.els.sheetExpand) {
+        this.els.sheetExpand.classList.toggle('hidden', !isKotakLiving);
+        this.els.sheetExpand.textContent = this.sheetMode === 'expanded' ? c.collapseBtn : c.expandBtn;
+        this.els.sheetExpand.classList.toggle('active', this.sheetMode === 'expanded');
+      }
+      if (this.els.sheetFocus) {
+        this.els.sheetFocus.classList.toggle('hidden', !isKotakLiving);
+        this.els.sheetFocus.textContent = this.sheetMode === 'focus' ? c.exitFocusBtn : c.focusBtn;
+        this.els.sheetFocus.classList.toggle('active', this.sheetMode === 'focus');
+      }
+      if (this.els.toolsToggle) {
+        this.els.toolsToggle.classList.toggle('hidden', !isKotakLiving);
+        this.els.toolsToggle.title = c.toolsBtn;
+        this.els.toolsToggle.classList.toggle('active', !!this.toolsOpen);
+      }
       const meta = ORGANELLE_INSPECT_META[this.organelleId] || null;
       this.els.badge.textContent = c.inspecting;
       const iconHtml = (global.ArselnelOrganelleIcons && this.organelleId)

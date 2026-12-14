@@ -8588,9 +8588,12 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         DOM.cqDockCellName.textContent = activeLabel;
       }
       if (DOM.cqDockLockBadge) {
+        const isEnLang = !!(window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function' && window.ArselnelI18n.getLang() === 'en');
         const badgeText = isPOVLocked
-          ? '🔒 Terkunci (3DoF)'
-          : (isPOVSetup ? '🧭 Alih Arah...' : '📍 Ikut Kad AR');
+          ? (isEnLang ? '🔒 Locked (3DoF)' : '🔒 Terkunci (3DoF)')
+          : (isPOVSetup
+              ? (isEnLang ? '🧭 Repositioning…' : '🧭 Alih Arah...')
+              : (isEnLang ? '📍 Following AR Card' : '📍 Ikut Kad AR'));
         DOM.cqDockLockBadge.textContent = badgeText;
         DOM.cqDockLockBadge.classList.toggle('is-locked', isPOVLocked);
       }
