@@ -591,6 +591,9 @@
   let _explodedCtrl = null;
   let _organelleInspector = null;
   let _livingAnimator = null;
+  let _cellOrgCtrl = null;
+  let _preOrgSnap = null;
+  let _cellOrgBtnEl = null;
   let _preInspectCamSnap = null;
   let _exploreBtnEl = null;
   let _explodedDock = null;
@@ -791,6 +794,37 @@
     return _organelleInspector.exitInspection();
   }
 
+  function enterCellOrganisation(pathway) {
+    if (!_cellOrgCtrl) return false;
+    if (_livingAnimator && _livingAnimator.active) _livingAnimator.stop();
+    if (_organelleInspector && _organelleInspector.active) _organelleInspector.exitInspection();
+    if (!_preOrgSnap) {
+      _preOrgSnap = {
+        camPos: camera.position.clone(),
+        target: controls.target.clone(),
+        minDistance: controls.minDistance,
+        rootVisible: root.visible
+      };
+    }
+    root.visible = false;
+    if (_explodedDock) _explodedDock.syncVisibility(false);
+    const ok = _cellOrgCtrl.enter({
+      mountParent: placement,
+      pathway: pathway || cell,
+      baseScale: 1.15
+    });
+    if (ok) {
+      controls.minDistance = 1.6;
+      animateCameraTo(new THREE.Vector3(0, 0.35, 4.3), new THREE.Vector3(0, 0, 0), 340);
+    }
+    return ok;
+  }
+
+  function exitCellOrganisation() {
+    if (!_cellOrgCtrl || !_cellOrgCtrl.active) return false;
+    return _cellOrgCtrl.exit();
+  }
+
   function attachExplodedViewIfEnabled(cellType, modelInstance) {
     if (!window.ArselnelFeatureFlags || !window.ArselnelFeatureFlags.isEnabled("explodedView")) return;
     const scripts = [
@@ -802,6 +836,8 @@
     if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
     const livingEnabled = !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled("livingCell"));
     if (livingEnabled) scripts.push("../assets/js/immersive/ar-living-cell.js");
+    const orgEnabled = !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled("cellOrganisation"));
+    if (orgEnabled) scripts.push("../assets/js/immersive/ar-cell-organisation.js");
     window.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
       if (cell !== cellType || !window.ArExplodedViewController) return;
       if (!_explodedDock && window.ImmersiveExplodedDock) {
@@ -908,6 +944,52 @@
           btn.addEventListener("click", () => enterOrganelleInspection(selected));
           factEl.insertAdjacentElement("afterend", btn);
           _exploreBtnEl = btn;
+        }
+      }
+      if (orgEnabled && window.ArCellOrganisationController && !_cellOrgCtrl) {
+        _cellOrgCtrl = new window.ArCellOrganisationController({
+          context: "cellquest",
+          inlineMountBefore: document.querySelector(".cq-controls"),
+          callbacks: {
+            onZoom: (factor) => {
+              const offset = camera.position.clone().sub(controls.target);
+              const nextLen = Math.max(controls.minDistance, Math.min(controls.maxDistance, offset.length() / factor));
+              offset.setLength(nextLen);
+              camera.position.copy(controls.target).add(offset);
+              controls.update();
+            },
+            onRotate: (radY) => {
+              const offset = camera.position.clone().sub(controls.target);
+              offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), radY);
+              camera.position.copy(controls.target).add(offset);
+              controls.update();
+            },
+            onResetCamera: () => {
+              animateCameraTo(new THREE.Vector3(0, 0.35, 4.3), new THREE.Vector3(0, 0, 0), 280);
+            },
+            onExit: () => {
+              if (_preOrgSnap) {
+                root.visible = _preOrgSnap.rootVisible !== false;
+                controls.minDistance = _preOrgSnap.minDistance;
+                animateCameraTo(_preOrgSnap.camPos, _preOrgSnap.target, 320);
+                _preOrgSnap = null;
+              } else {
+                root.visible = true;
+              }
+              if (_explodedDock) _explodedDock.syncVisibility(true);
+            }
+          }
+        });
+        const tabsBar = document.querySelector(".cq-model-tabs");
+        if (tabsBar && !document.getElementById("cq-open-cell-org-btn")) {
+          const ob = document.createElement("button");
+          ob.type = "button";
+          ob.id = "cq-open-cell-org-btn";
+          ob.className = "ars-org-entry-btn";
+          ob.textContent = cqLang() === "en" ? "🧬 Cell Organisation" : "🧬 Organisasi Sel";
+          ob.addEventListener("click", () => enterCellOrganisation(cell));
+          tabsBar.appendChild(ob);
+          _cellOrgBtnEl = ob;
         }
       }
       if (_organelleInspector && _organelleInspector.active) _organelleInspector.exitInspection();
@@ -1301,11 +1383,12 @@
 
     const inspectingActive = !!(_organelleInspector && _organelleInspector.active);
     const livingActive = !!(_livingAnimator && _livingAnimator.active);
+    const orgActive = !!(_cellOrgCtrl && _cellOrgCtrl.active);
     const advKeys = getAdvancedList(cell);
     const entries = Object.entries(labels)
       .filter(([id, l]) => {
         if (!l.button) return false;
-        if (livingActive) return false;
+        if (livingActive || orgActive) return false;
         if (inspectingActive) return id === _organelleInspector.organelleId;
         return core[cell].includes(id) || advKeys.includes(id);
       })
@@ -1450,6 +1533,7 @@
     if (toggleLabelsBtn) toggleLabelsBtn.textContent = showLabels ? cqT('cq.btn_hide_labels', '🏷️ Sembunyikan label') : cqT('cq.btn_show_labels', '🏷️ Paparkan label');
     if (toggleCutawayBtn) toggleCutawayBtn.textContent = cutaway ? cqT('cq.btn_cutaway_on', '◐ Keratan: aktif') : cqT('cq.btn_cutaway_off', '◐ Keratan: tutup');
     if (togglePanBtn) togglePanBtn.textContent = controls.enablePan ? cqT('cq.btn_pan_on', '✥ Anjak: aktif') : cqT('cq.btn_pan_off', '✥ Anjak: tutup');
+    if (_cellOrgBtnEl) _cellOrgBtnEl.textContent = cqLang() === 'en' ? '🧬 Cell Organisation' : '🧬 Organisasi Sel';
 
     // Update 3D floating label buttons in-place
     Object.entries(labels).forEach(([id, l]) => {
@@ -1635,6 +1719,7 @@
     _explodedLastTime = _nowFrame;
     stepCameraAnim(_dtFrame);
     if (_livingAnimator) _livingAnimator.tick(_dtFrame);
+    if (_cellOrgCtrl && _cellOrgCtrl.active) _cellOrgCtrl.tick(_dtFrame);
     if (_explodedCtrl) {
       const nowMs = typeof time === 'number' ? time : performance.now();
       const dtSec = _explodedLastTime ? Math.min(0.05, Math.max(0.004, (nowMs - _explodedLastTime) * 0.001)) : 0.016;
@@ -1690,6 +1775,9 @@
     exitOrganelleInspection,
     getOrganelleInspector: () => _organelleInspector,
     getLivingAnimator: () => _livingAnimator,
+    enterCellOrganisation,
+    exitCellOrganisation,
+    getCellOrganisationController: () => _cellOrgCtrl,
     focusOrganelle,
     backToCell,
     fitAll,

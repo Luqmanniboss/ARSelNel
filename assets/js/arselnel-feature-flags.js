@@ -27,7 +27,7 @@
     explodedView: { defaultValue: true, queryKey: 'ff_exploded', storageKey: 'arselnel_ff_explodedView' },
     organelleInspection: { defaultValue: true, queryKey: 'ff_inspect', storageKey: 'arselnel_ff_organelleInspection' },
     livingCell: { defaultValue: true, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' },
-    cellOrganisation: { defaultValue: false, queryKey: 'ff_org', storageKey: 'arselnel_ff_cellOrganisation' },
+    cellOrganisation: { defaultValue: false, queryKey: 'ff_organisation', queryAliases: ['ff_org'], storageKey: 'arselnel_ff_cellOrganisation' },
     journeyInsideCell: { defaultValue: false, queryKey: 'ff_journey', storageKey: 'arselnel_ff_journeyInsideCell' }
   });
 
@@ -77,9 +77,15 @@
     if (!def) return false;
     if (MASTER_KILL_SWITCH) return false;
 
-    // 1. Explicit URL query param takes precedence for testing
+    // 1. Explicit URL query param takes precedence for testing (supports primary queryKey + aliases)
     const qVal = parseBoolToken(getQueryParam(def.queryKey));
     if (qVal !== null) return qVal;
+    if (Array.isArray(def.queryAliases)) {
+      for (let i = 0; i < def.queryAliases.length; i++) {
+        const aVal = parseBoolToken(getQueryParam(def.queryAliases[i]));
+        if (aVal !== null) return aVal;
+      }
+    }
 
     // 2. LocalStorage opt-in (persisted for tester convenience)
     const sVal = parseBoolToken(safeStorageGet(def.storageKey));
@@ -148,11 +154,12 @@
   global.ArselnelFeatureFlags = api;
   global.ARSELNEL_FLAGS = getAll();
 
-  // Preserve explicit ?ff_exploded=1, ?ff_inspect=1 or ?ff_living=1 across CellQuest <-> Kotak ARSelNel navigation ONLY for testers
+  // Preserve explicit opt-in flags across CellQuest <-> Kotak ARSelNel navigation ONLY for testers
   const carryExploded = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_exploded')) === true;
   const carryInspect = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_inspect')) === true;
   const carryLiving = !MASTER_KILL_SWITCH && parseBoolToken(getQueryParam('ff_living')) === true;
-  if ((carryExploded || carryInspect || carryLiving) && typeof document !== 'undefined') {
+  const carryOrg = !MASTER_KILL_SWITCH && (parseBoolToken(getQueryParam('ff_organisation')) === true || parseBoolToken(getQueryParam('ff_org')) === true);
+  if ((carryExploded || carryInspect || carryLiving || carryOrg) && typeof document !== 'undefined') {
     const propagateFlagLinks = () => {
       document.querySelectorAll('a[href*="kotak_arselnel/code.html"], a[href*="cellquest/code.html"]').forEach((a) => {
         try {
@@ -160,6 +167,7 @@
           if (carryExploded && !u.searchParams.has('ff_exploded')) u.searchParams.set('ff_exploded', '1');
           if (carryInspect && !u.searchParams.has('ff_inspect')) u.searchParams.set('ff_inspect', '1');
           if (carryLiving && !u.searchParams.has('ff_living')) u.searchParams.set('ff_living', '1');
+          if (carryOrg && !u.searchParams.has('ff_organisation')) u.searchParams.set('ff_organisation', '1');
           a.setAttribute('href', u.pathname + u.search + u.hash);
         } catch (_) {}
       });
