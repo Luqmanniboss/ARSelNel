@@ -43,6 +43,7 @@
     'cq.select_desc': 'Pilih label pada model atau nama struktur dalam senarai.',
     'cq.default_fact': '💡 Model ini menunjukkan struktur secara ringkas supaya mudah diterokai.',
     'cq.core_heading': 'Struktur utama KSSM',
+    'cq.adv_heading': 'Struktur tambahan',
     'cq.advanced_toggle_open': '－ Sembunyikan struktur tambahan',
     'cq.advanced_toggle_closed': '＋ Struktur tambahan untuk penerokaan',
     'cq.advanced_note': 'Struktur ini menambah konteks biologi; fokus utama di sini ialah struktur sel dalam Bab 2 Tingkatan 1.',

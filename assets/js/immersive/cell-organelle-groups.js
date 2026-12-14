@@ -23,22 +23,22 @@
   'use strict';
 
   const ANIMAL_GROUP_RULES = {
-    CellBody_Outer: { groupId: 'animal_membrane', organelleId: 'membrane', explodeFactor: 0.16, dirBias: [0, -0.35, 0], isShell: true },
+    CellBody_Outer: { groupId: 'animal_membrane', organelleId: 'membrane', explodeFactor: 0.16, dirBias: [0, -0.45, 0], isShell: true },
     CellBody_Inner: { groupId: 'animal_cytoplasm', organelleId: 'cytoplasm', explodeFactor: 0.0, isAnchor: true },
-    'Sphere.001': { groupId: 'animal_cytoplasm', organelleId: 'vacuole', explodeFactor: 0.0, isAnchor: true },
-    Sphere001: { groupId: 'animal_cytoplasm', organelleId: 'vacuole', explodeFactor: 0.0, isAnchor: true },
-    Nucleus: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.82, dirBias: [0, 0.88, -0.15], isDetailedCutaway: true },
-    Nucleus_Cutaway: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.82, dirBias: [0, 0.88, -0.15], isDetailedCutaway: true },
-    Nucleus_Inner: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.82, dirBias: [0, 0.88, -0.15], isDetailedCutaway: true },
-    Nucleus_Outer: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.82, dirBias: [0, 0.88, -0.15], isDetailedCutaway: true },
-    Mitochondria_OuterMembrane: { groupId: 'animal_mitochondria', organelleId: 'mitochondria', explodeFactor: 0.86, dirBias: [-0.45, 0.45, 0.55], isDetailedCutaway: true },
-    Mitochondrion: { groupId: 'animal_mitochondria', organelleId: 'mitochondria', explodeFactor: 0.86, dirBias: [-0.45, 0.45, 0.55], isDetailedCutaway: true },
-    EndoplasmicReticulum: { groupId: 'animal_er', organelleId: 'er', explodeFactor: 0.62, dirBias: [-0.45, 0.52, -0.25], isDetailedCutaway: true },
-    GolgiApparatus: { groupId: 'animal_golgi', organelleId: 'golgi', explodeFactor: 0.80, dirBias: [0.6, 0.38, 0.35], isDetailedCutaway: true },
-    Lysosome_01: { groupId: 'animal_lysosome_1', organelleId: 'lysosome', explodeFactor: 0.86, dirBias: [0.75, 0.3, 0.05] },
-    Lysosome_02: { groupId: 'animal_lysosome_2', organelleId: 'lysosome', explodeFactor: 0.86, dirBias: [-0.75, 0.3, 0.25] },
-    Centrioles_01: { groupId: 'animal_centrioles_1', organelleId: 'centrioles', explodeFactor: 0.84, dirBias: [0.3, 0.55, 0.5] },
-    Centrioles_02: { groupId: 'animal_centrioles_2', organelleId: 'centrioles', explodeFactor: 0.84, dirBias: [0.15, 0.68, 0.52] }
+    'Sphere.001': { groupId: 'animal_cytoplasm', organelleId: 'cytoplasm', explodeFactor: 0.0, isAnchor: true },
+    Sphere001: { groupId: 'animal_cytoplasm', organelleId: 'cytoplasm', explodeFactor: 0.0, isAnchor: true },
+    Nucleus: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.88, dirBias: [0.02, 0.96, -0.18], isDetailedCutaway: true },
+    Nucleus_Cutaway: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.88, dirBias: [0.02, 0.96, -0.18], isDetailedCutaway: true },
+    Nucleus_Inner: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.88, dirBias: [0.02, 0.96, -0.18], isDetailedCutaway: true },
+    Nucleus_Outer: { groupId: 'animal_nucleus', organelleId: 'nucleus', explodeFactor: 0.88, dirBias: [0.02, 0.96, -0.18], isDetailedCutaway: true },
+    Mitochondria_OuterMembrane: { groupId: 'animal_mitochondria', organelleId: 'mitochondria', explodeFactor: 0.82, dirBias: [-0.58, 0.46, 0.56], isDetailedCutaway: true },
+    Mitochondrion: { groupId: 'animal_mitochondria', organelleId: 'mitochondria', explodeFactor: 0.82, dirBias: [-0.58, 0.46, 0.56], isDetailedCutaway: true },
+    EndoplasmicReticulum: { groupId: 'animal_er', organelleId: 'er', explodeFactor: 0.54, dirBias: [-0.42, 0.56, -0.32], isDetailedCutaway: true },
+    GolgiApparatus: { groupId: 'animal_golgi', organelleId: 'golgi', explodeFactor: 0.78, dirBias: [0.68, 0.40, 0.36], isDetailedCutaway: true },
+    Lysosome_01: { groupId: 'animal_lysosome_1', organelleId: 'lysosome', explodeFactor: 0.84, dirBias: [0.78, 0.32, -0.08] },
+    Lysosome_02: { groupId: 'animal_lysosome_2', organelleId: 'lysosome', explodeFactor: 0.84, dirBias: [-0.78, 0.34, 0.16] },
+    Centrioles_01: { groupId: 'animal_centrioles_1', organelleId: 'centrioles', explodeFactor: 0.80, dirBias: [0.24, 0.56, 0.62] },
+    Centrioles_02: { groupId: 'animal_centrioles_2', organelleId: 'centrioles', explodeFactor: 0.80, dirBias: [0.18, 0.64, 0.64] }
   };
 
   function getAncestorNames(node, stopAt) {

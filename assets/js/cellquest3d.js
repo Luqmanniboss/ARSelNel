@@ -149,10 +149,14 @@
   };
 
   const core = {
-    animal: ['membrane', 'cytoplasm', 'nucleus', 'mitochondria', 'vacuole', 'centrioles', 'lysosome'],
+    animal: ['membrane', 'cytoplasm', 'nucleus', 'mitochondria'],
     plant: ['wall', 'membrane', 'cytoplasm', 'nucleus', 'chloroplast', 'vacuole', 'mitochondria']
   };
-  const advanced = ['ribosome', 'er', 'golgi'];
+  const advancedByCell = {
+    animal: ['er', 'golgi', 'lysosome', 'centrioles'],
+    plant: ['er', 'golgi']
+  };
+  const getAdvancedList = (c) => advancedByCell[c || cell] || [];
 
   // 2. Laluan Model GLB Baharu
   const CELL_MODELS = {
@@ -200,8 +204,8 @@
     Nucleus_Cutaway: 'nucleus',
     Nucleus_Inner: 'nucleus',
     Nucleus_Outer: 'nucleus',
-    Sphere001: 'vacuole',
-    'Sphere.001': 'vacuole'
+    Sphere001: 'cytoplasm',
+    'Sphere.001': 'cytoplasm'
   };
 
   // Koordinat Hotspot Anatomi Sel Tumbuhan (Berasaskan skala visual seragam)
@@ -291,7 +295,7 @@
   let selected = '';
   let showLabels = true;
   let cutaway = true;
-  let showAdvanced = false;
+  const showAdvanced = true;
   const objects = [];
   const labels = {};
   const repairHidden = new Set();
@@ -637,6 +641,15 @@
     root.updateMatrixWorld(true);
     const preferred = getPreferredOrganelleMeshes(id, variant);
     if (preferred.length > 0) {
+      // In animal_cell_final.glb, Mitochondria_OuterMembrane merges 3 scattered shells while
+      // `Mitochondrion` is the detailed cutaway cristae unit — focus tightly on the cutaway unit!
+      if (cell === 'animal' && id === 'mitochondria') {
+        const cutawayCore = preferred.find(m => m.name === 'Mitochondrion');
+        if (cutawayCore) {
+          const cb = new THREE.Box3().setFromObject(cutawayCore);
+          if (!cb.isEmpty()) return cb.expandByScalar(cb.getSize(new THREE.Vector3()).length() * 0.22);
+        }
+      }
       const b = new THREE.Box3();
       preferred.forEach(m => b.expandByObject(m));
       if (!b.isEmpty()) return b;
@@ -1100,11 +1113,17 @@
     advHost.innerHTML = '';
 
     const keys = core[cell];
+    const advKeys = getAdvancedList(cell);
     const countEl = document.getElementById('core-count');
     if (countEl) countEl.textContent = cqLang() === 'en' ? `${keys.length} structures` : `${keys.length} struktur`;
+    const advCountEl = document.getElementById('adv-count');
+    if (advCountEl) advCountEl.textContent = cqLang() === 'en' ? `${advKeys.length} structures` : `${advKeys.length} struktur`;
+    const advHeadingEl = document.getElementById('adv-heading');
+    if (advHeadingEl) advHeadingEl.hidden = advKeys.length === 0;
+    advHost.hidden = advKeys.length === 0;
 
     keys.forEach(id => makeListButton(coreHost, id));
-    advanced.forEach(id => makeListButton(advHost, id));
+    advKeys.forEach(id => makeListButton(advHost, id));
     if (selected) {
       document.querySelectorAll('.cq-organelle-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.id === selected);
@@ -1168,9 +1187,12 @@
       if (m.userData.role === 'frontWall') m.visible = !cutaway;
       if (m.userData.role === 'wallEdge') m.visible = m.userData.panel && m.userData.panel.visible;
       if (m.userData.role === 'outerMembrane') {
+        // animal_cell_final.glb CellBody_Outer is already a sculpted open-top cutaway shell;
+        // preserve its exact original vibrant opaque material (zero wash-out parity with Plant Cell)
         if (m.material) {
-          m.material.transparent = true;
-          m.material.opacity = cutaway ? 0.45 : 1.0;
+          m.material.transparent = false;
+          m.material.opacity = 1.0;
+          m.material.depthWrite = true;
         }
       }
       if (m.name === 'transparent') {
@@ -1187,9 +1209,10 @@
       activePlantLabelsMesh.visible = false;
     }
 
-    // Kawalan Paparan Label Butang HTML
+    // Kawalan Paparan Label Butang HTML (semua struktur sah sentiasa tersedia)
+    const advKeys = getAdvancedList(cell);
     Object.entries(labels).forEach(([id, l]) => {
-      const isVisibleType = core[cell].includes(id) || showAdvanced;
+      const isVisibleType = core[cell].includes(id) || advKeys.includes(id);
       if (l.button) {
         l.button.hidden = !showLabels || !isVisibleType;
       }
@@ -1197,6 +1220,13 @@
   }
 
   function switchCell(next) {
+    if (_livingAnimator && _livingAnimator.active) _livingAnimator.stop();
+    if (_organelleInspector && _organelleInspector.active) _organelleInspector.exitInspection();
+    selected = '';
+    _isFocusedOnOrganelle = false;
+    if (_exploreBtnEl) _exploreBtnEl.classList.add('hidden');
+    if (_explodedDock) _explodedDock.setSelectedOrganelle('');
+
     cell = next;
     repairHidden.clear();
     clearModel();
@@ -1226,17 +1256,6 @@
 
     const factEl = document.getElementById('organelle-fact');
     if (factEl) factEl.textContent = cqT('cq.default_fact', '💡 Model ini menunjukkan struktur biologi sel sebenar.');
-
-    const advToggle = document.getElementById('advanced-toggle');
-    if (advToggle) {
-      advToggle.setAttribute('aria-expanded', 'false');
-      advToggle.textContent = cqT('cq.advanced_toggle_closed', '＋ Struktur tambahan untuk penerokaan');
-    }
-    const advNote = document.getElementById('advanced-note');
-    if (advNote) advNote.hidden = true;
-    const advList = document.getElementById('advanced-list');
-    if (advList) advList.hidden = true;
-    showAdvanced = false;
 
     // Muatkan Model GLB Melalui Sistem Pemuat Bersatu
     loadModel(next);
@@ -1274,14 +1293,15 @@
 
     const inspectingActive = !!(_organelleInspector && _organelleInspector.active);
     const livingActive = !!(_livingAnimator && _livingAnimator.active);
+    const advKeys = getAdvancedList(cell);
     const entries = Object.entries(labels)
       .filter(([id, l]) => {
         if (!l.button) return false;
         if (livingActive) return false;
         if (inspectingActive) return id === _organelleInspector.organelleId;
-        return core[cell].includes(id) || (showAdvanced && advanced.includes(id));
+        return core[cell].includes(id) || advKeys.includes(id);
       })
-      .sort(([a], [b]) => Number(advanced.includes(a)) - Number(advanced.includes(b)));
+      .sort(([a], [b]) => Number(advKeys.includes(a)) - Number(advKeys.includes(b)));
 
     Object.entries(labels).forEach(([, l]) => {
       if (l.button) l.button.hidden = true;
@@ -1413,30 +1433,6 @@
     });
   }
 
-  const advToggleBtn = document.getElementById('advanced-toggle');
-  if (advToggleBtn) {
-    advToggleBtn.addEventListener('click', e => {
-      showAdvanced = !showAdvanced;
-      e.currentTarget.setAttribute('aria-expanded', String(showAdvanced));
-      e.currentTarget.textContent = showAdvanced ? cqT('cq.advanced_toggle_open', '－ Sembunyikan struktur tambahan') : cqT('cq.advanced_toggle_closed', '＋ Struktur tambahan untuk penerokaan');
-
-      const advNote = document.getElementById('advanced-note');
-      if (advNote) advNote.hidden = !showAdvanced;
-      const advList = document.getElementById('advanced-list');
-      if (advList) advList.hidden = !showAdvanced;
-
-      applyVisibility();
-
-      if (selected && advanced.includes(selected) && !showAdvanced) {
-        selected = '';
-        const nameEl = document.getElementById('organelle-name');
-        if (nameEl) nameEl.textContent = cqT('cq.select_prompt', 'Pilih satu struktur');
-        const descEl = document.getElementById('organelle-description');
-        if (descEl) descEl.textContent = cqT('cq.select_desc', 'Pilih label pada model atau nama struktur dalam senarai.');
-      }
-    });
-  }
-
   // Live language refresh WITHOUT reloading GLB, resetting camera/zoom, or losing selected organelle
   function refreshLanguageUI() {
     const titleEl = document.getElementById('cell-title');
@@ -1446,7 +1442,6 @@
     if (toggleLabelsBtn) toggleLabelsBtn.textContent = showLabels ? cqT('cq.btn_hide_labels', '🏷️ Sembunyikan label') : cqT('cq.btn_show_labels', '🏷️ Paparkan label');
     if (toggleCutawayBtn) toggleCutawayBtn.textContent = cutaway ? cqT('cq.btn_cutaway_on', '◐ Keratan: aktif') : cqT('cq.btn_cutaway_off', '◐ Keratan: tutup');
     if (togglePanBtn) togglePanBtn.textContent = controls.enablePan ? cqT('cq.btn_pan_on', '✥ Anjak: aktif') : cqT('cq.btn_pan_off', '✥ Anjak: tutup');
-    if (advToggleBtn) advToggleBtn.textContent = showAdvanced ? cqT('cq.advanced_toggle_open', '－ Sembunyikan struktur tambahan') : cqT('cq.advanced_toggle_closed', '＋ Struktur tambahan untuk penerokaan');
 
     // Update 3D floating label buttons in-place
     Object.entries(labels).forEach(([id, l]) => {

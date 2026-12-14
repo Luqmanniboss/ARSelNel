@@ -188,7 +188,8 @@
         transition: transform 0.15s ease, opacity 0.15s ease;
       }
       .ars-insp-trigger-btn:hover { transform: translateY(-1px); }
-      .ars-insp-trigger-btn.hidden { display: none !important; }
+      .ars-insp-trigger-btn.hidden,
+      .ars-insp-bar .ars-insp-btn.hidden { display: none !important; }
 
       /* Dedicated isolated touch/pinch/pan gesture overlay for Kotak AR individual inspection */
       .ars-insp-gesture-layer {

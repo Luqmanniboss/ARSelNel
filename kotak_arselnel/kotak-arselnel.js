@@ -7181,8 +7181,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     Nucleus_Cutaway: 'nucleus',
     Nucleus_Inner: 'nucleus',
     Nucleus_Outer: 'nucleus',
-    Sphere001: 'vacuole',
-    'Sphere.001': 'vacuole'
+    Sphere001: 'cytoplasm',
+    'Sphere.001': 'cytoplasm'
   };
 
   const PLANT_HOTSPOTS = [
