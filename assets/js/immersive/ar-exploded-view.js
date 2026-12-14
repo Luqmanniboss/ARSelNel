@@ -119,17 +119,7 @@
             s.node.position.y = s.origPos.y + s.localDelta.y * eased;
             s.node.position.z = s.origPos.z + s.localDelta.z * eased;
           }
-          // Subtle shell translucency on outer membrane/wall during explode so inner organelles stay crystal clear
-          if (grp.isShell) {
-            for (let m = 0; m < s.materials.length; m++) {
-              const ms = s.materials[m];
-              if (ms.mat) {
-                const targetOp = Math.max(0.32, ms.opacity * (1 - 0.55 * eased));
-                ms.mat.transparent = true;
-                ms.mat.opacity = targetOp;
-              }
-            }
-          }
+          // Phase 4.2.2: Preserve original material opacity & vibrancy (never wash out cell wall/membrane!)
         }
       }
     }

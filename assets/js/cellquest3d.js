@@ -622,18 +622,24 @@
     if (rawT >= 1) _camAnim = null;
   }
 
-  function getPrimaryOrganelleBox(id) {
+  let _inspectVariant = "cutaway";
+  function getPreferredOrganelleMeshes(id, variant = "cutaway") {
+    if (!id) return [];
+    if (_explodedCtrl && _explodedCtrl.registry && window.CellOrganelleGroups && window.CellOrganelleGroups.selectPreferredGroup) {
+      const chosen = window.CellOrganelleGroups.selectPreferredGroup(_explodedCtrl.registry, id, variant);
+      if (chosen && chosen.members.length > 0) return chosen.members.map(m => m.node);
+    }
+    return objects.filter(m => m.userData && m.userData.id === id);
+  }
+
+  function getPrimaryOrganelleBox(id, variant = _inspectVariant) {
     if (!id) return null;
     root.updateMatrixWorld(true);
-    // Prefer a single cohesive group from _explodedCtrl for multi-copy organelles (e.g., chloroplast)
-    if (_explodedCtrl && _explodedCtrl.registry && _explodedCtrl.registry.groups) {
-      const matchingGroups = _explodedCtrl.registry.groups.filter(g => g.organelleId === id && g.members.length > 0);
-      if (matchingGroups.length > 0) {
-        const chosen = matchingGroups.find(g => !g.isAnchor) || matchingGroups[0];
-        const b = new THREE.Box3();
-        chosen.members.forEach(m => b.expandByObject(m.node));
-        if (!b.isEmpty()) return b;
-      }
+    const preferred = getPreferredOrganelleMeshes(id, variant);
+    if (preferred.length > 0) {
+      const b = new THREE.Box3();
+      preferred.forEach(m => b.expandByObject(m));
+      if (!b.isEmpty()) return b;
     }
     const meshes = objects.filter(m => m.visible && m.userData && m.userData.id === id);
     if (!meshes.length) return null;
@@ -738,23 +744,31 @@
     return showLabels;
   }
 
-  function enterOrganelleInspection(id) {
+  function enterOrganelleInspection(id, variant = "cutaway") {
     const targetId = id || selected;
     if (!targetId || !_organelleInspector) return false;
     if (selected !== targetId) select(targetId);
-    _preInspectCamSnap = {
-      camPos: camera.position.clone(),
-      target: controls.target.clone(),
-      minDistance: controls.minDistance
-    };
+    _inspectVariant = variant || "cutaway";
+    if (!_preInspectCamSnap) {
+      _preInspectCamSnap = {
+        camPos: camera.position.clone(),
+        target: controls.target.clone(),
+        minDistance: controls.minDistance
+      };
+    }
     const orgInfo = getOrg(targetId);
-    if (_explodedDock) _explodedDock.syncVisibility(false);
+    const preferredMeshes = getPreferredOrganelleMeshes(targetId, _inspectVariant);
+    const hasBoth = !!(_explodedCtrl && _explodedCtrl.registry && window.CellOrganelleGroups && window.CellOrganelleGroups.hasBothVariants(_explodedCtrl.registry, targetId));
     _organelleInspector.enterInspection({
       organelleId: targetId,
       organelleName: orgInfo ? orgInfo.name : targetId,
       cellType: cell,
-      allMeshes: objects
+      allMeshes: objects,
+      organelleMeshes: preferredMeshes,
+      variant: _inspectVariant,
+      hasVariantToggle: hasBoth
     });
+    if (_explodedDock) _explodedDock.syncVisibility(false);
     focusOrganelle(targetId);
     return true;
   }
@@ -834,6 +848,7 @@
               controls.update();
             },
             onResetOrganelle: (oid) => { focusOrganelle(oid); },
+            onToggleVariant: (nextVar) => { enterOrganelleInspection(selected, nextVar); },
             onStartLiving: ({ organelleId }) => {
               if (!window.ArLivingCellAnimator) return false;
               if (!_livingAnimator) {
@@ -846,7 +861,7 @@
               const c = b ? b.getCenter(new THREE.Vector3()) : new THREE.Vector3();
               const sz = b ? b.getSize(new THREE.Vector3()) : new THREE.Vector3(0.6, 0.6, 0.6);
               const localC = root.worldToLocal(c.clone());
-              return _livingAnimator.start({ organelleId, mountParent: root, centerLocal: localC, radius: Math.max(0.32, sz.length() * 0.42) });
+              return _livingAnimator.start({ organelleId, mountParent: root, centerLocal: localC, radius: Math.max(0.16, sz.length() * 0.55) });
             },
             onLivingPause: () => { if (_livingAnimator) _livingAnimator.pause(); },
             onLivingResume: () => { if (_livingAnimator) _livingAnimator.resume(); },
@@ -1257,8 +1272,15 @@
       [80, -65], [-80, -65], [80, 65], [-80, 65]
     ];
 
+    const inspectingActive = !!(_organelleInspector && _organelleInspector.active);
+    const livingActive = !!(_livingAnimator && _livingAnimator.active);
     const entries = Object.entries(labels)
-      .filter(([id, l]) => l.button && (core[cell].includes(id) || (showAdvanced && advanced.includes(id))))
+      .filter(([id, l]) => {
+        if (!l.button) return false;
+        if (livingActive) return false;
+        if (inspectingActive) return id === _organelleInspector.organelleId;
+        return core[cell].includes(id) || (showAdvanced && advanced.includes(id));
+      })
       .sort(([a], [b]) => Number(advanced.includes(a)) - Number(advanced.includes(b)));
 
     Object.entries(labels).forEach(([, l]) => {
@@ -1590,7 +1612,7 @@
       }
     }
 
-    const pulse = 0.38 + 0.28 * (0.5 + 0.5 * Math.sin(performance.now() * 0.004));
+    const pulse = 0.10 + 0.10 * (0.5 + 0.5 * Math.sin(performance.now() * 0.004));
 
     objects.forEach(m => {
       const materials = Array.isArray(m.material) ? m.material : [m.material];

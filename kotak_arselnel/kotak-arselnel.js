@@ -9351,6 +9351,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               onLivingSpeak: () => { if (this.livingAnimator) this.livingAnimator.speakCurrentStep(); },
               onStopLiving: () => { if (this.livingAnimator) this.livingAnimator.stop(); },
               getLivingStepInfo: () => (this.livingAnimator ? this.livingAnimator.getCurrentStepInfo() : null),
+              onToggleVariant: (nextVar) => { if (this._lastInspectCtx) this.enterOrganelleInspection(this._lastInspectCtx.oid, this._lastInspectCtx.cType, nextVar); },
               onExit: () => {
                 if (this.explodedDock) {
                   this.explodedDock.setSuspended("organelle-inspect", false);
@@ -9375,21 +9376,19 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       });
     },
 
-    enterOrganelleInspection(organelleId, cellType) {
+    enterOrganelleInspection(organelleId, cellType, variant = "cutaway") {
       const oid = organelleId || this.selectedOrganelleId;
       const cType = cellType || this.selectedOrganelleCell || this.focusedCell || "animal";
       if (!oid || !this.organelleInspector) return false;
       const cellObj = this.cells[cType];
       if (!cellObj || !cellObj.fitGroup) return false;
-      // Prefer a single cohesive organelle group from explodedControllers (e.g., Group003 53 chloroplast meshes)
       let targetMeshes = [];
+      let hasBoth = false;
       const expCtrl = this.explodedControllers && this.explodedControllers[cType];
-      if (expCtrl && expCtrl.registry && expCtrl.registry.groups) {
-        const matches = expCtrl.registry.groups.filter(g => g.organelleId === oid && g.members.length > 0);
-        if (matches.length > 0) {
-          const nonAnchor = matches.filter(g => !g.isAnchor); const pool = nonAnchor.length ? nonAnchor : matches; pool.sort((a, b) => b.members.length - a.members.length); const chosen = pool[0];
-          targetMeshes = chosen.members.map(m => m.node);
-        }
+      if (expCtrl && expCtrl.registry && global.CellOrganelleGroups && global.CellOrganelleGroups.selectPreferredGroup) {
+        const chosen = global.CellOrganelleGroups.selectPreferredGroup(expCtrl.registry, oid, variant);
+        if (chosen && chosen.members.length > 0) targetMeshes = chosen.members.map(m => m.node);
+        hasBoth = global.CellOrganelleGroups.hasBothVariants(expCtrl.registry, oid);
       }
       if (!targetMeshes.length) {
         targetMeshes = this.interactiveObjects.filter(m => m && m.userData && m.userData.id === oid && m.userData.cellType === cType);
@@ -9399,13 +9398,16 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const orgName = orgMeta ? orgMeta.name : oid;
       if (this.explodedDock) this.explodedDock.setSuspended("organelle-inspect", true);
       this.clearSelection();
+      this._lastInspectCtx = { oid, cType };
       return this.organelleInspector.enterInspection({
         organelleId: oid,
         organelleName: orgName,
         cellType: cType,
         organelleMeshes: targetMeshes,
         fitGroup: cellObj.fitGroup,
-        mountParent: cellObj.rootGroup || cellObj.fitGroup.parent
+        mountParent: cellObj.rootGroup || cellObj.fitGroup.parent,
+        variant,
+        hasVariantToggle: hasBoth
       });
     },
 

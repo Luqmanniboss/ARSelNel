@@ -853,7 +853,7 @@
 
       this.organelleId = opts.organelleId;
       this.mountParent = opts.mountParent;
-      this.radius = Math.max(0.18, Math.min(2.2, Number(opts.radius) || 0.55));
+      this.radius = Math.max(0.12, Math.min(2.2, Number(opts.radius) || 0.55));
       this.mode = opts.mode === 'auto' ? 'auto' : 'guided'; // Guided Mode DEFAULT!
       this.currentStepIdx = 0;
       this.stepElapsed = 0;
@@ -884,13 +884,13 @@
       const lang = getLang();
       const sc = step.scene;
 
-      // 1. Controlled structural highlight sphere (never random magic explosions!)
+      // 1. Controlled structural highlight sphere (subtle aura so cutaway cristae/grana remain razor-sharp)
       if (sc.highlight) {
-        const geo = this._trackGeo(new THREE.SphereGeometry(R * 0.56, 20, 14));
+        const geo = this._trackGeo(new THREE.SphereGeometry(R * 0.52, 20, 14));
         const mat = this._trackMat(new THREE.MeshBasicMaterial({
           color: sc.highlight.color,
           transparent: true,
-          opacity: sc.highlight.opacity || 0.2,
+          opacity: Math.min(0.10, (sc.highlight.opacity || 0.16) * 0.48),
           wireframe: !!sc.highlight.wireframe,
           depthWrite: false
         }));
@@ -914,8 +914,8 @@
         this.fxGroup.add(arrow);
       });
 
-      // 3. Static high-contrast 3D structure / substance labels
-      const spriteScale = Math.max(0.28, R * 0.72);
+      // 3. Static high-contrast 3D structure / substance labels (proportional to organelle radius)
+      const spriteScale = Math.max(0.085, R * 0.25);
       (sc.labels || []).forEach((lb) => {
         const txt = (lang === 'en' && lb.enText) ? lb.enText : lb.text;
         const sp = createLabeledSprite(THREE, txt, lb.bg, spriteScale, (t) => this._trackTex(t), (m) => this._trackMat(m));

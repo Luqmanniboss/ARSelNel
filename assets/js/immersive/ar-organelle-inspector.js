@@ -32,7 +32,7 @@
       tier: 'dskp',
       internal: {
         animal: { ms: 'Struktur dalaman: membran luar & lipatan krista dalaman.', en: 'Internal detail: outer membrane & inner folded cristae.' },
-        plant: { ms: 'Paparan permukaan luar mitokondrion (tiada keratan krista dalaman dalam GLB ini).', en: 'Exterior mitochondrion surface (no inner cristae cutaway in this GLB).' }
+        plant: { ms: 'Struktur dalaman: membran luar, lipatan krista dalaman & matriks mitokondrion.', en: 'Internal detail: outer membrane, inner folded cristae & mitochondrial matrix.' }
       }
     },
     chloroplast: {
@@ -120,7 +120,9 @@
       modeAuto: 'Auto',
       speakBtn: '🔊',
       stopSpeakBtn: '🔇',
-      stepWord: 'Langkah'
+      stepWord: 'Langkah',
+      viewCrossSection: 'Keratan Rentas',
+      viewExterior: 'Pandangan Luar'
     },
     en: {
       exploreBtn: '🔬 Explore Organelle',
@@ -145,7 +147,9 @@
       modeAuto: 'Auto',
       speakBtn: '🔊',
       stopSpeakBtn: '🔇',
-      stepWord: 'Step'
+      stepWord: 'Step',
+      viewCrossSection: 'Cross-section',
+      viewExterior: 'Exterior View'
     }
   };
 
@@ -438,6 +442,7 @@
           <button type="button" class="ars-insp-btn" data-insp="rotLeft">⟲</button>
           <button type="button" class="ars-insp-btn" data-insp="rotRight">⟳</button>
           <button type="button" class="ars-insp-btn" data-insp="resetOrg">↺</button>
+          <button type="button" class="ars-insp-btn hidden" data-insp="variantBtn">Keratan Rentas</button>
           <button type="button" class="ars-insp-btn living hidden" data-insp="livingBtn">✨ Lihat Fungsi</button>
           <button type="button" class="ars-insp-btn back" data-insp="backCell">← Back</button>
         </div>
@@ -480,7 +485,8 @@
         livingPrev: el.querySelector('[data-insp="livingPrev"]'),
         livingNext: el.querySelector('[data-insp="livingNext"]'),
         livingMode: el.querySelector('[data-insp="livingMode"]'),
-        livingSpeak: el.querySelector('[data-insp="livingSpeak"]')
+        livingSpeak: el.querySelector('[data-insp="livingSpeak"]'),
+        variantBtn: el.querySelector('[data-insp="variantBtn"]')
       };
 
       this.els.zoomIn.addEventListener('click', () => this.zoomBy(1.2));
@@ -496,6 +502,16 @@
       this.els.livingReplay.addEventListener('click', () => { if (this.callbacks.onLivingReplay) this.callbacks.onLivingReplay(); });
       this.els.livingExit.addEventListener('click', () => this.stopLivingFunction());
       this.livingMode = 'guided';
+      this.currentVariant = 'cutaway';
+      this.hasVariantToggle = false;
+      this.hiddenMeshSnapshots = [];
+      if (this.els.variantBtn) {
+        this.els.variantBtn.addEventListener('click', () => {
+          this.currentVariant = this.currentVariant === 'cutaway' ? 'exterior' : 'cutaway';
+          if (this.callbacks.onToggleVariant) this.callbacks.onToggleVariant(this.currentVariant);
+          this.refreshCopy();
+        });
+      }
       this.els.livingPrev.addEventListener('click', () => { if (this.callbacks.onLivingPrev) this.callbacks.onLivingPrev(); });
       this.els.livingNext.addEventListener('click', () => { if (this.callbacks.onLivingNext) this.callbacks.onLivingNext(); });
       this.els.livingMode.addEventListener('click', () => {
@@ -620,43 +636,39 @@
       }
     }
 
-    dimSiblings(allMeshes, keepOrganelleId, targetCellType) {
-      this.restoreDimmedSiblings();
+    /**
+     * Phase 4.2.2 Clean Visibility Isolation for CellQuest 3D:
+     * Hides non-inspected meshes via `mesh.visible = false` and restores exact `origVisible` on exit.
+     * NEVER mutates `material.opacity`, `material.transparent`, or `material.depthWrite`!
+     */
+    isolateTargetMeshes(allMeshes, keepMeshes, keepOrganelleId) {
+      this.restoreIsolatedMeshes();
       if (!Array.isArray(allMeshes)) return;
+      const keepSet = Array.isArray(keepMeshes) && keepMeshes.length ? new Set(keepMeshes) : null;
       for (let i = 0; i < allMeshes.length; i++) {
         const m = allMeshes[i];
-        if (!m || !m.isMesh || !m.material) continue;
-        if (targetCellType && m.userData && m.userData.cellType && m.userData.cellType !== targetCellType) continue;
-        if (m.userData && m.userData.id === keepOrganelleId) continue;
-        const mats = Array.isArray(m.material) ? m.material : [m.material];
-        const matSnaps = mats.map((mat) => ({
-          mat,
-          opacity: typeof mat.opacity === 'number' ? mat.opacity : 1,
-          transparent: !!mat.transparent,
-          depthWrite: mat.depthWrite !== undefined ? mat.depthWrite : true
-        }));
-        matSnaps.forEach((ms) => {
-          ms.mat.transparent = true;
-          ms.mat.opacity = Math.min(ms.opacity, 0.16);
-          ms.mat.depthWrite = false;
-        });
-        this.dimmedSnapshots.push({ mesh: m, mats: matSnaps });
+        if (!m || !m.isMesh) continue;
+        const isTarget = keepSet ? keepSet.has(m) : (m.userData && m.userData.id === keepOrganelleId);
+        if (isTarget) continue;
+        this.hiddenMeshSnapshots.push({ mesh: m, origVisible: m.visible });
+        m.visible = false;
       }
     }
 
-    restoreDimmedSiblings() {
-      for (let i = 0; i < this.dimmedSnapshots.length; i++) {
-        const entry = this.dimmedSnapshots[i];
-        for (let j = 0; j < entry.mats.length; j++) {
-          const ms = entry.mats[j];
-          if (ms.mat) {
-            ms.mat.opacity = ms.opacity;
-            ms.mat.transparent = ms.transparent;
-            ms.mat.depthWrite = ms.depthWrite;
-          }
-        }
+    restoreIsolatedMeshes() {
+      for (let i = 0; i < this.hiddenMeshSnapshots.length; i++) {
+        const entry = this.hiddenMeshSnapshots[i];
+        if (entry.mesh) entry.mesh.visible = entry.origVisible;
       }
-      this.dimmedSnapshots = [];
+      this.hiddenMeshSnapshots = [];
+    }
+
+    dimSiblings(allMeshes, keepOrganelleId, targetCellType, keepMeshes) {
+      this.isolateTargetMeshes(allMeshes, keepMeshes, keepOrganelleId);
+    }
+
+    restoreDimmedSiblings() {
+      this.restoreIsolatedMeshes();
     }
 
     /**
@@ -760,6 +772,8 @@
       this.organelleId = opts.organelleId;
       this.organelleName = opts.organelleName || opts.organelleId;
       this.cellType = opts.cellType || 'animal';
+      this.currentVariant = opts.variant || 'cutaway';
+      this.hasVariantToggle = !!opts.hasVariantToggle;
 
       if (this.context === 'kotak') {
         const built = this._buildKotakPivotStage(opts);
@@ -770,7 +784,7 @@
         }
         if (this.gestureEl) this.gestureEl.classList.remove('hidden');
       } else if (Array.isArray(opts.allMeshes)) {
-        this.dimSiblings(opts.allMeshes, this.organelleId, null);
+        this.isolateTargetMeshes(opts.allMeshes, opts.organelleMeshes, this.organelleId);
       }
 
       if (this.callbacks.onEnter) {
@@ -997,6 +1011,10 @@
       this.els.resetOrg.textContent = `↺ ${c.resetOrg}`;
       this.els.backCell.textContent = c.backCell;
       const canLiving = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("livingCell") && global.ArLivingCellAnimator && global.ArLivingCellAnimator.isSupported(this.organelleId));
+      if (this.els.variantBtn) {
+        this.els.variantBtn.classList.toggle("hidden", !this.hasVariantToggle);
+        this.els.variantBtn.textContent = this.currentVariant === "cutaway" ? `🔍 ${c.viewExterior}` : `🔬 ${c.viewCrossSection}`;
+      }
       if (this.els.livingBtn) {
         this.els.livingBtn.textContent = c.seeFunction;
         this.els.livingBtn.classList.toggle("hidden", !canLiving || this.livingActive);
@@ -1026,7 +1044,8 @@
         context: this.context,
         organelleId: this.organelleId,
         cellType: this.cellType,
-        dimmedCount: this.dimmedSnapshots.length,
+        dimmedCount: this.hiddenMeshSnapshots.length,
+        isolatedHiddenCount: this.hiddenMeshSnapshots.length,
         arBaseScale: +this.arBaseScale.toFixed(3),
         arZoomFactor: +this.arZoomFactor.toFixed(3),
         arRotY: +this.arRotY.toFixed(3),
