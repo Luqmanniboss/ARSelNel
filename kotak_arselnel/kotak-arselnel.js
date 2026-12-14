@@ -5558,9 +5558,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (typeof CellQuestARController !== 'undefined' && CellQuestARController.organelleInspector && CellQuestARController.organelleInspector.active) {
       CellQuestARController.exitOrganelleInspection();
     }
-    if (typeof CellQuestARController !== 'undefined' && CellQuestARController.cellOrgController && CellQuestARController.cellOrgController.active) {
-      CellQuestARController.exitCellOrganisation();
-    }
     const totalCount = ARState.activePanels.size;
     if (totalCount >= 6) {
       showToast('Maksimum modul aktif serentak telah dicapai.');
@@ -7459,9 +7456,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           el.closest('.guided-tour-tooltip') ||
           el.closest('#arselnel-inspect-gesture-layer') ||
           el.closest('#arselnel-inspector-bar') ||
-          el.closest('#arselnel-exploded-dock') ||
-          el.closest('#arselnel-org-bar') ||
-          el.closest('#arselnel-org-gesture-layer')
+          el.closest('#arselnel-exploded-dock')
         );
       };
 
@@ -9333,8 +9328,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
       const livingEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("livingCell"));
       if (livingEnabled) scripts.push("../assets/js/immersive/ar-living-cell.js");
-      const orgEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("cellOrganisation"));
-      if (orgEnabled) scripts.push("../assets/js/immersive/ar-cell-organisation.js");
+      const journeyEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("journeyInsideCell"));
+      if (journeyEnabled) scripts.push("../assets/js/immersive/ar-journey-inside-cell.js");
       global.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
         if (!global.ArExplodedViewController) return;
         if (!this.explodedDock && global.ImmersiveExplodedDock) {
@@ -9395,40 +9390,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
               }
             }
           });
-        }
-        if (orgEnabled && global.ArCellOrganisationController && !this.cellOrgController) {
-          this.cellOrgController = new global.ArCellOrganisationController({
-            context: "kotak",
-            callbacks: {
-              onExit: () => {
-                if (this._orgHiddenFitGroup) {
-                  this._orgHiddenFitGroup.visible = this._orgHiddenFitPrevVis !== false;
-                  this._orgHiddenFitGroup = null;
-                }
-                if (this.explodedDock) {
-                  this.explodedDock.setSuspended("cell-org", false);
-                  this.explodedDock.updateDynamicPosition();
-                }
-              }
-            }
-          });
-          const expDockEl = document.getElementById("arselnel-exploded-dock");
-          if (expDockEl && !document.getElementById("kotak-open-cell-org-btn")) {
-            const ob = document.createElement("button");
-            ob.type = "button";
-            ob.id = "kotak-open-cell-org-btn";
-            ob.className = "ars-org-entry-btn";
-            ob.style.cssText = "width:100%;margin-top:6px;padding:6px 10px;font-size:11.5px;";
-            const isEn = !!(global.ArselnelI18n && global.ArselnelI18n.getLang && global.ArselnelI18n.getLang() === "en");
-            ob.textContent = isEn ? "🧬 Cell Organisation" : "🧬 Organisasi Sel";
-            ob.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              this.enterCellOrganisation(this.focusedCell || "animal");
-            });
-            expDockEl.appendChild(ob);
-          }
-        }
-        if (false) {
           const orgCard = document.getElementById("cq-organelle-card");
           if (orgCard && !document.getElementById("kotak-explore-organelle-btn")) {
             const btn = document.createElement("button");
@@ -9440,9 +9401,50 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             orgCard.appendChild(btn);
           }
         }
+        if (journeyEnabled && global.ArJourneyInsideCellController) {
+          if (!this.journeyController) {
+            this.journeyController = new global.ArJourneyInsideCellController({
+              context: "kotak",
+              callbacks: {
+                onExit: () => {
+                  if (this.explodedDock) this.explodedDock.updateDynamicPosition();
+                }
+              }
+            });
+          }
+          const expDockEl = document.getElementById("arselnel-exploded-dock");
+          if (expDockEl && !document.getElementById("kotak-enter-journey-btn")) {
+            const jBtn = document.createElement("button");
+            jBtn.type = "button";
+            jBtn.id = "kotak-enter-journey-btn";
+            jBtn.style.cssText = "width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;";
+            const syncJ = () => { jBtn.textContent = (global.ArselnelI18n && global.ArselnelI18n.getLang() === "en") ? "🚀 Journey Inside the Cell" : "🚀 Masuk ke Dalam Sel"; };
+            syncJ();
+            global.addEventListener("arselnel:language-changed", syncJ);
+            global.addEventListener("arselnel:langchange", syncJ);
+            jBtn.addEventListener("click", () => this.enterJourneyInsideCell(this.focusedCell || cellType));
+            expDockEl.appendChild(jBtn);
+          }
+        }
       }).catch((err) => {
         console.warn("[CellQuestAR] Exploded View lazy-load skipped:", err.message);
       });
+    },
+
+    enterJourneyInsideCell(cellType, opts = {}) {
+      const cType = cellType || this.focusedCell || "animal";
+      const expCtrl = this.explodedControllers && this.explodedControllers[cType];
+      if (!this.journeyController || !expCtrl) return false;
+      if (this.organelleInspector && this.organelleInspector.active) this.exitOrganelleInspection();
+      if (DOM.cqOrganelleCard) DOM.cqOrganelleCard.classList.add("hidden");
+      if (typeof document !== "undefined" && document.body) document.body.classList.remove("cq-organelle-open");
+      return this.journeyController.enter({ THREE: global.THREE, cellType: cType, explodedCtrl: expCtrl, skipTransition: !!(opts && opts.skipTransition) });
+    },
+
+    exitJourneyInsideCell() {
+      if (!this.journeyController || !this.journeyController.active) return false;
+      this.journeyController.exit();
+      return true;
     },
 
     enterOrganelleInspection(organelleId, cellType, variant = "cutaway") {
@@ -9486,31 +9488,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     exitOrganelleInspection() {
       if (!this.organelleInspector || !this.organelleInspector.active) return false;
       return this.organelleInspector.exitInspection();
-    },
-
-    enterCellOrganisation(pathway) {
-      if (!this.cellOrgController) return false;
-      const cType = pathway || this.focusedCell || "animal";
-      const cellObj = this.cells[cType] || this.cells.animal || this.cells.plant;
-      if (!cellObj || !cellObj.fitGroup) return false;
-      if (this.organelleInspector && this.organelleInspector.active) this.exitOrganelleInspection();
-      if (DOM.cqOrganelleCard) DOM.cqOrganelleCard.classList.add('hidden');
-      if (typeof document !== 'undefined' && document.body) document.body.classList.remove('cq-organelle-open');
-      this.clearSelection();
-      if (this.explodedDock) this.explodedDock.setSuspended("cell-org", true);
-      this._orgHiddenFitGroup = cellObj.fitGroup;
-      this._orgHiddenFitPrevVis = cellObj.fitGroup.visible;
-      cellObj.fitGroup.visible = false;
-      return this.cellOrgController.enter({
-        mountParent: cellObj.rootGroup || cellObj.fitGroup.parent,
-        pathway: cType === "plant" ? "plant" : "animal",
-        baseScale: 0.46
-      });
-    },
-
-    exitCellOrganisation() {
-      if (!this.cellOrgController || !this.cellOrgController.active) return false;
-      return this.cellOrgController.exit();
     },
 
     buildProceduralBackup(cellType) {
@@ -9657,7 +9634,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     selectOrganelle(id, cellType) {
       const org = CELLQUEST_ORGANELLES[id];
       if (!org) return;
-      if ((this.cellOrgController && this.cellOrgController.active) || (this.organelleInspector && this.organelleInspector.active && (!cellType || this.organelleInspector.cellType === cellType))) {
+      if (this.organelleInspector && this.organelleInspector.active && (!cellType || this.organelleInspector.cellType === cellType)) {
         return; // Strictly locked to inspected organelle — never pop up info card behind FOKUS ORGANEL
       }
 
@@ -9843,7 +9820,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         if (this.explodedControllers.animal) this.explodedControllers.animal.tick(dtSec);
         if (this.explodedControllers.plant) this.explodedControllers.plant.tick(dtSec);
         if (this.livingAnimator) this.livingAnimator.tick(dtSec);
-        if (this.cellOrgController && this.cellOrgController.active) this.cellOrgController.tick(dtSec);
       }
     }
   };
@@ -11058,7 +11034,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           camera.updateProjectionMatrix();
         }
       }
-      renderer.render(scene, camera);
+      if (typeof CellQuestARController !== "undefined" && CellQuestARController.journeyController && CellQuestARController.journeyController.active) {
+        CellQuestARController.journeyController.renderFrame(renderer, 0.016);
+      } else {
+        renderer.render(scene, camera);
+      }
     });
     } catch (initErr) {
       console.error('[KotakAR] Ralat kritikal semasa initMindAR:', initErr);

@@ -178,7 +178,7 @@ async function connectCDP(wsUrl) {
     await shot('phase425_01_cellquest_normal_url_living.png');
     assert(
       pubCq.flags.explodedView === true && pubCq.flags.organelleInspection === true && pubCq.flags.livingCell === true &&
-      pubCq.flags.cellOrganisation === false && pubCq.flags.journeyInsideCell === false &&
+      !pubCq.flags.cellOrganisation && pubCq.flags.journeyInsideCell === false &&
       pubCq.livingBtnVisible && pubCq.noAutoplay && pubCq.started,
       'TC01: Normal URL activates Living Cell without ?ff_living=1 (no autoplay; Phase 4.3/4.4 remain OFF)',
       JSON.stringify(pubCq)

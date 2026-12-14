@@ -147,7 +147,7 @@ async function run() {
       livingScriptLoaded: Array.from(document.scripts).some(s => (s.src || '').includes('ar-living-cell.js'))
     })`);
     assert(pubState.flags.explodedView === true && pubState.flags.organelleInspection === true &&
-           pubState.flags.livingCell === true && pubState.flags.cellOrganisation === false && pubState.flags.journeyInsideCell === false &&
+           pubState.flags.livingCell === true && !pubState.flags.cellOrganisation && pubState.flags.journeyInsideCell === false &&
            pubState.hasInspector && pubState.livingScriptLoaded,
       'TC01: Phase 4.1.5 + 4.2.5 active without URL params; cellOrganisation/journeyInsideCell remain OFF',
       JSON.stringify(pubState.flags));
