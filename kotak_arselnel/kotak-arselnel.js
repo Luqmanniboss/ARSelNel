@@ -9328,8 +9328,6 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
       const livingEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("livingCell"));
       if (livingEnabled) scripts.push("../assets/js/immersive/ar-living-cell.js");
-      const journeyEnabled = !!(global.ArselnelFeatureFlags && global.ArselnelFeatureFlags.isEnabled("journeyInsideCell"));
-      if (journeyEnabled) scripts.push("../assets/js/immersive/ar-journey-inside-cell.js");
       global.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
         if (!global.ArExplodedViewController) return;
         if (!this.explodedDock && global.ImmersiveExplodedDock) {
@@ -9401,50 +9399,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             orgCard.appendChild(btn);
           }
         }
-        if (journeyEnabled && global.ArJourneyInsideCellController) {
-          if (!this.journeyController) {
-            this.journeyController = new global.ArJourneyInsideCellController({
-              context: "kotak",
-              callbacks: {
-                onExit: () => {
-                  if (this.explodedDock) this.explodedDock.updateDynamicPosition();
-                }
-              }
-            });
-          }
-          const expDockEl = document.getElementById("arselnel-exploded-dock");
-          if (expDockEl && !document.getElementById("kotak-enter-journey-btn")) {
-            const jBtn = document.createElement("button");
-            jBtn.type = "button";
-            jBtn.id = "kotak-enter-journey-btn";
-            jBtn.style.cssText = "width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;";
-            const syncJ = () => { jBtn.textContent = (global.ArselnelI18n && global.ArselnelI18n.getLang() === "en") ? "🚀 Journey Inside the Cell" : "🚀 Masuk ke Dalam Sel"; };
-            syncJ();
-            global.addEventListener("arselnel:language-changed", syncJ);
-            global.addEventListener("arselnel:langchange", syncJ);
-            jBtn.addEventListener("click", () => this.enterJourneyInsideCell(this.focusedCell || cellType));
-            expDockEl.appendChild(jBtn);
-          }
-        }
       }).catch((err) => {
         console.warn("[CellQuestAR] Exploded View lazy-load skipped:", err.message);
       });
-    },
-
-    enterJourneyInsideCell(cellType, opts = {}) {
-      const cType = cellType || this.focusedCell || "animal";
-      const expCtrl = this.explodedControllers && this.explodedControllers[cType];
-      if (!this.journeyController || !expCtrl) return false;
-      if (this.organelleInspector && this.organelleInspector.active) this.exitOrganelleInspection();
-      if (DOM.cqOrganelleCard) DOM.cqOrganelleCard.classList.add("hidden");
-      if (typeof document !== "undefined" && document.body) document.body.classList.remove("cq-organelle-open");
-      return this.journeyController.enter({ THREE: global.THREE, cellType: cType, explodedCtrl: expCtrl, skipTransition: !!(opts && opts.skipTransition) });
-    },
-
-    exitJourneyInsideCell() {
-      if (!this.journeyController || !this.journeyController.active) return false;
-      this.journeyController.exit();
-      return true;
     },
 
     enterOrganelleInspection(organelleId, cellType, variant = "cutaway") {
@@ -11034,11 +10991,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           camera.updateProjectionMatrix();
         }
       }
-      if (typeof CellQuestARController !== "undefined" && CellQuestARController.journeyController && CellQuestARController.journeyController.active) {
-        CellQuestARController.journeyController.renderFrame(renderer, 0.016);
-      } else {
-        renderer.render(scene, camera);
-      }
+      renderer.render(scene, camera);
     });
     } catch (initErr) {
       console.error('[KotakAR] Ralat kritikal semasa initMindAR:', initErr);

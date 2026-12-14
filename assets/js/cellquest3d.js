@@ -591,9 +591,6 @@
   let _explodedCtrl = null;
   let _organelleInspector = null;
   let _livingAnimator = null;
-  let _journeyCtrl = null;
-  let _journeyBtnEl = null;
-  let _journeyPrevSnap = null;
   let _preInspectCamSnap = null;
   let _exploreBtnEl = null;
   let _explodedDock = null;
@@ -805,8 +802,6 @@
     if (inspectEnabled) scripts.push("../assets/js/immersive/ar-organelle-inspector.js");
     const livingEnabled = !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled("livingCell"));
     if (livingEnabled) scripts.push("../assets/js/immersive/ar-living-cell.js");
-    const journeyEnabled = !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled("journeyInsideCell"));
-    if (journeyEnabled) scripts.push("../assets/js/immersive/ar-journey-inside-cell.js");
     window.ArselnelFeatureFlags.loadScriptsSequentially(scripts).then(() => {
       if (cell !== cellType || !window.ArExplodedViewController) return;
       if (!_explodedDock && window.ImmersiveExplodedDock) {
@@ -916,51 +911,6 @@
         }
       }
       if (_organelleInspector && _organelleInspector.active) _organelleInspector.exitInspection();
-      if (journeyEnabled && window.ArJourneyInsideCellController) {
-        if (!_journeyCtrl) {
-          _journeyCtrl = new window.ArJourneyInsideCellController({
-            context: "cellquest",
-            callbacks: {
-              onExit: () => {
-                if (_journeyPrevSnap) {
-                  const snap = _journeyPrevSnap;
-                  _journeyPrevSnap = null;
-                  if (snap.parentNode && renderer.domElement.parentNode !== snap.parentNode) {
-                    snap.parentNode.insertBefore(renderer.domElement, snap.nextSibling || null);
-                  }
-                  renderer.domElement.style.cssText = snap.canvasCss;
-                  camera.position.copy(snap.camPos);
-                  camera.quaternion.copy(snap.camQuat);
-                  controls.target.copy(snap.target);
-                  controls.enabled = true;
-                  controls.update();
-                  resize();
-                  if (_explodedCtrl) _explodedCtrl.setTargetPercent(snap.explodedPct, { immediate: true });
-                  if (_explodedDock) _explodedDock.syncVisibility(snap.dockVisible);
-                  updateLabels();
-                }
-              }
-            }
-          });
-        }
-        const tabHost = document.querySelector(".cq-model-tabs") || document.querySelector(".cq-controls");
-        if (tabHost && !document.getElementById("cq-enter-journey-btn")) {
-          const jBtn = document.createElement("button");
-          jBtn.type = "button";
-          jBtn.id = "cq-enter-journey-btn";
-          jBtn.className = "cq-tab-btn";
-          jBtn.style.cssText = "background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-color:transparent;font-weight:800;";
-          const syncJBtn = () => {
-            jBtn.textContent = cqLang() === "en" ? "🚀 Journey Inside Cell" : "🚀 Masuk ke Dalam Sel";
-          };
-          syncJBtn();
-          window.addEventListener("arselnel:language-changed", syncJBtn);
-          window.addEventListener("arselnel:langchange", syncJBtn);
-          jBtn.addEventListener("click", () => enterJourneyInsideCell());
-          tabHost.appendChild(jBtn);
-          _journeyBtnEl = jBtn;
-        }
-      }
     }).catch((err) => {
       console.warn("[CellQuest3D] Exploded View lazy-load skipped:", err.message);
     });
@@ -1683,10 +1633,6 @@
     const _nowFrame = typeof time === "number" ? time : performance.now();
     const _dtFrame = _explodedLastTime ? Math.min(0.05, Math.max(0.004, (_nowFrame - _explodedLastTime) * 0.001)) : 0.016;
     _explodedLastTime = _nowFrame;
-    if (_journeyCtrl && _journeyCtrl.active) {
-      _journeyCtrl.renderFrame(renderer, _dtFrame);
-      return;
-    }
     stepCameraAnim(_dtFrame);
     if (_livingAnimator) _livingAnimator.tick(_dtFrame);
     if (_explodedCtrl) {
@@ -1698,39 +1644,6 @@
 
     updateLabels();
     renderer.render(scene, camera);
-  }
-
-  function enterJourneyInsideCell(opts = {}) {
-    if (!_journeyCtrl || !_explodedCtrl) return false;
-    if (_organelleInspector && _organelleInspector.active) _organelleInspector.exitInspection();
-    _journeyPrevSnap = {
-      parentNode: renderer.domElement.parentNode,
-      nextSibling: renderer.domElement.nextSibling,
-      canvasCss: renderer.domElement.style.cssText,
-      camPos: camera.position.clone(),
-      camQuat: camera.quaternion.clone(),
-      target: controls.target.clone(),
-      explodedPct: _explodedCtrl.getState().currentPercent,
-      dockVisible: !!(_explodedDock && _explodedDock.rootEl && !_explodedDock.rootEl.classList.contains("hidden"))
-    };
-    controls.enabled = false;
-    const w = window.innerWidth || 1280;
-    const h = window.innerHeight || 720;
-    document.body.appendChild(renderer.domElement);
-    renderer.domElement.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9990;display:block;";
-    renderer.setSize(w, h, false);
-    return _journeyCtrl.enter({
-      THREE,
-      cellType: opts.cellType || cell,
-      explodedCtrl: _explodedCtrl,
-      skipTransition: !!opts.skipTransition
-    });
-  }
-
-  function exitJourneyInsideCell() {
-    if (!_journeyCtrl || !_journeyCtrl.active) return false;
-    _journeyCtrl.exit();
-    return true;
   }
 
   renderer.setAnimationLoop(animate);
@@ -1777,9 +1690,6 @@
     exitOrganelleInspection,
     getOrganelleInspector: () => _organelleInspector,
     getLivingAnimator: () => _livingAnimator,
-    enterJourneyInsideCell,
-    exitJourneyInsideCell,
-    getJourneyController: () => _journeyCtrl,
     focusOrganelle,
     backToCell,
     fitAll,

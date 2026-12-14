@@ -165,7 +165,7 @@ async function connectCDP(wsUrl) {
     const flagCheck = await ev(`window.ArselnelFeatureFlags.getAll()`);
     assert(
       flagCheck.explodedView === true && flagCheck.organelleInspection === true &&
-      flagCheck.livingCell === true && !flagCheck.cellOrganisation && flagCheck.journeyInsideCell === false,
+      flagCheck.livingCell === true && !flagCheck.cellOrganisation && !flagCheck.journeyInsideCell,
       'TC01: Feature flags reflect Phase 4.2.5 public activation (livingCell=true, Phase 4.3/4.4 OFF)',
       JSON.stringify(flagCheck)
     );
