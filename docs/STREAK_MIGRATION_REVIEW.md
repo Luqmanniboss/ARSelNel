@@ -27,8 +27,13 @@
    Expected result: `0 rows`.
 
 ## 4. Manual Execution Steps (Only After Approval)
-1. Test first on an isolated Supabase Staging project or local PostgreSQL instance using synthetic student/teacher/anon tokens.
-2. Execute `supabase/proposals/202612150001_daily_active_streak_NOT_EXECUTED.sql` inside Supabase SQL Editor.
+1. **Isolated Staging Validation (2 minutes, Free Supabase Project, Zero Local Installs):**
+   - Create/open a free isolated Supabase Staging project in the Supabase Dashboard (never use production for testing).
+   - Paste & run `supabase/proposals/202612150001_daily_active_streak_NOT_EXECUTED.sql` in the Staging SQL Editor.
+   - Paste & run `supabase/proposals/202612150002_streak_rls_rpc_validation_TEST_ONLY.sql` in the Staging SQL Editor (wrapped in `BEGIN ... ROLLBACK`, self-cleaning, tests real `anon`, `authenticated`, RLS, direct write rejection, teacher exclusion, freeze consumption, long absence & permanent achievements!).
+   - Confirm output: `PASS: ALL REAL POSTGRESQL RLS, GRANT, FREEZE, ACHIEVEMENT & RPC VALIDATIONS PASSED!`.
+2. **Production Execution (Only after Staging PASS & explicit approval):**
+   - Execute `supabase/proposals/202612150001_daily_active_streak_NOT_EXECUTED.sql` inside Production Supabase SQL Editor.
 3. Run Post-Migration Verification Queries:
    ```sql
    -- Confirm RLS is enabled on all 3 tables
