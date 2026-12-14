@@ -232,7 +232,7 @@
   camera.position.set(4.3, 3.1, 5.5);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 768 ? 1.5 : 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.setClearColor(0, 0);
   stage.prepend(renderer.domElement);
@@ -1599,6 +1599,7 @@
 
   // 10. Gelung Animasi (Render Loop dengan Emissive Pulse untuk Pilihan Aktif)
   function animate(time, frame) {
+    if (typeof document !== 'undefined' && document.hidden && !renderer.xr.isPresenting) return;
     if (controls.enabled) controls.update();
 
     if (frame && renderer.xr.isPresenting && hitSource && !placement.visible) {

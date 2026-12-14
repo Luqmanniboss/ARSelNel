@@ -293,7 +293,7 @@ body.ars-student-shell {
   min-height: 100vh;
   display: flex; flex-direction: column; padding: 22px 16px 16px;
   background-color: var(--ars-sidebar-bg, #ffffff);
-  background-image: url("../../background/cute_robots_sidebar.png?v=1");
+  background-image: url("../../background/cute_robots_sidebar.webp?v=1");
   background-size: 100% auto;
   background-position: center bottom;
   background-repeat: no-repeat;
@@ -800,7 +800,7 @@ body.ars-dark.ars-student-shell { background: #101a2b !important; color: #e2e8f0
 .ars-dark .ars-card, .ars-dark .ars-topbar { background: #172438 !important; border-color: #2a3b53 !important; }
 .ars-dark .ars-sidebar {
   background-color: #172438 !important;
-  background-image: linear-gradient(rgba(23, 36, 56, 0.88), rgba(23, 36, 56, 0.88)), url("../../background/cute_robots_sidebar.png?v=1") !important;
+  background-image: linear-gradient(rgba(23, 36, 56, 0.88), rgba(23, 36, 56, 0.88)), url("../../background/cute_robots_sidebar.webp?v=1") !important;
   background-size: 100% auto !important;
   background-position: center bottom !important;
   background-repeat: no-repeat !important;
@@ -937,7 +937,7 @@ html[data-page-theme="dashboard"] body::before,
 html[data-page-theme="home"] body::before,
 body.ars-student-shell[data-page-theme="dashboard"]::before,
 body.ars-student-shell[data-page-theme="home"]::before {
-  background-image: url('../images/dashboardbg.png');
+  background-image: url('../images/dashboardbg.webp');
 }
 
 /* 2. Tanya AI / SelBot Custom Background (Pink Theme) */
@@ -945,13 +945,13 @@ html[data-page-theme="ai"] body::before,
 html[data-page-theme="selbot"] body::before,
 body.ars-student-shell[data-page-theme="ai"]::before,
 body.ars-student-shell[data-page-theme="selbot"]::before {
-  background-image: url('../images/tanyaaibg.png');
+  background-image: url('../images/tanyaaibg.webp');
 }
 
 /* 3. CellQuest AR Custom Background (Purple 3D Discovery Theme) */
 html[data-page-theme="cellquest"] body::before,
 body.ars-student-shell[data-page-theme="cellquest"]::before {
-  background-image: url('../images/cellquestbg.png');
+  background-image: url('../images/cellquestbg.webp');
 }
 
 /* 4. Video Pembelajaran Custom Background (Orange Multimedia Theme) */
@@ -959,7 +959,7 @@ html[data-page-theme="video"] body::before,
 html[data-page-theme="videos"] body::before,
 body.ars-student-shell[data-page-theme="video"]::before,
 body.ars-student-shell[data-page-theme="videos"]::before {
-  background-image: url('../images/videobg.png');
+  background-image: url('../images/videobg.webp');
 }
 
 /* 5. Nota Interaktif Custom Background (Yellow Educational Theme) */
@@ -967,7 +967,7 @@ html[data-page-theme="notes"] body::before,
 html[data-page-theme="nota"] body::before,
 body.ars-student-shell[data-page-theme="notes"]::before,
 body.ars-student-shell[data-page-theme="nota"]::before {
-  background-image: url('../images/notabg.png');
+  background-image: url('../images/notabg.webp');
 }
 
 /* 6. Kuiz & Permainan Custom Background (Green Gamification Theme) */
@@ -977,7 +977,29 @@ html[data-page-theme="kuiz"] body::before,
 body.ars-student-shell[data-page-theme="games"]::before,
 body.ars-student-shell[data-page-theme="quiz"]::before,
 body.ars-student-shell[data-page-theme="kuiz"]::before {
-  background-image: url('../images/kuizbg.png');
+  background-image: url('../images/kuizbg.webp');
+}
+
+/* Phase 5.2: Pre-hydration CLS layout stability & WCAG 2.2 AA minimum touch targets */
+@media (min-width: 1025px) {
+  html[data-page-theme] body:not(.ars-student-shell) .site-header {
+    display: none !important;
+  }
+  html[data-page-theme] body:not(.ars-student-shell) main:not(.cq-main) {
+    margin-left: var(--ars-sidebar-width) !important;
+    margin-top: 0 !important;
+    padding-top: 92px !important;
+  }
+  html[data-page-theme] body:not(.ars-student-shell) main.main-container {
+    width: calc(100% - var(--ars-sidebar-width) - 64px) !important;
+    margin-left: calc(var(--ars-sidebar-width) + 32px) !important;
+    margin-right: 32px !important;
+  }
+}
+.ars-student-shell button:not(.ars-tiny-skip),
+.ars-student-shell a[href]:not(.ars-tiny-skip) {
+  min-height: 24px;
+  min-width: 24px;
 }
 
 /* --------------------------------------------------------------------------

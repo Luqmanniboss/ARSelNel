@@ -569,7 +569,7 @@
               </div>
 
               <!-- Real Screenshot Image -->
-              <img src="${m.screenshot}" alt="${m.title} Screenshot Sebenar" class="manual-screenshot-img" id="screenshot-img-${m.num}" loading="eager" />
+              <img src="${m.screenshot}" alt="${m.title} Screenshot Sebenar" class="manual-screenshot-img" id="screenshot-img-${m.num}" loading="${m.num === 1 ? 'eager' : 'lazy'}" decoding="async" />
 
               <!-- Fallback Error Card -->
               <div class="manual-screenshot-fallback" id="screenshot-fallback-${m.num}" style="display:none;">

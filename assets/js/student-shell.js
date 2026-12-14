@@ -89,8 +89,8 @@
     <div class="ars-drawer-backdrop" data-ars-close></div>
     <aside class="ars-sidebar" id="ars-sidebar" aria-label="Navigasi utama" data-i18n-aria="nav.main_aria">
       <a class="ars-brand" href="${relative}halaman_utama/code.html" aria-label="ARSelNel Utama" data-i18n-aria="nav.brand_aria">
-        <img class="ars-brand-logo-full" src="${relative}assets/branding/arselnel-logo-horizontal.png" alt="ARSelNel Science Adventure" />
-        <img class="ars-brand-logo-compact" src="${relative}assets/branding/arselnel-icon-compact.png" alt="ARSelNel" />
+        <img class="ars-brand-logo-full" src="${relative}assets/branding/arselnel-logo-horizontal.webp" alt="ARSelNel Science Adventure" width="180" height="44" decoding="async" />
+        <img class="ars-brand-logo-compact" src="${relative}assets/branding/arselnel-icon-compact.webp" alt="ARSelNel" width="40" height="40" decoding="async" />
       </a>
       <div class="ars-nav-label" data-i18n="nav.section_learn">Jom belajar</div>
       <nav class="ars-nav">${destinations}</nav>
