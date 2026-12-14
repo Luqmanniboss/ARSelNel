@@ -218,8 +218,11 @@
       /* Dedicated isolated touch/pinch/pan gesture overlay for Kotak AR individual inspection */
       .ars-insp-gesture-layer {
         position: fixed;
-        inset: 0;
-        z-index: 2540;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
         touch-action: none;
         background: transparent;
         cursor: grab;
@@ -1193,7 +1196,12 @@
         this.arHiddenFitGroup.visible = this.arHiddenFitGroupPrevVis;
         this.arHiddenFitGroup = null;
       }
-      if (this.gestureEl) this.gestureEl.classList.add('hidden');
+      if (this.gestureEl) {
+        this.gestureEl.classList.add('hidden');
+        this.gestureEl.style.top = '';
+        this.gestureEl.style.bottom = '';
+      }
+      this.lastGestureEndTime = 0;
       if (this.context === 'kotak' && typeof document !== 'undefined' && document.body) {
         document.body.classList.remove('ars-inspect-active');
       }
@@ -1228,7 +1236,28 @@
       }
       const bottomPx = found ? Math.round((winH - highestTop) + 8) : 12;
       const barH = this.barEl.getBoundingClientRect().height || 90;
-      this.barEl.style.bottom = Math.min(Math.max(10, bottomPx), Math.max(14, winH - barH - 96)) + 'px';
+      const finalBottom = Math.min(Math.max(10, bottomPx), Math.max(14, winH - barH - 96));
+      this.barEl.style.bottom = finalBottom + 'px';
+
+      // Strictly bound gesture layer to clear AR viewport between top HUD and bottom inspector bar
+      // so it NEVER covers Add New Scan, Camera Toggle, Back, or POV Lock buttons!
+      if (this.gestureEl) {
+        let topClear = 0;
+        ['ar-multi-panel-bar'].forEach((tid) => {
+          const tel = document.getElementById(tid);
+          if (tel && !tel.classList.contains('hidden')) {
+            const tr = tel.getBoundingClientRect();
+            if (tr.height > 4 && tr.bottom > topClear) topClear = Math.ceil(tr.bottom) + 4;
+          }
+        });
+        const topHud = document.querySelector('.ar-top-hud');
+        if (topHud) {
+          const thr = topHud.getBoundingClientRect();
+          if (thr.height > 4 && thr.bottom > topClear) topClear = Math.ceil(thr.bottom) + 4;
+        }
+        this.gestureEl.style.top = Math.min(topClear, Math.round(winH * 0.35)) + 'px';
+        this.gestureEl.style.bottom = Math.min(finalBottom + Math.ceil(barH) + 4, Math.round(winH * 0.65)) + 'px';
+      }
     }
 
     refreshCopy() {

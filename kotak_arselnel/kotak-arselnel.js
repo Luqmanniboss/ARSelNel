@@ -5492,18 +5492,22 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
     }
 
-    // Jika pengguna belum mempunyai CellQuest 3D dan marker CellQuest kelihatan (Fasa 4E-C.3A & 4E-D.1)
-    if (!ARState.activePanels.has('cellquest')) {
+    // Jika pengguna belum mempunyai sel berkenaan dan marker kelihatan (Phase 4.2.8: semak kunci per-sel!)
+    if (!ARState.activePanels.has('cellquest-animal')) {
       if (ARState.anchorCellQuestAnimal && ARState.anchorCellQuestAnimal.group && ARState.anchorCellQuestAnimal.group.visible) {
         console.log('[MultiPanel] 🎯 Marker Sel Haiwan dikesan sedang dalam pandangan kamera!');
         addPanelToSpatialWorkspace('cellquest', 'animal');
         return;
       }
+    }
+    if (!ARState.activePanels.has('cellquest-plant')) {
       if (ARState.anchorCellQuestPlant && ARState.anchorCellQuestPlant.group && ARState.anchorCellQuestPlant.group.visible) {
         console.log('[MultiPanel] 🎯 Marker Sel Tumbuhan dikesan sedang dalam pandangan kamera!');
         addPanelToSpatialWorkspace('cellquest', 'plant');
         return;
       }
+    }
+    if (!ARState.activePanels.has('cellquest') && !ARState.activePanels.has('cellquest-animal') && !ARState.activePanels.has('cellquest-plant')) {
       if (ARState.anchorCellQuest && ARState.anchorCellQuest.group && ARState.anchorCellQuest.group.visible) {
         console.log('[MultiPanel] 🎯 Marker CellQuest 3D dikesan sedang dalam pandangan kamera!');
         addPanelToSpatialWorkspace('cellquest', (typeof CellQuestARController !== 'undefined' ? CellQuestARController.activeCellType : 'animal'));
@@ -5551,6 +5555,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
    * Permulaan mod imbas panel baharu
    */
   function startAddPanelScan() {
+    if (typeof CellQuestARController !== 'undefined' && CellQuestARController.organelleInspector && CellQuestARController.organelleInspector.active) {
+      CellQuestARController.exitOrganelleInspection();
+    }
     const totalCount = ARState.activePanels.size;
     if (totalCount >= 6) {
       showToast('Maksimum modul aktif serentak telah dicapai.');
