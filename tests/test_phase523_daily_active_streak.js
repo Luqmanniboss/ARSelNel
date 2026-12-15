@@ -368,6 +368,31 @@ async function run() {
     }
     assert(vpOk && dashCls <= 0.05, 'Case 28b: All 7 viewports pass 0px overflow & streak-enhanced Dashboard CLS <= 0.05', `cls=${dashCls}`);
 
+    // Case 28c (Phase 5.2.5.2 Sidebar Regression Guard): Verify full desktop sidebar geometry is never compressed
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await wait(350);
+    const sbGeo = await ev(`(() => {
+      const h = (s) => Math.round(document.querySelector(s)?.getBoundingClientRect().height || 0);
+      const w = (s) => Math.round(document.querySelector(s)?.getBoundingClientRect().width || 0);
+      return {
+        sideW: w('.ars-sidebar'),
+        brandH: h('.ars-brand'),
+        navH: h('.ars-nav a[data-nav-id="home"]'),
+        cqH: h('.ars-nav a[data-nav-id="cellquest"]'),
+        profH: h('.ars-side-profile'),
+        setH: h('.ars-side-settings'),
+        logH: h('.ars-side-logout'),
+        pillH: h('#ars-streak-nav-pill')
+      };
+    })()`);
+    await shot('phase5252_sidebar_after_clean.png');
+    assert(
+      sbGeo.sideW === 264 && sbGeo.brandH >= 72 && sbGeo.navH >= 46 && sbGeo.cqH >= 46 &&
+      sbGeo.profH >= 54 && sbGeo.setH >= 44 && sbGeo.logH >= 46 && sbGeo.pillH >= 38,
+      'Case 28c: Desktop sidebar geometry restored (width=264px, nav>=46px, profile>=54px, logout>=46px, pill>=38px)',
+      JSON.stringify(sbGeo)
+    );
+
     // Case 30: Kotak ARSelNel untouched (ZERO streak HUD injected into AR!)
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/kotak_arselnel/code.html?ff_streak=1` });
