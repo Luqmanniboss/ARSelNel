@@ -5,6 +5,10 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>Pengesahan Log Masuk Google | ARSelNel Sains Interaktif</title>
   <link rel="icon" type="image/svg+xml" href="../assets/home/logo.svg"/>
+  <script src="../assets/js/i18n/arselnel-i18n.js"></script>
+  <script src="../assets/js/i18n/locales/common.ms.js"></script>
+  <script src="../assets/js/i18n/locales/common.en.js"></script>
+  <script src="../assets/js/arselnel-avatars.js"></script>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -116,6 +120,37 @@
       <p id="loading-step" class="text-xs uppercase tracking-wider font-semibold text-teal-200/90">
         Menghubungkan ke Supabase Auth...
       </p>
+    </div>
+
+    <!-- NEW GOOGLE STUDENT PROFILE COMPLETION (Hidden by default; NEVER shown to existing users) -->
+    <div id="google-complete-state" class="hidden text-left bg-white rounded-2xl p-5 mb-4 text-slate-800 shadow-lg">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <h2 class="font-headline font-extrabold text-base text-slate-900" data-i18n="auth.google_complete_title">Lengkapkan Profil Pelajar</h2>
+        <span class="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-bold text-teal-700" data-i18n="auth.level_fixed_badge">Tingkatan 1 (Tetap)</span>
+      </div>
+      <p class="text-xs text-slate-500 mb-3" data-i18n="auth.google_complete_desc">Masukkan kelas dan jantina anda untuk memulakan Sains Tingkatan 1 di ARSelNel.</p>
+      <div id="google-complete-err" class="hidden mb-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs"></div>
+      <form id="google-complete-form" class="space-y-3">
+        <div>
+          <label for="google-class-input" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="auth.class_label">Nama Kelas *</label>
+          <input type="text" id="google-class-input" required minlength="2" maxlength="40" autocomplete="off" placeholder="Contoh: 1 Amanah, 1 Bestari, 1 STEM" data-i18n-placeholder="auth.class_placeholder" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none"/>
+          <p class="mt-1 text-[10px] text-slate-500" data-i18n="auth.class_hint">Contoh: 1 Amanah, 1 Bestari, 1 Cemerlang, 1 STEM, 1 Al-Farabi</p>
+        </div>
+        <fieldset>
+          <legend class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="auth.gender_label">Jantina *</legend>
+          <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-required="true">
+            <label class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 bg-white cursor-pointer text-xs font-bold text-slate-700 hover:border-teal-400 has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50 has-[:checked]:text-teal-800 transition">
+              <input type="radio" name="google-gender" value="male" required class="accent-teal-600 w-3.5 h-3.5"/>
+              <span data-i18n="auth.gender_male">Lelaki</span>
+            </label>
+            <label class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 bg-white cursor-pointer text-xs font-bold text-slate-700 hover:border-teal-400 has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50 has-[:checked]:text-teal-800 transition">
+              <input type="radio" name="google-gender" value="female" required class="accent-teal-600 w-3.5 h-3.5"/>
+              <span data-i18n="auth.gender_female">Perempuan</span>
+            </label>
+          </div>
+        </fieldset>
+        <button type="submit" id="google-complete-submit" class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-headline font-bold text-xs shadow transition" data-i18n="auth.google_complete_btn">Simpan & Teruskan</button>
+      </form>
     </div>
 
     <!-- ERROR STATE (Hidden by default) -->
@@ -405,69 +440,114 @@
           const meta = user.user_metadata || {};
           const fullName = (existingProfile && existingProfile.full_name) || meta.full_name || meta.name || user.email.split('@')[0];
           const nickname = (existingProfile && existingProfile.nickname) || meta.preferred_username || (fullName.split(' ')[0] || 'Pelajar');
-          const className = (existingProfile && existingProfile.class_name) || 'Tingkatan 1 Al-Farabi';
-          const avatar = (existingProfile && existingProfile.avatar) || meta.avatar_url || meta.picture || '../assets/home/avatar.svg';
+          const existingClass = (existingProfile && existingProfile.class_name) || '';
+          const existingGender = (existingProfile && existingProfile.gender) || null;
+          const googlePhoto = meta.avatar_url || meta.picture || '';
           const finalRole = isAdmin ? adminRoleName : 'student';
 
-          // 6. First-time student profile upsert (never touch admin accounts)
-          if (!existingProfile && !isAdmin) {
-            try {
-              await client.from('profiles').upsert({
+          async function finishGoogleLogin(chosenClass, chosenGender, chosenAvatar) {
+            const appUser = {
+              id: user.id,
+              name: fullName,
+              nickname: nickname,
+              email: user.email,
+              username: nickname,
+              role: finalRole,
+              grade: chosenClass || existingClass || 'Tingkatan 1',
+              className: chosenClass || existingClass || 'Tingkatan 1',
+              gender: chosenGender || existingGender || null,
+              avatar: chosenAvatar,
+              isDemo: false,
+              authProvider: 'google'
+            };
+
+            if (window.AuthGuard && typeof window.AuthGuard.saveUser === 'function') {
+              window.AuthGuard.saveUser(appUser, true);
+            }
+            try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+            showSuccess('Log masuk berjaya! Membuka papan pemuka...');
+            setTimeout(async () => {
+              if (isAdmin) {
+                localStorage.setItem('arselnelAdmin', 'true');
+                localStorage.setItem('arselnel_superadmin', isSuperAdmin ? 'true' : 'false');
+                window.location.replace('../admin_dashboard/code.html');
+              } else {
+                localStorage.removeItem('arselnelAdmin');
+                localStorage.removeItem('arselnel_superadmin');
+                try {
+                  if (window.ARSupabase && typeof window.ARSupabase.hydrateStudentData === 'function') {
+                    await window.ARSupabase.hydrateStudentData();
+                  }
+                } catch (_) {}
+                window.location.replace('../halaman_utama/code.html');
+              }
+            }, 450);
+          }
+
+          // 6. Existing user or admin: NEVER force profile completion; preserve existing data!
+          if (existingProfile || isAdmin) {
+            const preservedAvatar = (existingProfile && existingProfile.avatar) || googlePhoto || '../assets/home/avatar.svg';
+            await finishGoogleLogin(existingClass, existingGender, preservedAvatar);
+            return;
+          }
+
+          // 7. Brand-new Google student: lightweight profile completion (class + gender, single user.id)
+          const completeBox = document.getElementById('google-complete-state');
+          const completeForm = document.getElementById('google-complete-form');
+          const completeErr = document.getElementById('google-complete-err');
+          if (completeBox && completeForm) {
+            loadingState.classList.add('hidden');
+            completeBox.classList.remove('hidden');
+            if (window.ArselnelI18n) window.ArselnelI18n.apply();
+            completeForm.addEventListener('submit', async (ev) => {
+              ev.preventDefault();
+              const rawCls = document.getElementById('google-class-input').value;
+              const clsRes = window.ArselnelAvatars
+                ? window.ArselnelAvatars.validateClassName(rawCls)
+                : { ok: rawCls.trim().length >= 2 && rawCls.trim().length <= 40, value: rawCls.trim() };
+              const gEl = completeForm.querySelector('input[name="google-gender"]:checked');
+              const gVal = gEl ? gEl.value : null;
+              const tr = (k, fb) => (window.ArselnelI18n ? window.ArselnelI18n.t(k, null, fb) : fb);
+              if (!clsRes.ok) {
+                completeErr.textContent = tr('auth.class_required', 'Sila masukkan nama kelas yang sah (2–40 aksara).');
+                completeErr.classList.remove('hidden');
+                return;
+              }
+              if (gVal !== 'male' && gVal !== 'female') {
+                completeErr.textContent = tr('auth.gender_required', 'Sila pilih jantina anda.');
+                completeErr.classList.remove('hidden');
+                return;
+              }
+              completeErr.classList.add('hidden');
+              const assignedAvatar = googlePhoto || (window.ArselnelAvatars
+                ? window.ArselnelAvatars.getDefaultAvatarForGender(gVal)
+                : (gVal === 'female' ? '../assets/avatars/avatar-female-1.svg' : '../assets/avatars/avatar-male-1.svg'));
+              const baseRow = {
                 id: user.id,
                 full_name: fullName,
                 nickname: nickname,
-                class_name: className,
+                class_name: clsRes.value,
                 role: 'student',
-                avatar: avatar,
+                avatar: assignedAvatar,
                 updated_at: new Date().toISOString()
-              }, { onConflict: 'id' });
-            } catch (profErr) {
-              console.warn('Pemberitahuan simpanan profil:', profErr);
-            }
-          }
-
-          // 7. Save authenticated session into AuthGuard
-          const appUser = {
-            id: user.id,
-            name: fullName,
-            nickname: nickname,
-            email: user.email,
-            username: nickname,
-            role: finalRole,
-            grade: className,
-            avatar: avatar,
-            isDemo: false,
-            authProvider: 'google'
-          };
-
-          if (window.AuthGuard && typeof window.AuthGuard.saveUser === 'function') {
-            window.AuthGuard.saveUser(appUser, true);
-          }
-
-          // 8. Clean URL parameters immediately
-          try {
-            window.history.replaceState(null, '', window.location.pathname);
-          } catch (_) {}
-
-          showSuccess('Log masuk berjaya! Membuka papan pemuka...');
-
-          // 9. Redirect to appropriate dashboard
-          setTimeout(async () => {
-            if (isAdmin) {
-              localStorage.setItem('arselnelAdmin', 'true');
-              localStorage.setItem('arselnel_superadmin', isSuperAdmin ? 'true' : 'false');
-              window.location.replace('../admin_dashboard/code.html');
-            } else {
-              localStorage.removeItem('arselnelAdmin');
-              localStorage.removeItem('arselnel_superadmin');
+              };
               try {
-                if (window.ARSupabase && typeof window.ARSupabase.hydrateStudentData === 'function') {
-                  await window.ARSupabase.hydrateStudentData();
+                const upRes = await client.from('profiles').upsert({ ...baseRow, gender: gVal }, { onConflict: 'id' });
+                if (upRes.error && /gender|column/i.test(String(upRes.error.message || ''))) {
+                  await client.from('profiles').upsert(baseRow, { onConflict: 'id' });
                 }
-              } catch (_) {}
-              window.location.replace('../halaman_utama/code.html');
-            }
-          }, 450);
+              } catch (profErr) {
+                console.warn('Pemberitahuan simpanan profil:', profErr);
+              }
+              completeBox.classList.add('hidden');
+              loadingState.classList.remove('hidden');
+              await finishGoogleLogin(clsRes.value, gVal, assignedAvatar);
+            });
+            return;
+          }
+
+          await finishGoogleLogin('Tingkatan 1', null, googlePhoto || '../assets/home/avatar.svg');
+          return;
 
         } catch (err) {
           const friendly = window.ARSupabase ? window.ARSupabase.friendlyError(err) : (err.message || 'Ralat tidak diketahui.');

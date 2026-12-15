@@ -45,13 +45,23 @@
     const nicknameField = root.querySelector('#profile-nickname');
     const classField = root.querySelector('#profile-class');
     const levelField = root.querySelector('#profile-level-field');
+    const genderField = root.querySelector('#profile-gender-field');
     const className = user.grade || user.className || t('profile.not_assigned', null, 'Belum ditetapkan');
-    let selectedAvatar = validAvatar(user.avatar) ? user.avatar : DEFAULT_AVATAR;
+    const savedGender = window.ArselnelAvatars ? window.ArselnelAvatars.normalizeGender(user.gender) : (user.gender === 'male' || user.gender === 'female' ? user.gender : null);
+    const defaultForUser = window.ArselnelAvatars ? window.ArselnelAvatars.getDefaultAvatarForGender(savedGender) : DEFAULT_AVATAR;
+    let selectedAvatar = validAvatar(user.avatar) ? user.avatar : defaultForUser;
+
+    function formatGenderLabel(g) {
+      if (g === 'male') return t('auth.gender_male', null, 'Lelaki');
+      if (g === 'female') return t('auth.gender_female', null, 'Perempuan');
+      return t('profile.gender_not_set', null, 'Belum dinyatakan');
+    }
 
     nameField.value = user.name || '';
     nicknameField.value = user.nickname || '';
     classField.value = className;
-    levelField.value = user.level || (String(className).match(/Tingkatan\s*\d+/i) || [t('common.form1', null, 'Tingkatan 1')])[0];
+    levelField.value = t('common.form1', null, 'Tingkatan 1');
+    if (genderField) genderField.value = formatGenderLabel(savedGender);
     root.querySelector('#profile-preview-name').textContent = user.nickname || user.name || t('common.young_scientist', null, 'Saintis Muda');
     root.querySelector('#profile-preview-class').textContent = className;
     root.querySelector('#profile-level').textContent = levelField.value;
@@ -81,11 +91,10 @@
           classField.value = na;
           root.querySelector('#profile-preview-class').textContent = na;
         }
-        if (!user.level && !String(className).match(/Tingkatan\s*\d+/i)) {
-          const f1 = t('common.form1', null, 'Tingkatan 1');
-          levelField.value = f1;
-          root.querySelector('#profile-level').textContent = f1;
-        }
+        const f1 = t('common.form1', null, 'Tingkatan 1');
+        levelField.value = f1;
+        root.querySelector('#profile-level').textContent = f1;
+        if (genderField) genderField.value = formatGenderLabel(savedGender);
         renderBadges();
       });
     }
@@ -102,9 +111,11 @@
     nicknameField.addEventListener('input', updatePreview);
 
     root.querySelector('#avatar-reset').addEventListener('click', () => {
-      selectedAvatar = DEFAULT_AVATAR;
-      const defaultChoice = avatarChoices.find(input => input.value === DEFAULT_AVATAR);
-      if (defaultChoice) defaultChoice.checked = true;
+      const targetDefault = window.ArselnelAvatars
+        ? window.ArselnelAvatars.getDefaultAvatarForGender(savedGender)
+        : DEFAULT_AVATAR;
+      selectedAvatar = targetDefault;
+      avatarChoices.forEach(input => { input.checked = (input.value === targetDefault); });
       updatePreview();
       setStatus(root.querySelector('#profile-status'), t('profile.avatar_reset_ok', null, 'Avatar asal dipilih. Tekan “Simpan profil” untuk menyimpan perubahan.'));
     });
@@ -154,9 +165,15 @@
         setStatus(root.querySelector('#profile-status'), t('profile.save_err', null, 'Profil tidak dapat disimpan. Semak ruang storan pelayar pada peranti ini.'), true);
         return;
       }
-      if (updatedUser.authProvider === 'supabase' && window.ARSupabase) {
+      if ((updatedUser.authProvider === 'supabase' || updatedUser.authProvider === 'google') && window.ARSupabase) {
         try {
-          await ARSupabase.saveProfile({ full_name: updatedUser.name, nickname: updatedUser.nickname, class_name: updatedUser.grade || updatedUser.className, avatar: updatedUser.avatar });
+          await ARSupabase.saveProfile({
+            full_name: updatedUser.name,
+            nickname: updatedUser.nickname,
+            class_name: updatedUser.grade || updatedUser.className,
+            gender: updatedUser.gender || null,
+            avatar: updatedUser.avatar
+          });
         } catch (error) {
           setStatus(root.querySelector('#profile-status'), t('profile.sync_err', null, 'Salinan profil disimpan pada peranti ini, tetapi belum disegerakkan.'), true);
           return;
@@ -170,7 +187,7 @@
       });
       document.querySelectorAll('.ars-user-name').forEach(el => { el.textContent = shownName; });
       document.querySelectorAll('.ars-topbar-greeting').forEach(el => { el.textContent = t('nav.greeting', { name: shownName }, `Hai, ${shownName}!`); });
-      document.querySelectorAll('.ars-side-profile img').forEach(img => { img.src = selectedAvatar; });
+      document.querySelectorAll('.ars-side-profile img, .ars-top-profile img').forEach(img => { img.src = selectedAvatar; });
       setStatus(root.querySelector('#profile-status'), t('profile.save_success', null, 'Profil berjaya disimpan! Nama dan avatar anda telah dikemas kini.'));
     });
   }
@@ -186,6 +203,61 @@
     const progress = progressFor(user);
     root.querySelector('#settings-email').textContent = user.email || t('settings.email_unavailable', null, 'E-mel tidak tersedia');
     updateProgressSummary();
+
+    // Phase 5.2.6: Student Account Information (Class Name & Gender — Form 1 fixed)
+    const acctForm = root.querySelector('#settings-account-form');
+    const classInput = root.querySelector('#setting-class-name');
+    const acctStatus = root.querySelector('#settings-account-status');
+    if (acctForm && classInput) {
+      classInput.value = user.grade || user.className || '';
+      const existingGender = window.ArselnelAvatars
+        ? window.ArselnelAvatars.normalizeGender(user.gender)
+        : (user.gender === 'male' || user.gender === 'female' ? user.gender : null);
+      if (existingGender) {
+        const gRadio = acctForm.querySelector(`input[name="setting-gender"][value="${existingGender}"]`);
+        if (gRadio) gRadio.checked = true;
+      }
+      acctForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const check = window.ArselnelAvatars
+          ? window.ArselnelAvatars.validateClassName(classInput.value)
+          : { ok: classInput.value.trim().length >= 2 && classInput.value.trim().length <= 40, value: classInput.value.trim() };
+        if (!check.ok) {
+          setStatus(acctStatus, t('auth.class_required', null, 'Sila masukkan nama kelas yang sah (2–40 aksara, contoh: 1 Amanah).'), true);
+          classInput.focus();
+          return;
+        }
+        const checkedG = acctForm.querySelector('input[name="setting-gender"]:checked');
+        const nextGender = checkedG ? checkedG.value : (existingGender || null);
+        const latestUser = getUser() || user;
+        const updatedUser = {
+          ...latestUser,
+          grade: check.value,
+          className: check.value,
+          gender: nextGender
+        };
+        if (!persistUser(updatedUser)) {
+          setStatus(acctStatus, t('profile.save_err', null, 'Profil tidak dapat disimpan. Semak ruang storan pelayar pada peranti ini.'), true);
+          return;
+        }
+        if ((updatedUser.authProvider === 'supabase' || updatedUser.authProvider === 'google') && window.ARSupabase) {
+          try {
+            await ARSupabase.saveProfile({
+              full_name: updatedUser.name || '',
+              nickname: updatedUser.nickname || '',
+              class_name: check.value,
+              gender: nextGender,
+              avatar: updatedUser.avatar || null
+            });
+          } catch (_) {
+            setStatus(acctStatus, t('profile.sync_err', null, 'Salinan profil disimpan pada peranti ini, tetapi belum disegerakkan.'), true);
+            return;
+          }
+        }
+        classInput.value = check.value;
+        setStatus(acctStatus, t('settings.account_saved_ok', null, 'Maklumat akaun berjaya disimpan dan disegerakkan!'));
+      });
+    }
 
     const appearance = root.querySelector('#setting-appearance');
     const font = root.querySelector('#setting-font');
@@ -287,9 +359,14 @@
   }
 
   function validAvatar(value) {
+    if (window.ArselnelAvatars && typeof window.ArselnelAvatars.isValidAvatar === 'function') {
+      return window.ArselnelAvatars.isValidAvatar(value);
+    }
     return typeof value === 'string' && (
       ['../assets/home/avatar.svg','../assets/home/avatar_rec1.svg','../assets/home/avatar_rec2.svg','../assets/home/avatar_rec3.svg'].includes(value) ||
-      /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value)
+      /^(?:\.\.\/|\.\/|\/)?assets\/avatars\/avatar-(?:male|female)-[1-4]\.svg$/i.test(value) ||
+      /^https:\/\//i.test(value) ||
+      /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)
     );
   }
 })();

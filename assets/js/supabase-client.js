@@ -114,11 +114,24 @@
   async function saveProfile(fields) {
     return withPersistence('profile', fields, async () => {
       const { client, authUser } = await authenticatedClient();
-      const { data, error } = await client.from('profiles').upsert({
-        id: authUser.id, full_name: fields.full_name, nickname: fields.nickname || null,
-        class_name: fields.class_name || null, avatar: fields.avatar || null,
+      const rawGender = fields && typeof fields.gender === 'string' ? fields.gender.trim().toLowerCase() : null;
+      const cleanGender = (rawGender === 'male' || rawGender === 'female') ? rawGender : null;
+      const basePayload = {
+        id: authUser.id,
+        full_name: fields.full_name,
+        nickname: fields.nickname || null,
+        class_name: fields.class_name || null,
+        avatar: fields.avatar || null,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'id' }).select().single();
+      };
+      const payload = ('gender' in (fields || {})) ? { ...basePayload, gender: cleanGender } : basePayload;
+      let { data, error } = await client.from('profiles').upsert(payload, { onConflict: 'id' }).select().single();
+      // Graceful fallback if `gender` column has not yet been migrated in production
+      if (error && /gender|column/i.test(String(error.message || '')) && 'gender' in payload) {
+        const retry = await client.from('profiles').upsert(basePayload, { onConflict: 'id' }).select().single();
+        data = retry.data;
+        error = retry.error;
+      }
       if (error) throw error;
       return data;
     });
@@ -834,12 +847,18 @@
 
       return data;
     },
-    signUp: async ({ email, password, fullName, username, className }) => {
+    signUp: async ({ email, password, fullName, username, className, gender, avatar }) => {
       await ready;
       if (!state.client) throw new Error(state.error ? friendlyError(state.error) : 'Pendaftaran dalam talian belum disediakan.');
       const redirectTo = `${window.location.origin}/auth/login.html?confirmed=1`;
       const studentUsername = username || email.split('@')[0];
-      const studentClass = className || 'Tingkatan 1 Al-Farabi';
+      const studentClass = (typeof className === 'string' && className.trim()) ? className.trim() : null;
+      const cleanGender = (gender === 'male' || gender === 'female') ? gender : null;
+      const defaultAvatar = avatar || (
+        cleanGender === 'male' ? '../assets/avatars/avatar-male-1.svg'
+          : cleanGender === 'female' ? '../assets/avatars/avatar-female-1.svg'
+          : '../assets/home/avatar.svg'
+      );
       const { data, error } = await state.client.auth.signUp({
         email,
         password,
@@ -849,6 +868,8 @@
             full_name: fullName,
             username: studentUsername,
             class_name: studentClass,
+            gender: cleanGender,
+            avatar: defaultAvatar,
             role: 'student'
           }
         }
@@ -859,15 +880,20 @@
       // Persist the student profile row to public.profiles using their authenticated user id.
       if (data && data.session && data.user) {
         try {
-          await state.client.from('profiles').upsert({
+          const baseRow = {
             id: data.user.id,
             full_name: fullName,
             nickname: studentUsername,
             class_name: studentClass,
             role: 'student',
-            avatar: '../assets/home/avatar.svg',
+            avatar: defaultAvatar,
             updated_at: new Date().toISOString()
-          }, { onConflict: 'id' });
+          };
+          const rowWithGender = cleanGender ? { ...baseRow, gender: cleanGender } : baseRow;
+          const upRes = await state.client.from('profiles').upsert(rowWithGender, { onConflict: 'id' });
+          if (upRes.error && /gender|column/i.test(String(upRes.error.message || '')) && cleanGender) {
+            await state.client.from('profiles').upsert(baseRow, { onConflict: 'id' });
+          }
         } catch (profileErr) {
           console.warn('Amaran: Profil belum dapat disimpan terus ke Postgres:', profileErr);
         }

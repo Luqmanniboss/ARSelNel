@@ -7,6 +7,7 @@
   <script src="../assets/js/i18n/arselnel-i18n.js"></script>
   <script src="../assets/js/i18n/locales/common.ms.js"></script>
   <script src="../assets/js/i18n/locales/common.en.js"></script>
+  <script src="../assets/js/arselnel-avatars.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -21,6 +22,38 @@
     </header>
 
     <div class="ars-settings-layout">
+      <section class="ars-card" id="settings-account-info-card">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="m-0"><span class="material-symbols-outlined align-middle text-teal-600" aria-hidden="true">badge</span> <span data-i18n="settings.account_info_section">Maklumat Akaun Pelajar</span></h2>
+          <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-700" data-i18n="auth.level_fixed_badge">Tingkatan 1 (Tetap)</span>
+        </div>
+        <p class="ars-card-intro mt-1" data-i18n="settings.account_info_intro">Kemas kini nama kelas dan jantina anda. Tahap pembelajaran kekal Tingkatan 1.</p>
+        <form id="settings-account-form" class="space-y-4">
+          <div>
+            <label for="setting-class-name" class="ars-form-label" data-i18n="auth.class_label">Nama Kelas *</label>
+            <input id="setting-class-name" type="text" class="ars-field" minlength="2" maxlength="40" autocomplete="off" placeholder="Contoh: 1 Amanah, 1 Bestari, 1 STEM" data-i18n-placeholder="auth.class_placeholder" aria-describedby="setting-class-hint"/>
+            <p id="setting-class-hint" class="mt-1 text-xs text-slate-500" data-i18n="auth.class_hint">Contoh: 1 Amanah, 1 Bestari, 1 Cemerlang, 1 STEM, 1 Al-Farabi</p>
+          </div>
+          <fieldset>
+            <legend class="ars-form-label" data-i18n="profile.gender">Jantina</legend>
+            <div class="grid grid-cols-2 gap-3" role="radiogroup">
+              <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl border border-slate-200 bg-white cursor-pointer text-sm font-bold text-slate-700 hover:border-teal-400 has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50 has-[:checked]:text-teal-800 transition">
+                <input type="radio" name="setting-gender" id="setting-gender-male" value="male" class="accent-teal-600 w-4 h-4"/>
+                <span data-i18n="auth.gender_male">Lelaki</span>
+              </label>
+              <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl border border-slate-200 bg-white cursor-pointer text-sm font-bold text-slate-700 hover:border-teal-400 has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50 has-[:checked]:text-teal-800 transition">
+                <input type="radio" name="setting-gender" id="setting-gender-female" value="female" class="accent-teal-600 w-4 h-4"/>
+                <span data-i18n="auth.gender_female">Perempuan</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="submit" id="settings-account-save" class="ars-button-primary"><span class="material-symbols-outlined" aria-hidden="true">save</span><span data-i18n="settings.account_save_btn">Simpan Maklumat Akaun</span></button>
+            <p id="settings-account-status" class="ars-status m-0" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
       <section class="ars-card" id="settings-language-card">
         <h2><span class="material-symbols-outlined align-middle text-teal-600" aria-hidden="true">translate</span> <span data-i18n="settings.language_section">Bahasa Antara Muka</span></h2>
         <p class="ars-card-intro" data-i18n="settings.language_intro">Pilih bahasa paparan platform ARSelNel (BM lalai atau English DLP).</p>

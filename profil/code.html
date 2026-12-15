@@ -7,6 +7,7 @@
   <script src="../assets/js/i18n/arselnel-i18n.js"></script>
   <script src="../assets/js/i18n/locales/common.ms.js"></script>
   <script src="../assets/js/i18n/locales/common.en.js"></script>
+  <script src="../assets/js/arselnel-avatars.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -40,8 +41,12 @@
             <label><span class="ars-form-label" data-i18n="profile.nickname">Nama panggilan</span><input class="ars-field" id="profile-nickname" name="nickname" maxlength="24" placeholder="Contoh: Aina" data-i18n-placeholder="profile.nickname_placeholder"/></label>
             <label><span class="ars-form-label" data-i18n="profile.class">Kelas</span><input class="ars-field" id="profile-class" readonly aria-describedby="profile-class-note"/></label>
             <label><span class="ars-form-label" data-i18n="profile.level">Tahap</span><input class="ars-field" id="profile-level-field" readonly/></label>
+            <label><span class="ars-form-label" data-i18n="profile.gender">Jantina</span><input class="ars-field" id="profile-gender-field" readonly/></label>
           </div>
-          <p id="profile-class-note" class="mt-2 text-xs text-slate-500" data-i18n="profile.class_note">Maklumat kelas ditetapkan pada akaun pelajar.</p>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <p id="profile-class-note" class="m-0 text-xs text-slate-500" data-i18n="profile.class_note">Maklumat kelas dan jantina boleh dikemas kini melalui halaman Tetapan.</p>
+            <a id="profile-edit-settings-link" href="../tetapan/code.html#settings-account-info-card" class="text-xs font-bold text-teal-700 hover:text-teal-900 no-underline" data-i18n="profile.edit_in_settings">Tukar kelas atau jantina di Tetapan →</a>
+          </div>
 
           <div class="mt-6">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -49,10 +54,14 @@
               <label class="ars-button-secondary cursor-pointer"><span class="material-symbols-outlined text-lg" aria-hidden="true">upload</span><span data-i18n="profile.upload_image">Muat naik gambar</span><input id="profile-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"/></label>
             </div>
             <div class="ars-avatar-list" role="radiogroup" aria-label="Pilihan avatar berwarna" data-i18n-aria="profile.avatar_group_aria">
-              <label class="ars-avatar-choice" title="Avatar Saintis" data-i18n-title="profile.avatar_scientist"><input type="radio" name="avatar" value="../assets/home/avatar.svg"/><img src="../assets/home/avatar.svg" alt="Saintis"/></label>
-              <label class="ars-avatar-choice" title="Avatar Biru" data-i18n-title="profile.avatar_blue"><input type="radio" name="avatar" value="../assets/home/avatar_rec1.svg"/><img src="../assets/home/avatar_rec1.svg" alt="Avatar Biru"/></label>
-              <label class="ars-avatar-choice" title="Avatar Hijau" data-i18n-title="profile.avatar_green"><input type="radio" name="avatar" value="../assets/home/avatar_rec2.svg"/><img src="../assets/home/avatar_rec2.svg" alt="Avatar Hijau"/></label>
-              <label class="ars-avatar-choice" title="Avatar Ungu" data-i18n-title="profile.avatar_purple"><input type="radio" name="avatar" value="../assets/home/avatar_rec3.svg"/><img src="../assets/home/avatar_rec3.svg" alt="Avatar Ungu"/></label>
+              <label class="ars-avatar-choice" title="Saintis Muda (Lelaki)"><input type="radio" name="avatar" value="../assets/avatars/avatar-male-1.svg"/><img src="../assets/avatars/avatar-male-1.svg" alt="Saintis Muda (Lelaki)"/></label>
+              <label class="ars-avatar-choice" title="Peneroka Berkaca Mata"><input type="radio" name="avatar" value="../assets/avatars/avatar-male-2.svg"/><img src="../assets/avatars/avatar-male-2.svg" alt="Peneroka Berkaca Mata"/></label>
+              <label class="ars-avatar-choice" title="Murid Ceria (Lelaki)"><input type="radio" name="avatar" value="../assets/avatars/avatar-male-3.svg"/><img src="../assets/avatars/avatar-male-3.svg" alt="Murid Ceria (Lelaki)"/></label>
+              <label class="ars-avatar-choice" title="Saintis Kasual (Lelaki)"><input type="radio" name="avatar" value="../assets/avatars/avatar-male-4.svg"/><img src="../assets/avatars/avatar-male-4.svg" alt="Saintis Kasual (Lelaki)"/></label>
+              <label class="ars-avatar-choice" title="Saintis Bertudung"><input type="radio" name="avatar" value="../assets/avatars/avatar-female-1.svg"/><img src="../assets/avatars/avatar-female-1.svg" alt="Saintis Bertudung"/></label>
+              <label class="ars-avatar-choice" title="Murid Ceria (Perempuan)"><input type="radio" name="avatar" value="../assets/avatars/avatar-female-2.svg"/><img src="../assets/avatars/avatar-female-2.svg" alt="Murid Ceria (Perempuan)"/></label>
+              <label class="ars-avatar-choice" title="Peneroka Berkaca Mata (Perempuan)"><input type="radio" name="avatar" value="../assets/avatars/avatar-female-3.svg"/><img src="../assets/avatars/avatar-female-3.svg" alt="Peneroka Berkaca Mata (Perempuan)"/></label>
+              <label class="ars-avatar-choice" title="Saintis Tudung Moden"><input type="radio" name="avatar" value="../assets/avatars/avatar-female-4.svg"/><img src="../assets/avatars/avatar-female-4.svg" alt="Saintis Tudung Moden"/></label>
             </div>
             <div class="mt-3 flex flex-wrap gap-2">
               <button type="button" id="avatar-reset" class="ars-button-secondary"><span class="material-symbols-outlined text-lg" aria-hidden="true">restart_alt</span><span data-i18n="profile.avatar_reset">Avatar asal</span></button>

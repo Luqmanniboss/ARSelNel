@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Female Science Explorer with Glasses Avatar">
+  <defs>
+    <clipPath id="c-f3"><circle cx="80" cy="80" r="76"/></clipPath>
+    <linearGradient id="bg-f3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#c4b5fd"/>
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="76" fill="url(#bg-f3)"/>
+  <g clip-path="url(#c-f3)">
+    <circle cx="80" cy="84" r="58" fill="#ffffff" opacity="0.32"/>
+    <!-- Shoulder-Length Hair Back -->
+    <path d="M40 76c0-28 17-46 40-46s40 18 40 46v44c-12 6-68 6-80 0z" fill="#2c1d17" stroke="#1e293b" stroke-width="2.4"/>
+    <!-- Lavender/Indigo Explorer Top -->
+    <path d="M28 164c5-32 24-46 52-46s47 14 52 46z" fill="#6366f1" stroke="#1e293b" stroke-width="2.5"/>
+    <path d="M64 118c6 9 26 9 32 0" fill="none" stroke="#e0e7ff" stroke-width="4" stroke-linecap="round"/>
+    <!-- Neck -->
+    <rect x="70" y="102" width="20" height="20" rx="10" fill="#f3c6a5" stroke="#1e293b" stroke-width="2.2"/>
+    <path d="M70 109c5 4.5 15 4.5 20 0" fill="#e5ae89"/>
+    <!-- Head -->
+    <rect x="48" y="40" width="64" height="69" rx="31" fill="#fbd3b6" stroke="#1e293b" stroke-width="2.5"/>
+    <!-- Neat Shoulder-Length Front Hair & Bangs -->
+    <path d="M44 76c0-24 14-42 36-42s36 18 36 42c-4-11-11-19-21-22-9 4-21 5-32 2-9 4-15 11-19 20z" fill="#2c1d17"/>
+    <path d="M58 46c10-5 24-5 35-1" stroke="#4b352c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <!-- Eyebrows -->
+    <path d="M59 67c3.5-2.2 8-2.2 11.5-0.4" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+    <path d="M89.5 66.6c3.5-1.8 8-1.8 11.5 0.4" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+    <!-- Eyes -->
+    <circle cx="66" cy="79" r="4.6" fill="#0f172a"/>
+    <circle cx="94" cy="79" r="4.6" fill="#0f172a"/>
+    <circle cx="67.5" cy="77.5" r="1.6" fill="#ffffff"/>
+    <circle cx="95.5" cy="77.5" r="1.6" fill="#ffffff"/>
+    <!-- Stylish Round Glasses -->
+    <circle cx="65" cy="79" r="11.5" fill="#ffffff" fill-opacity="0.22" stroke="#312e81" stroke-width="2.6"/>
+    <circle cx="95" cy="79" r="11.5" fill="#ffffff" fill-opacity="0.22" stroke="#312e81" stroke-width="2.6"/>
+    <path d="M76.5 79h7" stroke="#312e81" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Soft Blush -->
+    <ellipse cx="57" cy="90" rx="5" ry="2.8" fill="#fb7185" opacity="0.28"/>
+    <ellipse cx="103" cy="90" rx="5" ry="2.8" fill="#fb7185" opacity="0.28"/>
+    <!-- Nose & Warm Smile -->
+    <path d="M79.5 82.5c1 2.5 1 4 0 5" stroke="#d19977" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M71 95c4.5 5.5 13.5 5.5 18 0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>
+  <circle cx="80" cy="80" r="76" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.85"/>
+</svg>

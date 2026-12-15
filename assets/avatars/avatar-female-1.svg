@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Female Young Scientist with Hijab Avatar">
+  <defs>
+    <clipPath id="c-f1"><circle cx="80" cy="80" r="76"/></clipPath>
+    <linearGradient id="bg-f1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="76" fill="url(#bg-f1)"/>
+  <g clip-path="url(#c-f1)">
+    <circle cx="80" cy="84" r="58" fill="#ffffff" opacity="0.32"/>
+    <!-- White Lab Coat -->
+    <path d="M24 164c5-34 25-48 56-48s51 14 56 48z" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+    <!-- Coat Lapels -->
+    <path d="M56 122l18 40H46z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M104 122l-18 40h28z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Pocket + Atom Pin -->
+    <rect x="97" y="138" width="15" height="11" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+    <circle cx="104.5" cy="143.5" r="2.8" fill="#14b8a6"/>
+    <!-- Royal Blue Hijab Back & Drape -->
+    <path d="M38 82c0-30 18-50 42-50s42 20 42 50c0 22-8 44-18 52-14 8-34 8-48 0-10-8-18-30-18-52z" fill="#1d4ed8" stroke="#1e293b" stroke-width="2.5"/>
+    <!-- Inner Hijab Scarf Fold -->
+    <path d="M50 112c10 14 50 14 60 0-6 14-18 22-30 22s-24-8-30-22z" fill="#1e40af"/>
+    <!-- Face Opening -->
+    <ellipse cx="80" cy="79" rx="29" ry="32" fill="#fbd3b6" stroke="#1e293b" stroke-width="2.2"/>
+    <!-- Neat Hijab Forehead Curve -->
+    <path d="M51 74c4-20 16-28 29-28s25 8 29 28c-6-11-16-17-29-17s-23 6-29 17z" fill="#1e3a8a"/>
+    <path d="M54 64c8-9 18-13 26-13s18 4 26 13" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>
+    <!-- Eyebrows -->
+    <path d="M61 69c3.5-2.5 8-2.5 11.5-0.5" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+    <path d="M87.5 68.5c3.5-2 8-2 11.5 0.5" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+    <!-- Friendly Eyes with subtle lashes -->
+    <circle cx="67" cy="79" r="4.6" fill="#0f172a"/>
+    <circle cx="93" cy="79" r="4.6" fill="#0f172a"/>
+    <circle cx="68.5" cy="77.4" r="1.7" fill="#ffffff"/>
+    <circle cx="94.5" cy="77.4" r="1.7" fill="#ffffff"/>
+    <!-- Soft Blush -->
+    <ellipse cx="59" cy="87" rx="5.5" ry="3" fill="#fb7185" opacity="0.32"/>
+    <ellipse cx="101" cy="87" rx="5.5" ry="3" fill="#fb7185" opacity="0.32"/>
+    <!-- Nose & Gentle Smile -->
+    <path d="M79.5 82c1 2.5 1 4 0 5" stroke="#d19977" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M71 93c4.5 5.5 13.5 5.5 18 0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>
+  <circle cx="80" cy="80" r="76" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.85"/>
+</svg>

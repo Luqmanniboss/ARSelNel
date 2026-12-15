@@ -390,9 +390,14 @@
     return String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
   }
   function validAvatar(value) {
+    if (window.ArselnelAvatars && typeof window.ArselnelAvatars.isValidAvatar === 'function') {
+      return window.ArselnelAvatars.isValidAvatar(value);
+    }
     return typeof value === 'string' && (
       ['../assets/home/avatar.svg','../assets/home/avatar_rec1.svg','../assets/home/avatar_rec2.svg','../assets/home/avatar_rec3.svg'].includes(value) ||
-      /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value)
+      /^(?:\.\.\/|\.\/|\/)?assets\/avatars\/avatar-(?:male|female)-[1-4]\.svg$/i.test(value) ||
+      /^https:\/\//i.test(value) ||
+      /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)
     );
   }
 
