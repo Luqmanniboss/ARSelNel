@@ -66,3 +66,20 @@
   - **Verified on real PostgreSQL engine:** DDL, RLS policies, least-privilege grants, triggers, `pg_advisory_xact_lock` RPC execution, same-day idempotency, atomic celebration claim (immediate + deferred), direct `INSERT`/`UPDATE`/`DELETE` rejection, student role self-escalation block, cross-account isolation, teacher/admin exclusion, invalid calendar parameter rejection (`22023`), MYT/leap-year overview, freeze consumption, 7-active-day freeze replenishment (capped at 2), and long-absence reset with permanent achievement retention.
   - **Optional additional check available:** Multi-connection live HTTP concurrency + real Supabase Auth JWT test via `tests/test_staging_streak_concurrency_MANUAL.js` (requires local gitignored `.env.staging`).
 - **Production Status:** Production migration remains **NOT EXECUTED** and `dailyStreak` remains **OFF (`false`)** pending explicit user approval.
+
+## 7. Live Staging Auth, HTTP Concurrency & Frontend Integration Record (Phase 5.2.4.3)
+- **Target Project:** `arselnel-staging` (`https://jvoejjhsofrgslbbyefh.supabase.co`) via local gitignored `.env.staging` (verified ignored at `.gitignore:2:.env.*`; production `.env` untouched).
+- **Live Staging Test Results (`tests/test_staging_streak_concurrency_MANUAL.js` + live frontend harness): 25/25 PASS:**
+  - **Anonymous HTTP Rejection:** `HTTP 401` on `record_daily_streak_checkin` RPC and `HTTP 401/401/401` on all 3 streak tables.
+  - **Real Supabase Auth JWTs:** Synthetic Student A (`765ad5a0...`) and Student B (`12c64c79...`) authenticated against `/auth/v1/token?grant_type=password`.
+  - **5 Concurrent First-Ever Check-ins (Student A, starting from 0 rows):** 5/5 `HTTP 200` (0 duplicate-key errors), **exact 1 increment** (`incremented=1`), **exact 1 celebration win** (`celebrated=1`), all 5 converged on `current_streak=1`, `0` freeze consumption.
+  - **Actual DB Record Counts (Student A):** `user_daily_streaks = 1 row` (`current_streak=1, freeze_balance=2`), `user_daily_streak_days = 1 row` (`2026-12-15`, `active`), `user_streak_achievements = 0 rows`.
+  - **5 Concurrent Repeated Check-ins (Student A):** `0` increments, `0` celebrations, `claim_streak_celebration()` returned `claimed: false`.
+  - **Monthly Calendar & Bounds:** `get_my_streak_overview()` returned `Asia/Kuala_Lumpur`, `2026-12`, `days=[{date:"2026-12-15", status:"active"}]`; invalid `(1999, 0)` rejected with `HTTP 400 / 22023`.
+  - **Direct Client REST Writes:** `PATCH /rest/v1/user_daily_streaks` = `HTTP 403`; `POST /rest/v1/user_streak_achievements` = `HTTP 403`.
+  - **Cross-Account HTTP Isolation (Student B → Student A):** `0/0/0` rows returned across all 3 tables.
+  - **5 Concurrent Deferred Celebration Claims (Student B):** `claimed_true = 1`, `claimed_false = 4`.
+  - **Frontend Integration (`assets/js/arselnel-streak.js`):** Student A loaded `status=ready, source=supabase, current_streak=1` (zero mock data); `fetchMonthOverview(2026,12)` returned `activeCells=["2026-12-15"]`; Logout cleared state (`status=unauthenticated, source=none, hasRecord=false`); Account Switch to Student B loaded isolated Student B record (`uid=12c64c79, source=supabase`).
+- **Staging-to-Production SQL Parity:** `EXACT_CORE_SQL_PARITY = true` (11,153 normalized chars identical between `STAGING_02_DAILY_STREAK.sql` and `202612150001_daily_active_streak_NOT_EXECUTED.sql`).
+- **Full Baseline Regression:** **32/32 active suites — 390/390 PASS** (`0` regressions).
+- **Production Readiness Assessment:** **GO — READY FOR EXPLICIT USER APPROVAL (Phase 5.2.5).** Zero technical blockers remain. Production SQL remains `NOT_EXECUTED` and `dailyStreak` remains `false`.
