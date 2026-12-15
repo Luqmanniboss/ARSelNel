@@ -54,3 +54,15 @@
   - Keep `dailyStreak: false` (or flip `MASTER_KILL_SWITCH = true`) in `assets/js/arselnel-feature-flags.js`, and optionally `REVOKE EXECUTE` on the 3 RPC functions.
 - **Destructive Rollback (Permanent data deletion — ONLY if removing feature permanently):**
   - Execute Strategy B (`DROP FUNCTION` + `DROP TABLE`) documented at the bottom of the SQL proposal file.
+
+## 6. Real Isolated Staging Validation Record (Phase 5.2.4.2)
+- **Staging Environment:** `ARSelNel Development / arselnel-staging` (`https://jvoejjhsofrgslbbyefh.supabase.co`, Singapore Free Tier, isolated from production & GitHub).
+- **Executed SQL Scripts (Verified via Supabase SQL Editor screenshots on 2026-12-15):**
+  1. `supabase/staging/STAGING_01_BASE_SCHEMA.sql` — **PASS** (`PASS: STAGING_01_BASE_SCHEMA READY`, `has_profiles = true`, `has_admin_users = true`, `has_is_admin_fn = true`).
+  2. `supabase/staging/STAGING_02_DAILY_STREAK.sql` — **PASS** (`PASS: STAGING_02_DAILY_STREAK APPLIED`, all 3 streak tables & all 3 RPC functions = `true`).
+  3. `supabase/staging/STAGING_03_RLS_RPC_VALIDATION.sql` — **PASS** (`Success. No rows returned` — all 14 real PostgreSQL checks passed inside `BEGIN ... ROLLBACK`, zero leftover synthetic rows).
+- **Table Editor Verification:** Confirmed 5 tables in `public` schema (`admin_users`, `profiles`, `user_daily_streak_days`, `user_daily_streaks`, `user_streak_achievements`).
+- **Scope Honesty:**
+  - **Verified on real PostgreSQL engine:** DDL, RLS policies, least-privilege grants, triggers, `pg_advisory_xact_lock` RPC execution, same-day idempotency, atomic celebration claim (immediate + deferred), direct `INSERT`/`UPDATE`/`DELETE` rejection, student role self-escalation block, cross-account isolation, teacher/admin exclusion, invalid calendar parameter rejection (`22023`), MYT/leap-year overview, freeze consumption, 7-active-day freeze replenishment (capped at 2), and long-absence reset with permanent achievement retention.
+  - **Optional additional check available:** Multi-connection live HTTP concurrency + real Supabase Auth JWT test via `tests/test_staging_streak_concurrency_MANUAL.js` (requires local gitignored `.env.staging`).
+- **Production Status:** Production migration remains **NOT EXECUTED** and `dailyStreak` remains **OFF (`false`)** pending explicit user approval.
