@@ -24,9 +24,14 @@
     ms: {
       kicker: 'Streak Aktif Harian',
       activeToday: 'Aktif Hari Ini',
+      loadingStatus: 'Menyegerakkan Streak…',
+      unavailableStatus: 'Segerak Tidak Tersedia',
+      expiredStatus: 'Sesi Tamat — Log Masuk Semula',
       pendingToday: 'Menunggu Pengesahan',
       offlineStatus: 'Luar Talian (Rekod Terakhir)',
       guestStatus: 'Log masuk untuk simpan streak',
+      subLoading: 'Sedang menyemak rekod streak harian anda daripada pelayan ARSelNel…',
+      subUnavailable: 'Rekod streak belum dapat disahkan buat masa ini. Semak sambungan internet atau muat semula halaman.',
       daysUnit: (n) => `${n} Hari`,
       headline: (n) => n === 1 ? '1 Hari Berturut-turut' : `${n} Hari Berturut-turut`,
       subActive: 'Teruskan membuka ARSelNel setiap hari untuk mengekalkan momentum sains anda!',
@@ -58,9 +63,14 @@
     en: {
       kicker: 'Daily Active Streak',
       activeToday: 'Active Today',
+      loadingStatus: 'Syncing Streak…',
+      unavailableStatus: 'Sync Unavailable',
+      expiredStatus: 'Session Expired — Sign In Again',
       pendingToday: 'Sync Pending',
       offlineStatus: 'Offline (Last Confirmed)',
       guestStatus: 'Sign in to save your streak',
+      subLoading: 'Checking your daily active streak with the ARSelNel server…',
+      subUnavailable: 'Unable to confirm your streak right now. Please check your connection or refresh.',
       daysUnit: (n) => n === 1 ? '1 Day' : `${n} Days`,
       headline: (n) => n === 1 ? '1-Day Active Streak' : `${n}-Day Active Streak`,
       subActive: 'Keep opening ARSelNel each day to maintain your science learning momentum!',
@@ -197,7 +207,7 @@
       btn.type = 'button';
       btn.id = 'ars-streak-nav-pill';
       btn.className = 'ars-streak-nav-pill';
-      btn.innerHTML = `<span class="ars-flame-anim">${flameSvg(17, true)}</span><span class="ars-streak-count">0</span>`;
+      btn.innerHTML = `<span class="ars-flame-anim">${flameSvg(17, false)}</span><span class="ars-streak-count">—</span>`;
       btn.addEventListener('click', () => this.openModal());
       const notifyBtn = document.getElementById('ars-notify-btn');
       if (notifyBtn && notifyBtn.parentNode === topbar) {
@@ -317,14 +327,17 @@
       const lang = getLang();
       const t = COPY[lang];
       const rec = (snap && snap.record) || global.ArselnelStreak.createEmptyRecord(null);
+      const isUnconfirmed = Boolean(
+        snap && snap.source === 'none' && (snap.status === 'loading' || snap.status === 'unavailable' || snap.status === 'expired' || snap.status === 'idle')
+      );
       const cur = rec.current_streak || 0;
-      const active = cur > 0;
+      const active = !isUnconfirmed && cur > 0;
 
       // 1. Global Topbar Pill
       if (this.navPillEl) {
         this.navPillEl.classList.toggle('is-inactive', !active);
-        this.navPillEl.setAttribute('aria-label', t.navAria(cur));
-        this.navPillEl.innerHTML = `<span class="${active ? 'ars-flame-anim' : ''}">${flameSvg(17, active)}</span><span class="ars-streak-count">${cur}</span>`;
+        this.navPillEl.setAttribute('aria-label', isUnconfirmed ? t.loadingStatus : t.navAria(cur));
+        this.navPillEl.innerHTML = `<span class="${active ? 'ars-flame-anim' : ''}">${flameSvg(17, active)}</span><span class="ars-streak-count">${isUnconfirmed ? '—' : cur}</span>`;
       }
 
       // 2. Dashboard Daily Streak Card
@@ -333,10 +346,19 @@
         const todayIso = global.ArselnelStreak.formatMytDate(Date.now());
         const week = svc.getWeeklyDays(todayIso);
         const nextM = svc.getNextMilestone(rec);
-        const statusText = snap.status === 'offline' ? t.offlineStatus
+        const statusText = snap.status === 'loading' ? t.loadingStatus
+          : snap.status === 'unavailable' ? t.unavailableStatus
+          : snap.status === 'expired' ? t.expiredStatus
+          : snap.status === 'offline' ? t.offlineStatus
           : snap.status === 'guest' ? t.guestStatus
           : (rec.last_active_date === todayIso ? t.activeToday : t.pendingToday);
         const statusPending = rec.last_active_date !== todayIso || snap.status !== 'ready';
+        const headlineText = isUnconfirmed
+          ? (snap.status === 'loading' ? t.loadingStatus : (snap.status === 'expired' ? t.expiredStatus : t.unavailableStatus))
+          : t.headline(cur);
+        const subText = isUnconfirmed
+          ? (snap.status === 'loading' ? t.subLoading : t.subUnavailable)
+          : (active ? t.subActive : t.subStart);
 
         const weekHtml = week.map((d) => `
           <div class="ars-week-day ${d.status === 'active' ? 'is-active' : d.status === 'frozen' ? 'is-frozen' : ''} ${d.isToday ? 'is-today' : ''}">
@@ -353,8 +375,8 @@
                   <span>${t.kicker}</span>
                   <span class="ars-streak-status-pill ${statusPending ? 'is-pending' : ''}">${statusText}</span>
                 </div>
-                <h2 class="ars-streak-headline">${t.headline(cur)}</h2>
-                <p class="ars-streak-sub">${active ? t.subActive : t.subStart}</p>
+                <h2 class="ars-streak-headline">${headlineText}</h2>
+                <p class="ars-streak-sub">${subText}</p>
               </div>
             </div>
             <button type="button" class="ars-streak-detail-btn" id="ars-open-streak-details">${t.viewDetails} →</button>
@@ -363,15 +385,15 @@
           <div class="ars-streak-metrics">
             <div class="ars-streak-stat">
               <div class="ars-streak-stat-label">${t.longest}</div>
-              <div class="ars-streak-stat-val">${flameSvg(15, true)} ${t.daysUnit(rec.longest_streak || 0)}</div>
+              <div class="ars-streak-stat-val">${flameSvg(15, true)} ${isUnconfirmed ? '—' : t.daysUnit(rec.longest_streak || 0)}</div>
             </div>
             <div class="ars-streak-stat">
               <div class="ars-streak-stat-label">${t.totalActive}</div>
-              <div class="ars-streak-stat-val">${t.daysUnit(rec.total_active_days || 0)}</div>
+              <div class="ars-streak-stat-val">${isUnconfirmed ? '—' : t.daysUnit(rec.total_active_days || 0)}</div>
             </div>
             <div class="ars-streak-stat">
               <div class="ars-streak-stat-label">${t.freezes}</div>
-              <div class="ars-streak-stat-val">${snowflakeSvg(15)} ${rec.freeze_balance}/2</div>
+              <div class="ars-streak-stat-val">${snowflakeSvg(15)} ${isUnconfirmed ? '—' : `${rec.freeze_balance}/2`}</div>
             </div>
             <div class="ars-streak-stat">
               <div class="ars-streak-stat-label">${t.nextBadge}</div>
@@ -419,6 +441,9 @@
       const lang = getLang();
       const t = COPY[lang];
       const rec = (snap && snap.record) || global.ArselnelStreak.createEmptyRecord(null);
+      const isUnconfirmed = Boolean(
+        snap && snap.source === 'none' && (snap.status === 'loading' || snap.status === 'unavailable' || snap.status === 'expired' || snap.status === 'idle')
+      );
       const grid = global.ArselnelStreak.service.getMonthGrid(this.viewYear, this.viewMonth);
       const dialog = this.modalBackdropEl.querySelector('[data-streak-dialog]');
 
@@ -432,15 +457,15 @@
 
       dialog.innerHTML = `
         <div class="ars-streak-dialog-head">
-          <h2 class="ars-streak-dialog-title" id="ars-streak-modal-title">${flameSvg(24, rec.current_streak > 0)} ${t.modalTitle}</h2>
+          <h2 class="ars-streak-dialog-title" id="ars-streak-modal-title">${flameSvg(24, !isUnconfirmed && rec.current_streak > 0)} ${t.modalTitle}</h2>
           <button type="button" class="ars-streak-close" aria-label="Close">×</button>
         </div>
         <div class="ars-streak-dialog-body">
           <div class="ars-streak-metrics">
-            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.kicker}</div><div class="ars-streak-stat-val">${t.daysUnit(rec.current_streak || 0)}</div></div>
-            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.longest}</div><div class="ars-streak-stat-val">${t.daysUnit(rec.longest_streak || 0)}</div></div>
-            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.totalActive}</div><div class="ars-streak-stat-val">${t.daysUnit(rec.total_active_days || 0)}</div></div>
-            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.freezes}</div><div class="ars-streak-stat-val">${snowflakeSvg(14)} ${rec.freeze_balance}/2</div></div>
+            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.kicker}</div><div class="ars-streak-stat-val">${isUnconfirmed ? '—' : t.daysUnit(rec.current_streak || 0)}</div></div>
+            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.longest}</div><div class="ars-streak-stat-val">${isUnconfirmed ? '—' : t.daysUnit(rec.longest_streak || 0)}</div></div>
+            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.totalActive}</div><div class="ars-streak-stat-val">${isUnconfirmed ? '—' : t.daysUnit(rec.total_active_days || 0)}</div></div>
+            <div class="ars-streak-stat"><div class="ars-streak-stat-label">${t.freezes}</div><div class="ars-streak-stat-val">${snowflakeSvg(14)} ${isUnconfirmed ? '—' : `${rec.freeze_balance}/2`}</div></div>
           </div>
           <div class="ars-cal-wrap">
             <div class="ars-cal-head">
@@ -468,11 +493,17 @@
         this.viewMonth -= 1;
         if (this.viewMonth < 1) { this.viewMonth = 12; this.viewYear -= 1; }
         this._renderModal(global.ArselnelStreak.service.getSnapshot());
+        if (global.ArselnelStreak.service.fetchMonthOverview) {
+          global.ArselnelStreak.service.fetchMonthOverview(this.viewYear, this.viewMonth);
+        }
       });
       dialog.querySelector('[data-cal-next]').addEventListener('click', () => {
         this.viewMonth += 1;
         if (this.viewMonth > 12) { this.viewMonth = 1; this.viewYear += 1; }
         this._renderModal(global.ArselnelStreak.service.getSnapshot());
+        if (global.ArselnelStreak.service.fetchMonthOverview) {
+          global.ArselnelStreak.service.fetchMonthOverview(this.viewYear, this.viewMonth);
+        }
       });
     }
   }

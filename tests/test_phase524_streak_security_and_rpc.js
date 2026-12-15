@@ -8,6 +8,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const ROOT = process.cwd();
 let passed = 0, failed = 0;
@@ -139,6 +140,55 @@ async function run() {
   const ffSrc = fs.readFileSync(path.join(ROOT, 'assets/js/arselnel-feature-flags.js'), 'utf8');
   const flagOff = /dailyStreak:\s*\{\s*defaultValue:\s*false/.test(ffSrc);
   assert(hasReviewDoc && flagOff, 'TC05: docs/STREAK_MIGRATION_REVIEW.md present & dailyStreak feature flag strictly defaults OFF');
+
+  // TC06 (Phase 5.2.5.1 Root-Cause Regression): Real production `window.ARSupabase` async `getClient()` resolution
+  const prodCalls = [];
+  const prodSandbox = {
+    window: null,
+    location: { hostname: 'arselnel-seven.vercel.app', pathname: '/halaman_utama/code.html', search: '?ff_streak=1' },
+    navigator: { onLine: true },
+    document: { visibilityState: 'visible', addEventListener: () => {}, body: { classList: { contains: () => false } } },
+    localStorage: { _m: new Map(), getItem(k) { return this._m.has(k) ? this._m.get(k) : null; }, setItem(k, v) { this._m.set(k, String(v)); } },
+    ARSupabase: {
+      ready: Promise.resolve({ configured: true }),
+      getClient: async () => ({
+        auth: { getSession: async () => ({ data: { session: { user: { id: 'prod-stu-1' } } } }) },
+        rpc: async (fn, args) => {
+          prodCalls.push({ fn, args });
+          if (fn === 'record_daily_streak_checkin') {
+            return {
+              data: {
+                eligible: true, today: '2026-12-15', current_streak: 1, longest_streak: 1,
+                total_active_days: 1, freeze_balance: 2, active_days_since_replenish: 1,
+                last_active_date: '2026-12-15', last_celebrated_date: '2026-12-15',
+                incremented: true, should_celebrate: true, newly_unlocked: []
+              },
+              error: null
+            };
+          }
+          return { data: { today: '2026-12-15', days: [{ date: '2026-12-15', status: 'active' }], achievements: [] }, error: null };
+        }
+      })
+    },
+    URLSearchParams, Date, Math, JSON, Set, Map, console, Promise
+  };
+  prodSandbox.window = prodSandbox;
+  vm.createContext(prodSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/arselnel-streak.js'), 'utf8'), prodSandbox);
+  const prodSnap = await prodSandbox.window.ArselnelStreak.service.checkin({
+    userOverride: { id: 'prod-stu-1', role: 'student', authProvider: 'supabase' }
+  });
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'assets/js/streak-ui.js'), 'utf8');
+  const hidesFakeZero = uiSrc.includes('isUnconfirmed') && uiSrc.includes('unavailableStatus');
+  assert(
+    prodSnap.status === 'ready' && prodSnap.source === 'supabase' &&
+    prodSnap.record && prodSnap.record.current_streak === 1 &&
+    prodSnap.record.days['2026-12-15'] === 'active' &&
+    prodCalls.some((c) => c.fn === 'record_daily_streak_checkin') &&
+    hidesFakeZero,
+    'TC06: Production window.ARSupabase async getClient() invokes record_daily_streak_checkin & UI hides unconfirmed 0-day fallback',
+    JSON.stringify({ status: prodSnap.status, source: prodSnap.source, streak: prodSnap.record?.current_streak, calls: prodCalls.map(c => c.fn) })
+  );
 
   console.log('\n========================================');
   console.log(`PHASE 5.2.4 SUMMARY: ${passed} passed, ${failed} failed`);

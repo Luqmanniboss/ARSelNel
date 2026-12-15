@@ -341,10 +341,33 @@
       } catch (_) { return false; }
     }
 
+    async _resolveSupabaseClient() {
+      try {
+        // Primary: real ARSelNel production global `window.ARSupabase` (async getClient() / ready)
+        if (global.ARSupabase) {
+          if (typeof global.ARSupabase.getClient === 'function') {
+            const c = await global.ARSupabase.getClient();
+            if (c && c.auth && typeof c.rpc === 'function') return c;
+          }
+          if (global.ARSupabase.ready) {
+            const st = await global.ARSupabase.ready;
+            if (st && st.client && st.client.auth && typeof st.client.rpc === 'function') return st.client;
+          }
+        }
+        // Backwards-compatible fallback (unit test harnesses / legacy alias)
+        if (global.ArselnelSupabase && typeof global.ArselnelSupabase.getClient === 'function') {
+          const c = await global.ArselnelSupabase.getClient();
+          if (c && c.auth && typeof c.rpc === 'function') return c;
+        }
+        if (global.supabaseClient && global.supabaseClient.auth && typeof global.supabaseClient.rpc === 'function') {
+          return global.supabaseClient;
+        }
+      } catch (_) {}
+      return null;
+    }
+
     async _trySupabaseRpcCheckin() {
-      const client = global.ArselnelSupabase && typeof global.ArselnelSupabase.getClient === 'function'
-        ? global.ArselnelSupabase.getClient()
-        : (global.supabaseClient || null);
+      const client = await this._resolveSupabaseClient();
       if (!client || !client.auth || typeof client.rpc !== 'function') return { available: false };
 
       try {
@@ -374,7 +397,7 @@
         return { ok: true, source: this.state ? this.state.source : 'none', grid: this.getMonthGrid(y, m) };
       }
       try {
-        const client = global.ArselnelSupabase && global.ArselnelSupabase.getClient && global.ArselnelSupabase.getClient();
+        const client = await this._resolveSupabaseClient();
         if (!client || typeof client.rpc !== 'function') return { ok: false, error: 'client_unavailable' };
         const { data, error } = await client.rpc('get_my_streak_overview', { p_year: y, p_month: m });
         if (error || !data) return { ok: false, error: error ? error.message : 'empty_response' };
@@ -425,6 +448,18 @@
           };
           this._emit();
           return this.getSnapshot();
+        }
+
+        // Emit loading state before network round-trip if no confirmed state exists yet
+        if (!this.state || this.state.status === 'idle') {
+          const cached = this._readCache(STORAGE_PREFIX + uid);
+          this.state = {
+            status: 'loading',
+            source: cached && cached.user_id === uid ? 'cache' : 'none',
+            record: cached && cached.user_id === uid ? cached : createEmptyRecord(uid),
+            lastCheckin: null
+          };
+          this._emit();
         }
 
         // 1. Try real authenticated Supabase RPC first (unless test explicitly requests local preview on localhost)
@@ -522,7 +557,7 @@
       } else if (this.state.source === 'supabase') {
         this._writeCache(STORAGE_PREFIX + this.activeUserId, this.state.record);
         try {
-          const client = global.ArselnelSupabase && global.ArselnelSupabase.getClient && global.ArselnelSupabase.getClient();
+          const client = await this._resolveSupabaseClient();
           if (client && typeof client.rpc === 'function') await client.rpc('claim_streak_celebration');
         } catch (_) {}
       }
