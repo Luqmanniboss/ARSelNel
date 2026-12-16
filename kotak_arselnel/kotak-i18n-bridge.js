@@ -511,29 +511,66 @@
     switcherBound = true;
     const mobileBtn = document.getElementById('kotak-lang-mobile-btn');
     const dropdown = document.getElementById('kotak-lang-dropdown');
+
+    const closeDropdown = () => {
+      if (!dropdown || !mobileBtn) return;
+      dropdown.classList.add('hidden');
+      mobileBtn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('ars-lang-open');
+    };
+
+    const positionDropdown = () => {
+      if (!dropdown || !mobileBtn) return;
+      // Portal to document.body once so ancestor overflow/z-index NEVER clips or traps it
+      if (dropdown.parentNode !== document.body) {
+        document.body.appendChild(dropdown);
+      }
+      const rect = mobileBtn.getBoundingClientRect();
+      const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+      const dropW = Math.min(180, vw - 16);
+      const top = Math.max(8, Math.round(rect.bottom + 8));
+      const idealLeft = Math.round(rect.right - dropW);
+      const clampedLeft = Math.max(8, Math.min(vw - dropW - 8, idealLeft));
+      dropdown.style.position = 'fixed';
+      dropdown.style.top = `${top}px`;
+      dropdown.style.left = `${clampedLeft}px`;
+      dropdown.style.right = 'auto';
+      dropdown.style.width = `${dropW}px`;
+    };
+
     if (mobileBtn && dropdown) {
       mobileBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const open = dropdown.classList.contains('hidden');
-        dropdown.classList.toggle('hidden', !open);
-        mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          positionDropdown();
+          dropdown.classList.remove('hidden');
+          mobileBtn.setAttribute('aria-expanded', 'true');
+          document.body.classList.add('ars-lang-open');
+        } else {
+          closeDropdown();
+        }
       });
       document.addEventListener('click', (e) => {
         if (!dropdown.classList.contains('hidden') && !dropdown.contains(e.target) && !mobileBtn.contains(e.target)) {
-          dropdown.classList.add('hidden');
-          mobileBtn.setAttribute('aria-expanded', 'false');
+          closeDropdown();
         }
       });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !dropdown.classList.contains('hidden')) {
+          closeDropdown();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (!dropdown.classList.contains('hidden')) positionDropdown();
+      }, { passive: true });
     }
-    document.querySelectorAll('.kotak-lang-control [data-ars-lang-btn]').forEach((btn) => {
+    document.querySelectorAll('.kotak-lang-control [data-ars-lang-btn], #kotak-lang-dropdown [data-ars-lang-btn]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const nextLang = btn.getAttribute('data-ars-lang-btn');
         if (global.ArselnelI18n) global.ArselnelI18n.setLang(nextLang);
-        if (dropdown && mobileBtn) {
-          dropdown.classList.add('hidden');
-          mobileBtn.setAttribute('aria-expanded', 'false');
-        }
+        closeDropdown();
       });
     });
   }

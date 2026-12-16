@@ -8805,56 +8805,24 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     },
 
     hideOffscreenPointerCached() {
-      if (!DOM.povOffscreenPointer) return;
-      if (!this._lastPointerCache) this._lastPointerCache = { visible: false, dir: '', text: '' };
-      if (this._lastPointerCache.visible || !DOM.povOffscreenPointer.classList.contains('hidden')) {
-        DOM.povOffscreenPointer.classList.add('hidden');
-        this._lastPointerCache.visible = false;
+      if (window.ARSELNEL_DIRECTION_POINTER) {
+        window.ARSELNEL_DIRECTION_POINTER.report('cell', null);
+        return;
       }
+      if (DOM.povOffscreenPointer) DOM.povOffscreenPointer.classList.add('hidden');
     },
 
     updateOffscreenPointer(deltaYaw, deltaPitch, vCamX, isInFront, effOffscreen) {
-      if (!DOM.povOffscreenPointer) return;
-      if (!this._lastPointerCache) this._lastPointerCache = { visible: false, dir: '', text: '' };
-
-      const isOffscreen = (!isInFront) || (effOffscreen === true) || (effOffscreen === undefined && (Math.abs(deltaYaw) > 35 || Math.abs(deltaPitch) > 28));
-      if (!isOffscreen) {
-        this.hideOffscreenPointerCached();
-        return;
-      }
-
-      const absYaw = Math.abs(deltaYaw);
-      const absPitch = Math.abs(deltaPitch);
-      let dir = 'at-right', arrow = 'arrow_forward', text = `Model di Kanan (${Math.round(absYaw)}°)`;
-
-      if (absPitch > absYaw && isInFront) {
-        if (deltaPitch > 0) {
-          dir = 'at-top'; arrow = 'arrow_upward'; text = `Model di Atas (${Math.round(absPitch)}°)`;
-        } else {
-          dir = 'at-bottom'; arrow = 'arrow_downward'; text = `Model di Bawah (${Math.round(absPitch)}°)`;
-        }
-      } else {
-        if (deltaYaw < 0 || (!isInFront && vCamX < 0)) {
-          dir = 'at-left'; arrow = 'arrow_back'; text = `Model di Kiri (${Math.round(absYaw)}°)`;
-        } else {
-          dir = 'at-right'; arrow = 'arrow_forward'; text = `Model di Kanan (${Math.round(absYaw)}°)`;
-        }
-      }
-
-      // Only touch DOM when visibility, direction, or rounded text actually changed (zero layout thrash!)
-      if (!this._lastPointerCache.visible) {
-        DOM.povOffscreenPointer.classList.remove('hidden');
-        this._lastPointerCache.visible = true;
-      }
-      if (this._lastPointerCache.dir !== dir) {
-        DOM.povOffscreenPointer.classList.remove('at-top', 'at-bottom', 'at-left', 'at-right');
-        DOM.povOffscreenPointer.classList.add(dir);
-        if (DOM.povPointerArrow) DOM.povPointerArrow.textContent = arrow;
-        this._lastPointerCache.dir = dir;
-      }
-      if (this._lastPointerCache.text !== text) {
-        if (DOM.povPointerBearing) DOM.povPointerBearing.textContent = text;
-        this._lastPointerCache.text = text;
+      if (window.ARSELNEL_DIRECTION_POINTER) {
+        window.ARSELNEL_DIRECTION_POINTER.report('cell', {
+          targetId: 'cell:' + (this.activeCellType || 'animal'),
+          noun: 'Model',
+          deltaYaw,
+          deltaPitch,
+          vCamX,
+          isInFront,
+          effOffscreen
+        });
       }
     },
 
@@ -13324,53 +13292,26 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       }
 
       if (!anyPanelLocked) {
-        if (DOM.povOffscreenPointer) DOM.povOffscreenPointer.classList.add('hidden');
+        if (window.ARSELNEL_DIRECTION_POINTER) window.ARSELNEL_DIRECTION_POINTER.report('panel', null);
         if (DOM.diagPanelVis) DOM.diagPanelVis.textContent = 'TENGAH';
       } else {
         if (DOM.diagPanelVis) {
           DOM.diagPanelVis.textContent = offscreenPanelForPointer ? 'LUAR FOV' : 'DALAM FOV';
         }
         const anyCellDragging = typeof CellQuestARController !== 'undefined' && ((CellQuestARController.cells.animal && CellQuestARController.cells.animal.isDragging) || (CellQuestARController.cells.plant && CellQuestARController.cells.plant.isDragging));
-        if (!anyCellDragging && offscreenPanelForPointer && DOM.povOffscreenPointer) {
-          DOM.povOffscreenPointer.classList.remove('hidden');
-          const { deltaYaw, deltaPitch, vCam, isInFront } = offscreenPanelForPointer;
-          if (Math.abs(deltaPitch) > Math.abs(deltaYaw) && Math.abs(deltaPitch) > 25) {
-            DOM.povOffscreenPointer.classList.remove('at-left', 'at-right');
-            if (deltaPitch > 0) {
-              DOM.povOffscreenPointer.classList.remove('at-bottom');
-              DOM.povOffscreenPointer.classList.add('at-top');
-              if (DOM.povPointerArrow) DOM.povPointerArrow.textContent = 'arrow_upward';
-              if (DOM.povPointerBearing) {
-                DOM.povPointerBearing.textContent = `Panel di Atas (${Math.round(Math.abs(deltaPitch))}°)`;
-              }
-            } else {
-              DOM.povOffscreenPointer.classList.remove('at-top');
-              DOM.povOffscreenPointer.classList.add('at-bottom');
-              if (DOM.povPointerArrow) DOM.povPointerArrow.textContent = 'arrow_downward';
-              if (DOM.povPointerBearing) {
-                DOM.povPointerBearing.textContent = `Panel di Bawah (${Math.round(Math.abs(deltaPitch))}°)`;
-              }
-            }
-          } else {
-            DOM.povOffscreenPointer.classList.remove('at-top', 'at-bottom');
-            if (deltaYaw < 0 || (!isInFront && vCam.x < 0)) {
-              DOM.povOffscreenPointer.classList.remove('at-right');
-              DOM.povOffscreenPointer.classList.add('at-left');
-              if (DOM.povPointerArrow) DOM.povPointerArrow.textContent = 'arrow_back';
-              if (DOM.povPointerBearing) {
-                DOM.povPointerBearing.textContent = `Panel di Kiri (${Math.round(Math.abs(deltaYaw))}°)`;
-              }
-            } else {
-              DOM.povOffscreenPointer.classList.remove('at-left');
-              DOM.povOffscreenPointer.classList.add('at-right');
-              if (DOM.povPointerArrow) DOM.povPointerArrow.textContent = 'arrow_forward';
-              if (DOM.povPointerBearing) {
-                DOM.povPointerBearing.textContent = `Panel di Kanan (${Math.round(Math.abs(deltaYaw))}°)`;
-              }
-            }
-          }
-        } else if (DOM.povOffscreenPointer) {
-          DOM.povOffscreenPointer.classList.add('hidden');
+        if (!anyCellDragging && offscreenPanelForPointer && window.ARSELNEL_DIRECTION_POINTER) {
+          const { panel, deltaYaw, deltaPitch, vCam, isInFront } = offscreenPanelForPointer;
+          window.ARSELNEL_DIRECTION_POINTER.report('panel', {
+            targetId: 'panel:' + (panel && panel.id ? panel.id : 'locked'),
+            noun: 'Panel',
+            deltaYaw,
+            deltaPitch,
+            vCamX: vCam ? vCam.x : 0,
+            isInFront,
+            effOffscreen: true
+          });
+        } else if (window.ARSELNEL_DIRECTION_POINTER) {
+          window.ARSELNEL_DIRECTION_POINTER.report('panel', null);
         }
       }
 
@@ -13819,15 +13760,123 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     }
   }
 
+  // PHASE 5.2.8.3: Unified, Hysteresis-Stabilised Direction Pointer Controller
+  const DirectionPointerController = (() => {
+    const sources = { panel: null, cell: null };
+    const state = {
+      visible: false, shownAt: 0, dir: '', dirChangedAt: 0,
+      lastDomTextAt: 0, lastRoundedDeg: -1, lastText: '',
+      smoothYaw: null, smoothPitch: null, lockedTargetId: null, toggleCount: 0
+    };
+    const wrapDeg180 = (deg) => ((deg + 180) % 360 + 360) % 360 - 180;
+    const lerpAngleDeg = (prev, next, alpha) => (prev === null || !Number.isFinite(prev)) ? wrapDeg180(next) : wrapDeg180(prev + wrapDeg180(next - prev) * alpha);
+    const isSuppressed = () => {
+      if (typeof document === 'undefined' || !document.body) return false;
+      const cl = document.body.classList;
+      return cl.contains('ars-inspect-active') || cl.contains('ars-modal-active') || cl.contains('ars-lang-open');
+    };
+    const pickCandidate = () => {
+      const p = sources.panel, c = sources.cell;
+      const isOff = (cand) => {
+        if (!cand) return false;
+        const ay = Math.abs(wrapDeg180(cand.deltaYaw || 0));
+        const ap = Math.abs(cand.deltaPitch || 0);
+        if (state.visible && state.lockedTargetId === cand.targetId) return (!cand.isInFront) || ay > 24 || ap > 20;
+        return (!cand.isInFront) || (cand.effOffscreen === true && (ay >= 30 || ap >= 24)) || ay >= 36 || ap >= 28;
+      };
+      const pOff = isOff(p), cOff = isOff(c);
+      if (!pOff && !cOff) return null;
+      if (state.lockedTargetId) {
+        if (pOff && p.targetId === state.lockedTargetId) return p;
+        if (cOff && c.targetId === state.lockedTargetId) return c;
+      }
+      if (pOff && cOff) return (ARState && (ARState.activeModule === 'sel_haiwan' || ARState.activeModule === 'sel_tumbuhan')) ? c : p;
+      return pOff ? p : c;
+    };
+    const applyHide = (now, force) => {
+      if (!state.visible && (!DOM.povOffscreenPointer || DOM.povOffscreenPointer.classList.contains('hidden'))) return;
+      if (!force && (now - state.shownAt) < 450) return;
+      state.visible = false; state.lockedTargetId = null; state.smoothYaw = null; state.smoothPitch = null; state.toggleCount++;
+      if (DOM.povOffscreenPointer) DOM.povOffscreenPointer.classList.add('hidden');
+    };
+    const evaluate = (nowMs) => {
+      const now = typeof nowMs === 'number' ? nowMs : performance.now();
+      if (isSuppressed()) { applyHide(now, true); return; }
+      const cand = pickCandidate();
+      if (!cand) { applyHide(now, false); return; }
+      if (state.lockedTargetId !== cand.targetId) {
+        state.lockedTargetId = cand.targetId;
+        state.smoothYaw = wrapDeg180(cand.deltaYaw || 0);
+        state.smoothPitch = cand.deltaPitch || 0;
+      } else {
+        state.smoothYaw = lerpAngleDeg(state.smoothYaw, cand.deltaYaw || 0, 0.28);
+        state.smoothPitch = state.smoothPitch + ((cand.deltaPitch || 0) - state.smoothPitch) * 0.28;
+      }
+      const ay = Math.abs(state.smoothYaw), ap = Math.abs(state.smoothPitch);
+      const isEn = window.ArselnelI18n && window.ArselnelI18n.getLang() === 'en';
+      const noun = isEn ? (cand.noun === 'Model' ? 'Model' : 'Panel') : (cand.noun || 'Panel');
+      let nextDir = 'at-right', arrow = 'arrow_forward', deg = Math.round(ay);
+      if (ap > ay + 6 && cand.isInFront && ap >= 25) {
+        deg = Math.round(ap);
+        nextDir = state.smoothPitch > 0 ? 'at-top' : 'at-bottom';
+        arrow = state.smoothPitch > 0 ? 'arrow_upward' : 'arrow_downward';
+      } else if (state.smoothYaw < 0 || (!cand.isInFront && (cand.vCamX || 0) < 0)) {
+        nextDir = 'at-left'; arrow = 'arrow_back';
+      }
+      let effectiveDir = state.dir || nextDir;
+      if (nextDir !== effectiveDir && (!state.visible || (now - state.dirChangedAt) >= 250)) {
+        effectiveDir = nextDir; state.dirChangedAt = now;
+      }
+      const labels = isEn
+        ? { 'at-left': `${noun} on Left (${deg}°)`, 'at-right': `${noun} on Right (${deg}°)`, 'at-top': `${noun} Above (${deg}°)`, 'at-bottom': `${noun} Below (${deg}°)` }
+        : { 'at-left': `${noun} di Kiri (${deg}°)`, 'at-right': `${noun} di Kanan (${deg}°)`, 'at-top': `${noun} di Atas (${deg}°)`, 'at-bottom': `${noun} di Bawah (${deg}°)` };
+      const text = labels[effectiveDir] || labels['at-right'];
+      if (!state.visible) {
+        state.visible = true; state.shownAt = now; state.dirChangedAt = now; state.toggleCount++;
+        if (DOM.povOffscreenPointer) DOM.povOffscreenPointer.classList.remove('hidden');
+      }
+      if (DOM.povOffscreenPointer && state.dir !== effectiveDir) {
+        DOM.povOffscreenPointer.classList.remove('at-top', 'at-bottom', 'at-left', 'at-right');
+        DOM.povOffscreenPointer.classList.add(effectiveDir);
+        if (DOM.povPointerArrow) DOM.povPointerArrow.textContent = arrow;
+        state.dir = effectiveDir;
+      }
+      const degChanged = Math.abs(deg - state.lastRoundedDeg) >= 2 || state.lastText === '';
+      if (DOM.povPointerBearing && (now - state.lastDomTextAt >= 90) && (degChanged || state.lastText !== text)) {
+        DOM.povPointerBearing.textContent = text;
+        state.lastRoundedDeg = deg; state.lastText = text; state.lastDomTextAt = now;
+      }
+    };
+    return {
+      report(k, data, nowMs) { sources[k] = data || null; evaluate(nowMs); },
+      reset() { sources.panel = null; sources.cell = null; state.toggleCount = 0; applyHide(performance.now(), true); },
+      getState() { return { ...state }; }
+    };
+  })();
+  window.ARSELNEL_DIRECTION_POINTER = DirectionPointerController;
+
+  function syncModalActiveClass() {
+    if (typeof document === 'undefined' || !document.body) return;
+    const anyModalOpen = [
+      DOM.jelajah3dModalBackdrop,
+      DOM.jelajah3dIntroBackdrop || document.getElementById('jelajah3d-marker-intro-backdrop'),
+      DOM.exitModalBackdrop
+    ].some((el) => el && !el.classList.contains('hidden'));
+    document.body.classList.toggle('ars-modal-active', anyModalOpen);
+    if (anyModalOpen) DirectionPointerController.report('panel', null);
+  }
+
   function showExitConfirmDialog() {
     if (DOM.exitModalBackdrop) {
       DOM.exitModalBackdrop.classList.remove('hidden');
+      syncModalActiveClass();
     }
   }
 
   function hideExitConfirmDialog() {
     if (DOM.exitModalBackdrop) {
       DOM.exitModalBackdrop.classList.add('hidden');
+      syncModalActiveClass();
     }
   }
 
@@ -13839,9 +13888,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   function openJelajah3DIntroPanel() {
     const backdrop = DOM.jelajah3dIntroBackdrop || document.getElementById('jelajah3d-marker-intro-backdrop');
     if (backdrop) {
+      if (!backdrop.classList.contains('hidden')) return true;
       backdrop.classList.remove('hidden');
     }
     ARState.jelajah3dIntroOpen = true;
+    syncModalActiveClass();
     return true;
   }
 
@@ -13855,6 +13906,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (!ARState.markerCooldown) ARState.markerCooldown = {};
       ARState.markerCooldown.jelajah3d = Date.now() + 2500;
     }
+    syncModalActiveClass();
     return true;
   }
 
@@ -13864,15 +13916,19 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   }
 
   function showJelajah3DConfirmDialog() {
-    if (DOM.jelajah3dModalBackdrop) {
-      DOM.jelajah3dModalBackdrop.classList.remove('hidden');
-    }
+    if (!DOM.jelajah3dModalBackdrop) return;
+    if (!DOM.jelajah3dModalBackdrop.classList.contains('hidden')) return;
+    DOM.jelajah3dModalBackdrop.classList.remove('hidden');
+    syncModalActiveClass();
   }
 
   function hideJelajah3DConfirmDialog() {
     if (DOM.jelajah3dModalBackdrop) {
       DOM.jelajah3dModalBackdrop.classList.add('hidden');
     }
+    if (!ARState.markerCooldown) ARState.markerCooldown = {};
+    ARState.markerCooldown.jelajah3d = Date.now() + 2500;
+    syncModalActiveClass();
   }
 
   function confirmLaunchJelajah3D() {

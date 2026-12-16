@@ -169,6 +169,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
         gap: 6px;
         margin-bottom: 6px;
       }
@@ -177,6 +178,7 @@
         align-items: center;
         gap: 7px;
         min-width: 0;
+        flex: 1 1 auto;
         cursor: pointer;
       }
       .ars-exp-pill {
@@ -188,19 +190,36 @@
         background: linear-gradient(135deg, #7c3aed, #06b6d4);
         color: #fff;
         white-space: nowrap;
+        flex-shrink: 0;
       }
       .ars-exp-pct {
         font-size: 12px;
         font-weight: 800;
         color: #67e8f9;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       .ars-exp-cell-tabs {
         display: flex;
-        gap: 3px;
+        gap: 4px;
         background: rgba(255,255,255,0.10);
         padding: 2px;
         border-radius: 999px;
+        flex-shrink: 0;
+      }
+      @media (max-width: 520px) {
+        .ars-exp-dock:not(.ars-exp-inline) .ars-exp-cell-tabs {
+          order: 3;
+          width: 100%;
+          justify-content: center;
+          margin-top: 2px;
+        }
+        .ars-exp-dock:not(.ars-exp-inline) .ars-exp-cell-tab {
+          flex: 1 1 50%;
+          text-align: center;
+          padding: 4px 10px;
+        }
       }
       .ars-exp-cell-tab {
         border: none;

@@ -897,20 +897,30 @@
       const size = localBox.getSize(new THREE.Vector3());
       const maxDim = Math.max(0.02, size.x, size.y, size.z);
 
-      // Desired visual diameter in AR space (~0.72 units fills mobile AR view clearly without clipping)
-      const targetVisualSize = opts.targetVisualSize || 0.72;
+      // Desired visual diameter in AR space (Phase 5.2.8.3: elevated & larger for clear Living Cell parity)
+      const isNarrowMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
+      const targetVisualSize = opts.targetVisualSize || (isNarrowMobile ? 0.82 : 0.76);
       this.arBaseScale = Math.max(0.85, Math.min(12.0, targetVisualSize / maxDim));
       this.arZoomFactor = 1.0;
       this.arRotY = 0;
-      this.arRotX = 0.18; // Slight isometric tilt so internal cutaways are immediately visible
+      this.arRotX = 0.20; // Slight isometric tilt so internal cutaways are immediately visible
       this.arPanX = 0;
-      this.arPanY = 0.14; // Elevated into upper-middle AR clear zone above compact bottom sheet
+      this.arPanY = isNarrowMobile ? 0.22 : 0.16; // Elevated cleanly above Living Cell compact bottom sheet
 
       const stage = new THREE.Group();
       stage.name = 'ARSelNel_OrganelleInspectionStage';
       const pivot = new THREE.Group();
       pivot.name = 'ARSelNel_OrganelleInspectionPivot';
       stage.add(pivot);
+
+      // Gentle local key/rim light on inspection stage (no shadow map, 0.62 intensity prevents overexposure)
+      if (THREE.PointLight) {
+        const inspectLight = new THREE.PointLight(0xffffff, 0.62, 5);
+        inspectLight.position.set(0.6, 0.9, 1.4);
+        inspectLight.name = 'ARSelNel_InspectionFillLight';
+        stage.add(inspectLight);
+        this.arInspectLight = inspectLight;
+      }
 
       const centerOffsetMat = new THREE.Matrix4().makeTranslation(-centroid.x, -centroid.y, -centroid.z);
       let clonedCount = 0;
@@ -1029,11 +1039,12 @@
     resetOrganelleView() {
       if (!this.active) return;
       if (this.context === 'kotak' && this.arStage) {
+        const isNarrowMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
         this.arZoomFactor = 1.0;
         this.arRotY = 0;
-        this.arRotX = 0.18;
+        this.arRotX = 0.20;
         this.arPanX = 0;
-        this.arPanY = 0.14;
+        this.arPanY = isNarrowMobile ? 0.22 : 0.16;
         this._applyKotakStageTransform();
       } else if (this.callbacks.onResetOrganelle) {
         this.callbacks.onResetOrganelle(this.organelleId);
@@ -1186,6 +1197,11 @@
       this.stopLivingFunction();
       this.restoreDimmedSiblings();
 
+      if (this.arInspectLight) {
+        if (this.arInspectLight.parent) this.arInspectLight.parent.remove(this.arInspectLight);
+        if (typeof this.arInspectLight.dispose === 'function') this.arInspectLight.dispose();
+        this.arInspectLight = null;
+      }
       if (this.arStage) {
         if (this.arStage.parent) this.arStage.parent.remove(this.arStage);
         this.arStage = null;

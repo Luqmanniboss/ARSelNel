@@ -12021,3 +12021,75 @@ body {
 .kotak-bm-content-badge.hidden {
   display: none !important;
 }
+
+
+/* ========================================================================== */
+/* PHASE 5.2.8.3: GLOBAL AR UI LAYER HIERARCHY & STATE-AWARE VISIBILITY       */
+/* Canonical layer order:                                                     */
+/*   Camera / 3D Scene (1-20) < Gesture (40) < AR Panels (60)                 */
+/*   < Standard HUD & Multi-Panel Bar (200-350) < Direction Pointer (380)     */
+/*   < Dropdowns / Popovers (10500) < Guided Tour (11000) < Modals (12000)    */
+/* ========================================================================== */
+
+#ar-multi-panel-bar,
+.ar-multi-panel-bar,
+body #ar-multi-panel-bar.ar-multi-panel-bar {
+  z-index: 350 !important;
+}
+
+.ar-multi-panel-bar > * {
+  flex-shrink: 0 !important;
+}
+
+#kotak-lang-dropdown {
+  position: fixed !important;
+  z-index: 10500 !important;
+  max-width: calc(100vw - 16px) !important;
+  box-sizing: border-box !important;
+}
+
+.pov-offscreen-pointer {
+  z-index: 380 !important;
+  pointer-events: none !important;
+}
+
+/* Suppress direction indicator during Organelle Inspection, Living Cell, Language Dropdown, or Modals */
+body.ars-inspect-active .pov-offscreen-pointer,
+body.ars-modal-active .pov-offscreen-pointer,
+body.ars-lang-open .pov-offscreen-pointer {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Modal Backdrops & Dialogs ALWAYS sit above all AR HUD, Exploded View dock, and Multi-Panel Bar */
+.exit-modal-backdrop,
+#jelajah3d-modal-backdrop,
+#jelajah3d-marker-intro-backdrop,
+#exit-modal-backdrop,
+#kotak-panduan-modal {
+  z-index: 12000 !important;
+  padding: max(16px, env(safe-area-inset-top, 16px)) 16px max(16px, env(safe-area-inset-bottom, 16px)) !important;
+  box-sizing: border-box !important;
+}
+
+.exit-modal-backdrop .exit-modal-card {
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  width: min(440px, calc(100vw - 32px)) !important;
+  box-sizing: border-box !important;
+}
+
+/* State-Aware Modal Visibility: cleanly hide background AR HUD while modal is open (100% restored on close) */
+body.ars-modal-active .ars-exp-dock,
+body.ars-modal-active #cq-hint-pill,
+body.ars-modal-active #cq-hud-overlay,
+body.ars-modal-active #ar-multi-panel-bar,
+body.ars-modal-active .ars-insp-bar,
+body.ars-modal-active .ars-insp-gesture-layer,
+body.ars-modal-active #cq-organelle-card {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
