@@ -80,11 +80,13 @@
     const qVal = parseBoolToken(getQueryParam(def.queryKey));
     if (qVal !== null) return qVal;
 
-    // 2. LocalStorage opt-in (persisted for tester convenience)
-    const sVal = parseBoolToken(safeStorageGet(def.storageKey));
-    if (sVal !== null) return sVal;
+    // 2. LocalStorage opt-in (only for flags that default OFF; prevents stale 'false' from hiding publicly activated flags)
+    if (!def.defaultValue) {
+      const sVal = parseBoolToken(safeStorageGet(def.storageKey));
+      if (sVal !== null) return sVal;
+    }
 
-    // 3. Default OFF
+    // 3. Default state
     return def.defaultValue;
   }
 

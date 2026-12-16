@@ -187,7 +187,16 @@
 
   function getCurrentUserFromSession() {
     try {
-      const raw = global.localStorage && global.localStorage.getItem('arselnel_current_user');
+      // 1. Primary: AuthGuard.getUser() (checks sessionStorage, localStorage & legacy currentUser)
+      if (global.AuthGuard && typeof global.AuthGuard.getUser === 'function') {
+        const gu = global.AuthGuard.getUser();
+        if (gu && gu.id) return gu;
+      }
+      // 2. Fallback: direct storage check (sessionStorage -> localStorage -> legacy currentUser)
+      const raw =
+        (global.sessionStorage && global.sessionStorage.getItem('arselnel_current_user')) ||
+        (global.localStorage && global.localStorage.getItem('arselnel_current_user')) ||
+        (global.localStorage && global.localStorage.getItem('currentUser'));
       if (!raw) return null;
       const u = JSON.parse(raw);
       if (!u || !u.id) return null;
@@ -271,6 +280,21 @@
         };
         global.addEventListener('storage', this._onStorage);
       }
+
+      // Listen for asynchronous Supabase Auth session restoration / account switch / logout
+      this._resolveSupabaseClient().then((client) => {
+        if (!client || !client.auth || typeof client.auth.onAuthStateChange !== 'function' || this._authSubBound) return;
+        this._authSubBound = true;
+        client.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT') {
+            this.clearOnLogout();
+          } else if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && session.user) {
+            if (!this.state || this.state.status !== 'ready' || this.activeUserId !== String(session.user.id)) {
+              this.checkin({ trigger: 'auth_state_change' });
+            }
+          }
+        });
+      }).catch(() => {});
     }
 
     subscribe(fn) {
@@ -418,7 +442,28 @@
       if (this._inFlight) return this._inFlight;
 
       this._inFlight = (async () => {
-        const u = ('userOverride' in opts) ? opts.userOverride : getCurrentUserFromSession();
+        let u = ('userOverride' in opts) ? opts.userOverride : getCurrentUserFromSession();
+        // Legacy / async session restoration fallback: if local user cache is absent or lacks id,
+        // resolve the real authenticated Supabase session directly before giving up!
+        if ((!u || !u.id) && !('userOverride' in opts)) {
+          try {
+            const client = await this._resolveSupabaseClient();
+            if (client && client.auth && typeof client.auth.getSession === 'function') {
+              const sRes = await client.auth.getSession();
+              const sUser = sRes && sRes.data && sRes.data.session && sRes.data.session.user;
+              if (sUser && sUser.id) {
+                const meta = sUser.user_metadata || {};
+                u = {
+                  id: sUser.id,
+                  email: sUser.email || '',
+                  name: meta.full_name || meta.name || (sUser.email ? sUser.email.split('@')[0] : 'Pelajar'),
+                  role: (meta.role === 'admin' || meta.role === 'superadmin' || meta.role === 'teacher' || meta.role === 'guru') ? meta.role : 'student',
+                  authProvider: (sUser.app_metadata && sUser.app_metadata.provider === 'google') ? 'google' : 'supabase'
+                };
+              }
+            }
+          } catch (_) {}
+        }
         const allowPreview = this._isLocalPreviewAllowed() && !opts.strictAuthOnly;
         const elig = isEligibleForStreak(u, { allowLocalPreviewGuest: allowPreview });
 

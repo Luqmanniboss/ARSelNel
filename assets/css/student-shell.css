@@ -322,10 +322,12 @@ body.ars-student-shell {
   z-index: 80;
   inset: 0 auto 0 0;
   width: var(--ars-sidebar-width);
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 22px 16px 16px;
+  padding: 22px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   background-color: var(--ars-sidebar-bg, #ffffff);
   background-image: url("../../background/cute_robots_sidebar.webp?v=1");
   background-size: 100% auto;
@@ -336,6 +338,13 @@ body.ars-student-shell {
   transition: width .25s ease, transform .25s ease;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.ars-sidebar > * {
+  flex-shrink: 0;
 }
 
 .ars-sidebar::-webkit-scrollbar {
@@ -1012,9 +1021,24 @@ body.ars-student-shell {
 }
 
 @media (max-width: 760px) {
+  body.ars-mobile-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
   .ars-sidebar {
     width: min(300px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-top: calc(18px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-105%);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   .ars-mobile-open .ars-sidebar {

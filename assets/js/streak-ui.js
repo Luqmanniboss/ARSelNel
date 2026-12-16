@@ -324,6 +324,12 @@
     }
 
     render(snap) {
+      const isStaffHidden = Boolean(snap && (snap.status === 'non_student_role' || snap.status === 'staff_portal'));
+      if (this.navPillEl) this.navPillEl.style.display = isStaffHidden ? 'none' : '';
+      if (this.dashCardEl) this.dashCardEl.style.display = isStaffHidden ? 'none' : '';
+      if (this.profileCardEl) this.profileCardEl.style.display = isStaffHidden ? 'none' : '';
+      if (isStaffHidden) return;
+
       const lang = getLang();
       const t = COPY[lang];
       const rec = (snap && snap.record) || global.ArselnelStreak.createEmptyRecord(null);
