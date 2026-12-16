@@ -3,7 +3,11 @@
 <html class="light" lang="ms" data-page-theme="help"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Bantuan - ARSelNel</title>
+<title>Bantuan &amp; Soalan Lazim - ARSelNel</title>
+<!-- Global Bilingual System (BM/EN) -->
+<script src="../assets/js/i18n/arselnel-i18n.js?v=5.2.8"></script>
+<script src="../assets/js/i18n/locales/common.ms.js?v=5.2.8"></script>
+<script src="../assets/js/i18n/locales/common.en.js?v=5.2.8"></script>
 <!-- Material Symbols -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Google Fonts -->
@@ -140,93 +144,31 @@
 </div>
 </div>
 <!-- Start Guide Button -->
-<button class="w-full bg-primary py-4 px-6 rounded-full flex items-center justify-center gap-2 text-on-primary font-bold shadow-lg hover:bg-primary-container active:scale-95 transition-all duration-200">
+<a href="../manual_penggunaan/code.html" id="help-start-guide-btn" class="w-full bg-primary py-4 px-6 rounded-full flex items-center justify-center gap-2 text-on-primary font-bold shadow-lg hover:bg-primary-container active:scale-95 transition-all duration-200">
 <span class="material-symbols-outlined">explore</span>
-<span class="font-label-lg text-label-lg">Mulakan Panduan</span>
-</button>
+<span class="font-label-lg text-label-lg" id="help-start-guide-label">Buka Manual Penggunaan Lengkap (9 Misi)</span>
+</a>
 </section>
-<!-- Help Categories List -->
+<!-- Help Categories List (Interactive Bilingual Accordions) -->
 <section class="space-y-stack-md">
 <div class="flex items-center justify-between mb-4">
-<h3 class="font-label-lg text-label-lg text-outline uppercase tracking-wider">Kategori Bantuan</h3>
+<h3 class="font-label-lg text-label-lg text-outline uppercase tracking-wider" id="help-categories-heading">Kategori Bantuan &amp; Soalan Lazim</h3>
 </div>
-<!-- List of help categories -->
-<div class="grid gap-4">
-<!-- Cara menggunakan AR -->
-<div class="group bg-surface-container-low hover:bg-surface-container-high p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all duration-200 active:scale-[0.98]">
-<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shadow-sm">
-<span class="material-symbols-outlined">view_in_ar</span>
-</div>
-<div class="flex-1">
-<p class="font-label-lg text-label-lg text-on-surface">Cara menggunakan AR</p>
-<p class="text-xs text-on-surface-variant">Panduan langkah-demi-langkah visualisasi 3D.</p>
-</div>
-<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
-</div>
-<!-- Cara menggunakan nota dan video -->
-<div class="group bg-surface-container-low hover:bg-surface-container-high p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all duration-200 active:scale-[0.98]">
-<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed shadow-sm">
-<span class="material-symbols-outlined">menu_book</span>
-</div>
-<div class="flex-1">
-<p class="font-label-lg text-label-lg text-on-surface">Cara menggunakan nota dan video</p>
-<p class="text-xs text-on-surface-variant">Optimumkan pembelajaran anda melalui multimedia.</p>
-</div>
-<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
-</div>
-<!-- Cara bertanya kepada SelBot -->
-<div class="group bg-surface-container-low hover:bg-surface-container-high p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all duration-200 active:scale-[0.98]">
-<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed shadow-sm">
-<span class="material-symbols-outlined">smart_toy</span>
-</div>
-<div class="flex-1">
-<p class="font-label-lg text-label-lg text-on-surface">Cara bertanya kepada SelBot</p>
-<p class="text-xs text-on-surface-variant">Berinteraksi dengan pembantu AI pintar kami.</p>
-</div>
-<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
-</div>
-<!-- Cara bermain permainan -->
-<div class="group bg-surface-container-low hover:bg-surface-container-high p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all duration-200 active:scale-[0.98]">
-<div class="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-sm">
-<span class="material-symbols-outlined">sports_esports</span>
-</div>
-<div class="flex-1">
-<p class="font-label-lg text-label-lg text-on-surface">Cara bermain permainan</p>
-<p class="text-xs text-on-surface-variant">Kumpul markah dan pelajari sains sambil bermain.</p>
-</div>
-<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
-</div>
-<!-- Maklumat Aplikasi -->
-<div class="group bg-surface-container-low hover:bg-surface-container-high p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all duration-200 active:scale-[0.98]">
-<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-on-surface shadow-sm">
-<span class="material-symbols-outlined">info</span>
-</div>
-<div class="flex-1">
-<p class="font-label-lg text-label-lg text-on-surface">Maklumat Aplikasi</p>
-<p class="text-xs text-on-surface-variant">Versi, lesen, dan maklumat pembangunan.</p>
-</div>
-<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
-</div>
-<!-- Soalan Lazim (FAQ) -->
-<div class="group bg-surface-container-low hover:bg-surface-container-high p-4 rounded-2xl flex items-center gap-4 cursor-pointer transition-all duration-200 active:scale-[0.98]">
-<div class="w-12 h-12 rounded-xl bg-outline-variant flex items-center justify-center text-on-surface shadow-sm">
-<span class="material-symbols-outlined">help</span>
-</div>
-<div class="flex-1">
-<p class="font-label-lg text-label-lg text-on-surface">Soalan Lazim (FAQ)</p>
-<p class="text-xs text-on-surface-variant">Cari jawapan pantas kepada masalah umum.</p>
-</div>
-<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
-</div>
-</div>
+<div class="grid gap-4" id="help-faq-accordion"></div>
 </section>
 <!-- Contact Support Subtle -->
 <div class="mt-12 text-center p-6 border-2 border-dashed border-outline-variant rounded-3xl">
-<p class="font-body-md text-on-surface-variant mb-4">Masih perlukan bantuan lanjut?</p>
-<button class="inline-flex items-center gap-2 text-primary font-bold hover:underline">
-<span class="material-symbols-outlined">mail</span>
-                Hubungi Sokongan Teknikal
-            </button>
+<p class="font-body-md text-on-surface-variant mb-4" id="help-footer-prompt">Ingin lihat panduan bergambar atau kembali ke Dashboard?</p>
+<div class="flex flex-wrap items-center justify-center gap-4">
+<a href="../manual_penggunaan/code.html" class="inline-flex items-center gap-2 text-primary font-bold hover:underline">
+<span class="material-symbols-outlined">menu_book</span>
+<span id="help-footer-manual">Manual Penggunaan 2.0</span>
+</a>
+<a href="../halaman_utama/code.html" class="inline-flex items-center gap-2 text-secondary font-bold hover:underline">
+<span class="material-symbols-outlined">home</span>
+<span id="help-footer-home">Kembali ke Dashboard</span>
+</a>
+</div>
 </div>
 </main>
 <!-- BottomNavBar -->
@@ -239,9 +181,9 @@
 <span class="material-symbols-outlined">menu_book</span>
 <span class="font-label-md text-label-md-mobile mt-1">Nota</span>
 </a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:opacity-80 transition-all" href="../pengimbas_ar/code.html">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:opacity-80 transition-all" href="../kotak_arselnel/code.html">
 <span class="material-symbols-outlined">view_in_ar</span>
-<span class="font-label-md text-label-md-mobile mt-1">Imbas AR</span>
+<span class="font-label-md text-label-md-mobile mt-1">Kotak AR</span>
 </a>
 <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:opacity-80 transition-all" href="../hab_permainan/code.html">
 <span class="material-symbols-outlined">sports_esports</span>
@@ -253,29 +195,143 @@
 </a>
 </nav>
 <script>
-        // Simple micro-interaction for page transitions
-        document.addEventListener('DOMContentLoaded', () => {
-            const listItems = document.querySelectorAll('.group');
-            listItems.forEach((item, index) => {
-                item.style.opacity = '0';
-                item.style.transform = 'translateY(10px)';
-                setTimeout(() => {
-                    item.style.transition = 'all 0.4s ease-out';
-                    item.style.opacity = '1';
-                    item.style.transform = 'translateY(0)';
-                }, 100 + (index * 50));
-            });
-
-            // Scroll effect for AppBar
-            const header = document.querySelector('header');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 20) {
-                    header.classList.add('shadow-md', 'bg-surface/95');
-                } else {
-                    header.classList.remove('shadow-md', 'bg-surface/95');
+        (function () {
+            const FAQ_ITEMS = [
+                {
+                    icon: 'local_fire_department',
+                    badgeClass: 'bg-amber-100 text-amber-800',
+                    ms: {
+                        title: 'Daily Active Streak, Freeze & 6 Lencana Sains',
+                        sub: 'Cara rekod hari aktif, waktu Malaysia & peraturan Streak Freeze.',
+                        body: '<p class="mb-2"><strong>1 check-in sehari:</strong> Buka ARSelNel dengan akaun murid yang sah mengikut waktu <strong>Asia/Kuala_Lumpur</strong> — tidak perlu menjawab kuiz atau log keluar/masuk semula. (Peranti yang tidak dibuka tidak dikira.)</p><p class="mb-2"><strong>2 Streak Freeze Percuma (maksimum 2/2):</strong> Melindungi streak jika anda terlepas sehari, tetapi hari dilindungi tidak dikira sebagai hari aktif. Anda mendapat +1 Freeze semula selepas setiap 7 hari aktif sebenar.</p><p class="mb-2"><strong>6 Lencana Rasmi:</strong> 3 Hari (Gangsa: Peneroka Baharu), 7 Hari (Perak: Peneroka Aktif), 14 Hari (Emas: Saintis Muda), 30 Hari (Platinum: Pakar Sel), 60 Hari (Berlian: Saintis Elit), 100 Hari (Legenda: Legenda ARSelNel).</p><p><em>Nota: Streak mengukur konsistensi kehadiran harian, bukan skor peperiksaan.</em></p>'
+                    },
+                    en: {
+                        title: 'Daily Active Streak, Freeze & 6 Science Badges',
+                        sub: 'How daily check-ins work, Malaysia Time & Streak Freeze rules.',
+                        body: '<p class="mb-2"><strong>1 check-in per day:</strong> Simply open ARSelNel with a signed-in student account (<strong>Asia/Kuala_Lumpur</strong> time) — no quiz, activity, or re-login required. (An unopened idle device does not count.)</p><p class="mb-2"><strong>2 Free Streak Freezes (max 2/2):</strong> Automatically protects your streak if you miss a day, but protected days do not count as active days. You earn +1 Freeze back after every 7 actual active days.</p><p class="mb-2"><strong>6 Official Badges:</strong> 3 Days (Bronze: New Explorer), 7 Days (Silver: Active Explorer), 14 Days (Gold: Young Scientist), 30 Days (Platinum: Cell Specialist), 60 Days (Diamond: Elite Scientist), 100 Days (Legendary: ARSelNel Legend).</p><p><em>Note: Streak celebrates daily study habit, not exam mastery.</em></p>'
+                    }
+                },
+                {
+                    icon: 'view_in_ar',
+                    badgeClass: 'bg-secondary-fixed text-on-secondary-fixed',
+                    ms: {
+                        title: 'CellQuest 3D & Kotak ARSelNel (5 Kad AR)',
+                        sub: 'Exploded View, Terokai Organel, Living Cell (11 animasi) & Kunci Pandangan 3DoF.',
+                        body: '<p class="mb-2"><strong>CellQuest 3D:</strong> Bandingkan Sel Haiwan &amp; Sel Tumbuhan, pisahkan organel dengan Exploded View (0%–100%), fokuskan setiap organel melalui Terokai Organel, dan tonton 11 animasi Living Cell (46 langkah berpandu).</p><p class="mb-2"><strong>Kotak ARSelNel:</strong> Imbas 5 kad MindAR rasmi (Muka 1 Video, Muka 2 Nota, Muka 4 Sel Haiwan 3D, Muka 5 Sel Tumbuhan 3D, Muka 6 Makmal Eksplorasi 3D Maya 8 stesen). Kandungan AR hanya muncul selepas kad sebenar diimbas.</p><p>Gunakan Kunci Pandangan 3DoF, Alih Arah, seret/ubah saiz, Mod Imersif (150%–300%), + Tambah Imbasan Baharu (4 modul serentak), dan Tutup/Buka Kamera.</p>'
+                    },
+                    en: {
+                        title: 'CellQuest 3D & Kotak ARSelNel (5 AR Cards)',
+                        sub: 'Exploded View, Explore Organelle, Living Cell (11 animations) & 3DoF POV Lock.',
+                        body: '<p class="mb-2"><strong>CellQuest 3D:</strong> Compare Animal &amp; Plant cells, separate organelles with Exploded View (0%–100%), inspect individual organelles via Explore Organelle, and watch 11 Living Cell guided animations (46 steps).</p><p class="mb-2"><strong>Kotak ARSelNel:</strong> Scan the 5 official MindAR cards (Face 1 Video, Face 2 Notes, Face 4 3D Animal Cell, Face 5 3D Plant Cell, Face 6 Virtual 3D Lab with 8 stations). AR content only appears after physically scanning a card.</p><p>Use 3DoF POV Lock, Reposition, drag/resize, Immersive Mode (150%–300%), + Add New Scan (4 simultaneous modules), and Turn Off/On Camera.</p>'
+                    }
+                },
+                {
+                    icon: 'person',
+                    badgeClass: 'bg-purple-100 text-purple-800',
+                    ms: {
+                        title: 'Pendaftaran Kelas Bebas, Jantina, 8 Avatar & Tetapan',
+                        sub: 'Cara kemas kini kelas Tingkatan 1, jantina, avatar moden & bahasa BM/EN.',
+                        body: '<p class="mb-2"><strong>Pendaftaran Baharu:</strong> Tahap ditetapkan kepada Tingkatan 1, masukkan nama kelas sekolah secara bebas (cth: 1 Amanah, 1 STEM), dan pilih jantina (Lelaki/Perempuan) untuk avatar lalai pintar.</p><p class="mb-2"><strong>Profil &amp; 8 Avatar:</strong> Pilih daripada 8 avatar moden SVG Tingkatan 1 atau muat naik gambar profil sendiri. Kemas kini kelas dan jantina pada bila-bila masa melalui <em>Tetapan → Maklumat Akaun Murid</em>.</p><p><strong>Akaun Lama &amp; Google:</strong> Akaun sedia ada kekal serasi tanpa daftar semula. Bagi pengguna baharu Google, sistem menyediakan langkah ringkas melengkapkan kelas &amp; jantina.</p>'
+                    },
+                    en: {
+                        title: 'Flexible Class Registration, Gender, 8 Avatars & Settings',
+                        sub: 'How to update your Form 1 class name, gender, modern avatar & BM/EN language.',
+                        body: '<p class="mb-2"><strong>New Registration:</strong> Learning level is fixed to Form 1; type your school’s class name freely (e.g. 1 Amanah, 1 STEM) and select Male/Female for a smart default avatar.</p><p class="mb-2"><strong>Profile &amp; 8 Avatars:</strong> Pick from 8 modern Form 1 SVG avatars or upload your own photo. Edit class name and gender anytime in <em>Settings → Student Account Information</em>.</p><p><strong>Legacy Accounts &amp; Google:</strong> Existing accounts remain fully compatible without re-registration. New Google users complete a quick class &amp; gender prompt.</p>'
+                    }
+                },
+                {
+                    icon: 'menu_book',
+                    badgeClass: 'bg-tertiary-fixed text-on-tertiary-fixed',
+                    ms: {
+                        title: 'Nota Interaktif, Pustaka Video & SelBot AI',
+                        sub: 'Cara guna nota KSSM/DLP, video pembelajaran dan pembantu AI pintar.',
+                        body: '<p class="mb-2"><strong>Nota &amp; Video:</strong> Tapis mengikut Bab 1 atau Bab 2, cari kata kunci organel, dan baca/tonton terus dengan penjejakan kemajuan automatik.</p><p><strong>SelBot AI:</strong> Tanya soalan Sains Tingkatan 1 dalam BM atau English, gunakan Tindakan Pantas (terangkan mudah, analogi, soalan KBAT), dan semak sejarah perbualan bila-bila masa.</p>'
+                    },
+                    en: {
+                        title: 'Interactive Notes, Video Library & SelBot AI',
+                        sub: 'Using Form 1 KSSM/DLP notes, learning videos, and your AI study buddy.',
+                        body: '<p class="mb-2"><strong>Notes &amp; Videos:</strong> Filter by Chapter 1 or Chapter 2, search organelle keywords, and study with automatic progress tracking.</p><p><strong>SelBot AI:</strong> Ask Form 1 Science questions in BM or English, use Quick Actions (simplify, analogies, HOTS questions), and revisit saved chat history anytime.</p>'
+                    }
+                },
+                {
+                    icon: 'sports_esports',
+                    badgeClass: 'bg-secondary-container text-on-secondary-container',
+                    ms: {
+                        title: 'Kuiz, 5 Permainan Sains & Navigasi Mudah Alih',
+                        sub: 'Kumpul XP, papan skor, dan cara tatal bar sisi pada telefon.',
+                        body: '<p class="mb-2"><strong>Kuiz &amp; Permainan:</strong> Main Labelkan Organel, Maze Chase 2D, Susun Organisasi Kehidupan, Misi Makmal Sains 2D, dan Kuiz Interaktif untuk mengumpul XP dan menaiki Papan Skor.</p><p><strong>Bar Sisi Mudah Alih:</strong> Pada telefon pintar, ketik ikon menu dan tatal ke atas/bawah dengan lancar untuk mencapai Profil, Tetapan dan Log Keluar.</p>'
+                    },
+                    en: {
+                        title: 'Quizzes, 5 Science Games & Mobile Navigation',
+                        sub: 'Earn XP, climb the leaderboard, and scroll the mobile sidebar.',
+                        body: '<p class="mb-2"><strong>Quizzes &amp; Games:</strong> Play Label the Organelles, Maze Chase 2D, Organisation of Life, Science Lab Mission 2D, and the Interactive Quiz to earn XP and climb the Leaderboard.</p><p><strong>Mobile Sidebar:</strong> On smartphones, tap the menu icon and scroll smoothly up/down to reach Profile, Settings, and Log Out.</p>'
+                    }
+                },
+                {
+                    icon: 'info',
+                    badgeClass: 'bg-surface-container-highest text-on-surface',
+                    ms: {
+                        title: 'Maklumat Aplikasi & Penukar Bahasa BM / EN',
+                        sub: 'Sains Tingkatan 1 KSSM / DLP — sokongan dwibahasa langsung.',
+                        body: '<p><strong>ARSelNel</strong> ialah platform pembelajaran Sains Tingkatan 1 (KSSM &amp; DLP) berasaskan WebAR dan 3D. Tukar bahasa BM / EN secara langsung pada bar atas tanpa memuat semula halaman — sesi AR, kemajuan kuiz dan sejarah sembang tidak akan terganggu.</p>'
+                    },
+                    en: {
+                        title: 'App Information & Live BM / EN Switcher',
+                        sub: 'Form 1 Science KSSM / DLP — live bilingual support.',
+                        body: '<p><strong>ARSelNel</strong> is a WebAR and 3D learning platform for Form 1 Science (KSSM &amp; DLP). Switch BM / EN live from the topbar without reloading — your AR session, quiz progress, and chat history stay intact.</p>'
+                    }
                 }
+            ];
+
+            function renderHelp() {
+                const en = Boolean(window.ArselnelI18n && window.ArselnelI18n.getLang() === 'en');
+                const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+                const h1 = document.querySelector('header h1');
+                const h2 = document.querySelector('main h2');
+                const heroP = document.querySelector('main section p');
+                if (h1) h1.textContent = en ? 'Help & FAQ' : 'Bantuan';
+                if (h2) h2.textContent = en ? 'Need help with ARSelNel?' : 'Ada sebarang masalah?';
+                if (heroP) heroP.textContent = en ? 'Everything you need to know about Daily Active Streak, CellQuest 3D, Kotak ARSelNel, and your account.' : 'Kami sedia membantu anda memahami semua ciri ARSelNel dengan lebih mudah.';
+                setText('help-start-guide-label', en ? 'Open Complete User Manual (9 Missions)' : 'Buka Manual Penggunaan Lengkap (9 Misi)');
+                setText('help-categories-heading', en ? 'Help Categories & FAQ' : 'Kategori Bantuan & Soalan Lazim');
+                setText('help-footer-prompt', en ? 'Want step-by-step screenshots or to return to Dashboard?' : 'Ingin lihat panduan bergambar atau kembali ke Dashboard?');
+                setText('help-footer-manual', en ? 'User Manual 2.0' : 'Manual Penggunaan 2.0');
+                setText('help-footer-home', en ? 'Back to Dashboard' : 'Kembali ke Dashboard');
+
+                const host = document.getElementById('help-faq-accordion');
+                if (!host) return;
+                host.innerHTML = FAQ_ITEMS.map((item, idx) => {
+                    const c = en ? item.en : item.ms;
+                    return `
+                        <details class="group bg-surface-container-low open:bg-surface-container-lowest rounded-2xl border border-transparent open:border-outline-variant/40 transition-all duration-200 overflow-hidden" ${idx === 0 ? 'open' : ''}>
+                            <summary class="p-4 flex items-center gap-4 cursor-pointer list-none select-none">
+                                <div class="w-12 h-12 rounded-xl ${item.badgeClass} flex items-center justify-center shadow-sm shrink-0">
+                                    <span class="material-symbols-outlined">${item.icon}</span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-label-lg text-label-lg text-on-surface">${c.title}</p>
+                                    <p class="text-xs text-on-surface-variant">${c.sub}</p>
+                                </div>
+                                <span class="material-symbols-outlined text-outline transition-transform group-open:rotate-90">chevron_right</span>
+                            </summary>
+                            <div class="px-4 pb-4 pt-1 text-sm text-on-surface-variant leading-relaxed border-t border-outline-variant/20">
+                                ${c.body}
+                            </div>
+                        </details>
+                    `;
+                }).join('');
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                renderHelp();
+                window.addEventListener('arselnel:langchange', renderHelp);
+                const header = document.querySelector('header');
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 20) header.classList.add('shadow-md', 'bg-surface/95');
+                    else header.classList.remove('shadow-md', 'bg-surface/95');
+                });
             });
-        });
+        })();
     </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../assets/js/supabase-client.js"></script><script src="../assets/js/student-shell.js"></script>
 </body></html>

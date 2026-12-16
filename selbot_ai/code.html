@@ -1528,17 +1528,19 @@
       scrollToBottom(true);
       if (networkStatus) networkStatus.textContent = 'Status: Sedang memproses...';
 
-      // FASA 4F.2: Use Unified SelBotConversationService if available
+      // FASA 4F.2 / Phase 5.2.8.2: Use Unified SelBotConversationService with guaranteed finally recovery
+      const activeLangNow = (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function')
+        ? window.ArselnelI18n.getLang()
+        : (localStorage.getItem('arselnel_lang') || 'ms');
+      const isEnNow = activeLangNow === 'en';
+
       if (window.SelBotConversationService && requestUserId && requestUserId !== 'guest') {
         try {
           const res = await window.SelBotConversationService.sendMessage({
             message: cleanVal,
+            language: activeLangNow,
             history: conversationHistory
           });
-
-          typingIndicator.classList.add('hidden');
-          setControlsDisabled(false);
-          updateInputState();
 
           if (currentUserId !== requestUserId) return;
 
@@ -1547,19 +1549,23 @@
           if (conversationHistory.length > 10) conversationHistory = conversationHistory.slice(-10);
 
           appendMessage(res.reply, false, { modelInfo: res.modelBadge });
-          if (networkStatus) networkStatus.textContent = 'Status: Sedia';
+          if (networkStatus) networkStatus.textContent = isEnNow ? 'Status: Ready' : 'Status: Sedia';
           activeConversationId = res.conversationId;
           conversations = window.SelBotConversationService.conversations;
           renderConversationList(historySearchInput?.value || '');
           return;
         } catch (svcErr) {
           console.warn('[SelBot] Service send notice:', svcErr.message);
+          const fallbackErr = isEnNow
+            ? 'Could not reach SelBot server. Please check your connection and try again.'
+            : 'Ralat sambungan pelayan SelBot. Sila cuba lagi.';
+          appendMessage(svcErr.message || fallbackErr, false, { isError: true });
+          if (networkStatus) networkStatus.textContent = isEnNow ? 'Status: Error' : 'Status: Ralat';
+          return;
+        } finally {
           typingIndicator.classList.add('hidden');
           setControlsDisabled(false);
           updateInputState();
-          appendMessage(svcErr.message || 'Ralat sambungan pelayan SelBot.', false, { isError: true });
-          if (networkStatus) networkStatus.textContent = 'Status: Ralat';
-          return;
         }
       }
 
@@ -1611,7 +1617,7 @@
       }
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const timeoutId = setTimeout(() => controller.abort(), 24000);
 
       try {
         const headers = { 'Content-Type': 'application/json' };

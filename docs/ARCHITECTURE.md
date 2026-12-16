@@ -47,3 +47,7 @@ ARSelNel is a static-hosted, multi-page vanilla web application deployed on **Ve
 2. Confirm Git-tracked repo size `< 330 MB`.
 3. Confirm all 27 baseline suites + current phase suite pass with 0 failures.
 4. Commit & push manually via GitHub Desktop → verify Vercel Production build commit hash → run HTTPS smoke test on mobile & desktop.
+
+## 5. Developer QA Notes & Superseded Tests (Phase 5.2.8.2)
+- **Google OAuth Live Verification (Pending):** Lightweight post-login profile completion (flexible Form 1 class + gender) is implemented for new Google OAuth student sign-ups, while legacy accounts remain unaffected. Live production Google OAuth smoke testing remains pending final verification with OAuth credentials.
+- **Superseded Legacy Test (`tests/test_phase215_makmal_direct_navigation.js`):** Obsolete because Phase 2.15 tested routing Index 5 directly to `/cellquest/code.html?mode=makmal3d` with zero Adventure text. That behaviour was intentionally superseded by **Phase 2.9 (`tests/test_phase29_restore_makmal_3d_maya.js`)**, which restored the full 8-station `Makmal Eksplorasi 3D Maya` (`/cellquest/adventure.html?mode=3d&from=kotak`, LOCKED in `AGENTS.md`). All 36 active test suites (435 test cases) pass.

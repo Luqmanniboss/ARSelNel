@@ -482,11 +482,34 @@
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
+  function populateParentPrintSheet(markerList) {
+    const sheet = document.getElementById('ar-print-sheet');
+    if (!sheet) return;
+    sheet.setAttribute('aria-hidden', 'false');
+    sheet.innerHTML = markerList.map((m, idx) => {
+      const imgUrl = resolveAssetUrl(m.image);
+      const isLast = idx === markerList.length - 1;
+      return `
+        <section class="ar-print-page" style="page-break-after:${isLast ? 'auto' : 'always'};break-after:${isLast ? 'auto' : 'page'};padding:10mm;background:#fff;color:#0f172a;text-align:center;">
+          <div style="font-weight:800;font-size:15pt;margin-bottom:4mm;">${m.muka}: ${m.title}</div>
+          <div style="font-size:9pt;color:#475569;margin-bottom:6mm;">ARSelNel • Kotak ARSelNel • Index ${m.targetIndex} • ${m.size}</div>
+          <div style="width:155mm;height:155mm;margin:0 auto;border:1.5pt dashed #334155;display:flex;align-items:center;justify-content:center;padding:5mm;background:#fff;">
+            <img src="${imgUrl}" alt="${m.muka}: ${m.title}" decoding="sync" style="width:145mm;height:145mm;object-fit:contain;display:block;" />
+          </div>
+          <p style="margin-top:5mm;font-size:9pt;color:#334155;">Cetak pada skala 100% (Actual Size) di atas kertas A4 dan imbas melalui Kotak ARSelNel.</p>
+        </section>
+      `;
+    }).join('');
+  }
+
   /**
-   * Reliable isolated print flow:
-   * Builds a clean A4 print document inside a temporary hidden iframe, waits for every
-   * marker image to load & decode, invokes iframe.contentWindow.print(), and cleans up
-   * afterwards without mutating Makmal Sel state or triggering popup blockers.
+   * Reliable isolated print flow (Phase 5.2.8.2 iOS Safari Blank-Page Fix):
+   * - On iOS/iPadOS Safari, iframe.contentWindow.print() prints the parent document
+   *   instead of the hidden iframe, causing a blank A4 page. Therefore iOS Safari
+   *   routes directly to the standalone print-ready page `kotak_arselnel/marker-print.html`
+   *   with selected card IDs + `autoprint=1`.
+   * - On desktop/Android, populates #ar-print-sheet as belt-and-suspenders protection
+   *   AND prints from the isolated A4 iframe after all marker images decode.
    */
   async function printMarkers(markerList, options = {}) {
     const list = Array.isArray(markerList) ? markerList : getSelectedMarkers();
@@ -495,13 +518,27 @@
       return { ok: false, reason: 'empty-selection' };
     }
 
+    // Belt-and-suspenders: never leave #ar-print-sheet empty if browser prints parent document
+    populateParentPrintSheet(list);
+
+    // iOS / iPadOS Safari standalone A4 print page (eliminates WebKit hidden-iframe blank page bug)
+    if (isIOSBrowser() && !options.skipPrintDialog && !options.forceIframe) {
+      const ids = list.map((m) => m.id).join(',');
+      const standaloneUrl = `../kotak_arselnel/marker-print.html?cards=${encodeURIComponent(ids)}&autoprint=1`;
+      showStatusNotice('Membuka halaman cetakan A4 sedia Safari...', false);
+      if (typeof options.onNavigate === 'function') {
+        options.onNavigate(standaloneUrl);
+      } else {
+        window.location.href = standaloneUrl;
+      }
+      return { ok: true, mode: 'ios-standalone-print-page', url: standaloneUrl, count: list.length };
+    }
+
     showStatusNotice('Menyediakan paparan cetakan A4...', false);
     cleanupPrintFrame();
 
     const html = buildPrintDocumentHtml(list);
 
-    // On iOS Safari, open the dedicated standalone print page with selected card IDs
-    // if iframe printing is explicitly bypassed or fails, avoiding blank parent-page prints.
     const iframe = document.createElement('iframe');
     iframe.id = 'ar-isolated-print-frame';
     iframe.setAttribute('title', 'Dokumen Cetakan Kad AR A4');
@@ -542,12 +579,6 @@
         };
         iframeWin.addEventListener('afterprint', handleAfterPrint);
         activePrintCleanupTimer = setTimeout(cleanupPrintFrame, 60000);
-
-        if (isIOSBrowser() && options.useMobilePageFallback) {
-          const ids = list.map((m) => m.id).join(',');
-          window.location.href = `../kotak_arselnel/marker-print.html?cards=${encodeURIComponent(ids)}&autoprint=1`;
-          return { ok: true, mode: 'ios-page-fallback', count: list.length };
-        }
 
         iframeWin.focus();
         iframeWin.print();

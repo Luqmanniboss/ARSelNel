@@ -41,7 +41,8 @@
     refresh: '<svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>',
     notifications: '<svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>',
-    logout: '<svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>'
+    logout: '<svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>',
+    local_fire_department: '<svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>'
   };
 
   function renderIcon(iconName, extraClass = '') {
@@ -59,33 +60,33 @@
       icon: 'home',
       color: '#4f46e5',
       bgLight: '#eef2ff',
-      shortTitle: 'Kenali ARSELNEL',
-      title: 'Misi 1: Kenali ARSELNEL — Pintu Masuk Pengembaraan Sains',
-      lead: 'Terokai cara log masuk, cipta profil saintis muda anda, dan kuasai navigasi Dashboard ARSELNEL.',
+      shortTitle: 'Kenali ARSelNel',
+      title: 'Misi 1: Kenali ARSelNel — Pintu Masuk Pengembaraan Sains',
+      lead: 'Terokai cara mendaftar akaun dengan nama kelas bebas dan jantina, log masuk, menggunakan penukar bahasa BM/EN serta menguasai Dashboard dan bar sisi mudah alih ARSelNel.',
       routeLabel: 'halaman_utama/code.html',
       actionUrl: '../halaman_utama/code.html',
       actionText: 'Buka Dashboard',
-      screenshot: '../assets/manual/misi1_dashboard.png?v=2.1.0',
-      caption: 'Paparan Dashboard ARSELNEL yang mesra murid dengan bar sisi navigasi dan kad pembelajaran pantas.',
+      screenshot: '../assets/manual/misi1_dashboard_v528.webp?v=5.2.8',
+      caption: 'Paparan Dashboard ARSelNel terkini dengan kad Daily Active Streak, ikon api bar atas, penukar BM/EN dan bar sisi navigasi.',
       steps: [
         {
-          title: 'Daftar Akaun & Log Masuk',
-          desc: 'Buka halaman log masuk. Masukkan emel dan kata laluan anda. Jika anda murid baharu, tekan pautan "Daftar Akaun" untuk mencipta profil saintis anda.'
+          title: 'Daftar Akaun Baharu (Kelas Bebas & Jantina)',
+          desc: 'Buka halaman pendaftaran. Tahap ditetapkan kepada Tingkatan 1, masukkan nama kelas sekolah anda secara bebas (contoh: 1 Amanah, 1 STEM), dan pilih jantina (Lelaki/Perempuan) untuk menetapkan avatar lalai moden secara automatik.'
         },
         {
-          title: 'Gunakan Mod Tetamu (Guest Mode)',
-          desc: 'Jika anda ingin mencuba dengan pantas tanpa mendaftar akaun dahulu, pilih "Masuk sebagai Tetamu" untuk terus meneroka modul pembelajaran asas.'
+          title: 'Log Masuk & Keserasian Akaun Lama',
+          desc: 'Masukkan emel dan kata laluan akaun anda. Murid sedia ada (akaun lama) kekal boleh log masuk tanpa perlu mendaftar semula atau mengisi jantina secara paksa.'
         },
         {
-          title: 'Navigasi Dashboard Utama',
-          desc: 'Dashboard memaparkan ucapan selamat datang, kad modul cadangan harian, ringkasan masa belajar, dan pautan pantas ke semua aktiviti sains.'
+          title: 'Navigasi Dashboard & Penukar Bahasa BM / EN',
+          desc: 'Dashboard memaparkan kad Daily Active Streak, cadangan harian, statistik kemajuan, dan pautan pantas modul. Tukar Bahasa Melayu (KSSM) atau English (DLP) secara langsung pada bar atas tanpa memuat semula halaman.'
         },
         {
-          title: 'Kuasai Menu Bar Sisi (Sidebar)',
-          desc: 'Gunakan bar sisi di sebelah kiri (atau butang menu di telefon) untuk bertukar pantas antara: Dashboard, CellQuest, Nota, Video, Tanya AI, dan Kuiz & Permainan.'
+          title: 'Bar Sisi Desktop & Bar Sisi Mudah Alih Boleh Tatal',
+          desc: 'Gunakan bar sisi di sebelah kiri (atau ketik ikon menu pada telefon dan tatal ke atas/bawah) untuk mencapai semua menu: Dashboard, CellQuest, Nota, Video, Tanya AI, Kuiz & Permainan, Profil, Tetapan dan Log Keluar.'
         }
       ],
-      tip: 'Pastikan anda menekan "Ingat Saya" semasa log masuk supaya anda tidak perlu menaip semula kata laluan setiap kali membuka pelayar!'
+      tip: 'Setiap halaman mempunyai butang Panduan Halaman (ikon ?) di bar atas untuk memaparkan panduan langkah demi langkah secara interaktif.'
     },
     {
       id: 'misi-2',
@@ -266,45 +267,41 @@
       icon: 'view_in_ar',
       color: '#059669',
       bgLight: '#ecfdf5',
-      shortTitle: 'CellQuest 3D & AR',
-      title: 'Misi 6: CellQuest 3D & AR — Bedah Model Sel Tiga Dimensi',
-      lead: 'Putar model 3D sel haiwan dan tumbuhan, belah lapisan organel, dan bawa sel biologi ke meja anda menggunakan AR!',
+      shortTitle: 'CellQuest 3D',
+      title: 'Misi 6: CellQuest 3D — Exploded View, Terokai Organel & Living Cell',
+      lead: 'Putar model 3D Sel Haiwan dan Sel Tumbuhan, pisahkan organel melalui Exploded View, fokuskan setiap organel secara individu, dan tonton 11 animasi fungsi Living Cell!',
       routeLabel: 'cellquest/code.html',
       actionUrl: '../cellquest/code.html',
       actionText: 'Terokai CellQuest 3D',
       screenshot: '../assets/manual/misi6_cellquest_3d.png?v=2.1.0',
-      caption: 'Penerokaan model 3D interaktif CellQuest dengan kad penerangan organel dan kawalan putaran 360 darjah.',
+      caption: 'Penerokaan model 3D interaktif CellQuest dengan Exploded View, Terokai Organel, dan animasi fungsi Living Cell.',
       steps: [
         {
-          title: 'Buka Modul CellQuest',
-          desc: 'Klik menu "CellQuest" pada bar sisi untuk memuatkan paparan model 3D interaktif berdefinisi tinggi.'
-        },
-        {
           title: 'Pilih Sel Haiwan atau Sel Tumbuhan',
-          desc: 'Tekan tab "🐾 Sel Haiwan" atau "🌿 Sel Tumbuhan" di bahagian atas untuk menukar model sel yang ingin anda bedah.'
+          desc: 'Tekan tab Sel Haiwan atau Sel Tumbuhan di bahagian atas untuk membandingkan bentuk serta organel khusus seperti dinding sel, kloroplas dan vakuol pusat besar.'
         },
         {
-          title: 'Kawalan Putaran 360° & Zum',
-          desc: 'Seret satu jari atau klik tetikus untuk memutar sel dari mana-mana sudut. Cubit skrin atau gunakan roda tetikus untuk zum masuk dan keluar.'
+          title: 'Kawalan Putaran 360°, Zum & Tetapkan Semula',
+          desc: 'Seret untuk memutar model 360°, cubit atau guna roda tetikus untuk zum, dan tekan Tetapkan Semula (Reset) apabila mahu kembali ke sudut asal.'
         },
         {
-          title: 'Sentuh Organel untuk Membaca Maklumat',
-          desc: 'Klik mana-mana organel (contohnya Nukleus atau Kloroplas) pada model 3D atau senarai sisi untuk membaca nama, fungsi biologi, dan fakta sains KSSM.'
+          title: 'Exploded View (Pisahkan Organel)',
+          desc: 'Gunakan pelaras Exploded View di bawah model untuk memisahkan organel dari 0% (paparan normal) hingga 100% dengan label dinamik yang sentiasa mengikuti kedudukan organel.'
         },
         {
-          title: 'Gunakan Togol Keratan Rentas & Label',
-          desc: 'Tekan "◐ Keratan" untuk membelah sel dan melihat susunan organel dalaman. Tekan "🏷️ Label" untuk menghidupkan tag nama di atas model 3D.'
+          title: 'Terokai Organel (Individual Organelle Inspection)',
+          desc: 'Ketik mana-mana organel dan tekan "Terokai Organel" untuk memfokuskan organel tersebut di pusat 360° termasuk pandangan keratan rentas (Nukleus, Mitokondrion, Kloroplas).'
         },
         {
-          title: 'Butang Tetapkan Semula (Reset)',
-          desc: 'Jika kedudukan kamera tersasar, tekan butang "⟳ Reset" untuk mengembalikan kedudukan kamera sel kepada paparan asal.'
+          title: 'Animasi Fungsi Living Cell (11 Organel • 46 Langkah)',
+          desc: 'Tekan "Lihat Fungsi" semasa meneroka organel untuk menjalankan animasi sains berpandu langkah demi langkah (Mod Berpandu lalai, Mod Auto pilihan, dan narasi suara BM/EN).'
         },
         {
-          title: 'Aktifkan Pengembaraan AR Permukaan (WebXR)',
-          desc: 'Tekan butang "Mulakan Pengembaraan AR". Halakan kamera ke permukaan meja rata untuk meletakkan model sel terapung di dunia nyata!'
+          title: 'Makmal Eksplorasi 3D Maya (8 Stesen)',
+          desc: 'Alami pengembaraan 8 stesen pembelajaran organel berserta kuiz ringkas, autosimpan kemajuan dan sijil digital melalui Makmal Eksplorasi 3D Maya (atau Kad AR Muka 6).'
         }
       ],
-      tip: 'Ciri WebXR AR permukaan memerlukan peranti yang menyokong teknologi AR. Jika peranti anda tiada sokongan ini, mod 3D interaktif tetap berfungsi 100% penuh!'
+      tip: 'Semua ikon organel menggunakan ikon anatomi SVG yang jelas dan konsisten merentasi CellQuest 3D serta Kotak ARSelNel.'
     },
     {
       id: 'misi-7',
@@ -313,53 +310,45 @@
       icon: 'qr_code_scanner',
       color: '#9333ea',
       bgLight: '#faf5ff',
-      shortTitle: 'Kotak ARSELNEL',
-      title: 'Misi 7: Kotak ARSELNEL — Cetak & Imbas 5 Kad Realiti Terimbuh',
-      lead: 'Halakan kamera peranti anda ke kad marker fizikal untuk menghidupkan video, nota, model 3D sel haiwan, sel tumbuhan dan Makmal Sel!',
+      shortTitle: 'Kotak ARSelNel',
+      title: 'Misi 7: Kotak ARSelNel — 5 Kad AR, Kunci Pandangan 3DoF & 4 Modul Serentak',
+      lead: 'Imbas 5 kad penanda MindAR rasmi untuk menghidupkan Video, Nota, Sel Haiwan 3D, Sel Tumbuhan 3D dan Makmal Eksplorasi 3D Maya secara langsung pada kamera anda!',
       routeLabel: 'kotak_arselnel/code.html',
       actionUrl: '../kotak_arselnel/code.html',
-      actionText: 'Buka Pengimbas AR',
+      actionText: 'Buka Kotak ARSelNel',
       screenshot: '../assets/manual/misi7_cetak_kad_ar.png?v=2.1.0',
-      caption: 'Modal galeri Cetak Kad AR memaparkan 5 marker rasmi MindAR sedia dicetak pada kertas A4.',
+      caption: 'Galeri Cetak Kad AR memaparkan 5 kad penanda rasmi MindAR yang boleh dicetak pada kertas A4.',
       steps: [
         {
-          title: 'Buka Modal "Cetak Kad AR"',
-          desc: 'Di halaman Makmal Sel (CellQuest), tekan butang "Cetak Kad AR" untuk membuka galeri 5 kad marker rasmi MindAR.'
+          title: 'Kenali 5 Kad Penanda MindAR Rasmi',
+          desc: '• Muka 1 (Index 0): Video Pembelajaran<br>• Muka 2 (Index 1): Nota Interaktif KSSM<br>• Muka 4 (Index 3): Model 3D Sel Haiwan<br>• Muka 5 (Index 4): Model 3D Sel Tumbuhan<br>• Muka 6 (Index 5): Makmal Eksplorasi 3D Maya<br><em>Nota: Kandungan AR hanya muncul selepas kad sebenar diimbas menggunakan kamera.</em>'
         },
         {
-          title: 'Cetak Kad atau Muat Turun PDF A4',
-          desc: 'Gunakan "Cetak Kad Ini", "Cetak Kad Terpilih", "Cetak Semua Kad", atau "Muat Turun PDF" untuk mendapatkan kad A4 yang jelas dan tepat nisbah aspek.'
+          title: 'Cetak Kad AR, Muat Turun PDF & Benarkan Akses Kamera',
+          desc: 'Cetak kad pada skala 100% A4 daripada CellQuest → Cetak Kad AR (atau gunakan butang Muat Turun PDF Kad AR di iPhone/Android), kemudian buka Kotak ARSelNel dan benarkan akses kamera. Imbas pada jarak 20–40 cm di bawah pencahayaan yang terang dan sekata.'
         },
         {
-          title: 'Kenali 5 Marker Aktif Rasmi:',
-          desc: '• Muka 1 (Index 0): Video Pembelajaran<br>• Muka 2 (Index 1): Nota Interaktif Slaid KSSM<br>• Muka 4 (Index 3): Model 3D Sel Haiwan Hologram<br>• Muka 5 (Index 4): Model 3D Sel Tumbuhan Hologram<br>• Muka 6 (Index 5): Makmal Eksplorasi 3D Maya'
+          title: 'Kunci Pandangan 3DoF (POV Lock) & Alih Arah',
+          desc: 'Tekan "Kunci Pandangan" untuk menambat panel atau sel 3D di ruang 360° walaupun kad dialihkan. Tekan "Alih Arah" untuk memindahkan kedudukan modul, atau "Keluar Pandangan" untuk kembali mengikut kad.'
         },
         {
-          title: 'Buka Pengimbas Kotak ARSELNEL',
-          desc: 'Tekan butang "Imbas Kotak ARSELNEL" (atau "Buka Pengimbas AR"). Benarkan kebenaran kamera (*Allow Camera*) pada pelayar anda.'
+          title: 'Seret, Ubah Saiz Bebas & Mod Imersif (150%–300%)',
+          desc: 'Seret panel secara mendatar atau menegak, pilih saiz S / M / L / Saiz Bebas, atau aktifkan Mod Imersif (150%–300%) bagi paparan nota dan video bersaiz besar.'
         },
         {
-          title: 'Ikuti Panduan Pengguna 6 Langkah',
-          desc: 'Pengguna baharu disambut dengan panduan interaktif 6 langkah yang menerangkan jarak imbasan yang sesuai (20–30 cm) dan pencahayaan bilik.'
+          title: '4 Modul Serentak + Tambah Imbasan Baharu',
+          desc: 'Selepas mengunci satu modul, tekan "+ Tambah Imbasan Baharu" untuk mengimbas kad lain. Video, Nota, Sel Haiwan 3D dan Sel Tumbuhan 3D boleh aktif secara serentak!'
         },
         {
-          title: 'Gunakan Ciri "Semat Skrin"',
-          desc: 'Tekan butang "Semat Skrin" pada panel untuk menetapkan paparan nota atau video di hadapan anda walaupun kad AR dialihkan dari kamera!'
+          title: 'Exploded View, Terokai Organel & Living Cell dalam AR',
+          desc: 'Pada Sel Haiwan atau Sel Tumbuhan 3D, gunakan Exploded View, Terokai Organel, dan 11 animasi Living Cell dengan tetingkap kompak mesra telefon (Compact / Expanded / Focus).'
         },
         {
-          title: 'Gunakan Ciri "Kunci Pandangan" (POV 360°)',
-          desc: 'Tekan "Kunci Pandangan" untuk mengunci panel di koordinat 360° bilik anda berasaskan sensor giroskop peranti. Pusingkan badan anda untuk mencarinya di udara!'
-        },
-        {
-          title: 'Tutup Kamera untuk Menjimatkan Bateri',
-          desc: 'Tekan butang "Tutup Kamera" semasa membaca nota panjang untuk mematikan suapan video kamera tanpa menutup kandungan yang sedang dipelajari.'
-        },
-        {
-          title: 'Tutup Pengimbas Bila-bila Masa',
-          desc: 'Tekan ikon pangkah (✕) atau butang "Tutup" untuk keluar dari pengimbas AR dan kembali ke halaman CellQuest/Dashboard.'
+          title: 'Tutup & Buka Kamera + Panduan Bergambar',
+          desc: 'Tekan "Tutup Kamera" untuk menjimatkan bateri tanpa menutup modul yang dikunci, dan tekan "Buka Kamera" semula bila mahu mengimbas. Menu Panduan turut menyediakan Panduan Interaktif, Panduan Bergambar dan Panduan Kad AR.'
         }
       ],
-      tip: 'Pastikan anda mengimbas marker di tempat yang terang tanpa silau cahaya langsung pada permukaan kertas untuk pengesanan segera!'
+      tip: 'Jika kad sukar dikesan, elakkan pantulan lampu terus pada kertas berkilat dan pastikan keseluruhan bingkai kad kelihatan jelas dalam kamera.'
     },
     {
       id: 'misi-8',
@@ -369,50 +358,270 @@
       color: '#475569',
       bgLight: '#f8fafc',
       shortTitle: 'Profil & Tetapan',
-      title: 'Misi 8: Profil, Tetapan & Bantuan — Peribadikan Cara Anda Belajar',
-      lead: 'Sesuaikan avatar kegemaran anda, nama panggilan, tema gelap/cerah, dan saiz tulisan agar selesa untuk pembelajaran harian.',
+      title: 'Misi 8: Pendaftaran Fleksibel, 8 Avatar Moden, Profil & Tetapan',
+      lead: 'Sesuaikan avatar Saintis Muda anda, kemas kini nama kelas Tingkatan 1 bebas dan jantina di Tetapan, serta laraskan bahasa BM/EN dan keselesaan paparan.',
       routeLabel: 'profil/code.html',
       actionUrl: '../profil/code.html',
       actionText: 'Buka Profil Saya',
-      screenshot: '../assets/manual/misi8_profil_tetapan.png?v=2.1.0',
-      caption: 'Halaman Profil dan Tetapan membolehkan murid memilih avatar, mod paparan gelap/cerah, dan saiz teks.',
+      screenshot: '../assets/manual/misi8_profil_tetapan_v528.webp?v=5.2.8',
+      caption: 'Halaman Profil dengan 8 pilihan avatar moden SVG Tingkatan 1, muat naik gambar profil dan pautan ke Tetapan Akaun.',
       steps: [
         {
-          title: 'Buka Halaman Profil Saya',
-          desc: 'Klik profil anda di sudut bawah bar sisi (atau avatar di bar atas) untuk melihat status maklumat saintis anda.'
+          title: '8 Avatar Moden SVG & Muat Naik Gambar Sendiri',
+          desc: 'Di halaman Profil Saya, pilih mana-mana daripada 8 avatar Saintis Muda Tingkatan 1 (4 lelaki, 4 perempuan) atau muat naik gambar profil sendiri (PNG, JPG, WebP bawah 8 MB). Avatar baharu disegerakkan pada Dashboard, Bar Sisi dan Bar Atas.'
         },
         {
-          title: 'Tukar Nama Panggilan & Avatar',
-          desc: 'Masukkan nama panggilan pilihan anda dan pilih avatar saintis muda kegemaran anda. Tekan butang "Simpan Profil" untuk mengemaskini maklumat.'
+          title: 'Nama Paparan, Nama Panggilan & Tahap Tingkatan 1',
+          desc: 'Kemas kini nama paparan dan nama panggilan anda. Tahap pembelajaran kekal ditetapkan kepada Tingkatan 1 mengikut skop Sains Tingkatan 1 KSSM/DLP.'
         },
         {
-          title: 'Semak Lencana Pencapaian',
-          desc: 'Di bahagian bawah profil, semak lencana ganjaran yang berjaya anda kumpulkan setelah melengkapkan modul dan permainan sains.'
+          title: 'Tetapan → Maklumat Akaun Murid (Kelas Bebas & Jantina)',
+          desc: 'Buka Tetapan untuk mengemas kini nama kelas sekolah anda secara bebas (contoh: 1 Amanah, 1 Bestari, 1 STEM) dan jantina akaun. Akaun lama tanpa rekod jantina kekal berfungsi tanpa paksaan.'
         },
         {
-          title: 'Buka Halaman Tetapan',
-          desc: 'Klik menu "Tetapan" di bar sisi untuk melaraskan keselesaan antara muka aplikasi ARSELNEL mengikut keperluan peranti anda.'
+          title: 'Penukar Bahasa BM / EN (DLP) Secara Langsung',
+          desc: 'Tukar bahasa antara Bahasa Melayu (lalai) dan English (DLP) di bar atas atau di halaman Tetapan secara langsung tanpa memuat semula halaman.'
         },
         {
-          title: 'Pilih Mod Paparan Cerah atau Gelap',
-          desc: 'Pilih mod Cerah untuk waktu siang, atau pilih mod Gelap (*Dark Mode*) bagi mengurangkan keletihan mata apabila belajar pada waktu malam.'
+          title: 'Paparan Cerah/Gelap, Saiz Tulisan & Aksesibiliti',
+          desc: 'Laraskan mod Cerah/Gelap, saiz teks (90%–125%), Kontras Tinggi, dan Kurangkan Pergerakan supaya selesa di semua skrin.'
         },
         {
-          title: 'Laraskan Saiz Tulisan Teks',
-          desc: 'Seret pelaras saiz tulisan daripada 90% sehingga 125% untuk membesarkan teks agar lebih mudah dibaca pada skrin anda.'
-        },
-        {
-          title: 'Togol Animasi & Kontras Tinggi',
-          desc: 'Aktifkan "Kurangkan Animasi" jika telefon anda terasa perlahan, dan aktifkan "Kontras Lebih Jelas" untuk sempadan teks yang lebih tebal.'
-        },
-        {
-          title: 'Cara Log Keluar Selamat',
-          desc: 'Tekan butang "Log Keluar" di bar sisi apabila anda selesai menggunakan komputer makmal sekolah atau peranti berkongsi.'
+          title: 'Log Masuk Google (OAuth)',
+          desc: 'Bagi murid baharu yang mendaftar menggunakan Google, sistem menyediakan langkah ringkas untuk melengkapkan nama kelas Tingkatan 1 dan jantina selepas log masuk.'
         }
       ],
-      tip: 'Pilihan tema gelap, kontras, dan saiz tulisan anda disimpan secara automatik pada peranti tersebut tanpa perlu ditetapkan semula setiap kali log masuk!'
+      tip: 'Akaun sedia ada dengan avatar lama atau foto muat naik kekal dipelihara sepenuhnya dan tidak akan ditimpa secara automatik.'
+    },
+    {
+      id: 'misi-9',
+      num: 9,
+      badge: 'MISI 09 • DAILY ACTIVE STREAK',
+      icon: 'local_fire_department',
+      color: '#ea580c',
+      bgLight: '#fff7ed',
+      shortTitle: 'Daily Streak',
+      title: 'Misi 9: Daily Active Streak, Streak Freeze & 6 Lencana Sains',
+      lead: 'Bina tabiat belajar konsisten setiap hari! Buka ARSelNel dengan akaun murid yang sah untuk merekodkan hari aktif secara automatik dan kumpul 6 lencana eksklusif.',
+      routeLabel: 'halaman_utama/code.html',
+      actionUrl: '../halaman_utama/code.html',
+      actionText: 'Lihat Streak Saya',
+      screenshot: '../assets/manual/misi9_daily_streak_v528.webp?v=5.2.8',
+      caption: 'Kad Daily Active Streak, kalendar aktiviti bulanan, baki Streak Freeze (2/2) dan 6 lencana pencapaian sains.',
+      steps: [
+        {
+          title: 'Cara Memperoleh Daily Active Streak (1 Check-in Sehari)',
+          desc: 'Anda hanya perlu membuka ARSelNel menggunakan sesi akaun murid yang sah sekali sehari (mengikut waktu Malaysia, <strong>Asia/Kuala_Lumpur</strong>). Anda <strong>tidak perlu</strong> menjawab kuiz, menonton video, atau log keluar dan masuk semula. <em>(Sesi tersimpan pada peranti yang tidak dibuka tidak dikira sebagai hari aktif.)</em>'
+        },
+        {
+          title: 'Ikon Api Bar Atas, Kad Dashboard & Popup Sambutan',
+          desc: 'Ikon api di bar atas menunjukkan bilangan hari Streak semasa di setiap halaman. Di Dashboard, kad Daily Active Streak memaparkan Streak Semasa, Streak Terpanjang, Jumlah Hari Aktif dan jalur aktiviti mingguan. Popup sambutan harian muncul sekali sahaja apabila hari baharu direkodkan.'
+        },
+        {
+          title: 'Kalendar Bulanan (Aktif • Dilindungi • Tidak Aktif)',
+          desc: 'Ketik kad Streak atau ikon api untuk membuka tetingkap butiran dan menyemak kalendar bulanan: hari jingga menandakan <strong>Hari Aktif</strong>, hari biru ais menandakan <strong>Dilindungi Freeze</strong>, dan hari kelabu menandakan <strong>Tidak Aktif</strong>.'
+        },
+        {
+          title: '2 Streak Freeze Percuma & Isi Semula Automatik',
+          desc: 'Setiap murid bermula dengan <strong>2/2 Streak Freeze</strong> percuma (maksimum 2). Jika anda terlepas sehari, 1 Freeze digunakan secara automatik supaya Streak tidak terputus. Hari yang dilindungi Freeze <strong>tidak dikira sebagai hari aktif</strong>. Anda menerima <strong>+1 Streak Freeze</strong> semula (sehingga maksimum 2) selepas setiap <strong>7 hari aktif sebenar</strong>.'
+        },
+        {
+          title: '6 Lencana Pencapaian Sains Rasmi',
+          desc: '• <strong>3 Hari (Gangsa / Bronze):</strong> Peneroka Baharu <em>(New Explorer)</em><br>• <strong>7 Hari (Perak / Silver):</strong> Peneroka Aktif <em>(Active Explorer)</em><br>• <strong>14 Hari (Emas / Gold):</strong> Saintis Muda <em>(Young Scientist)</em><br>• <strong>30 Hari (Platinum):</strong> Pakar Sel <em>(Cell Specialist)</em><br>• <strong>60 Hari (Berlian / Diamond):</strong> Saintis Elit <em>(Elite Scientist)</em><br>• <strong>100 Hari (Legenda / Legendary):</strong> Legenda ARSelNel <em>(ARSelNel Legend)</em>'
+        },
+        {
+          title: 'Tabiat Harian, Bukan Skor Penguasaan',
+          desc: 'Daily Active Streak direka untuk menggalakkan disiplin dan semangat hadir belajar setiap hari — ia bukan markah peperiksaan atau pengganti penilaian kuiz sains anda.'
+        }
+      ],
+      tip: 'Semua rekod Streak, kalendar dan lencana disahkan secara selamat oleh pelayan mengikut waktu Malaysia (Asia/Kuala_Lumpur) dan terasing sepenuhnya bagi setiap akaun murid.'
     }
   ];
+
+  // English (DLP) mirror of all 9 Missions
+  const MISSIONS_EN = [
+    {
+      id: 'misi-1', num: 1, badge: 'MISSION 01 • GETTING STARTED', icon: 'home', color: '#4f46e5', bgLight: '#eef2ff',
+      shortTitle: 'Meet ARSelNel',
+      title: 'Mission 1: Meet ARSelNel — Your Gateway to Form 1 Science',
+      lead: 'Learn how to register with a flexible class name and gender, sign in, switch BM/EN live, and navigate the ARSelNel Dashboard and scrollable mobile sidebar.',
+      routeLabel: 'halaman_utama/code.html', actionUrl: '../halaman_utama/code.html', actionText: 'Open Dashboard',
+      screenshot: '../assets/manual/misi1_dashboard_v528.webp?v=5.2.8',
+      caption: 'ARSelNel Dashboard featuring the Daily Active Streak card, topbar flame pill, BM/EN switcher, and navigation sidebar.',
+      steps: [
+        { title: 'Register a New Account (Flexible Class & Gender)', desc: 'Open the registration page. Learning level is fixed to Form 1; type your school’s actual class name freely (e.g. 1 Amanah, 1 STEM) and choose Male or Female to receive a smart default modern avatar.' },
+        { title: 'Sign In & Legacy Account Compatibility', desc: 'Sign in with your email and password. Existing legacy student accounts remain fully compatible without re-registering or being forced to enter gender.' },
+        { title: 'Dashboard & Live BM / EN Switcher', desc: 'Your Dashboard shows your Daily Active Streak card, daily study recommendation, and quick module links. Switch between Bahasa Melayu (KSSM) and English (DLP) live in the topbar without reloading.' },
+        { title: 'Desktop Sidebar & Scrollable Mobile Sidebar', desc: 'Use the left sidebar on desktop — or tap the menu icon on mobile and scroll smoothly up and down — to reach Dashboard, CellQuest, Notes, Videos, Ask AI, Quizzes & Games, Profile, Settings, and Log Out.' }
+      ],
+      tip: 'Every module page includes a Page Guide (?) button in the topbar to replay the step-by-step interactive walkthrough anytime.'
+    },
+    {
+      id: 'misi-2', num: 2, badge: 'MISSION 02 • SMART NOTES', icon: 'auto_stories', color: '#0d9488', bgLight: '#f0fdfa',
+      shortTitle: 'Smart Notes',
+      title: 'Mission 2: Smart Notes — Interactive Form 1 Science Slides',
+      lead: 'Read concise Chapter 1 & Chapter 2 notes, filter by chapter or keyword, and track your reading progress automatically.',
+      routeLabel: 'nota_pembelajaran/code.html', actionUrl: '../nota_pembelajaran/code.html', actionText: 'Open Smart Notes',
+      screenshot: '../assets/manual/misi2_nota_interaktif.png?v=2.1.0',
+      caption: 'Interactive Form 1 Science Notes library with chapter filters and quick keyword search.',
+      steps: [
+        { title: 'Open Interactive Notes', desc: 'Select Notes from the sidebar to browse Form 1 KSSM/DLP science topics.' },
+        { title: 'Filter by Chapter or Search', desc: 'Use chapter filter tabs or type organelle keywords such as "nucleus" or "chloroplast" to find notes immediately.' },
+        { title: 'Read Slides & Track Progress', desc: 'Tap any note card to open the slide/PDF viewer. Completed reading updates your profile statistics automatically.' }
+      ],
+      tip: 'Reviewing Smart Notes before playing Quizzes & Games helps you earn higher scores and XP.'
+    },
+    {
+      id: 'misi-3', num: 3, badge: 'MISSION 03 • VIDEO LIBRARY', icon: 'play_circle', color: '#e11d48', bgLight: '#fff1f2',
+      shortTitle: 'Learning Videos',
+      title: 'Mission 3: Video Library — Visual Cell Biology Lessons',
+      lead: 'Watch curated Form 1 Science learning videos with concise concept summaries and next-video recommendations.',
+      routeLabel: 'perpustakaan_video/code.html', actionUrl: '../perpustakaan_video/code.html', actionText: 'Watch Videos',
+      screenshot: '../assets/manual/misi3_video_pembelajaran.png?v=2.1.0',
+      caption: 'ARSelNel Video Library organised by chapter and Form 1 Science topic.',
+      steps: [
+        { title: 'Browse or Search Videos', desc: 'Open Video from the sidebar and filter by chapter or keyword.' },
+        { title: 'Play with Concept Summaries', desc: 'Tap any video card to open the player alongside key scientific takeaways.' },
+        { title: 'Continue with Recommended Videos', desc: 'Pick related lessons below the player to keep your revision flowing.' }
+      ],
+      tip: 'Pause and replay tricky organelle sections to master scientific terms cleanly.'
+    },
+    {
+      id: 'misi-4', num: 4, badge: 'MISSION 04 • AI TUTOR', icon: 'smart_toy', color: '#7c3aed', bgLight: '#f5f3ff',
+      shortTitle: 'SelBot AI',
+      title: 'Mission 4: SelBot AI — Your Form 1 Science Study Buddy',
+      lead: 'Ask science questions in BM or English, request simple analogies or HOTS questions, and review saved chat history.',
+      routeLabel: 'selbot_ai/code.html', actionUrl: '../selbot_ai/code.html', actionText: 'Chat with SelBot AI',
+      screenshot: '../assets/manual/misi4_selbot_ai.png?v=2.1.0',
+      caption: 'SelBot AI chat workspace with quick actions, suggested prompts, and saved conversation history.',
+      steps: [
+        { title: 'Type a Question or Tap a Prompt Chip', desc: 'Ask about any Form 1 Science topic or tap quick suggestion chips such as nucleus function or animal vs plant cell differences.' },
+        { title: 'Use Quick Action Buttons', desc: 'Ask SelBot to simplify explanations, give daily-life analogies, or quiz you with HOTS questions in one tap.' },
+        { title: 'Start New Chats & Review History', desc: 'Use New Chat to switch topics; previous conversations stay safely saved in your History drawer.' }
+      ],
+      tip: 'Your own messages and past conversation history are preserved as written when switching BM/EN.'
+    },
+    {
+      id: 'misi-5', num: 5, badge: 'MISSION 05 • SCIENCE GAMES', icon: 'sports_esports', color: '#d97706', bgLight: '#fffbeb',
+      shortTitle: 'Quizzes & Games',
+      title: 'Mission 5: Quizzes & Science Games — Learn Through Play',
+      lead: 'Challenge yourself with 5 active learning games and quizzes, earn XP, and climb the Young Scientist Leaderboard!',
+      routeLabel: 'hab_permainan/code.html', actionUrl: '../hab_permainan/code.html', actionText: 'Open Games Hub',
+      screenshot: '../assets/manual/misi5_permainan_sains.png?v=2.1.0',
+      caption: 'ARSelNel Games Hub featuring interactive Form 1 Science games, quizzes, and leaderboard.',
+      steps: [
+        { title: 'Explore 5 Active Games & Quizzes', desc: 'Play Label the Organelles, Maze Chase 2D, Organisation of Life, Science Lab Mission, and the Interactive Quiz.' },
+        { title: 'Earn XP & Achievement Badges', desc: 'Accurate answers award points and unlock learning badges shown on your Profile.' },
+        { title: 'Check the Leaderboard', desc: 'Open the Young Scientist Leaderboard to view top scores across classes.' }
+      ],
+      tip: 'On mobile, use the on-screen touch D-Pad in 2D arcade games; on desktop, use Arrow or WASD keys.'
+    },
+    {
+      id: 'misi-6', num: 6, badge: 'MISSION 06 • 3D CELL LAB', icon: 'view_in_ar', color: '#059669', bgLight: '#ecfdf5',
+      shortTitle: 'CellQuest 3D',
+      title: 'Mission 6: CellQuest 3D — Exploded View, Organelle Inspection & Living Cell',
+      lead: 'Rotate 3D Animal and Plant cells, separate organelles with Exploded View, inspect individual organelles in 360°, and watch 11 Living Cell functional animations!',
+      routeLabel: 'cellquest/code.html', actionUrl: '../cellquest/code.html', actionText: 'Explore CellQuest 3D',
+      screenshot: '../assets/manual/misi6_cellquest_3d.png?v=2.1.0',
+      caption: 'CellQuest 3D interactive cell stage with Exploded View, Organelle Inspection, and Living Cell animations.',
+      steps: [
+        { title: 'Switch Between Animal Cell & Plant Cell', desc: 'Use the top tabs to compare Animal and Plant cells, including plant-only structures (cell wall, chloroplasts, large central vacuole).' },
+        { title: 'Rotate 360°, Zoom & Reset View', desc: 'Drag to rotate, pinch or scroll to zoom, and tap Reset View anytime to restore default framing.' },
+        { title: 'Exploded View (Separate Organelles)', desc: 'Slide Exploded View from 0% (normal) to 100% to separate organelles cohesively with dynamic projected labels.' },
+        { title: 'Individual Organelle Inspection (Explore Organelle)', desc: 'Tap an organelle and press "Explore Organelle" for 360° centred inspection, including cutaway views for Nucleus, Mitochondrion cristae, and Chloroplast grana.' },
+        { title: 'Living Cell Guided Animations (11 Organelles • 46 Steps)', desc: 'Tap "See Function" during inspection to step through scientific animations (Guided Mode default, optional Auto Mode and BM/EN voice narration).' },
+        { title: 'Virtual 3D Exploration Lab (8 Stations)', desc: 'Visit 8 interactive organelle stations with mini-quizzes, autosave/resume, and a digital certificate via AR Card Face 6 or the 3D Lab.' }
+      ],
+      tip: 'All organelle lists use consistent anatomical SVG icons across CellQuest 3D and Kotak ARSelNel.'
+    },
+    {
+      id: 'misi-7', num: 7, badge: 'MISSION 07 • INTERACTIVE WEBAR', icon: 'qr_code_scanner', color: '#9333ea', bgLight: '#faf5ff',
+      shortTitle: 'Kotak ARSelNel',
+      title: 'Mission 7: Kotak ARSelNel — 5 AR Cards, 3DoF POV Lock & Multi-Module AR',
+      lead: 'Scan the 5 official MindAR marker cards to launch Video, Notes, 3D Animal Cell, 3D Plant Cell, and the Virtual 3D Cell Lab in live camera AR!',
+      routeLabel: 'kotak_arselnel/code.html', actionUrl: '../kotak_arselnel/code.html', actionText: 'Open Kotak ARSelNel',
+      screenshot: '../assets/manual/misi7_cetak_kad_ar.png?v=2.1.0',
+      caption: 'AR Card print gallery showing the 5 official MindAR marker cards ready for A4 printing.',
+      steps: [
+        { title: 'Know the 5 Official MindAR Markers', desc: '• Face 1 (Index 0): Learning Videos<br>• Face 2 (Index 1): Interactive Notes<br>• Face 4 (Index 3): 3D Animal Cell<br>• Face 5 (Index 4): 3D Plant Cell<br>• Face 6 (Index 5): Virtual 3D Exploration Lab<br><em>Note: AR content only appears after you physically scan a card with your camera.</em>' },
+        { title: 'Print AR Cards, Download PDF & Allow Camera Access', desc: 'Print cards at 100% A4 scale from CellQuest → Print AR Cards (or use Download AR Cards PDF on iPhone/Android), open Kotak ARSelNel, allow camera access, and scan from 20–40 cm in bright, even lighting.' },
+        { title: '3DoF POV Lock & Reposition', desc: 'Tap Lock View to anchor a panel or 3D cell in 360° space even after moving the card away. Use Reposition to place it in a new direction, or Unlock View to resume card tracking.' },
+        { title: 'Drag, Free Resize & Immersive Mode (150%–300%)', desc: 'Drag panels horizontally or vertically, choose S / M / L / Free Resize, or activate Immersive Mode (150%–300%) for large-screen reading and viewing.' },
+        { title: '4 Simultaneous Modules + Add New Scan', desc: 'After locking one module, tap "+ Add New Scan" to scan another card. Video, Notes, Animal Cell, and Plant Cell can stay active together!' },
+        { title: 'Exploded View, Explore Organelle & Living Cell in AR', desc: 'Inside 3D Animal or Plant cells, use Exploded View, Explore Organelle, and 11 Living Cell animations with the mobile-friendly 3-state bottom sheet (Compact / Expanded / Focus).' },
+        { title: 'Turn Off / Turn On Camera & Illustrated Guide', desc: 'Tap Turn Off Camera to save battery while keeping locked modules active, and Turn On Camera anytime to scan again. Tap Guide for Interactive, Illustrated, and AR Card guides.' }
+      ],
+      tip: 'If a card takes long to detect, tilt slightly to avoid overhead glare and keep the full card border inside the camera frame.'
+    },
+    {
+      id: 'misi-8', num: 8, badge: 'MISSION 08 • PROFILE & SETTINGS', icon: 'settings', color: '#475569', bgLight: '#f8fafc',
+      shortTitle: 'Profile & Settings',
+      title: 'Mission 8: Flexible Registration, 8 Modern Avatars, Profile & Settings',
+      lead: 'Pick from 8 modern Form 1 avatars, update your free-text class name and gender in Settings, and customise language and visual comfort.',
+      routeLabel: 'profil/code.html', actionUrl: '../profil/code.html', actionText: 'Open My Profile',
+      screenshot: '../assets/manual/misi8_profil_tetapan_v528.webp?v=5.2.8',
+      caption: 'My Profile page with 8 modern Form 1 SVG avatars, custom photo upload, and link to Account Settings.',
+      steps: [
+        { title: '8 Modern SVG Avatars & Custom Photo Upload', desc: 'In My Profile, pick from 8 modern Form 1 Young Scientist avatars (4 male, 4 female) or upload your own photo (PNG, JPG, WebP under 8 MB). Your avatar syncs instantly across Dashboard, Sidebar, and Topbar.' },
+        { title: 'Display Name, Nickname & Fixed Form 1 Level', desc: 'Edit your display name and nickname anytime. Learning level stays fixed to Form 1 for Form 1 KSSM/DLP Science.' },
+        { title: 'Settings → Student Account Info (Flexible Class & Gender)', desc: 'Open Settings to edit your school’s class name freely (e.g. 1 Amanah, 1 Bestari, 1 STEM) and update your gender. Legacy accounts without gender continue working smoothly.' },
+        { title: 'Live BM / EN Language Switch (DLP)', desc: 'Switch between Bahasa Melayu (default) and English (DLP) live in the topbar or Settings without reloading.' },
+        { title: 'Light/Dark Theme, Font Size & Accessibility', desc: 'Adjust Light/Dark theme, font size (90%–125%), High Contrast, and Reduced Motion for comfortable study on any screen.' },
+        { title: 'Google Sign-In (OAuth)', desc: 'New students signing in with Google are guided through a quick lightweight step to enter their Form 1 class name and gender.' }
+      ],
+      tip: 'Existing accounts with legacy avatars or uploaded photos are fully preserved and never overwritten automatically.'
+    },
+    {
+      id: 'misi-9', num: 9, badge: 'MISSION 09 • DAILY ACTIVE STREAK', icon: 'local_fire_department', color: '#ea580c', bgLight: '#fff7ed',
+      shortTitle: 'Daily Streak',
+      title: 'Mission 9: Daily Active Streak, Streak Freeze & 6 Science Badges',
+      lead: 'Build a consistent daily study habit! Open ARSelNel with a signed-in student account to automatically record your active day and unlock 6 exclusive badges.',
+      routeLabel: 'halaman_utama/code.html', actionUrl: '../halaman_utama/code.html', actionText: 'View My Streak',
+      screenshot: '../assets/manual/misi9_daily_streak_v528.webp?v=5.2.8',
+      caption: 'Daily Active Streak card, monthly calendar, Streak Freeze balance (2/2), and 6 science achievement medals.',
+      steps: [
+        { title: 'How to Earn Your Daily Active Streak (1 Check-in/Day)', desc: 'Simply open ARSelNel once a day with a valid signed-in student session (Malaysia Time, <strong>Asia/Kuala_Lumpur</strong>). You do <strong>not</strong> need to finish a quiz, watch a video, or log out and back in. <em>(An idle device that is never opened does not count as an active day.)</em>' },
+        { title: 'Topbar Flame Icon, Dashboard Card & Daily Celebration', desc: 'The topbar flame pill shows your current streak across every page. Your Dashboard card displays Current Streak, Longest Streak, Total Active Days, and your weekly strip. The Daily Celebration popup appears once when a new day is recorded.' },
+        { title: 'Monthly Calendar (Active • Protected • Inactive)', desc: 'Tap the Streak card or topbar flame to open the detail modal and monthly calendar: orange marks <strong>Active Days</strong>, icy blue marks <strong>Freeze-Protected Days</strong>, and grey marks <strong>Inactive Days</strong>.' },
+        { title: '2 Free Streak Freezes & Automatic Replenishment', desc: 'Every student starts with <strong>2/2 free Streak Freezes</strong> (max 2). If you miss a day, 1 Freeze protects your streak automatically. Freeze-protected days <strong>do not count as active days</strong>. You earn <strong>+1 Streak Freeze</strong> back (up to 2) after every <strong>7 actual active days</strong>.' },
+        { title: '6 Official Science Achievement Badges', desc: '• <strong>3 Days (Bronze):</strong> New Explorer <em>(Peneroka Baharu)</em><br>• <strong>7 Days (Silver):</strong> Active Explorer <em>(Peneroka Aktif)</em><br>• <strong>14 Days (Gold):</strong> Young Scientist <em>(Saintis Muda)</em><br>• <strong>30 Days (Platinum):</strong> Cell Specialist <em>(Pakar Sel)</em><br>• <strong>60 Days (Diamond):</strong> Elite Scientist <em>(Saintis Elit)</em><br>• <strong>100 Days (Legendary):</strong> ARSelNel Legend <em>(Legenda ARSelNel)</em>' },
+        { title: 'Daily Habit, Not an Exam Mastery Score', desc: 'Daily Active Streak celebrates daily consistency and showing up to learn — it is not a test grade or replacement for science quiz mastery.' }
+      ],
+      tip: 'All streak records, calendar days, and badges are server-confirmed in Malaysia Time (Asia/Kuala_Lumpur) and strictly isolated per student account.'
+    }
+  ];
+
+  function isEnglish() {
+    return Boolean(window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function' && window.ArselnelI18n.getLang() === 'en');
+  }
+
+  function getActiveMissions() {
+    return isEnglish() ? MISSIONS_EN : MISSIONS;
+  }
+
+  function syncStaticChromeLanguage() {
+    const en = isEnglish();
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    setText('manual-top-back-label', en ? 'Back to Dashboard' : 'Kembali ke Dashboard');
+    setText('manual-brand-pill-label', en ? 'Form 1 Science KSSM / DLP' : 'Sains Tingkatan 1 KSSM / DLP');
+    setText('manual-hero-badge-label', en ? 'ARSELNEL SCIENCE ADVENTURE • YOUNG SCIENTIST GUIDE' : 'ARSELNEL SCIENCE ADVENTURE • PANDUAN SAINTIS MUDA');
+    setText('manual-hero-title', en ? 'ARSelNel User Manual 2.0' : 'Manual Penggunaan ARSelNel 2.0');
+    setText('manual-hero-desc', en
+      ? 'Welcome, Young Scientist! Follow these 9 interactive missions to master Daily Active Streak, 3D cell models (Exploded View & Living Cell), Kotak ARSelNel, Smart Notes, videos, SelBot AI, science games, and your profile & 8 modern avatars!'
+      : 'Selamat datang, Saintis Muda! Ikuti 9 misi pembelajaran interaktif ini untuk menguasai Daily Active Streak, model sel 3D (Exploded View & Living Cell), Kotak ARSelNel, nota pintar, video animasi, SelBot AI, permainan sains, serta profil & 8 avatar moden!');
+    setText('manual-progress-label', en ? 'Guide Reading Progress:' : 'Kemajuan Membaca Panduan:');
+    setText('manual-reset-label', en ? 'Start Over' : 'Mula Semula');
+    const chips = document.getElementById('manual-hero-chips');
+    if (chips) {
+      chips.innerHTML = en
+        ? '<span class="manual-hero-chip">🧭 9 Complete Missions</span><span class="manual-hero-chip">🔥 Daily Active Streak</span><span class="manual-hero-chip">🌐 Bilingual BM / EN</span><span class="manual-hero-chip">📱 All Devices</span>'
+        : '<span class="manual-hero-chip">🧭 9 Misi Lengkap</span><span class="manual-hero-chip">🔥 Daily Active Streak</span><span class="manual-hero-chip">🌐 Dwibahasa BM / EN</span><span class="manual-hero-chip">📱 Semua Peranti</span>';
+    }
+    if (btnPrev) {
+      const sp = btnPrev.querySelector('span:last-child');
+      if (sp) sp.textContent = en ? 'Previous Mission' : 'Misi Sebelum';
+    }
+  }
 
   // =========================================================================
   // 2. DOM REFERENCES
@@ -453,21 +662,23 @@
   function renderMissionTabs() {
     if (!tabsContainer) return;
     tabsContainer.innerHTML = '';
+    const list = getActiveMissions();
+    const en = isEnglish();
 
-    MISSIONS.forEach((m, idx) => {
+    list.forEach((m, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `manual-mission-tab-btn ${idx === activeIndex ? 'is-active' : ''}`;
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', idx === activeIndex ? 'true' : 'false');
-      btn.setAttribute('aria-label', `Misi ${m.num}: ${m.shortTitle}`);
+      btn.setAttribute('aria-label', `${en ? 'Mission' : 'Misi'} ${m.num}: ${m.shortTitle}`);
       btn.id = `tab-mission-${m.num}`;
 
       btn.innerHTML = `
         <div class="manual-tab-icon-wrap" style="${idx === activeIndex ? `background:${m.color};color:#ffffff;` : ''}">
           <span class="material-symbols-outlined" data-icon="${m.icon}">${m.icon}</span>
         </div>
-        <span class="manual-tab-number">Misi ${m.num}</span>
+        <span class="manual-tab-number">${en ? 'Mission' : 'Misi'} ${m.num}</span>
         <span class="manual-tab-title">${m.shortTitle}</span>
       `;
 
@@ -481,19 +692,21 @@
 
   function renderMissionPanel() {
     if (!panelContainer) return;
-    const m = MISSIONS[activeIndex];
+    const list = getActiveMissions();
+    const en = isEnglish();
+    const m = list[activeIndex] || list[0];
 
     // Update Progress Indicators
     if (progressBadge) {
-      progressBadge.textContent = `Misi ${m.num} daripada ${MISSIONS.length}`;
+      progressBadge.textContent = en ? `Mission ${m.num} of ${list.length}` : `Misi ${m.num} daripada ${list.length}`;
     }
     if (progressFill) {
-      const pct = ((activeIndex + 1) / MISSIONS.length) * 100;
+      const pct = ((activeIndex + 1) / list.length) * 100;
       progressFill.style.width = `${pct}%`;
       progressFill.setAttribute('aria-valuenow', String(activeIndex + 1));
     }
     if (stepCounterText) {
-      stepCounterText.textContent = `Misi ${m.num} / ${MISSIONS.length} (${m.shortTitle})`;
+      stepCounterText.textContent = `${en ? 'Mission' : 'Misi'} ${m.num} / ${list.length} (${m.shortTitle})`;
     }
 
     // Render Steps HTML
@@ -553,7 +766,7 @@
             <div class="manual-tip-box">
               <span class="material-symbols-outlined manual-tip-icon" data-icon="lightbulb">lightbulb</span>
               <div class="manual-tip-content">
-                <h4>Tip Saintis Pintar</h4>
+                <h4>${en ? 'Young Scientist’s Tip' : 'Tip Saintis Pintar'}</h4>
                 <p>${m.tip}</p>
               </div>
             </div>
@@ -561,23 +774,23 @@
 
           <!-- Right Column: Interactive Real Screenshot Card -->
           <div class="manual-panel-right">
-            <div class="manual-screenshot-card" id="screenshot-trigger-${m.num}" title="Klik untuk besarkan gambar screenshot" tabindex="0" role="button" aria-label="Besarkan screenshot ${m.shortTitle}">
+            <div class="manual-screenshot-card" id="screenshot-trigger-${m.num}" title="${en ? 'Click to enlarge screenshot' : 'Klik untuk besarkan gambar screenshot'}" tabindex="0" role="button" aria-label="${en ? 'Enlarge screenshot' : 'Besarkan screenshot'} ${m.shortTitle}">
               <!-- Skeleton Loading Shimmer -->
               <div class="manual-screenshot-skeleton" id="screenshot-skeleton-${m.num}" aria-hidden="true">
                 <span class="manual-skeleton-shimmer"></span>
-                <span class="manual-skeleton-text">📸 Memuatkan screenshot ${m.shortTitle}...</span>
+                <span class="manual-skeleton-text">📸 ${en ? 'Loading screenshot' : 'Memuatkan screenshot'} ${m.shortTitle}...</span>
               </div>
 
               <!-- Real Screenshot Image -->
-              <img src="${m.screenshot}" alt="${m.title} Screenshot Sebenar" class="manual-screenshot-img" id="screenshot-img-${m.num}" loading="${m.num === 1 ? 'eager' : 'lazy'}" decoding="async" />
+              <img src="${m.screenshot}" alt="${m.title}" class="manual-screenshot-img" id="screenshot-img-${m.num}" loading="${m.num === 1 ? 'eager' : 'lazy'}" decoding="async" />
 
               <!-- Fallback Error Card -->
               <div class="manual-screenshot-fallback" id="screenshot-fallback-${m.num}" style="display:none;">
                 <span class="material-symbols-outlined manual-fallback-icon" data-icon="broken_image">broken_image</span>
-                <p class="manual-fallback-text">Gambar screenshot mengambil sedikit masa untuk dimuatkan.</p>
+                <p class="manual-fallback-text">${en ? 'The screenshot is taking a moment to load.' : 'Gambar screenshot mengambil sedikit masa untuk dimuatkan.'}</p>
                 <button type="button" class="manual-fallback-retry-btn" id="screenshot-retry-${m.num}">
                   <span class="material-symbols-outlined" data-icon="refresh">refresh</span>
-                  <span>Cuba Muat Semula Gambar</span>
+                  <span>${en ? 'Retry Image' : 'Cuba Muat Semula Gambar'}</span>
                 </button>
               </div>
 
@@ -585,7 +798,7 @@
               <div class="manual-screenshot-overlay" id="screenshot-overlay-${m.num}">
                 <span class="manual-screenshot-zoom-badge">
                   <span class="material-symbols-outlined" data-icon="zoom_in" style="font-size:16px;">zoom_in</span>
-                  <span>Klik untuk Besarkan</span>
+                  <span>${en ? 'Click to Enlarge' : 'Klik untuk Besarkan'}</span>
                 </span>
               </div>
             </div>
@@ -597,17 +810,17 @@
         <footer class="manual-footer-nav">
           <button type="button" class="manual-nav-btn manual-btn-prev" id="inner-btn-prev" ${activeIndex === 0 ? 'disabled' : ''}>
             <span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
-            <span>Misi Sebelum</span>
+            <span>${en ? 'Previous Mission' : 'Misi Sebelum'}</span>
           </button>
 
-          <a href="../halaman_utama/code.html" class="manual-nav-btn manual-btn-dashboard" title="Kembali ke Dashboard Utama">
+          <a href="../halaman_utama/code.html" class="manual-nav-btn manual-btn-dashboard" title="${en ? 'Back to Main Dashboard' : 'Kembali ke Dashboard Utama'}">
             <span class="material-symbols-outlined" data-icon="home">home</span>
-            <span>Kembali ke Dashboard</span>
+            <span>${en ? 'Back to Dashboard' : 'Kembali ke Dashboard'}</span>
           </a>
 
           <button type="button" class="manual-nav-btn manual-btn-next" id="inner-btn-next">
-            <span>${activeIndex === MISSIONS.length - 1 ? '🎉 Selesai Baca Panduan' : 'Misi Seterusnya'}</span>
-            <span class="material-symbols-outlined" data-icon="${activeIndex === MISSIONS.length - 1 ? 'task_alt' : 'arrow_forward'}">${activeIndex === MISSIONS.length - 1 ? 'task_alt' : 'arrow_forward'}</span>
+            <span>${activeIndex === list.length - 1 ? (en ? '🎉 Finish Guide' : '🎉 Selesai Baca Panduan') : (en ? 'Next Mission' : 'Misi Seterusnya')}</span>
+            <span class="material-symbols-outlined" data-icon="${activeIndex === list.length - 1 ? 'task_alt' : 'arrow_forward'}">${activeIndex === list.length - 1 ? 'task_alt' : 'arrow_forward'}</span>
           </button>
         </footer>
       </article>
@@ -677,7 +890,9 @@
     // Update Bottom Outer Controls
     if (btnPrev) btnPrev.disabled = activeIndex === 0;
     if (btnNext) {
-      btnNext.querySelector('span:first-child').textContent = activeIndex === MISSIONS.length - 1 ? 'Selesai Panduan' : 'Misi Seterusnya';
+      btnNext.querySelector('span:first-child').textContent = activeIndex === list.length - 1
+        ? (en ? 'Finish Guide' : 'Selesai Panduan')
+        : (en ? 'Next Mission' : 'Misi Seterusnya');
     }
 
     // Persist position
@@ -826,9 +1041,16 @@
   // 7. INITIAL BOOTSTRAP
   // =========================================================================
   function init() {
+    syncStaticChromeLanguage();
     renderMissionTabs();
     renderMissionPanel();
     checkAndApplyIconFallbacks();
+    window.addEventListener('arselnel:langchange', () => {
+      syncStaticChromeLanguage();
+      renderMissionTabs();
+      renderMissionPanel();
+      checkAndApplyIconFallbacks();
+    });
   }
 
   if (document.readyState === 'loading') {

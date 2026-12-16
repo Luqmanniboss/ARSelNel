@@ -431,29 +431,49 @@
 
     /**
      * Send user question to backend API and handle two-way database persistence
+     * Phase 5.2.8.2: Bounded timeouts on every Supabase pre/post call so iOS Safari
+     * Web Locks or slow networks can NEVER stall SelBot on "SelBot sedang berfikir...".
      */
-    async sendMessage({ message, history = [], onAssistantReply = null }) {
+    async sendMessage({ message, history = [], language = null, onAssistantReply = null }) {
       const cleanVal = String(message || '').trim();
-      if (!cleanVal) throw new Error('Mesej tidak boleh kosong.');
+      const activeLang = language ||
+        (global.ArselnelI18n && typeof global.ArselnelI18n.getLang === 'function' ? global.ArselnelI18n.getLang() : null) ||
+        (typeof localStorage !== 'undefined' ? localStorage.getItem('arselnel_lang') : null) ||
+        'ms';
+      const isEn = activeLang === 'en';
+      if (!cleanVal) throw new Error(isEn ? 'Message cannot be empty.' : 'Mesej tidak boleh kosong.');
+
+      const withTimeout = (promise, ms, fallback = null) =>
+        Promise.race([
+          Promise.resolve(promise).catch(() => fallback),
+          new Promise((resolve) => setTimeout(() => resolve(fallback), ms))
+        ]);
 
       const uid = this.currentUserId;
+      const requestUid = uid;
       let convId = this.activeConversationId;
+      const client = await withTimeout(this.getSupabaseClient(), 1500, null);
 
-      // 1. Create conversation if authenticated and fresh
-      if (uid && uid !== 'guest' && !convId) {
-        const newConv = await this.createConversation(cleanVal);
-        if (newConv) {
-          convId = newConv.id;
-        }
+      // 1 & 3. Run fresh conversation creation + JWT getSession in parallel (bounded 1.8s max total)
+      const [newConv, sessRes] = await Promise.all([
+        (uid && uid !== 'guest' && !convId)
+          ? withTimeout(this.createConversation(cleanVal), 1800, null)
+          : Promise.resolve(null),
+        (client?.auth)
+          ? withTimeout(client.auth.getSession(), 1800, null)
+          : Promise.resolve(null)
+      ]);
+      if (this.currentUserId !== requestUid) {
+        throw new Error(isEn ? 'Session changed. Please try again.' : 'Sesi akaun bertukar. Sila cuba lagi.');
       }
+      if (newConv && newConv.id) convId = newConv.id;
+      const userToken = sessRes?.data?.session?.access_token || '';
 
-      // 2. Insert user message to Supabase
-      const client = await this.getSupabaseClient();
-      let userMsgRecord = null;
-
+      // 2. Persist user message BEFORE /api/selbot/chat (bounded 1.8s) so user message timestamp
+      //    strictly precedes assistant reply in selbot_messages without ever stalling the UI
       if (client && uid && uid !== 'guest' && convId) {
-        try {
-          const { data: userMsg, error: uErr } = await client
+        const uRes = await withTimeout(
+          client
             .from('selbot_messages')
             .insert({
               conversation_id: convId,
@@ -462,30 +482,19 @@
               content: cleanVal
             })
             .select()
-            .single();
-
-          if (!uErr && userMsg) {
-            userMsgRecord = userMsg;
-            this.activeMessages.push(userMsg);
-            this.notify('messages:user_added', { message: userMsg });
-          }
-        } catch (uErr) {
-          console.warn('[SelBotService] Save user message notice:', uErr.message);
+            .single(),
+          1800,
+          null
+        );
+        if (this.currentUserId === requestUid && uRes && !uRes.error && uRes.data) {
+          this.activeMessages.push(uRes.data);
+          this.notify('messages:user_added', { message: uRes.data });
         }
       }
 
-      // 3. Get JWT token
-      let userToken = '';
-      if (client?.auth) {
-        try {
-          const { data: sessData } = await client.auth.getSession();
-          userToken = sessData?.session?.access_token || '';
-        } catch (_) {}
-      }
-
-      // 4. Send to /api/selbot/chat
+      // 4. Send to /api/selbot/chat (bounded 24s)
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 16000);
+      const timeoutId = setTimeout(() => controller.abort(), 24000);
 
       try {
         const headers = { 'Content-Type': 'application/json' };
@@ -498,8 +507,9 @@
           headers,
           body: JSON.stringify({
             message: cleanVal,
+            language: activeLang,
             conversation_id: convId || undefined,
-            history
+            history: Array.isArray(history) ? history.slice(-10) : []
           }),
           signal: controller.signal
         });
@@ -508,57 +518,83 @@
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok || (!data.success && !data.reply)) {
-          const errText = data.error || `Ralat pelayan (${response.status}). Sila cuba sebentar lagi.`;
+          const errText = data.error || (isEn
+            ? `Server error (${response.status}). Please try again shortly.`
+            : `Ralat pelayan (${response.status}). Sila cuba sebentar lagi.`);
           throw new Error(errText);
         }
 
-        const replyText = data.reply || 'Maaf, saya tidak menerima respons yang lengkap.';
+        const replyText = data.reply || (isEn
+          ? 'Sorry, I did not receive a complete response.'
+          : 'Maaf, saya tidak menerima respons yang lengkap.');
         const modelBadge = data.provider === 'google-gemini' ? 'Gemini AI' :
                            data.provider === 'openai' ? 'GPT-4o Mini' :
                            data.provider === 'groq' ? 'Groq Llama' :
                            'Kurikulum Sains T1';
 
-        // 5. Dual-persistence guarantee: if server didn't save, save on client
-        if (client && uid && uid !== 'guest' && convId && !data.saved) {
-          try {
-            const { error: rpcErr } = await client.rpc('selbot_record_assistant_message', {
-              p_conversation_id: convId,
-              p_content: replyText,
-              p_model_info: modelBadge
-            });
-            if (rpcErr) {
-              await client.from('selbot_messages').insert({
-                conversation_id: convId,
-                user_id: uid,
-                role: 'assistant',
-                content: replyText,
-                model_info: modelBadge
-              });
-            }
-          } catch (fbErr) {
-            console.warn('[SelBotService] Fallback assistant save notice:', fbErr.message);
-          }
+        // Guard against logout / account switch while request was in flight
+        if (this.currentUserId !== requestUid) {
+          return {
+            reply: replyText,
+            modelBadge,
+            conversationId: convId,
+            messageId: data.message_id || null,
+            saved: Boolean(data.saved),
+            discardedOnAccountSwitch: true
+          };
         }
 
-        // 6. Update conversation timestamp locally and on server
+        // 5. Dual-persistence guarantee: if server didn't save, save on client (user-isolated)
+        if (client && uid && uid !== 'guest' && convId && !data.saved) {
+          (async () => {
+            if (this.currentUserId !== requestUid) return;
+            try {
+              const rpcRes = await withTimeout(
+                client.rpc('selbot_record_assistant_message', {
+                  p_conversation_id: convId,
+                  p_content: replyText,
+                  p_model_info: modelBadge
+                }),
+                4000,
+                { error: true }
+              );
+              if (!rpcRes || rpcRes.error) {
+                await withTimeout(
+                  client.from('selbot_messages').insert({
+                    conversation_id: convId,
+                    user_id: uid,
+                    role: 'assistant',
+                    content: replyText,
+                    model_info: modelBadge
+                  }),
+                  4000,
+                  null
+                );
+              }
+            } catch (fbErr) {
+              console.warn('[SelBotService] Fallback assistant save notice:', fbErr.message);
+            }
+          })();
+        }
+
+        // 6. Update conversation timestamp locally and asynchronously on server
         if (convId && this.conversations.length > 0) {
           const targetC = this.conversations.find(c => c.id === convId);
           if (targetC) {
             targetC.updated_at = new Date().toISOString();
-            // Re-order to top
             this.conversations = [
               targetC,
               ...this.conversations.filter(c => c.id !== convId)
             ];
           }
           if (client && uid && uid !== 'guest') {
-            client
-              .from('selbot_conversations')
-              .update({ updated_at: new Date().toISOString() })
-              .eq('id', convId)
-              .eq('user_id', uid)
-              .then(() => {})
-              .catch(() => {});
+            Promise.resolve(
+              client
+                .from('selbot_conversations')
+                .update({ updated_at: new Date().toISOString() })
+                .eq('id', convId)
+                .eq('user_id', uid)
+            ).catch(() => {});
           }
         }
 
@@ -588,6 +624,11 @@
         };
       } catch (reqErr) {
         clearTimeout(timeoutId);
+        if (reqErr && reqErr.name === 'AbortError') {
+          throw new Error(isEn
+            ? 'Request timed out (SelBot took too long to reply). Please tap Try Again.'
+            : 'Masa menunggu tamat (respons terlalu lama). Sila tekan Cuba Lagi.');
+        }
         throw reqErr;
       }
     }

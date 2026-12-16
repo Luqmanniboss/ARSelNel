@@ -21,8 +21,8 @@
           target: '.ars-mobile-menu, [data-ars-menu], #hamburger-btn, #ars-sidebar',
           titleKey: 'tour.dashboard.s1_title', descKey: 'tour.dashboard.s1_desc', tipKey: 'tour.dashboard.s1_tip',
           title: 'Menu Navigasi Utama',
-          desc: 'Akses pantas ke CellQuest, Nota Pintar, Teater Video, Tanya AI, dan Kuiz & Permainan Sains Tingkatan 1.',
-          tip: 'Di telefon pintar, ketik ikon menu ini untuk membuka senarai modul pembelajaran.',
+          desc: 'Akses pantas ke CellQuest, Nota Pintar, Teater Video, Tanya AI, Kuiz & Permainan, Profil serta Tetapan.',
+          tip: 'Di telefon pintar, ketik ikon menu ini dan tatal ke atas atau bawah untuk mencapai semua menu termasuk Profil, Tetapan dan Log Keluar.',
           placement: 'bottom'
         },
         {
@@ -30,7 +30,15 @@
           titleKey: 'tour.dashboard.s2_title', descKey: 'tour.dashboard.s2_desc', tipKey: 'tour.dashboard.s2_tip',
           title: 'Butang Bantuan Panduan',
           desc: 'Perlukan bimbingan semula? Ketik butang Bantuan ini pada bila-bila masa untuk memainkan semula panduan interaktif.',
-          tip: 'Setiap halaman modul ARSELNEL mempunyai panduan khas yang boleh dibuka semula.',
+          tip: 'Setiap halaman modul ARSelNel mempunyai panduan khas yang boleh dibuka semula.',
+          placement: 'bottom'
+        },
+        {
+          target: '#ars-dashboard-streak-card, #ars-streak-nav-pill',
+          titleKey: 'tour.dashboard.s_streak_title', descKey: 'tour.dashboard.s_streak_desc', tipKey: 'tour.dashboard.s_streak_tip',
+          title: 'Daily Active Streak & Lencana',
+          desc: 'Buka ARSelNel setiap hari dengan akaun murid yang sah untuk menambah Streak Harian secara automatik (waktu Malaysia). Ketik kad ini atau ikon api di bar atas untuk melihat kalendar bulanan, 2 Streak Freeze percuma dan 6 lencana pencapaian.',
+          tip: 'Tidak perlu menjawab kuiz untuk merekodkan hari aktif — Streak mengukur konsistensi kehadiran harian, bukan markah peperiksaan.',
           placement: 'bottom'
         },
         {
@@ -283,7 +291,14 @@
           target: '#toggle-labels, #toggle-cutaway',
           title: 'Label & Keratan Rentas',
           desc: 'Paparkan atau sembunyikan penunjuk nama organel, serta aktifkan mod keratan rentas untuk melihat bahagian dalam sel.',
-          tip: 'Mod keratan rentas membolehkan anda melihat nukleus dan vakuol dengan lebih jelas.',
+          tip: 'Mod keratan rentas membolehkan anda melihat nukleus, mitokondrion dan kloroplas dengan lebih jelas.',
+          placement: 'top'
+        },
+        {
+          target: '.ars-exp-dock, #cell-stage',
+          title: 'Exploded View, Terokai Organel & Living Cell',
+          desc: 'Gunakan bar Exploded View untuk memisahkan organel, tekan Terokai Organel bagi fokus individu 360°, dan aktifkan Living Cell untuk melihat 11 animasi fungsi organel (46 langkah berpandu).',
+          tip: 'Anda juga boleh meneroka Makmal Eksplorasi 3D Maya (8 stesen pembelajaran) melalui kad AR Muka 6 atau mod penerokaan sel.',
           placement: 'top'
         },
         {
@@ -664,17 +679,17 @@
         },
         {
           target: '#cq-organelle-card, #cq-hint-pill',
-          title: 'Sentuh Organel & Baca Maklumat',
-          desc: 'Ketik terus pada mana-mana organel pada model 3D (seperti nukleus, mitokondria atau kloroplas) untuk memaparkan nama dan fungsinya.',
-          tip: 'Bandingkan kehadiran dinding sel, kloroplas dan vakuol pusat besar antara kedua-dua sel.',
+          title: 'Sentuh Organel, Exploded View & Living Cell',
+          desc: 'Ketik mana-mana organel pada model 3D untuk membaca fungsinya. Gunakan bar Exploded View untuk memisahkan organel, tekan Terokai Organel bagi fokus individu, dan tonton 11 animasi fungsi Living Cell (46 langkah).',
+          tip: 'Bandingkan kehadiran dinding sel, kloroplas dan vakuol pusat besar antara Sel Haiwan dan Sel Tumbuhan.',
           placement: 'top',
           requiresMarker: 'Muka 4 (Sel Haiwan) atau Muka 5 (Sel Tumbuhan)'
         },
         {
           target: '#cq-btn-pov-lock, #cq-btn-reposition',
-          title: 'Kunci Pandangan, Alih Arah & Letak di Arah Ini',
-          desc: 'Ketik Kunci Pandangan untuk menambat sel di ruang 360°. Untuk memindahkan arah sel, ketik Alih Arah, halakan peranti ke arah baharu secara fizikal, kemudian tekan Letak di Arah Ini.',
-          tip: 'Tidak perlu menyeret model dengan jari — gerakkan sahaja peranti anda ke arah yang diinginkan.',
+          title: 'Kunci Pandangan 3DoF, Alih Arah & Ubah Saiz',
+          desc: 'Ketik Kunci Pandangan untuk menambat sel di ruang 360°. Gunakan Alih Arah untuk meletakkan model di arah baharu, atau seret dan laras saiz model dengan selesa.',
+          tip: 'Anda boleh mengunci Video, Nota, Sel Haiwan dan Sel Tumbuhan secara serentak tanpa gangguan.',
           placement: 'top',
           requiresMarker: 'Muka 4 (Sel Haiwan) atau Muka 5 (Sel Tumbuhan)'
         },
@@ -734,17 +749,17 @@
       theme: 'profile',
       steps: [
         {
-          target: '#profile-avatar-preview, .ars-big-avatar',
-          title: 'Avatar & Gambar Diri',
-          desc: 'Lihat gambar profil watak saintis muda anda. Anda boleh memuat naik gambar avatar kegemaran anda di sini.',
-          tip: 'Gunakan gambar berformat PNG atau JPG yang jelas.',
+          target: '#profile-avatar-preview, .ars-avatar-list, .ars-big-avatar',
+          title: '8 Avatar Moden & Muat Naik Gambar',
+          desc: 'Pilih daripada 8 avatar Saintis Muda Tingkatan 1 yang moden (avatar lalai ditetapkan secara automatik mengikut jantina) atau muat naik gambar profil anda sendiri.',
+          tip: 'Avatar baharu disegerakkan serta-merta pada Dashboard, Bar Sisi, Bar Atas dan Profil. Format PNG, JPG atau WebP disokong.',
           placement: 'bottom'
         },
         {
-          target: '#profile-nickname, #profile-name',
-          title: 'Nama Panggilan & Maklumat Diri',
-          desc: 'Kemaskini nama panggilan dan maklumat kelas anda supaya dipaparkan dengan betul dalam papan skor dan ucapan sistem.',
-          tip: 'Nama panggilan yang mesra memudahkan rakan sekelas mengenali anda.',
+          target: '#profile-nickname, #profile-name, #profile-edit-settings-link',
+          title: 'Nama Paparan, Nama Panggilan & Maklumat Kelas',
+          desc: 'Kemaskini nama paparan dan nama panggilan anda di sini. Tahap pembelajaran ditetapkan kepada Tingkatan 1, manakala nama kelas bebas dan jantina boleh dikemas kini melalui halaman Tetapan.',
+          tip: 'Akaun lama kekal serasi sepenuhnya tanpa perlu mendaftar semula.',
           placement: 'top'
         },
         {
@@ -774,10 +789,24 @@
       theme: 'settings',
       steps: [
         {
+          target: '#settings-account-info-card, #setting-class-name',
+          title: 'Maklumat Akaun Murid (Kelas & Jantina)',
+          desc: 'Masukkan nama kelas Tingkatan 1 sekolah anda secara bebas (contoh: 1 Amanah, 1 STEM) dan pilih atau kemas kini jantina akaun anda.',
+          tip: 'Perubahan disimpan terus ke akaun anda. Akaun lama tanpa jantina kekal berfungsi tanpa paksaan.',
+          placement: 'bottom'
+        },
+        {
+          target: '#settings-language-card, #setting-language',
+          title: 'Penukar Bahasa BM / EN (DLP)',
+          desc: 'Tukar antara Bahasa Melayu (lalai KSSM) dan English (DLP) secara langsung tanpa memuat semula halaman.',
+          tip: 'Pilihan bahasa disimpan secara konsisten merentasi semua modul ARSelNel.',
+          placement: 'bottom'
+        },
+        {
           target: '#setting-appearance',
           title: 'Tema Penampilan (Cerah / Gelap)',
           desc: 'Pilih tema paparan cerah untuk suasana belajar waktu siang atau mod gelap yang selesa untuk mata pada waktu malam.',
-          tip: 'Pilihan tema akan diaplikasikan ke seluruh halaman ARSELNEL.',
+          tip: 'Pilihan tema akan diaplikasikan ke seluruh halaman ARSelNel.',
           placement: 'bottom'
         },
         {

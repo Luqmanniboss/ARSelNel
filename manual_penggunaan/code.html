@@ -18,6 +18,11 @@
   <link rel="stylesheet" href="../assets/css/student-shell.css?v=2.2.0">
   <link rel="stylesheet" href="../assets/css/manual.css?v=2.2.0">
 
+  <!-- Global Bilingual System (BM/EN) -->
+  <script src="../assets/js/i18n/arselnel-i18n.js?v=5.2.8"></script>
+  <script src="../assets/js/i18n/locales/common.ms.js?v=5.2.8"></script>
+  <script src="../assets/js/i18n/locales/common.en.js?v=5.2.8"></script>
+
   <!-- Supabase & Auth Guard -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/js/supabase-client.js?v=2.2.0"></script>
@@ -26,68 +31,68 @@
 
   <!-- Student Shell Framework & Interactive Manual Script -->
   <script defer src="../assets/js/student-shell.js?v=2.2.0"></script>
-  <script defer src="../assets/js/manual.js?v=2.2.0"></script>
+  <script defer src="../assets/js/manual.js?v=5.2.8"></script>
 </head>
 <body>
   <main class="ars-page-wrap manual-page" id="manual-main">
     <!-- Top Nav Action Bar -->
     <div class="manual-top-nav-bar">
-      <a class="manual-back-btn" href="../halaman_utama/code.html" title="Kembali ke Dashboard Utama ARSELNEL">
+      <a class="manual-back-btn" id="manual-top-back-btn" href="../halaman_utama/code.html" title="Kembali ke Dashboard Utama ARSelNel">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-        <span>Kembali ke Dashboard</span>
+        <span id="manual-top-back-label">Kembali ke Dashboard</span>
       </a>
       <span class="manual-brand-pill">
         <span class="material-symbols-outlined" style="font-size:16px;">explore</span>
-        <span>Sains Tingkatan 1 KSSM</span>
+        <span id="manual-brand-pill-label">Sains Tingkatan 1 KSSM / DLP</span>
       </span>
     </div>
 
-    <!-- Hero Banner: ARSELNEL Science Adventure -->
+    <!-- Hero Banner: ARSelNel Science Adventure -->
     <header class="manual-hero-banner" role="banner">
       <div class="manual-hero-content">
         <div class="manual-hero-badge">
           <span class="material-symbols-outlined" style="font-size:15px;">school</span>
-          <span>ARSELNEL SCIENCE ADVENTURE • PANDUAN SAINTIS MUDA</span>
+          <span id="manual-hero-badge-label">ARSELNEL SCIENCE ADVENTURE • PANDUAN SAINTIS MUDA</span>
         </div>
-        <h1 class="manual-hero-title">Manual Penggunaan ARSELNEL 2.0</h1>
-        <p class="manual-hero-desc">
-          Selamat datang, Saintis Muda! Ikuti 8 misi pembelajaran interaktif ini untuk menguasai model sel 3D, Realiti Terimbuh (AR), nota pintar, video animasi, pembantu pintar SelBot AI, serta cabaran arked permainan sains!
+        <h1 class="manual-hero-title" id="manual-hero-title">Manual Penggunaan ARSelNel 2.0</h1>
+        <p class="manual-hero-desc" id="manual-hero-desc">
+          Selamat datang, Saintis Muda! Ikuti 9 misi pembelajaran interaktif ini untuk menguasai Daily Active Streak, model sel 3D (Exploded View &amp; Living Cell), Kotak ARSelNel, nota pintar, video animasi, SelBot AI, permainan sains, serta profil &amp; 8 avatar moden!
         </p>
-        <div class="manual-hero-chips">
-          <span class="manual-hero-chip">🧭 8 Misi Lengkap</span>
-          <span class="manual-hero-chip">📸 Screenshot Sebenar</span>
-          <span class="manual-hero-chip">✨ Mesra Murid Tingkatan 1</span>
+        <div class="manual-hero-chips" id="manual-hero-chips">
+          <span class="manual-hero-chip">🧭 9 Misi Lengkap</span>
+          <span class="manual-hero-chip">🔥 Daily Active Streak</span>
+          <span class="manual-hero-chip">🌐 Dwibahasa BM / EN</span>
           <span class="manual-hero-chip">📱 Semua Peranti</span>
         </div>
       </div>
-      <div class="manual-hero-illustration" aria-hidden="true" title="Ikon Eksplorasi Sains ARSELNEL">
+      <div class="manual-hero-illustration" aria-hidden="true" title="Ikon Eksplorasi Sains ARSelNel">
         🔬
       </div>
     </header>
 
-    <!-- Progress Tracker & 8-Mission Tab Grid -->
+    <!-- Progress Tracker & 9-Mission Tab Grid -->
     <section class="manual-selector-card" aria-label="Pemilih Misi Pembelajaran">
       <div class="manual-progress-header">
         <div class="manual-progress-title-wrap">
           <span class="material-symbols-outlined" style="color:#4f46e5;font-size:22px;">flag</span>
-          <span class="manual-progress-label">Kemajuan Membaca Panduan:</span>
-          <span class="manual-progress-current-badge" id="manual-progress-badge">Misi 1 daripada 8</span>
+          <span class="manual-progress-label" id="manual-progress-label">Kemajuan Membaca Panduan:</span>
+          <span class="manual-progress-current-badge" id="manual-progress-badge">Misi 1 daripada 9</span>
         </div>
         <div class="manual-progress-actions">
           <button type="button" class="manual-progress-reset-btn" id="manual-btn-reset" title="Mula semula dari Misi 1">
             <span class="material-symbols-outlined" style="font-size:16px;">restart_alt</span>
-            <span>Mula Semula</span>
+            <span id="manual-reset-label">Mula Semula</span>
           </button>
         </div>
       </div>
 
       <!-- Accessible Progress Bar -->
-      <div class="manual-progress-bar-track" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="manual-progress-track" aria-label="Peratusan misi panduan yang telah dibaca">
-        <div class="manual-progress-bar-fill" id="manual-progress-fill" style="width: 12.5%;"></div>
+      <div class="manual-progress-bar-track" role="progressbar" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" id="manual-progress-track" aria-label="Peratusan misi panduan yang telah dibaca">
+        <div class="manual-progress-bar-fill" id="manual-progress-fill" style="width: 11.1%;"></div>
       </div>
 
-      <!-- 8-Mission Navigation Tabs -->
-      <nav class="manual-missions-grid" id="manual-missions-tabs" role="tablist" aria-label="Senarai 8 Misi Panduan"></nav>
+      <!-- 9-Mission Navigation Tabs -->
+      <nav class="manual-missions-grid" id="manual-missions-tabs" role="tablist" aria-label="Senarai 9 Misi Panduan"></nav>
     </section>
 
     <!-- Active Mission Content Container (Dynamic Rendering) -->

@@ -75,8 +75,18 @@
       padding: 6px;
       border-radius: 16px;
       margin-bottom: 20px;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar {
+      display: none;
     }
     .tab-btn {
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -347,6 +357,11 @@
       <span>Cetak Semua Kad (5 Marker)</span>
     </button>
 
+    <a href="assets/Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" download="Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" class="btn btn-secondary" id="btn-download-pdf-fallback">
+      <span class="material-symbols-outlined">picture_as_pdf</span>
+      <span>Muat Turun PDF Kad AR</span>
+    </a>
+
     <a href="assets/Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" download="Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" class="btn btn-secondary" id="btn-download-official-pdf">
       <span class="material-symbols-outlined">download</span>
       <span>Muat Turun PDF Rasmi</span>
@@ -533,6 +548,7 @@
       }
       if (params.get('autoprint') === '1') {
         await waitVisibleImagesDecoded();
+        await new Promise((r) => setTimeout(r, 250));
         window.print();
       }
     });

@@ -89,9 +89,10 @@
     }
 
     isPageBusy() {
-      const modalOpen = document.querySelector('.modal.open, #kotak-panduan-modal:not(.hidden), #kp-demo-overlay:not(.hidden), [role="dialog"]:not(.hidden):not(.ars-tour-portal):not(.ars-tour-tooltip):not(#kotak-onboarding-backdrop)');
+      const modalOpen = document.querySelector('.modal.open, #kotak-panduan-modal:not(.hidden), #kp-demo-overlay:not(.hidden), #ars-streak-modal.is-open, #ars-streak-celebration.is-open, [role="dialog"]:not(.hidden):not(.ars-tour-portal):not(.ars-tour-tooltip):not(#kotak-onboarding-backdrop)');
       const loader = document.querySelector('.cq-loading-screen:not(.done)');
-      if (loader) return true;
+      const mobileSidebarOpen = document.body && document.body.classList.contains('ars-mobile-open');
+      if (loader || mobileSidebarOpen) return true;
       return Boolean(modalOpen);
     }
 
@@ -788,10 +789,11 @@
           { title: 'Choose Cell Type', desc: 'Switch between the 3D Animal Cell and Plant Cell models with one tap.', tip: 'Notice the rigid cell wall and chloroplasts in the plant cell.' },
           { title: 'Interactive 3D Stage', desc: 'Drag to rotate 360°, scroll or pinch to zoom, and right-drag or two-finger drag to pan.', tip: 'Tap any organelle to view its biological function.' },
           { title: 'Reset Camera View', desc: 'Tap Reset view to return the 3D model to its default angle.', tip: 'Helpful after zooming closely into tiny organelles.' },
-          { title: 'Labels & Cutaway View', desc: 'Show or hide organelle labels and toggle cutaway view to inspect inside the cell.', tip: 'Cutaway mode makes the nucleus and vacuole easier to see.' },
+          { title: 'Labels & Cutaway View', desc: 'Show or hide organelle labels and toggle cutaway view to inspect inside the cell.', tip: 'Cutaway mode makes the nucleus, mitochondria, and chloroplasts easier to see.' },
+          { title: 'Exploded View, Organelle Inspection & Living Cell', desc: 'Use Exploded View to separate organelles, tap Explore Organelle for 360° individual focus, and launch Living Cell for 11 guided functional animations (46 steps).', tip: 'You can also enter the Virtual 3D Exploration Lab (8 learning stations) via AR Card Face 6.' },
           { title: 'Organelle Information Panel', desc: 'Read the name, scientific function, and key fact for the selected organelle.', tip: 'Pick any organelle from the list to highlight it.' },
-          { title: 'AR Card Gallery & Print', desc: 'Open the AR marker gallery to print the 5 official ARSelNel Box cards.', tip: 'Print at 100% Actual Size on A4 paper for best scanning.' },
-          { title: 'ARSelNel Box AR Scanner', desc: 'Tap Scan ARSelNel Box to launch the WebAR camera scanner.', tip: 'Use good room lighting for fast AR card detection.' }
+          { title: 'AR Card Gallery & Print', desc: 'Open the AR marker gallery to print the 5 official Kotak ARSelNel cards.', tip: 'Print at 100% Actual Size on A4 paper for best scanning.' },
+          { title: 'Kotak ARSelNel AR Scanner', desc: 'Tap Scan Kotak ARSelNel to launch the WebAR camera scanner.', tip: 'Use good room lighting for fast AR card detection.' }
         ],
         ai: [
           { title: 'Smart Chat Area', desc: 'All answers, concept explanations, and analogies from SelBot appear here in a friendly chat.', tip: 'SelBot is tuned for Form 1 Science (KSSM DLP).' },
@@ -810,16 +812,66 @@
           { title: 'Adventure: Science Lab Mission', desc: 'Help tidy the 2D lab! Collect 10 apparatus items and solve cell biology questions.', tip: 'Use the joystick or arrow keys to move around.' }
         ],
         profile: [
-          { title: 'Avatar & Profile Photo', desc: 'View or update your Young Scientist avatar photo here.', tip: 'Use a clear PNG or JPG image.' },
-          { title: 'Nickname & Details', desc: 'Update your nickname and class details for leaderboards and greetings.', tip: 'A friendly nickname helps classmates recognise you.' },
+          { title: '8 Modern Avatars & Photo Upload', desc: 'Choose from 8 modern Form 1 Young Scientist SVG avatars (a smart default avatar is assigned by gender) or upload your own profile photo.', tip: 'Your avatar syncs instantly across Dashboard, Sidebar, Topbar, and Profile. PNG, JPG, and WebP are supported.' },
+          { title: 'Display Name, Nickname & Class Info', desc: 'Update your display name and nickname here. Learning level is fixed to Form 1, while your flexible class name and gender can be updated in Settings.', tip: 'Legacy student accounts remain fully compatible without re-registration.' },
           { title: 'Learning Activity Stats', desc: 'Track completed quizzes, notes read, and your best scores.', tip: 'Stats update automatically as you learn.' },
           { title: 'Achievement Badges', desc: 'View unlocked badges like Top Scientist, Cell Master, and Lab Explorer!', tip: 'Complete more quizzes and missions to unlock all badges.' }
         ],
         settings: [
+          { title: 'Student Account Info (Class & Gender)', desc: 'Enter your school’s Form 1 class name freely (e.g. 1 Amanah, 1 STEM) and select or update your account gender.', tip: 'Changes save directly to your account. Legacy accounts without gender continue working smoothly.' },
+          { title: 'Live BM / EN Language Switch (DLP)', desc: 'Switch between Bahasa Melayu (KSSM default) and English (DLP) live without reloading the page.', tip: 'Your language choice stays consistent across every ARSelNel module.' },
           { title: 'Appearance Theme (Light / Dark)', desc: 'Choose Light mode for daytime study or Dark mode for comfortable evening reading.', tip: 'Your theme preference applies across ARSelNel.' },
           { title: 'Font Size (Typography)', desc: 'Adjust text size (Small, Medium, Large) for comfortable reading.', tip: 'A comfortable font size reduces eye strain.' },
           { title: 'Accessibility & Reduced Motion', desc: 'Enable high contrast or reduce animations if you prefer calmer screens.', tip: 'Designed so every student can learn comfortably.' },
           { title: 'Sound & Progress Management', desc: 'Control game sound effects or reset your local learning progress.', tip: 'Preferences are saved safely on your device.' }
+        ],
+        kotak_arselnel: [
+          { title: 'Welcome to Kotak ARSelNel!', desc: 'Allow camera access when prompted, then point your camera at any of the 5 official AR cards to launch Videos, Notes, 3D Animal Cell, 3D Plant Cell, or the Virtual 3D Cell Lab.', tip: 'Use bright, even room lighting for fast AR card detection.' },
+          { title: 'How to Scan an AR Card', desc: 'Position the AR card inside the scanner frame at 20–40 cm distance. Avoid direct glare on the card surface.', tip: 'You can scan printed A4 cards or cards displayed on another screen.' },
+          { title: 'Add New Scan & Active Module Bar', desc: 'After opening one module, use this bar to scan another AR card, switch between active modules, or close a specific module with ×.', tip: 'POV-locked modules stay active in 360° space while you scan additional cards.' },
+          { title: 'Turn Off & Turn On Camera', desc: 'Tap Turn Off Camera to save battery while reading notes or watching videos. Tap Turn On Camera again whenever you want to scan a new card.', tip: 'POV-locked panels and 3D cell models stay active even while the camera is turned off.' },
+          { title: 'Reopen Guide Menu Anytime', desc: 'Tap the Guide button anytime to open interactive module guides, the Illustrated Guide, or the AR Card Guide.', tip: 'You can replay any guide without interrupting your active AR modules.' }
+        ],
+        kotak_video: [
+          { title: 'Filter Chapters & Search Videos', desc: 'Use All / Chapter 1 / Chapter 2 tabs and the search box to find Form 1 Science videos quickly.', tip: 'Each chapter uses a distinct colour badge for quick recognition.' },
+          { title: 'Choose a Video from the Library', desc: 'Each video card displays a 16:9 thumbnail, full title, category, and duration. Tap any card to start playback.', tip: 'Videos load on demand to save mobile data and battery.' },
+          { title: 'Play Video & Change Video', desc: 'Play or pause right inside the AR panel. Tap Change Video anytime to return to the library without re-scanning.', tip: 'Your last chapter filter and search query are preserved.' },
+          { title: 'Video Panel Size Controls', desc: 'Choose S, M, L, Free Resize, or Immersive Mode (150%–300%) to enlarge the video panel while keeping a crisp 16:9 ratio.', tip: 'Use Centre Panel or Reset Size to return to the default layout.' },
+          { title: 'POV Lock & Unlock View', desc: 'Tap Lock View to anchor the video panel at your chosen 360° direction. Tap Unlock View to release it.', tip: 'You can lock Video on the left and Notes on the right at the same time!' }
+        ],
+        kotak_nota: [
+          { title: 'Choose Chapter 1 or Chapter 2 & Search', desc: 'Filter notes by chapter or type a topic keyword in the search bar.', tip: 'All notes follow the Form 1 KSSM Science syllabus sequence.' },
+          { title: 'Open Note & Change Note', desc: 'Tap a note card to start reading. Use Change Note to switch topics without unlocking your POV view.', tip: 'The "Currently Open" badge marks your active note.' },
+          { title: 'PDF Pages & Content Zoom', desc: 'Use Previous / Next to flip pages and + / − zoom buttons to enlarge text or diagrams inside the note.', tip: 'PDF zoom works independently from panel resizing.' },
+          { title: 'S/M/L, Free Resize & Immersive Mode', desc: 'Use S, M, L, Free Resize (drag edges/corners), or Immersive Mode (150%–300%) to expand the panel beyond the screen and look around with your device.', tip: 'Use Centre Panel or Reset Size anytime to restore default framing.' },
+          { title: 'POV Lock & Unlock View', desc: 'Lock the Notes panel in 360° space so you can read alongside your 3D cell models.', tip: 'Tap Unlock View anytime to release the direction lock.' }
+        ],
+        kotak_sel3d: [
+          { title: 'Scan & Compare Animal and Plant Cells', desc: 'Scan Face 4 (Index 3) for Animal Cell (blue badge) and Face 5 (Index 4) for Plant Cell (green badge). Both can stay active simultaneously!', tip: 'Switch which cell you are controlling using the Animal / Plant selector.' },
+          { title: 'Tap Organelles, Exploded View & Living Cell', desc: 'Tap any organelle on the 3D model to read its function. Use Exploded View to separate organelles, tap Explore Organelle for individual focus, and watch 11 Living Cell animations (46 guided steps).', tip: 'Compare the cell wall, chloroplasts, and large central vacuole between Plant and Animal cells.' },
+          { title: '3DoF POV Lock, Reposition & Resize', desc: 'Tap Lock View to anchor the cell in 360° space. Use Reposition to move it to a new direction, or drag and resize the model comfortably.', tip: 'You can lock Video, Notes, Animal Cell, and Plant Cell simultaneously.' },
+          { title: 'Independent Controls & Unlock View', desc: 'Each cell has independent POV lock controls. Unlocking or closing the Animal Cell will never disturb the Plant Cell.', tip: 'Tap Unlock View to return the cell to tracking its AR card.' }
+        ],
+        kotak_pelbagai_modul: [
+          { title: 'Step 1: Scan & Lock Video + Notes', desc: '1) Scan the Video card (Face 1) and tap Lock View. 2) Tap + Add New Scan, scan the Notes card (Face 2), and lock it in another direction.', tip: 'Place Video on your left and Notes on your right like a 360° virtual study desk!' },
+          { title: 'Step 2: Add 3D Animal & Plant Cells', desc: '3) Scan the Animal Cell card (Face 4) and lock its view. 4) Scan the Plant Cell card (Face 5) and lock it independently.', tip: 'All four modules (Video, Notes, Animal Cell, Plant Cell) can stay active together.' },
+          { title: 'Step 3: Explore 360° & Manage Independently', desc: 'Turn your phone or tablet to view each locked module. Switch, reposition, or close (×) any single module from the top bar without affecting others.', tip: 'Tap Turn Off Camera after locking all modules to save battery.' }
+        ],
+        lab: [
+          { title: 'Score & Player Lives', desc: 'Track your collected points and remaining lives throughout the lab mission.', tip: 'Avoid obstacles so you do not lose lives.' },
+          { title: 'Apparatus Collection Progress', desc: 'Collect all 10 lab apparatus items (beaker, microscope, conical flask, etc.) scattered around the lab.', tip: 'Tap the inventory button to check collected items.' },
+          { title: 'Avatar Movement Controls', desc: 'Use the on-screen D-Pad on mobile or Arrow/WASD keys on desktop to move.', tip: 'Walk close to apparatus items to collect them automatically.' },
+          { title: 'Pause & Exit Controls', desc: 'Press Pause (Esc / P) anytime without losing your progress.', tip: 'Tap Exit when you want to return to the Games Hub.' }
+        ],
+        maze: [
+          { title: 'Current Challenge Question', desc: 'Read the cell biology question at the top and identify the right answer before moving.', tip: 'Answer zones (A, B, C, D) are clearly marked inside the maze.' },
+          { title: 'Points & Lives', desc: 'Earn points for each correct answer while avoiding patrolling viruses!', tip: 'Pick up power-ups to boost your avatar’s speed.' },
+          { title: 'Maze Movement Controls', desc: 'Steer with the touch D-Pad or keyboard arrow keys and plan your route carefully.', tip: 'Avoid dead ends when a virus is chasing you!' },
+          { title: 'Pause Game', desc: 'Tap Pause anytime to take a breather and re-read the mission objective.', tip: 'Your timer and avatar position stay saved while paused.' }
+        ],
+        slides: [
+          { title: 'Interactive Slide Navigation', desc: 'Swipe or use the Previous and Next buttons to move through the Form 1 Science slides.', tip: 'Each slide highlights key KSSM / DLP science concepts.' },
+          { title: 'Zoom & Fullscreen Reading', desc: 'Enlarge diagrams or switch to fullscreen for clearer study on phones and tablets.', tip: 'Your reading progress updates automatically on your dashboard.' }
         ]
       };
       const arr = EN_TOURS[tourId];

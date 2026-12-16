@@ -689,20 +689,26 @@ module.exports = async (req, res) => {
         }
 
         const candidateModels = [
-          'gemini-3.5-flash-lite',
           'gemini-flash-lite-latest',
-          'gemma-4-26b-a4b-it',
-          'gemini-3.1-flash-lite'
+          'gemini-2.0-flash-lite',
+          'gemini-2.5-flash-lite',
+          'gemma-4-26b-a4b-it'
         ];
 
         let replyText = null;
         let successfulModel = '';
+        // Hard 20s Gemini budget so total response (+2.2s persist = 22.2s) fits strictly inside
+        // 24s client timeout and 30s Vercel maxDuration
+        const geminiDeadline = Date.now() + 20000;
 
         for (const modelName of candidateModels) {
+          if (Date.now() >= geminiDeadline) break;
           for (let attempt = 0; attempt < 2; attempt++) {
+            const remainingMs = geminiDeadline - Date.now();
+            if (remainingMs < 1500) break;
             try {
               const modelController = new AbortController();
-              const modelTimeoutId = setTimeout(() => modelController.abort(), 4000);
+              const modelTimeoutId = setTimeout(() => modelController.abort(), Math.min(8500, remainingMs));
 
               const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiKey}`;
               const apiRes = await fetch(geminiUrl, {
@@ -715,7 +721,7 @@ module.exports = async (req, res) => {
                   },
                   generationConfig: {
                     temperature: 0.7,
-                    maxOutputTokens: 600,
+                    maxOutputTokens: 700,
                     topP: 0.95
                   }
                 }),
@@ -726,9 +732,14 @@ module.exports = async (req, res) => {
 
               if (apiRes.ok) {
                 const data = await apiRes.json();
-                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parts = data.candidates?.[0]?.content?.parts || [];
+                const text = parts
+                  .filter(p => !p.thought && typeof p.text === 'string' && p.text.trim())
+                  .map(p => p.text)
+                  .join('\n')
+                  .trim();
                 if (text) {
-                  replyText = text.trim();
+                  replyText = text;
                   successfulModel = modelName;
                   break;
                 }
