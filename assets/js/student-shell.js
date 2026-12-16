@@ -432,13 +432,7 @@
     if (window.ArselnelFeatureFlags) {
       runWhenFlagsReady();
     } else {
-      // Only load feature-flags.js if ?ff_streak=1 or localStorage override is present (0 overhead when OFF!)
-      const hasOptIn = /ff_streak=(1|true|on|yes)/i.test(location.search || '') || (() => {
-        try { return localStorage.getItem('arselnel_ff_dailyStreak') === 'true'; } catch (_) { return false; }
-      })();
-      if (hasOptIn) {
-        loadScript(`${relative}assets/js/arselnel-feature-flags.js`).then(runWhenFlagsReady).catch(() => {});
-      }
+      loadScript(`${relative}assets/js/arselnel-feature-flags.js`).then(runWhenFlagsReady).catch(() => {});
     }
   })();
 })();

@@ -192,15 +192,26 @@ async function run() {
   });
 
   try {
-    // Case 29: Feature flag OFF behavior (0 streak scripts, 0 streak UI)
+    // Case 29: Public activation (works WITHOUT ?ff_streak=1) AND emergency OFF (?ff_streak=0 loads 0 scripts, 0 UI)
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/halaman_utama/code.html` });
+    for (let i = 0; i < 30; i++) { if (await ev(`!!document.getElementById('ars-streak-nav-pill') && !!document.getElementById('ars-dashboard-streak-card')`)) break; await wait(150); }
+    const pubOnCheck = await ev(`({
+      hasPill: !!document.getElementById('ars-streak-nav-pill'),
+      hasCard: !!document.getElementById('ars-dashboard-streak-card'),
+      flagOn: !!(window.ArselnelFeatureFlags && window.ArselnelFeatureFlags.isEnabled('dailyStreak'))
+    })`);
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/halaman_utama/code.html?ff_streak=0` });
     await wait(900);
     const offCheck = await ev(`({
       noPill: !document.getElementById('ars-streak-nav-pill'),
       noCard: !document.getElementById('ars-dashboard-streak-card'),
       noScript: !Array.from(document.scripts).some(s => /arselnel-streak|streak-ui/.test(s.src || ''))
     })`);
-    assert(offCheck.noPill && offCheck.noCard && offCheck.noScript, 'Case 29: Feature flag dailyStreak defaults OFF (0 scripts, 0 UI)', JSON.stringify(offCheck));
+    assert(
+      pubOnCheck.hasPill && pubOnCheck.hasCard && pubOnCheck.flagOn && offCheck.noPill && offCheck.noCard && offCheck.noScript,
+      'Case 29: dailyStreak publicly ON without URL param & ?ff_streak=0 cleanly disables (0 scripts, 0 UI)',
+      JSON.stringify({ pubOnCheck, offCheck })
+    );
 
     // Seed a realistic 7-day history (including 1 frozen day & 2 earned badges!) for rich visual proof on ?ff_streak=1
     await ev(`(() => {
@@ -370,7 +381,10 @@ async function run() {
 
     // Case 28c (Phase 5.2.5.2 Sidebar Regression Guard): Verify full desktop sidebar geometry is never compressed
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-    await wait(350);
+    for (let i = 0; i < 12; i++) {
+      if (await ev(`Math.round(document.querySelector('.ars-sidebar')?.getBoundingClientRect().width || 0) === 264`)) break;
+      await wait(100);
+    }
     const sbGeo = await ev(`(() => {
       const h = (s) => Math.round(document.querySelector(s)?.getBoundingClientRect().height || 0);
       const w = (s) => Math.round(document.querySelector(s)?.getBoundingClientRect().width || 0);

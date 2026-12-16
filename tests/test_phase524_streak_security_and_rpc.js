@@ -135,11 +135,12 @@ async function run() {
     'TC04: 45-day absence resets current to 1 while preserving longest=14, permanent badges & next milestone=streak_30'
   );
 
-  // TC05: Migration Review Package & Feature Flag Default OFF
+  // TC05: Migration Review Package & Public Feature Flag + Emergency Kill Switch Preserved
   const hasReviewDoc = fs.existsSync(path.join(ROOT, 'docs/STREAK_MIGRATION_REVIEW.md'));
   const ffSrc = fs.readFileSync(path.join(ROOT, 'assets/js/arselnel-feature-flags.js'), 'utf8');
-  const flagOff = /dailyStreak:\s*\{\s*defaultValue:\s*false/.test(ffSrc);
-  assert(hasReviewDoc && flagOff, 'TC05: docs/STREAK_MIGRATION_REVIEW.md present & dailyStreak feature flag strictly defaults OFF');
+  const flagOn = /dailyStreak:\s*\{\s*defaultValue:\s*true/.test(ffSrc);
+  const hasKillSwitch = /const MASTER_KILL_SWITCH = false;/.test(ffSrc);
+  assert(hasReviewDoc && flagOn && hasKillSwitch, 'TC05: docs/STREAK_MIGRATION_REVIEW.md present, dailyStreak publicly ON & MASTER_KILL_SWITCH preserved');
 
   // TC06 (Phase 5.2.5.1 Root-Cause Regression): Real production `window.ARSupabase` async `getClient()` resolution
   const prodCalls = [];

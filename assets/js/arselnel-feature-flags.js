@@ -27,7 +27,7 @@
     explodedView: { defaultValue: true, queryKey: 'ff_exploded', storageKey: 'arselnel_ff_explodedView' },
     organelleInspection: { defaultValue: true, queryKey: 'ff_inspect', storageKey: 'arselnel_ff_organelleInspection' },
     livingCell: { defaultValue: true, queryKey: 'ff_living', storageKey: 'arselnel_ff_livingCell' },
-    dailyStreak: { defaultValue: false, queryKey: 'ff_streak', storageKey: 'arselnel_ff_dailyStreak' }
+    dailyStreak: { defaultValue: true, queryKey: 'ff_streak', storageKey: 'arselnel_ff_dailyStreak' }
   });
 
   function parseBoolToken(raw) {

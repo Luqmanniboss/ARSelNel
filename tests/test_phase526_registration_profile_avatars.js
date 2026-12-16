@@ -97,8 +97,8 @@ async function run() {
     sql.includes('ADD COLUMN IF NOT EXISTS gender TEXT') &&
     sql.includes("gender IS NULL OR gender IN ('male', 'female')") &&
     !sql.includes('UPDATE public.profiles SET gender') &&
-    /dailyStreak:\s*\{\s*defaultValue:\s*false/.test(ffSrc),
-    'TC07: Google OAuth skips existing users, SQL proposal is additive/nullable (zero backfill) & dailyStreak remains OFF'
+    /dailyStreak:\s*\{\s*defaultValue:\s*true/.test(ffSrc),
+    'TC07: Google OAuth skips existing users, SQL proposal is additive/nullable (zero backfill) & dailyStreak publicly ON'
   );
 
   // Browser verification via Headless Chrome CDP
