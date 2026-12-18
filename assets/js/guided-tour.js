@@ -795,6 +795,24 @@
           { title: 'AR Card Gallery & Print', desc: 'Open the AR marker gallery to print the 5 official Kotak ARSelNel cards.', tip: 'Print at 100% Actual Size on A4 paper for best scanning.' },
           { title: 'Kotak ARSelNel AR Scanner', desc: 'Tap Scan Kotak ARSelNel to launch the WebAR camera scanner.', tip: 'Use good room lighting for fast AR card detection.' }
         ],
+        cellquest_basics: [
+          { title: 'Choose Animal or Plant Cell', desc: 'Switch between 3D Animal Cell and Plant Cell models in one tap. Notice the Cell Wall, Chloroplasts, and central Vacuole in the Plant Cell.', tip: 'Use these tabs anytime to compare both cell types.' },
+          { title: '3D Camera Controls (Computer & Phone)', desc: 'Computer: left-drag to rotate 360°, scroll wheel to zoom, right-drag to pan. Phone: 1-finger drag to rotate, 2-finger pinch to zoom, 2-finger drag to pan.', tip: 'Tap directly on any organelle to select it.' },
+          { title: 'Reset Camera View', desc: 'Tap Reset view to return the camera to its default angle if the cell drifts too far.', tip: 'Keeps your currently selected cell intact.' },
+          { title: 'KSSM Core vs Additional Structures', desc: 'Pick organelles from the Explore Cell Structure list. KSSM Core covers the Form 1 syllabus, while Additional Structures offer enrichment.', tip: 'All icons use consistent anatomical SVG illustrations.' }
+        ],
+        cellquest_exploded: [
+          { title: 'Exploded View Bar & 0%–100% Slider', desc: 'Drag the slider from 0% (Normal View) to 100% to separate organelles cohesively. Dynamic labels follow each organelle.', tip: 'Educational visualisation — in a living cell, organelles remain inside the cytoplasm.' },
+          { title: 'Exploded View Controls', desc: 'Use Explode Cell (100%), Reassemble Cell (0%), Focus Organelle, Fit All, Reset View, Show/Hide Labels, plus the ? help and collapse toggle.', tip: 'If the bar is collapsed, tap EXPLODED VIEW to expand it.' }
+        ],
+        cellquest_inspect: [
+          { title: 'Tap Explore Organelle', desc: 'After selecting an organelle on the model or list, press "🔬 Explore Organelle" to inspect it individually up close.', tip: 'If the button is not visible yet, select any organelle on the model or right panel first.' },
+          { title: '360° Individual Focus Controls', desc: 'Inside the Organelle Focus panel, use Zoom (− / ＋), Rotate (⟲ / ⟳), Reset (↺), Cross-section / Exterior View (where available), and Back to Cell.', tip: 'Next, tap "✨ See Function" to launch Living Cell animations.' }
+        ],
+        cellquest_living: [
+          { title: 'Living Cell Animations & Progress Bar', desc: 'Living Cell provides 11 organelles and 46 guided steps (BM/EN) with floating labels, 3D arrows, particles, and structural outlines. Follow the Process Title, Step Counter, Progress Bar, and Additional Knowledge box.', tip: 'To open it: select an organelle → tap Explore Organelle → tap ✨ See Function.' },
+          { title: 'All 11 Living Cell & Camera Controls', desc: 'Use ← Prev, Next →, Guided/Auto, ❚❚ Pause/▶ Play, 🔊 Audio, ↺ Replay, ✕ Exit, plus Zoom (−/＋), Rotate (⟲/⟳), Reset, and ← Back to Cell.', tip: 'Guided Mode is default so students can learn at their own pace.' }
+        ],
         ai: [
           { title: 'Smart Chat Area', desc: 'All answers, concept explanations, and analogies from SelBot appear here in a friendly chat.', tip: 'SelBot is tuned for Form 1 Science (KSSM DLP).' },
           { title: 'Quick Actions', desc: 'Ask SelBot to explain more simply, give daily examples, create analogies, or ask HOTS questions!', tip: 'One click with no long typing needed.' },

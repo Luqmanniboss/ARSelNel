@@ -325,6 +325,123 @@
       ]
     },
 
+    // D1–D4: Contextual CellQuest 3D Sub-Tours (Phase 5.2.8.6)
+    cellquest_basics: {
+      id: 'cellquest_basics',
+      version: 1,
+      title: 'Asas CellQuest 3D',
+      theme: 'cellquest',
+      steps: [
+        {
+          target: '#animal-tab, #plant-tab',
+          title: 'Pilih Sel Haiwan atau Sel Tumbuhan',
+          desc: 'Beralih antara model 3D Sel Haiwan dan Sel Tumbuhan dengan satu ketikan. Perhatikan Dinding Sel, Kloroplas dan Vakuol pusat pada Sel Tumbuhan.',
+          tip: 'Gunakan tab ini pada bila-bila masa untuk membandingkan kedua-dua jenis sel.',
+          placement: 'bottom',
+          allowFloating: true
+        },
+        {
+          target: '#cell-stage',
+          title: 'Kawalan Kamera 3D (Komputer & Telefon)',
+          desc: 'Komputer: seret kiri untuk pusing 360°, roda tetikus untuk zum, seret kanan untuk anjak. Telefon: seret 1 jari untuk pusing, cubit 2 jari untuk zum, seret 2 jari untuk anjak.',
+          tip: 'Ketik terus pada mana-mana organel untuk memilihnya.',
+          placement: 'top',
+          allowFloating: true
+        },
+        {
+          target: '#reset-view',
+          title: 'Tetapkan Semula Pandangan',
+          desc: 'Tekan butang Tetapkan semula untuk mengembalikan kamera ke sudut asal jika model teranjak terlalu jauh.',
+          tip: 'Fungsi ini mengekalkan pilihan sel semasa anda.',
+          placement: 'top',
+          allowFloating: true
+        },
+        {
+          target: '#core-list, #advanced-list',
+          title: 'Struktur Utama KSSM vs Struktur Tambahan',
+          desc: 'Pilih organel melalui senarai Kenali Struktur Sel. Struktur utama KSSM ialah teras Sains Tingkatan 1, manakala Struktur tambahan ialah pengayaan penerokaan.',
+          tip: 'Semua ikon menggunakan ikon anatomi SVG yang konsisten.',
+          placement: 'left',
+          allowFloating: true
+        }
+      ]
+    },
+
+    cellquest_exploded: {
+      id: 'cellquest_exploded',
+      version: 1,
+      title: 'Panduan Exploded View',
+      theme: 'cellquest',
+      steps: [
+        {
+          target: '.ars-exp-dock',
+          title: 'Bar Exploded View & Slider 0%–100%',
+          desc: 'Seret slider dari 0% (Paparan Normal) hingga 100% untuk memisahkan organel secara berlapis. Label dinamik akan sentiasa mengekori kedudukan organel.',
+          tip: 'Pemisahan ialah visualisasi pendidikan — dalam sel hidup sebenar, organel kekal di dalam sitoplasma.',
+          placement: 'top',
+          allowFloating: true
+        },
+        {
+          target: '.ars-exp-dock .ars-exp-actions',
+          title: 'Kawalan Exploded View',
+          desc: 'Gunakan Pisahkan Organel (100%), Cantumkan Semula (0%), Fokus Organel, Muatkan Semua, Reset Pandangan, Papar/Sembunyi Label, serta ikon ? dan lipat/kembang panel.',
+          tip: 'Jika panel sedang dilipat, ketik tajuk EXPLODED VIEW untuk membukanya.',
+          placement: 'top',
+          allowFloating: true
+        }
+      ]
+    },
+
+    cellquest_inspect: {
+      id: 'cellquest_inspect',
+      version: 1,
+      title: 'Panduan Terokai Organel',
+      theme: 'cellquest',
+      steps: [
+        {
+          target: '#cq-explore-organelle-btn',
+          title: 'Tekan Butang Terokai Organel',
+          desc: 'Selepas memilih organel pada model atau senarai Kenali Struktur Sel, tekan butang "🔬 Terokai Organel" untuk memfokuskan organel tersebut secara individu.',
+          tip: 'Jika butang belum muncul, pilih mana-mana organel terlebih dahulu pada model atau senarai di sebelah kanan.',
+          placement: 'left',
+          allowFloating: true
+        },
+        {
+          target: '#arselnel-inspector-bar .ars-insp-controls',
+          title: 'Kawalan Fokus Individu 360°',
+          desc: 'Apabila Panel Fokus Organel dibuka, gunakan butang Zum (− / ＋), Putaran (⟲ / ⟳), Reset (↺), Keratan Rentas / Pandangan Luar (jika tersedia), dan Kembali ke Sel.',
+          tip: 'Seterusnya, tekan "✨ Lihat Fungsi" untuk memulakan animasi Living Cell.',
+          placement: 'top',
+          allowFloating: true
+        }
+      ]
+    },
+
+    cellquest_living: {
+      id: 'cellquest_living',
+      version: 1,
+      title: 'Panduan Living Cell (11 Organel • 46 Langkah)',
+      theme: 'cellquest',
+      steps: [
+        {
+          target: '#arselnel-inspector-bar [data-insp="livingBox"]',
+          title: 'Animasi Fungsi Organel & Progress Bar',
+          desc: 'Living Cell memaparkan 11 organel dan 46 langkah berpandu (BM/EN) dengan label terapung, anak panah 3D, partikel dan rangka struktur konseptual. Rujuk Tajuk Proses, Nombor Langkah, Progress Bar dan kotak Pengetahuan Tambahan.',
+          tip: 'Jika animasi belum dibuka: pilih organel → tekan Terokai Organel → tekan ✨ Lihat Fungsi.',
+          placement: 'top',
+          allowFloating: true
+        },
+        {
+          target: '#arselnel-inspector-bar .ars-insp-living-ctrls',
+          title: '11 Kawalan Animasi & Kamera Living Cell',
+          desc: 'Gunakan ← Sebelum, Seterusnya →, Berpandu/Auto, ❚❚ Jeda/▶ Main, 🔊 Audio, ↺ Ulang, ✕ Keluar, serta kawalan Zum (−/＋), Putaran (⟲/⟳), Reset dan ← Kembali ke Sel.',
+          tip: 'Mod Berpandu ialah mod lalai supaya murid boleh belajar mengikut rentak sendiri.',
+          placement: 'top',
+          allowFloating: true
+        }
+      ]
+    },
+
     // ------------------------------------------------------------------------
     // E. SELBOT AI (selbot_ai/code.html)
     // ------------------------------------------------------------------------

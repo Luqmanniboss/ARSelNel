@@ -273,32 +273,28 @@
       routeLabel: 'cellquest/code.html',
       actionUrl: '../cellquest/code.html',
       actionText: 'Terokai CellQuest 3D',
-      screenshot: '../assets/manual/misi6_cellquest_3d.png?v=2.1.0',
-      caption: 'Penerokaan model 3D interaktif CellQuest dengan Exploded View, Terokai Organel, dan animasi fungsi Living Cell.',
+      screenshot: '../assets/manual/cellquest_guide/08_living_cell_wall_running.webp',
+      caption: 'CellQuest 3D terkini dengan pentas makmal, Exploded View, Terokai Organel 360° dan Living Cell (11 organel • 46 langkah).',
       steps: [
         {
-          title: 'Pilih Sel Haiwan atau Sel Tumbuhan',
-          desc: 'Tekan tab Sel Haiwan atau Sel Tumbuhan di bahagian atas untuk membandingkan bentuk serta organel khusus seperti dinding sel, kloroplas dan vakuol pusat besar.'
+          title: 'Asas CellQuest: Sel Haiwan vs Sel Tumbuhan & Kawalan Kamera',
+          desc: 'Tukar antara Sel Haiwan dan Sel Tumbuhan di atas pentas 3D. Komputer: seret kiri untuk pusing 360°, roda tetikus untuk zum, seret kanan untuk anjak. Telefon: seret 1 jari untuk pusing, cubit 2 jari untuk zum, seret 2 jari untuk anjak. Pilih organel pada model atau senarai Kenali Struktur Sel (Struktur utama KSSM & Struktur tambahan).'
         },
         {
-          title: 'Kawalan Putaran 360°, Zum & Tetapkan Semula',
-          desc: 'Seret untuk memutar model 360°, cubit atau guna roda tetikus untuk zum, dan tekan Tetapkan Semula (Reset) apabila mahu kembali ke sudut asal.'
+          title: 'Exploded View (Slider 0% – 100% & Kawalan Lengkap)',
+          desc: 'Buka bar EXPLODED VIEW di bawah model untuk memisahkan organel dari 0% (Paparan Normal) ke 50% hingga 100% dengan label dinamik. Gunakan butang Pisahkan Organel, Cantumkan Semula, Fokus Organel, Muatkan Semua, Reset Pandangan, Papar/Sembunyi Label, ikon ? dan butang lipat/kembang. (Visualisasi pendidikan — dalam sel hidup, organel kekal dalam sitoplasma.)'
         },
         {
-          title: 'Exploded View (Pisahkan Organel)',
-          desc: 'Gunakan pelaras Exploded View di bawah model untuk memisahkan organel dari 0% (paparan normal) hingga 100% dengan label dinamik yang sentiasa mengikuti kedudukan organel.'
+          title: 'Terokai Organel (Fokus Individu 360°)',
+          desc: 'Pilih organel pada model atau senarai → baca penerangan pada panel maklumat → tekan "🔬 Terokai Organel" untuk fokus dekat di pusat skrin termasuk keratan rentas dalaman (Nukleus, Mitokondrion, Kloroplas) dan tukar Keratan Rentas / Pandangan Luar jika tersedia.'
         },
         {
-          title: 'Terokai Organel (Individual Organelle Inspection)',
-          desc: 'Ketik mana-mana organel dan tekan "Terokai Organel" untuk memfokuskan organel tersebut di pusat 360° termasuk pandangan keratan rentas (Nukleus, Mitokondrion, Kloroplas).'
+          title: 'Living Cell (11 Organel • 46 Langkah & 11 Kawalan)',
+          desc: 'Tekan "✨ Lihat Fungsi" untuk menonton animasi 3D berpandu (label terapung, anak panah 3D, partikel & rangka struktur konseptual) dalam BM/EN. Kawal dengan: ← Sebelum, Seterusnya →, Berpandu/Auto, ❚❚ Jeda/▶ Main, 🔊 Audio, ↺ Ulang, ✕ Keluar, Zum (−/＋), Putaran (⟲/⟳), ↺ Reset dan ← Kembali ke Sel.'
         },
         {
-          title: 'Animasi Fungsi Living Cell (11 Organel • 46 Langkah)',
-          desc: 'Tekan "Lihat Fungsi" semasa meneroka organel untuk menjalankan animasi sains berpandu langkah demi langkah (Mod Berpandu lalai, Mod Auto pilihan, dan narasi suara BM/EN).'
-        },
-        {
-          title: 'Makmal Eksplorasi 3D Maya (8 Stesen)',
-          desc: 'Alami pengembaraan 8 stesen pembelajaran organel berserta kuiz ringkas, autosimpan kemajuan dan sijil digital melalui Makmal Eksplorasi 3D Maya (atau Kad AR Muka 6).'
+          title: 'Panduan Halaman 4 Kategori & Makmal Eksplorasi 3D Maya',
+          desc: 'Tekan "Panduan Halaman" di bahagian atas CellQuest pada bila-bila masa untuk memilih panduan bergambar (A. Asas CellQuest, B. Exploded View, C. Terokai Organel, D. Living Cell) serta Jelajah Interaktif kontekstual tanpa mengubah kedudukan model anda.'
         }
       ],
       tip: 'Semua ikon organel menggunakan ikon anatomi SVG yang jelas dan konsisten merentasi CellQuest 3D serta Kotak ARSelNel.'
@@ -522,15 +518,14 @@
       title: 'Mission 6: CellQuest 3D — Exploded View, Organelle Inspection & Living Cell',
       lead: 'Rotate 3D Animal and Plant cells, separate organelles with Exploded View, inspect individual organelles in 360°, and watch 11 Living Cell functional animations!',
       routeLabel: 'cellquest/code.html', actionUrl: '../cellquest/code.html', actionText: 'Explore CellQuest 3D',
-      screenshot: '../assets/manual/misi6_cellquest_3d.png?v=2.1.0',
-      caption: 'CellQuest 3D interactive cell stage with Exploded View, Organelle Inspection, and Living Cell animations.',
+      screenshot: '../assets/manual/cellquest_guide/08_living_cell_wall_running.webp',
+      caption: 'Latest CellQuest 3D lab stage with Exploded View, 360° Organelle Inspection, and Living Cell (11 organelles • 46 steps).',
       steps: [
-        { title: 'Switch Between Animal Cell & Plant Cell', desc: 'Use the top tabs to compare Animal and Plant cells, including plant-only structures (cell wall, chloroplasts, large central vacuole).' },
-        { title: 'Rotate 360°, Zoom & Reset View', desc: 'Drag to rotate, pinch or scroll to zoom, and tap Reset View anytime to restore default framing.' },
-        { title: 'Exploded View (Separate Organelles)', desc: 'Slide Exploded View from 0% (normal) to 100% to separate organelles cohesively with dynamic projected labels.' },
-        { title: 'Individual Organelle Inspection (Explore Organelle)', desc: 'Tap an organelle and press "Explore Organelle" for 360° centred inspection, including cutaway views for Nucleus, Mitochondrion cristae, and Chloroplast grana.' },
-        { title: 'Living Cell Guided Animations (11 Organelles • 46 Steps)', desc: 'Tap "See Function" during inspection to step through scientific animations (Guided Mode default, optional Auto Mode and BM/EN voice narration).' },
-        { title: 'Virtual 3D Exploration Lab (8 Stations)', desc: 'Visit 8 interactive organelle stations with mini-quizzes, autosave/resume, and a digital certificate via AR Card Face 6 or the 3D Lab.' }
+        { title: 'CellQuest Basics: Animal vs Plant Cell & Camera Controls', desc: 'Switch between Animal and Plant cells above the 3D stage. Computer: left-drag to rotate 360°, scroll to zoom, right-drag to pan. Phone: 1-finger drag to rotate, 2-finger pinch to zoom, 2-finger drag to pan. Select organelles on the model or from Explore Cell Structure (KSSM Core & Additional Structures).' },
+        { title: 'Exploded View (0% – 100% Slider & Full Controls)', desc: 'Use the EXPLODED VIEW bar below the model to separate organelles from 0% (Normal View) to 50% and 100% with dynamic labels. Includes Explode Cell, Reassemble Cell, Focus Organelle, Fit All, Reset View, Show/Hide Labels, ? help, and collapse toggle. (Educational visualisation — real organelles remain inside cytoplasm.)' },
+        { title: 'Explore Organelle (Individual 360° Focus)', desc: 'Select an organelle on the model or list → read its description → tap "🔬 Explore Organelle" to inspect it up close in 360° including cutaway views (Nucleus, Mitochondrion cristae, Chloroplast grana) and Cross-section / Exterior toggle where available.' },
+        { title: 'Living Cell (11 Organelles • 46 Steps & 11 Controls)', desc: 'Tap "✨ See Function" to watch guided 3D scientific animations (floating labels, 3D arrows, particles & structural outlines) in BM/EN. Full controls: ← Prev, Next →, Guided/Auto, ❚❚ Pause/▶ Play, 🔊 Audio, ↺ Replay, ✕ Exit, Zoom (−/＋), Rotate (⟲/⟳), ↺ Reset, and ← Back to Cell.' },
+        { title: '4-Category Page Guide & Virtual 3D Lab', desc: 'Tap "Page Guide" in CellQuest anytime to choose illustrated guides (A. Basics, B. Exploded View, C. Explore Organelle, D. Living Cell) plus a contextual Interactive Tour without altering your current 3D model state.' }
       ],
       tip: 'All organelle lists use consistent anatomical SVG icons across CellQuest 3D and Kotak ARSelNel.'
     },
