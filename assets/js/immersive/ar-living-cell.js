@@ -640,10 +640,10 @@
             labels: [{ text: 'Tekanan Dalaman', enText: 'Internal Pressure', bg: '#0284c7', pos: [0, 0.48, 0.15], role: 'static' }],
             movers: [],
             arrows: [
-              { from: [0.1, 0, 0], to: [0.95, 0, 0], color: 0x38bdf8 },
-              { from: [-0.1, 0, 0], to: [-0.95, 0, 0], color: 0x38bdf8 },
-              { from: [0, 0.1, 0], to: [0, 0.85, 0], color: 0x38bdf8 },
-              { from: [0, -0.1, 0], to: [0, -0.85, 0], color: 0x38bdf8 }
+              { from: [0.12, 0.06, 0], to: [0.66, 0.06, 0], color: 0x0284c7 },
+              { from: [-0.12, 0.06, 0], to: [-0.66, 0.06, 0], color: 0x0284c7 },
+              { from: [0, 0.06, 0.12], to: [0, 0.06, 0.66], color: 0x0284c7 },
+              { from: [0, 0.06, -0.12], to: [0, 0.06, -0.66], color: 0x0284c7 }
             ]
           }
         },
@@ -661,10 +661,10 @@
             labels: [{ text: 'Rintangan Sokongan', enText: 'Structural Support', bg: '#059669', pos: [0, 0.52, 0.15], role: 'static' }],
             movers: [],
             arrows: [
-              { from: [1.15, 0, 0], to: [0.45, 0, 0], color: 0x34d399 },
-              { from: [-1.15, 0, 0], to: [-0.45, 0, 0], color: 0x34d399 },
-              { from: [0, 1.05, 0], to: [0, 0.42, 0], color: 0x34d399 },
-              { from: [0, -1.05, 0], to: [0, -0.42, 0], color: 0x34d399 }
+              { from: [0.84, 0.08, 0], to: [0.46, 0.08, 0], color: 0x059669 },
+              { from: [-0.84, 0.08, 0], to: [-0.46, 0.08, 0], color: 0x059669 },
+              { from: [0, 0.08, 0.84], to: [0, 0.08, 0.46], color: 0x059669 },
+              { from: [0, 0.08, -0.84], to: [0, 0.08, -0.46], color: 0x059669 }
             ]
           }
         },
@@ -1205,6 +1205,7 @@
       this.ownedMaterials = [];
       this.ownedTextures = [];
       this.activeMovers = [];
+      this.fxAnimators = [];
       this.pulseMesh = null;
 
       this._visHandler = null;
@@ -1268,7 +1269,281 @@
       this.ownedMaterials = [];
       this.ownedTextures = [];
       this.activeMovers = [];
+      this.fxAnimators = [];
       this.pulseMesh = null;
+    }
+
+    /**
+     * Phase 5.2.8.5 — Organelle-Specific Scientific 3D Visual Effects
+     * Replaces the generic faint sphere/wireframe with clear, purposeful conceptual geometry
+     * matched to each organelle's Form 1 KSSM/DLP biological function. Every geometry & material
+     * is strictly registered via _trackGeo/_trackMat for guaranteed 0 GPU resource leak.
+     */
+    _buildOrganelleEffect(THREE, step, R, isCQ) {
+      const oid = this.organelleId;
+      const stepId = step && step.id ? step.id : '';
+      const grp = new THREE.Group();
+      grp.name = `ARSelNel_SciFX_${oid}_${stepId}`;
+
+      const addRing = (radius, tube, color, opacity, rx, ry, rz, yPos) => {
+        const g = this._trackGeo(new THREE.TorusGeometry(radius, tube, 10, 48));
+        const m = this._trackMat(new THREE.MeshBasicMaterial({
+          color, transparent: true, opacity, depthWrite: false
+        }));
+        const mesh = new THREE.Mesh(g, m);
+        mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+        if (yPos) mesh.position.y = yPos;
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 12;
+        grp.add(mesh);
+        return { mesh, mat: m };
+      };
+
+      const addHexPrism = (radius, height, fillColor, fillOpacity, edgeColor, edgeOpacity, yPos) => {
+        const cylGeo = this._trackGeo(new THREE.CylinderGeometry(radius, radius, height, 6, 1, true));
+        const fillMat = this._trackMat(new THREE.MeshBasicMaterial({
+          color: fillColor, transparent: true, opacity: fillOpacity,
+          side: THREE.DoubleSide, depthWrite: false
+        }));
+        const fillMesh = new THREE.Mesh(cylGeo, fillMat);
+        fillMesh.position.y = yPos || 0;
+        fillMesh.frustumCulled = false;
+        fillMesh.renderOrder = 10;
+        grp.add(fillMesh);
+
+        const edgeGeo = this._trackGeo(new THREE.EdgesGeometry(cylGeo));
+        const edgeMat = this._trackMat(new THREE.LineBasicMaterial({
+          color: edgeColor, transparent: true, opacity: edgeOpacity, depthWrite: false
+        }));
+        const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+        edges.position.y = yPos || 0;
+        edges.frustumCulled = false;
+        edges.renderOrder = 14;
+        grp.add(edges);
+        return { fillMesh, fillMat, edges, edgeMat };
+      };
+
+      if (oid === 'wall') {
+        // Plant Cell Wall: Rigid hexagonal cellulose prism outline (NEVER a sphere!)
+        const outerHex = addHexPrism(R * 0.56, R * 0.22, 0x10b981, isCQ ? 0.14 : 0.16, 0x047857, 0.92, 0.02 * R);
+        if (stepId === 'wal_1' || stepId === 'wal_4') {
+          // Clearly distinguish outer rigid Cell Wall (emerald) vs inner Cell Membrane (cyan)
+          const innerHex = addHexPrism(R * 0.44, R * 0.16, 0x06b6d4, isCQ ? 0.10 : 0.12, 0x0891b2, 0.90, 0.01 * R);
+          this.fxAnimators.push((t) => {
+            const p = 1 + 0.018 * Math.sin(t * 2.0);
+            outerHex.edges.scale.set(p, 1, p);
+            innerHex.edges.scale.set(1 / p, 1, 1 / p);
+          });
+        } else if (stepId === 'wal_2') {
+          // Internal turgor pressure pushing outward from inside the plant cell
+          const turgorHex = addHexPrism(R * 0.42, R * 0.15, 0x38bdf8, 0.24, 0x0284c7, 0.92, 0.01 * R);
+          this.fxAnimators.push((t) => {
+            const pulse = 0.94 + 0.12 * (0.5 + 0.5 * Math.sin(t * 2.8));
+            turgorHex.fillMesh.scale.set(pulse, 1, pulse);
+            turgorHex.edges.scale.set(pulse, 1, pulse);
+          });
+        } else if (stepId === 'wal_3') {
+          // Rigid wall resisting internal pressure so the cell keeps its fixed shape
+          const innerTurgor = addHexPrism(R * 0.43, R * 0.14, 0x38bdf8, 0.15, 0x0284c7, 0.72, 0.01 * R);
+          this.fxAnimators.push((t) => {
+            const push = 0.96 + 0.08 * Math.sin(t * 3.0);
+            innerTurgor.edges.scale.set(push, 1, push);
+            outerHex.edgeMat.opacity = 0.78 + 0.20 * Math.sin(t * 3.0);
+          });
+        }
+      } else if (oid === 'nucleus') {
+        // Genetic information: delicate double-helix DNA bead spiral inside the nuclear region
+        const helixGrp = new THREE.Group();
+        const beadGeo = this._trackGeo(new THREE.SphereGeometry(R * 0.026, 8, 8));
+        const matA = this._trackMat(new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.88 }));
+        const matB = this._trackMat(new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.88 }));
+        for (let i = 0; i < 10; i++) {
+          const frac = (i / 9) - 0.5;
+          const ang = frac * Math.PI * 2.4;
+          const y = frac * R * 0.44;
+          const rad = R * 0.11;
+          const b1 = new THREE.Mesh(beadGeo, matA);
+          b1.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad);
+          b1.renderOrder = 14;
+          helixGrp.add(b1);
+          const b2 = new THREE.Mesh(beadGeo, matB);
+          b2.position.set(-Math.cos(ang) * rad, y, -Math.sin(ang) * rad);
+          b2.renderOrder = 14;
+          helixGrp.add(b2);
+        }
+        helixGrp.position.y = R * 0.04;
+        grp.add(helixGrp);
+        const ring = addRing(R * 0.48, R * 0.012, 0xa855f7, 0.42, Math.PI / 2, 0, 0, 0);
+        this.fxAnimators.push((t) => {
+          helixGrp.rotation.y = t * 0.9;
+          ring.mesh.scale.setScalar(1 + 0.03 * Math.sin(t * 2.2));
+        });
+      } else if (oid === 'mitochondria') {
+        // Aerobic respiration & ATP energy release: warm golden concentric energy waves
+        const r1 = addRing(R * 0.42, R * 0.015, 0xf59e0b, 0.65, Math.PI / 2, 0, 0, 0.03 * R);
+        const r2 = addRing(R * 0.56, R * 0.011, 0xf97316, 0.42, Math.PI / 2, 0, 0, 0.03 * R);
+        this.fxAnimators.push((t) => {
+          const u1 = (t * 0.55) % 1;
+          const u2 = (t * 0.55 + 0.5) % 1;
+          r1.mesh.scale.setScalar(0.82 + u1 * 0.36);
+          r1.mat.opacity = 0.68 * (1 - u1);
+          r2.mesh.scale.setScalar(0.82 + u2 * 0.36);
+          r2.mat.opacity = 0.58 * (1 - u2);
+        });
+      } else if (oid === 'chloroplast') {
+        // Photosynthesis: golden sunbeam rays (Step 1) + emerald chlorophyll reaction halo
+        const ring = addRing(R * 0.50, R * 0.014, 0x10b981, 0.58, Math.PI / 2, 0, 0, 0.02 * R);
+        if (stepId === 'chl_1') {
+          const rayGeo = this._trackGeo(new THREE.CylinderGeometry(R * 0.014, R * 0.038, R * 0.65, 8));
+          const rayMat = this._trackMat(new THREE.MeshBasicMaterial({
+            color: 0xfacc15, transparent: true, opacity: 0.36, depthWrite: false
+          }));
+          [-0.18, 0, 0.18].forEach((ox) => {
+            const ray = new THREE.Mesh(rayGeo, rayMat);
+            ray.position.set(ox * R, R * 0.46, 0.04 * R);
+            ray.rotation.z = 0.22;
+            ray.renderOrder = 13;
+            grp.add(ray);
+          });
+          this.fxAnimators.push((t) => {
+            rayMat.opacity = 0.26 + 0.16 * (0.5 + 0.5 * Math.sin(t * 3.0));
+          });
+        }
+        this.fxAnimators.push((t) => {
+          ring.mesh.scale.setScalar(1 + 0.04 * Math.sin(t * 2.2));
+        });
+      } else if (oid === 'membrane') {
+        // Selective permeability: clean dual phospholipid boundary rings
+        const outer = addRing(R * 0.54, R * 0.014, 0x06b6d4, 0.68, Math.PI / 2, 0, 0, 0.02 * R);
+        const inner = addRing(R * 0.46, R * 0.012, 0x6366f1, 0.52, Math.PI / 2, 0, 0, 0.02 * R);
+        this.fxAnimators.push((t) => {
+          const s = 1 + 0.025 * Math.sin(t * 2.0);
+          outer.mesh.scale.setScalar(s);
+          inner.mesh.scale.setScalar(1 / s);
+        });
+      } else if (oid === 'vacuole') {
+        // Water storage & turgor: aqua water contour ring + gentle water droplets
+        const ring = addRing(R * 0.50, R * 0.016, 0x0ea5e9, 0.62, Math.PI / 2, 0, 0, 0.02 * R);
+        const dropGeo = this._trackGeo(new THREE.SphereGeometry(R * 0.032, 10, 10));
+        const dropMat = this._trackMat(new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82 }));
+        const drops = [];
+        for (let i = 0; i < 4; i++) {
+          const ang = (i / 4) * Math.PI * 2;
+          const d = new THREE.Mesh(dropGeo, dropMat);
+          d.position.set(Math.cos(ang) * R * 0.34, 0.05 * R, Math.sin(ang) * R * 0.34);
+          d.renderOrder = 14;
+          grp.add(d);
+          drops.push({ mesh: d, ang });
+        }
+        this.fxAnimators.push((t) => {
+          const turgor = 0.95 + 0.09 * (0.5 + 0.5 * Math.sin(t * 2.2));
+          ring.mesh.scale.setScalar(turgor);
+          drops.forEach((d, idx) => {
+            const rad = R * (0.28 + 0.08 * (0.5 + 0.5 * Math.sin(t * 2.2 + idx)));
+            d.mesh.position.set(Math.cos(d.ang) * rad, 0.05 * R, Math.sin(d.ang) * rad);
+          });
+        });
+      } else if (oid === 'cytoplasm') {
+        // Gel reaction medium: gentle circulating reactant/product micro-spheres
+        const ring = addRing(R * 0.48, R * 0.011, 0x14b8a6, 0.45, Math.PI / 2, 0, 0, 0.02 * R);
+        const orbGeo = this._trackGeo(new THREE.SphereGeometry(R * 0.030, 10, 10));
+        const colors = [0x0284c7, 0xd97706, 0x10b981, 0x9333ea];
+        const orbs = colors.map((c, idx) => {
+          const m = this._trackMat(new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.86 }));
+          const mesh = new THREE.Mesh(orbGeo, m);
+          mesh.renderOrder = 14;
+          grp.add(mesh);
+          return { mesh, offset: (idx / colors.length) * Math.PI * 2 };
+        });
+        this.fxAnimators.push((t) => {
+          ring.mesh.rotation.z = t * 0.35;
+          orbs.forEach((o, idx) => {
+            const a = t * 0.85 + o.offset;
+            const rad = R * (0.28 + 0.08 * Math.sin(t * 1.4 + idx));
+            o.mesh.position.set(Math.cos(a) * rad, 0.06 * R * Math.sin(a * 2), Math.sin(a) * rad);
+          });
+        });
+      } else if (oid === 'golgi') {
+        // Packaging & vesicle transport: budding golden & emerald secretory vesicles
+        const vesGeo = this._trackGeo(new THREE.SphereGeometry(R * 0.042, 12, 12));
+        const vesMat = this._trackMat(new THREE.MeshBasicMaterial({
+          color: stepId === 'gol_4' ? 0x10b981 : 0xf59e0b, transparent: true, opacity: 0.88
+        }));
+        const vesicles = [-0.45, 0, 0.45].map((phase) => {
+          const v = new THREE.Mesh(vesGeo, vesMat);
+          v.renderOrder = 15;
+          grp.add(v);
+          return { mesh: v, phase };
+        });
+        this.fxAnimators.push((t) => {
+          vesicles.forEach((v, idx) => {
+            const u = ((t * 0.42 + idx * 0.33) % 1);
+            v.mesh.position.set((-0.55 + u * 1.1) * R, (0.06 + 0.10 * Math.sin(u * Math.PI)) * R, 0.14 * R);
+            v.mesh.scale.setScalar(0.75 + 0.35 * Math.sin(u * Math.PI));
+          });
+        });
+      } else if (oid === 'er') {
+        // Protein/lipid channel transport: parallel curved channel arcs + ribosome beads on Rough ER
+        const arc1 = addRing(R * 0.46, R * 0.013, 0x3b82f6, 0.62, Math.PI / 2, 0, 0, 0.03 * R);
+        const arc2 = addRing(R * 0.36, R * 0.011, 0x6366f1, 0.50, Math.PI / 2, 0, 0, 0.03 * R);
+        if (stepId === 'er_2' || stepId === 'er_3') {
+          const riboGeo = this._trackGeo(new THREE.SphereGeometry(R * 0.022, 8, 8));
+          const riboMat = this._trackMat(new THREE.MeshBasicMaterial({ color: 0x4f46e5, transparent: true, opacity: 0.92 }));
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const rb = new THREE.Mesh(riboGeo, riboMat);
+            rb.position.set(Math.cos(a) * R * 0.46, 0.04 * R, Math.sin(a) * R * 0.46);
+            rb.renderOrder = 15;
+            grp.add(rb);
+          }
+        }
+        this.fxAnimators.push((t) => {
+          arc1.mesh.rotation.z = t * 0.45;
+          arc2.mesh.rotation.z = -t * 0.45;
+        });
+      } else if (oid === 'lysosome') {
+        // Controlled enzymatic breakdown & recycling: protective ring + breaking/recycled units
+        const ring = addRing(R * 0.48, R * 0.015, 0xc026d3, 0.68, Math.PI / 2, 0, 0, 0.02 * R);
+        const pGeo = this._trackGeo(new THREE.SphereGeometry(R * 0.028, 8, 8));
+        const pMat = this._trackMat(new THREE.MeshBasicMaterial({
+          color: stepId === 'lys_4' ? 0x10b981 : 0xd946ef, transparent: true, opacity: 0.88
+        }));
+        const units = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const uMesh = new THREE.Mesh(pGeo, pMat);
+          uMesh.renderOrder = 14;
+          grp.add(uMesh);
+          units.push({ mesh: uMesh, ang: a });
+        }
+        this.fxAnimators.push((t) => {
+          ring.mesh.scale.setScalar(1 + 0.03 * Math.sin(t * 2.5));
+          const spread = (stepId === 'lys_3' || stepId === 'lys_4') ? (0.14 + 0.28 * ((t * 0.5) % 1)) : 0.22;
+          units.forEach((u) => {
+            u.mesh.position.set(Math.cos(u.ang) * R * spread, 0.04 * R, Math.sin(u.ang) * R * spread);
+          });
+        });
+      } else if (oid === 'centrioles') {
+        // Microtubule & spindle fibre organisation: crisp radiating spindle rods
+        const rodGeo = this._trackGeo(new THREE.CylinderGeometry(R * 0.011, R * 0.011, R * 0.72, 8));
+        const rodMat = this._trackMat(new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.75, depthWrite: false }));
+        const angles = [-0.55, -0.25, 0.25, 0.55];
+        angles.forEach((ang) => {
+          const rod = new THREE.Mesh(rodGeo, rodMat);
+          rod.rotation.z = Math.PI / 2 + ang;
+          rod.position.y = 0.03 * R;
+          rod.renderOrder = 13;
+          grp.add(rod);
+        });
+        this.fxAnimators.push((t) => {
+          rodMat.opacity = 0.55 + 0.28 * (0.5 + 0.5 * Math.sin(t * 2.6));
+        });
+      }
+
+      if (grp.children.length > 0) {
+        this.pulseMesh = grp;
+        this.fxGroup.add(grp);
+      }
     }
 
     start(opts) {
@@ -1310,19 +1585,9 @@
       const sc = step.scene;
       const isCQ = this.context === 'cellquest';
 
-      // 1. Controlled structural highlight sphere (subtle aura so cutaway cristae/grana remain razor-sharp)
+      // 1. Organelle-specific scientific 3D visual effect (replaces generic faint sphere/wireframe)
       if (sc.highlight) {
-        const geo = this._trackGeo(new THREE.SphereGeometry(R * (isCQ ? 0.50 : 0.52), 20, 14));
-        const mat = this._trackMat(new THREE.MeshBasicMaterial({
-          color: sc.highlight.color,
-          transparent: true,
-          opacity: isCQ ? Math.min(0.045, (sc.highlight.opacity || 0.16) * 0.24) : Math.min(0.10, (sc.highlight.opacity || 0.16) * 0.48),
-          wireframe: !!sc.highlight.wireframe,
-          depthWrite: false
-        }));
-        this.pulseMesh = new THREE.Mesh(geo, mat);
-        this.pulseMesh.frustumCulled = false;
-        this.fxGroup.add(this.pulseMesh);
+        this._buildOrganelleEffect(THREE, step, R, isCQ);
       }
 
       // 2. Meaningful directional arrows showing exact biological flow
@@ -1364,6 +1629,12 @@
           arrowGrp.add(head);
 
           this.fxGroup.add(arrowGrp);
+          const baseFrom = from.clone();
+          const pulseDir = dir.clone();
+          this.fxAnimators.push((t) => {
+            const wave = Math.sin(t * 3.0) * R * 0.035;
+            arrowGrp.position.copy(baseFrom).addScaledVector(pulseDir, wave);
+          });
         } else {
           const arrow = new THREE.ArrowHelper(dir, from, len, a.color || 0x22d3ee, Math.min(len * 0.28, R * 0.22), R * 0.14);
           arrow.traverse((ch) => {
@@ -1424,9 +1695,10 @@
         const u = m.bounce ? Math.sin(rawU * Math.PI) : rawU;
         m.sprite.position.lerpVectors(m.from, m.to, u);
       }
-      if (this.pulseMesh && !reduced) {
-        const s = 1.0 + 0.055 * Math.sin(t * 2.2);
-        this.pulseMesh.scale.setScalar(s);
+      if (!reduced && this.fxAnimators && this.fxAnimators.length > 0) {
+        for (let i = 0; i < this.fxAnimators.length; i++) {
+          try { this.fxAnimators[i](t); } catch (_) {}
+        }
       }
     }
 
