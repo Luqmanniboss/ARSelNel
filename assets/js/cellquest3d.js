@@ -259,13 +259,17 @@
   fillLight.position.set(-4, 2, -4);
   scene.add(fillLight);
 
+  const rimLight = new THREE.DirectionalLight(0xe0e7ff, 0.42);
+  rimLight.position.set(0, 3.8, -5.5);
+  scene.add(rimLight);
+
   const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
   scene.add(ambientLight);
 
-  // Lantai Estetik Hologram
+  // Lantai Estetik Hologram (lembut & tersembunyi semasa pemeriksaan organel individu)
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(2.1, 48),
-    new THREE.MeshBasicMaterial({ color: 0x75cfc3, transparent: true, opacity: 0.07 })
+    new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.055 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -1.25;
@@ -722,17 +726,70 @@
     if (!b) return false;
     const center = b.getCenter(new THREE.Vector3());
     const size = b.getSize(new THREE.Vector3());
-    const radius = Math.max(0.18, size.length() * 0.5);
-    const dist = Math.max(0.95, Math.min(5.2, radius * 3.4));
+    const maxDim = Math.max(size.x, size.y, size.z, 0.14);
+    const radius = Math.max(0.14, size.length() * 0.5);
+
+    // Phase 5.2.8.4: Adaptive viewport-aware bounding-box camera framing
+    // Increases visual organelle size ~35-50% on desktop & fits cleanly on mobile
+    // while preserving headroom for floating Living Cell labels, arrows & particles.
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const aspect = Math.max(0.45, camera.aspect || 1);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+    const isCompactViewport = window.innerWidth <= 760;
+    const fillRatio = isCompactViewport ? 0.64 : 0.72;
+    const effectiveHalfExtent = Math.max(radius * 0.80, maxDim * 0.54);
+    const distV = effectiveHalfExtent / (Math.tan(vFov / 2) * fillRatio);
+    const distH = effectiveHalfExtent / (Math.tan(hFov / 2) * (fillRatio + 0.05));
+    const dist = Math.max(0.38, Math.min(4.8, Math.max(distV, distH)));
+
     const viewDir = camera.position.clone().sub(controls.target);
-    if (viewDir.lengthSq() < 1e-4) viewDir.set(0.6, 0.5, 0.8);
+    if (viewDir.lengthSq() < 1e-4) viewDir.set(0.55, 0.42, 0.78);
     viewDir.normalize();
     const targetCam = center.clone().addScaledVector(viewDir, dist);
-    controls.minDistance = Math.max(0.45, Math.min(1.4, radius * 1.25));
+    controls.minDistance = Math.max(0.26, Math.min(1.25, radius * 0.95));
     _isFocusedOnOrganelle = true;
     if (_explodedDock) _explodedDock.setFocusedState(true);
     animateCameraTo(targetCam, center, 420);
     return true;
+  }
+
+  function getOrganelleScreenMetrics(id) {
+    const targetId = id || selected;
+    if (!targetId || !stage) return null;
+    const b = getPrimaryOrganelleBox(targetId);
+    if (!b || b.isEmpty()) return null;
+    camera.updateMatrixWorld(true);
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const corners = [
+      new THREE.Vector3(b.min.x, b.min.y, b.min.z),
+      new THREE.Vector3(b.min.x, b.min.y, b.max.z),
+      new THREE.Vector3(b.min.x, b.max.y, b.min.z),
+      new THREE.Vector3(b.min.x, b.max.y, b.max.z),
+      new THREE.Vector3(b.max.x, b.min.y, b.min.z),
+      new THREE.Vector3(b.max.x, b.min.y, b.max.z),
+      new THREE.Vector3(b.max.x, b.max.y, b.min.z),
+      new THREE.Vector3(b.max.x, b.max.y, b.max.z)
+    ];
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < corners.length; i++) {
+      const p = corners[i].project(camera);
+      const sx = (p.x * 0.5 + 0.5) * rect.width;
+      const sy = (-p.y * 0.5 + 0.5) * rect.height;
+      if (sx < minX) minX = sx;
+      if (sx > maxX) maxX = sx;
+      if (sy < minY) minY = sy;
+      if (sy > maxY) maxY = sy;
+    }
+    const widthPx = Math.max(0, maxX - minX);
+    const heightPx = Math.max(0, maxY - minY);
+    return {
+      widthPx: Math.round(widthPx),
+      heightPx: Math.round(heightPx),
+      widthPct: +((widthPx / rect.width) * 100).toFixed(1),
+      heightPct: +((heightPx / rect.height) * 100).toFixed(1),
+      clipped: minX < 2 || maxX > rect.width - 2 || minY < 2 || maxY > rect.height - 2
+    };
   }
 
   function backToCell() {
@@ -782,6 +839,7 @@
       hasVariantToggle: hasBoth
     });
     if (_explodedDock) _explodedDock.syncVisibility(false);
+    ground.visible = false;
     focusOrganelle(targetId);
     return true;
   }
@@ -894,6 +952,7 @@
                 backToCell();
               }
               _isFocusedOnOrganelle = false;
+              ground.visible = true;
               if (_explodedDock) { _explodedDock.setFocusedState(false); _explodedDock.syncVisibility(true); }
             }
           }
@@ -1691,6 +1750,7 @@
     exitOrganelleInspection,
     getOrganelleInspector: () => _organelleInspector,
     getLivingAnimator: () => _livingAnimator,
+    getOrganelleScreenMetrics,
     focusOrganelle,
     backToCell,
     fitAll,

@@ -1089,37 +1089,80 @@
    * Creates a crisp high-contrast 3D labeled pill Sprite (CanvasTexture) readable on both
    * bright 3D backgrounds and dark AR camera feeds. Tracked for guaranteed GPU disposal!
    */
-  function createLabeledSprite(THREE, text, bgHex, scaleUnit, trackTex, trackMat) {
+  function createLabeledSprite(THREE, text, bgHex, scaleUnit, trackTex, trackMat, isEnhancedCQ) {
     const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 76;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.clearRect(0, 0, 256, 76);
-      // High-contrast rounded pill with crisp white border
-      const r = 24;
-      ctx.beginPath();
-      ctx.moveTo(r + 6, 10);
-      ctx.lineTo(250 - r, 10);
-      ctx.quadraticCurveTo(250, 10, 250, 10 + r);
-      ctx.lineTo(250, 66 - r);
-      ctx.quadraticCurveTo(250, 66, 250 - r, 66);
-      ctx.lineTo(r + 6, 66);
-      ctx.quadraticCurveTo(6, 66, 6, 66 - r);
-      ctx.lineTo(6, 10 + r);
-      ctx.quadraticCurveTo(6, 10, r + 6, 10);
-      ctx.closePath();
-      ctx.fillStyle = bgHex || '#0f172a';
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
+    if (isEnhancedCQ) {
+      canvas.width = 512;
+      canvas.height = 132;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, 512, 132);
+        const padX = 18, padY = 16, w = 512 - padX * 2, h = 132 - padY * 2, r = h / 2;
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        ctx.beginPath();
+        ctx.moveTo(padX + r, padY);
+        ctx.lineTo(padX + w - r, padY);
+        ctx.quadraticCurveTo(padX + w, padY, padX + w, padY + r);
+        ctx.lineTo(padX + w, padY + h - r);
+        ctx.quadraticCurveTo(padX + w, padY + h, padX + w - r, padY + h);
+        ctx.lineTo(padX + r, padY + h);
+        ctx.quadraticCurveTo(padX, padY + h, padX, padY + h - r);
+        ctx.lineTo(padX, padY + r);
+        ctx.quadraticCurveTo(padX, padY, padX + r, padY);
+        ctx.closePath();
+        ctx.fillStyle = bgHex || '#0f172a';
+        ctx.fill();
+        ctx.restore();
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 24px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, 128, 39, 224);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.52)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 1.5;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 38px Nunito, system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 256, 68, 436);
+        ctx.restore();
+      }
+    } else {
+      canvas.width = 256;
+      canvas.height = 76;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, 256, 76);
+        // High-contrast rounded pill with crisp white border
+        const r = 24;
+        ctx.beginPath();
+        ctx.moveTo(r + 6, 10);
+        ctx.lineTo(250 - r, 10);
+        ctx.quadraticCurveTo(250, 10, 250, 10 + r);
+        ctx.lineTo(250, 66 - r);
+        ctx.quadraticCurveTo(250, 66, 250 - r, 66);
+        ctx.lineTo(r + 6, 66);
+        ctx.quadraticCurveTo(6, 66, 6, 66 - r);
+        ctx.lineTo(6, 10 + r);
+        ctx.quadraticCurveTo(6, 10, r + 6, 10);
+        ctx.closePath();
+        ctx.fillStyle = bgHex || '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 128, 39, 224);
+      }
     }
 
     const tex = trackTex(new THREE.CanvasTexture(canvas));
@@ -1131,7 +1174,11 @@
       depthWrite: false
     }));
     const sprite = new THREE.Sprite(mat);
-    sprite.scale.set(scaleUnit * 1.15, scaleUnit * 0.34, 1);
+    if (isEnhancedCQ) {
+      sprite.scale.set(scaleUnit * 1.42, scaleUnit * 0.37, 1);
+    } else {
+      sprite.scale.set(scaleUnit * 1.15, scaleUnit * 0.34, 1);
+    }
     sprite.renderOrder = 25;
     sprite.frustumCulled = false;
     return sprite;
@@ -1261,14 +1308,15 @@
       const R = this.radius;
       const lang = getLang();
       const sc = step.scene;
+      const isCQ = this.context === 'cellquest';
 
       // 1. Controlled structural highlight sphere (subtle aura so cutaway cristae/grana remain razor-sharp)
       if (sc.highlight) {
-        const geo = this._trackGeo(new THREE.SphereGeometry(R * 0.52, 20, 14));
+        const geo = this._trackGeo(new THREE.SphereGeometry(R * (isCQ ? 0.50 : 0.52), 20, 14));
         const mat = this._trackMat(new THREE.MeshBasicMaterial({
           color: sc.highlight.color,
           transparent: true,
-          opacity: Math.min(0.10, (sc.highlight.opacity || 0.16) * 0.48),
+          opacity: isCQ ? Math.min(0.045, (sc.highlight.opacity || 0.16) * 0.24) : Math.min(0.10, (sc.highlight.opacity || 0.16) * 0.48),
           wireframe: !!sc.highlight.wireframe,
           depthWrite: false
         }));
@@ -1278,35 +1326,88 @@
       }
 
       // 2. Meaningful directional arrows showing exact biological flow
+      const clampCoord = (v, limit) => (isCQ ? Math.max(-limit, Math.min(limit, v)) : v);
       (sc.arrows || []).forEach((a) => {
-        const from = new THREE.Vector3(a.from[0] * R, a.from[1] * R, a.from[2] * R);
-        const to = new THREE.Vector3(a.to[0] * R, a.to[1] * R, a.to[2] * R);
+        const from = new THREE.Vector3(clampCoord(a.from[0], 0.92) * R, clampCoord(a.from[1], 0.80) * R, a.from[2] * R);
+        const to = new THREE.Vector3(clampCoord(a.to[0], 0.92) * R, clampCoord(a.to[1], 0.80) * R, a.to[2] * R);
         const dir = new THREE.Vector3().subVectors(to, from);
         const len = Math.max(0.05, dir.length());
         dir.normalize();
-        const arrow = new THREE.ArrowHelper(dir, from, len, a.color || 0x22d3ee, Math.min(len * 0.28, R * 0.22), R * 0.14);
-        arrow.traverse((ch) => {
-          if (ch.geometry) this._trackGeo(ch.geometry);
-          if (ch.material) this._trackMat(ch.material);
-        });
-        this.fxGroup.add(arrow);
+        if (isCQ) {
+          // High-visibility sleek 3D arrow (Cylinder shaft + Cone head) tracked for 0 GPU leak
+          const headLen = Math.min(len * 0.34, R * 0.20);
+          const shaftLen = Math.max(0.02, len - headLen);
+          const arrowGrp = new THREE.Group();
+          arrowGrp.position.copy(from);
+          const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+          arrowGrp.quaternion.copy(quat);
+
+          const mat = this._trackMat(new THREE.MeshBasicMaterial({
+            color: a.color || 0x22d3ee,
+            transparent: true,
+            opacity: 0.92,
+            depthTest: false,
+            depthWrite: false
+          }));
+          const shaftGeo = this._trackGeo(new THREE.CylinderGeometry(R * 0.020, R * 0.020, shaftLen, 10));
+          const shaft = new THREE.Mesh(shaftGeo, mat);
+          shaft.position.y = shaftLen * 0.5;
+          shaft.renderOrder = 18;
+          shaft.frustumCulled = false;
+          arrowGrp.add(shaft);
+
+          const headGeo = this._trackGeo(new THREE.ConeGeometry(R * 0.065, headLen, 12));
+          const head = new THREE.Mesh(headGeo, mat);
+          head.position.y = shaftLen + headLen * 0.5;
+          head.renderOrder = 19;
+          head.frustumCulled = false;
+          arrowGrp.add(head);
+
+          this.fxGroup.add(arrowGrp);
+        } else {
+          const arrow = new THREE.ArrowHelper(dir, from, len, a.color || 0x22d3ee, Math.min(len * 0.28, R * 0.22), R * 0.14);
+          arrow.traverse((ch) => {
+            if (ch.geometry) this._trackGeo(ch.geometry);
+            if (ch.material) this._trackMat(ch.material);
+          });
+          this.fxGroup.add(arrow);
+        }
       });
 
       // 3. Static high-contrast 3D structure / substance labels (proportional to organelle radius)
-      const spriteScale = Math.max(0.085, R * 0.25);
+      const spriteScale = isCQ ? Math.max(0.11, R * 0.34) : Math.max(0.085, R * 0.25);
+      const placedStatic = [];
       (sc.labels || []).forEach((lb) => {
         const txt = (lang === 'en' && lb.enText) ? lb.enText : lb.text;
-        const sp = createLabeledSprite(THREE, txt, lb.bg, spriteScale, (t) => this._trackTex(t), (m) => this._trackMat(m));
-        sp.position.set(lb.pos[0] * R, lb.pos[1] * R, lb.pos[2] * R);
+        const sp = createLabeledSprite(THREE, txt, lb.bg, spriteScale, (t) => this._trackTex(t), (m) => this._trackMat(m), isCQ);
+        let lx = clampCoord(lb.pos[0], 0.88) * R;
+        let ly = clampCoord(lb.pos[1], 0.82) * R;
+        const lz = lb.pos[2] * R;
+        if (isCQ) {
+          // Keep static labels clear of center-crossing movers & other static labels
+          const hasCenterMover = (sc.movers || []).some((mv) => Math.abs((mv.from[1] + mv.to[1]) * 0.5) < 0.25);
+          if (hasCenterMover && Math.abs(ly) < R * 0.24 && Math.abs(lx) < R * 0.36) {
+            ly = R * 0.52;
+          }
+          for (let k = 0; k < placedStatic.length; k++) {
+            const prev = placedStatic[k];
+            if (Math.hypot(lx - prev.x, ly - prev.y) < R * 0.36) {
+              ly += (ly >= prev.y ? R * 0.30 : -R * 0.30);
+              ly = Math.max(-0.84 * R, Math.min(0.84 * R, ly));
+            }
+          }
+          placedStatic.push({ x: lx, y: ly });
+        }
+        sp.position.set(lx, ly, lz);
         this.fxGroup.add(sp);
       });
 
       // 4. Moving labeled substance sprites (every moving object has a clear scientific label!)
       (sc.movers || []).forEach((mv, idx) => {
         const txt = (lang === 'en' && mv.enText) ? mv.enText : mv.text;
-        const sp = createLabeledSprite(THREE, txt, mv.bg, spriteScale * 0.92, (t) => this._trackTex(t), (m) => this._trackMat(m));
-        const fromV = new THREE.Vector3(mv.from[0] * R, mv.from[1] * R, mv.from[2] * R);
-        const toV = new THREE.Vector3(mv.to[0] * R, mv.to[1] * R, mv.to[2] * R);
+        const sp = createLabeledSprite(THREE, txt, mv.bg, spriteScale * (isCQ ? 0.90 : 0.92), (t) => this._trackTex(t), (m) => this._trackMat(m), isCQ);
+        const fromV = new THREE.Vector3(clampCoord(mv.from[0], 0.90) * R, clampCoord(mv.from[1], 0.78) * R, mv.from[2] * R);
+        const toV = new THREE.Vector3(clampCoord(mv.to[0], 0.90) * R, clampCoord(mv.to[1], 0.78) * R, mv.to[2] * R);
         sp.position.copy(fromV);
         this.fxGroup.add(sp);
         this.activeMovers.push({ sprite: sp, from: fromV, to: toV, bounce: !!mv.bounce, phaseOffset: idx * 0.28 });
