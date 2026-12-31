@@ -190,7 +190,7 @@
       }
       if (typeof MutationObserver !== 'undefined') {
         const mo = new MutationObserver(schedule);
-        ['cq-bottom-pov-dock', 'cq-bottom-controls', 'cq-hint-pill', 'pov-offscreen-pointer', 'cellquest-ar-hud'].forEach((id) => {
+        ['ar-multi-panel-bar', 'cq-bottom-pov-dock', 'cq-bottom-controls', 'cq-hint-pill', 'pov-offscreen-pointer', 'cellquest-ar-hud'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
         });
@@ -209,6 +209,9 @@
     },
 
     syncLayoutMetrics() {
+      if (this.state._syncingLayout) return;
+      this.state._syncingLayout = true;
+      try {
       const root = document.documentElement;
       const header = document.querySelector('.ar-hud-header');
       const bar = document.getElementById('ar-multi-panel-bar');
@@ -285,6 +288,9 @@
       root.style.setProperty('--ars-ptr-bottom-offset', `${ptrBottomPx}px`);
 
       this.syncPointerSafeZone();
+      } finally {
+        this.state._syncingLayout = false;
+      }
     },
 
     /**
@@ -330,6 +336,9 @@
      * Called automatically whenever activeModule, activePanels, scan mode, or panel size changes.
      */
     syncContext(opts = {}) {
+      if (this.state._syncingContext) return;
+      this.state._syncingContext = true;
+      try {
       const kotak = window.KotakARSELNEL;
       const arState = kotak && kotak.state ? kotak.state : null;
       const activeMod = opts.activeModule !== undefined ? opts.activeModule : (arState ? arState.activeModule : null);
@@ -419,6 +428,9 @@
 
       this.syncMultiBarLabels();
       this.syncLayoutMetrics();
+      } finally {
+        this.state._syncingContext = false;
+      }
     },
 
     /**

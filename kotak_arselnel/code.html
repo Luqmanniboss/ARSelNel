@@ -1644,6 +1644,37 @@
   <script src="../assets/js/organelle-icons.js"></script>
   <script src="/kotak_arselnel/kotak-adaptive-ui.js"></script>
   <script src="/kotak_arselnel/kotak-arselnel.js"></script>
+  <script>
+    // Boot integrity guard: never leave user stuck indefinitely on loading screen if core AR script fails to load/parse
+    (function () {
+      function checkCoreBoot() {
+        if (window.KotakARSELNEL) return;
+        var loading = document.getElementById('loading-screen');
+        if (!loading) return;
+        loading.classList.remove('hidden');
+        var spinner = loading.querySelector('.spinner-cube');
+        if (spinner) spinner.style.display = 'none';
+        var title = loading.querySelector('.overlay-title');
+        var desc = document.getElementById('loading-desc');
+        if (title) title.textContent = 'Enjin Kotak ARSELNEL Gagal Dimuatkan';
+        if (desc) desc.textContent = 'Skrip teras WebAR gagal dimuatkan (sambungan perlahan atau cache lapuk). Sila tekan Cuba Lagi untuk memuat semula halaman.';
+        if (!document.getElementById('btn-boot-retry')) {
+          var btn = document.createElement('button');
+          btn.id = 'btn-boot-retry';
+          btn.type = 'button';
+          btn.textContent = 'Cuba Lagi / Try Again';
+          btn.style.cssText = 'margin-top:16px;padding:10px 22px;border-radius:999px;border:none;background:#f97316;color:#fff;font-weight:800;font-size:14px;cursor:pointer;';
+          btn.onclick = function () { window.location.reload(); };
+          loading.appendChild(btn);
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(checkCoreBoot, 1500); });
+      } else {
+        setTimeout(checkCoreBoot, 1500);
+      }
+    })();
+  </script>
   <script src="../assets/js/guided-tour-config.js"></script>
   <script src="../assets/js/guided-tour.js"></script>
   <script defer src="kotak-panduan-demo.js"></script>

@@ -12510,21 +12510,25 @@ body.ars-ctx-immersive:not(.ars-ctx-3d) .ars-exp-dock.ars-exp-ctx-kotak {
 }
 
 /* Protected Content Region: always stays strictly below top HUD + Multi-QR bar and above bottom safe pointer lane */
-body.ars-ctx-video #floating-anchor:not(.hidden),
-body.ars-ctx-nota #floating-anchor:not(.hidden),
+body.ars-ctx-video #floating-ar-anchor:not(.hidden),
+body.ars-ctx-nota #floating-ar-anchor:not(.hidden),
 body.ars-ctx-video .spatial-panel-wrapper.is-active,
 body.ars-ctx-nota .spatial-panel-wrapper.is-active {
-  top: calc(var(--ars-hud-top-reserve, 116px) + env(safe-area-inset-top, 0px)) !important;
+  top: calc(var(--ars-hud-top-reserve, 114px) + env(safe-area-inset-top, 0px)) !important;
   bottom: auto !important;
+  left: 0 !important;
+  right: 0 !important;
   margin-top: 0 !important;
   padding-top: 0 !important;
-  transform: translateX(-50%) !important;
+  transform: none !important;
   align-items: flex-start !important;
+  justify-content: center !important;
 }
 
-body.ars-ctx-video #floating-card-container,
-body.ars-ctx-nota #floating-card-container {
-  margin-top: 0 !important;
+body.has-multi-bar.ars-ctx-video #floating-card-container,
+body.has-multi-bar.ars-ctx-nota #floating-card-container {
+  top: 0 !important;
+  margin: 0 auto !important;
 }
 
 @media (max-width: 768px) {
