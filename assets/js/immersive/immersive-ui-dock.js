@@ -372,6 +372,11 @@
     }
 
     _buildDom() {
+      // Prevent duplicate Exploded View dock instances across repeated state transitions
+      const existing = document.getElementById('arselnel-exploded-dock');
+      if (existing && existing.parentNode) {
+        existing.parentNode.removeChild(existing);
+      }
       const el = document.createElement('section');
       el.id = 'arselnel-exploded-dock';
       el.className = 'ars-exp-dock ars-exp-hidden'
@@ -549,8 +554,14 @@
       const cardOpen = document.body.classList.contains('cq-organelle-open') ||
         !!(card && !card.classList.contains('hidden') && global.getComputedStyle(card).display !== 'none' && card.getBoundingClientRect().height > 10);
       const povSetup = document.body.classList.contains('has-pov-setup');
+      const inspBar = document.querySelector('.ars-insp-bar');
+      const inspActive = document.body.classList.contains('ars-inspect-active') ||
+        !!(inspBar && global.getComputedStyle(inspBar).display !== 'none');
       this.setSuspended('organelle-card', cardOpen);
       this.setSuspended('pov-setup', povSetup);
+      if (!inspActive && this.suspendReasons.has('organelle-inspect')) {
+        this.setSuspended('organelle-inspect', false);
+      }
     }
 
     setSuspended(reason, isSuspended) {
@@ -562,13 +573,17 @@
       if (this.rootEl) {
         this.rootEl.classList.toggle('ars-exp-suspended', this.suspendReasons.size > 0);
       }
+      if (this.hostContext === 'kotak' && global.ARSELNEL_ADAPTIVE_UI && typeof global.ARSELNEL_ADAPTIVE_UI.syncLayoutMetrics === 'function') {
+        requestAnimationFrame(() => global.ARSELNEL_ADAPTIVE_UI.syncLayoutMetrics());
+      }
     }
 
     /**
      * Dynamic HUD Layout Manager for Kotak ARSelNel:
      * Measures the live bounding rectangles of visible bottom HUD panels
-     * (#cq-bottom-pov-dock, #cq-bottom-controls, #cq-hint-pill) + visualViewport
-     * so the Exploded View dock NEVER overlaps any AR HUD control on any screen or orientation.
+     * (#cq-bottom-pov-dock, #cq-bottom-controls) + visualViewport
+     * so the Exploded View dock sits cleanly 10px above the POV Lock / bottom control panel
+     * and NEVER overlaps Reposition, Unlock View, hint pill, or directional pointers.
      */
     updateDynamicPosition() {
       if (!this.rootEl || this.hostContext !== 'kotak') return;
@@ -576,7 +591,8 @@
       const winH = global.innerHeight || vpH;
       const vpBottomOffset = Math.max(0, winH - ((global.visualViewport ? global.visualViewport.offsetTop : 0) + vpH));
 
-      const bottomHudIds = ['cq-bottom-pov-dock', 'cq-bottom-controls', 'cq-hint-pill'];
+      // Anchor directly above the active bottom control dock (#cq-bottom-pov-dock or #cq-bottom-controls)
+      const bottomHudIds = ['cq-bottom-pov-dock', 'cq-bottom-controls'];
       let highestBottomHudTop = vpH;
       let foundBottomHud = false;
 
@@ -587,7 +603,7 @@
         if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) continue;
         const rect = el.getBoundingClientRect();
         // Only count elements sitting in the lower half of the viewport
-        if (rect.height > 4 && rect.width > 4 && rect.top > vpH * 0.45 && rect.top < highestBottomHudTop) {
+        if (rect.height > 4 && rect.width > 4 && rect.top > vpH * 0.40 && rect.top < highestBottomHudTop) {
           highestBottomHudTop = rect.top;
           foundBottomHud = true;
         }
@@ -602,10 +618,14 @@
       }
 
       // Clamp so dock never collides with top navigation HUD (keep at least 110px from top)
-      const dockH = this.rootEl.getBoundingClientRect().height || 52;
+      const dockH = this.rootEl.getBoundingClientRect().height || (this.collapsed ? 46 : 165);
       const maxBottomPx = Math.max(16, winH - dockH - 110);
       targetBottomPx = Math.min(maxBottomPx, Math.max(12, targetBottomPx));
       this.rootEl.style.bottom = targetBottomPx + 'px';
+
+      if (global.ARSELNEL_ADAPTIVE_UI && typeof global.ARSELNEL_ADAPTIVE_UI.syncLayoutMetrics === 'function') {
+        global.ARSELNEL_ADAPTIVE_UI.syncLayoutMetrics();
+      }
     }
 
     _bindLanguageListener() {

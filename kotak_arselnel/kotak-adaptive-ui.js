@@ -15,7 +15,7 @@
   const COPY = {
     ms: {
       qrActive: (n) => `${n} QR Aktif`,
-      addScanShort: '+ Imbas',
+      addScanShort: 'Imbas',
       addScanTitle: 'Imbas kad AR baharu untuk menambah panel (maksimum 4 modul serentak)',
       cancelScan: 'Batal',
       toggleExpand: 'Senarai QR aktif',
@@ -36,7 +36,7 @@
     },
     en: {
       qrActive: (n) => `${n} Active QR`,
-      addScanShort: '+ Scan',
+      addScanShort: 'Scan',
       addScanTitle: 'Scan a new AR card to add a panel (up to 4 modules simultaneously)',
       cancelScan: 'Cancel',
       toggleExpand: 'Active QR list',
@@ -180,9 +180,21 @@
         const ro = new ResizeObserver(schedule);
         const header = document.querySelector('.ar-hud-header');
         const bar = document.getElementById('ar-multi-panel-bar');
+        const povDock = document.getElementById('cq-bottom-pov-dock');
+        const cqCtrl = document.getElementById('cq-bottom-controls');
         if (header) ro.observe(header);
         if (bar) ro.observe(bar);
+        if (povDock) ro.observe(povDock);
+        if (cqCtrl) ro.observe(cqCtrl);
         this.state.resizeObserver = ro;
+      }
+      if (typeof MutationObserver !== 'undefined') {
+        const mo = new MutationObserver(schedule);
+        ['cq-bottom-pov-dock', 'cq-bottom-controls', 'cq-hint-pill', 'pov-offscreen-pointer', 'cellquest-ar-hud'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+        this.state.hudMutationObserver = mo;
       }
     },
 
@@ -219,6 +231,59 @@
       if (window.visualViewport) {
         root.style.setProperty('--ars-vvh', `${Math.round(window.visualViewport.height)}px`);
       }
+
+      // Compute dynamic bottom clearance for directional pointer (.at-bottom) & hint pill
+      // using actual bounding rectangles of visible bottom panels (POV dock, Exploded View dock, Organelle card).
+      const winH = window.innerHeight || 800;
+      const vpH = (window.visualViewport && window.visualViewport.height) || winH;
+      const isElVisible = (el) => {
+        if (!el || el.classList.contains('hidden') || el.classList.contains('ars-exp-hidden') || el.classList.contains('ars-exp-suspended')) return false;
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
+        const r = el.getBoundingClientRect();
+        return r.height > 4 && r.width > 4;
+      };
+
+      const expDock = document.getElementById('arselnel-exploded-dock');
+      const expDockVisible = isElVisible(expDock);
+      if (document.body) {
+        document.body.classList.toggle('ars-exp-dock-visible', expDockVisible);
+      }
+
+      // 1. Highest top among bottom HUD panels (POV dock / unlocked controls / Exploded View dock)
+      let highestBottomPanelTop = vpH;
+      let foundAnyBottomPanel = false;
+      ['cq-bottom-pov-dock', 'cq-bottom-controls', 'arselnel-exploded-dock', 'cq-organelle-card'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!isElVisible(el)) return;
+        const r = el.getBoundingClientRect();
+        if (r.top > vpH * 0.35 && r.top < highestBottomPanelTop) {
+          highestBottomPanelTop = r.top;
+          foundAnyBottomPanel = true;
+        }
+      });
+
+      const hintEl = document.getElementById('cq-hint-pill');
+      const hintOffsetPx = foundAnyBottomPanel
+        ? Math.min(Math.max(16, winH - topReserve - 60), Math.max(14, Math.round((winH - highestBottomPanelTop) + 10)))
+        : 18;
+      root.style.setProperty('--ars-hint-bottom-offset', `${hintOffsetPx}px`);
+
+      // 2. Directional pointer (.at-bottom) sits 10px above the highest bottom panel (including hint pill if visible)
+      let highestForPointerTop = highestBottomPanelTop;
+      let foundForPointer = foundAnyBottomPanel;
+      if (isElVisible(hintEl)) {
+        const hr = hintEl.getBoundingClientRect();
+        if (hr.top > vpH * 0.35 && hr.top < highestForPointerTop) {
+          highestForPointerTop = hr.top;
+          foundForPointer = true;
+        }
+      }
+      const ptrBottomPx = foundForPointer
+        ? Math.min(Math.max(24, winH - topReserve - 54), Math.max(24, Math.round((winH - highestForPointerTop) + 10)))
+        : 24;
+      root.style.setProperty('--ars-ptr-bottom-offset', `${ptrBottomPx}px`);
+
       this.syncPointerSafeZone();
     },
 
@@ -268,7 +333,9 @@
       const kotak = window.KotakARSELNEL;
       const arState = kotak && kotak.state ? kotak.state : null;
       const activeMod = opts.activeModule !== undefined ? opts.activeModule : (arState ? arState.activeModule : null);
-      const isScanning = opts.isScanning !== undefined ? opts.isScanning : Boolean(arState && arState.isAddScanMode);
+      const isScanning = opts.isScanning !== undefined
+        ? Boolean(opts.isScanning)
+        : Boolean(arState && (arState.isAddScanMode || arState.scanState === 'ADD_PANEL'));
       const panelSize = opts.panelSize !== undefined ? opts.panelSize : (arState ? arState.panelSize : null);
       const isImmersive = opts.immersive !== undefined ? Boolean(opts.immersive) : (panelSize === 'immersive');
 
@@ -293,18 +360,34 @@
         });
       });
 
+      // Check actual foreground DOM visibility so registered background Video/Notes NEVER suppress active 3D cells
+      const cqHud = document.getElementById('cellquest-ar-hud');
+      const is3DHudVisible = !!(cqHud && !cqHud.classList.contains('hidden') && getComputedStyle(cqHud).display !== 'none');
+      const cqCtrl = window.CellQuestARController || (kotak && kotak.CellQuestARController) || null;
+      const hasActive3DCell = !!(cqCtrl && cqCtrl.cells && ((cqCtrl.cells.animal && cqCtrl.cells.animal.isActive) || (cqCtrl.cells.plant && cqCtrl.cells.plant.isActive)));
+      const isElShown = (id) => {
+        const el = document.getElementById(id);
+        return !!(el && !el.classList.contains('hidden') && !el.classList.contains('ars-panel-minimized') && getComputedStyle(el).display !== 'none');
+      };
+      const isVideoForeground = activeMod === 'video' && !this.state.minimizedPanels.has('video') && (isElShown('floating-ar-anchor') || isElShown('pov-anchor') || !is3DHudVisible);
+      const isNotaForeground = activeMod === 'nota' && !this.state.minimizedPanels.has('nota') && (isElShown('floating-ar-anchor') || isElShown('pov-nota-anchor') || !is3DHudVisible);
+
       let nextCtx = 'idle';
       if (isScanning) {
         nextCtx = 'scanning';
-      } else if (activeMod === 'video' && !this.state.minimizedPanels.has('video')) {
-        nextCtx = 'video';
-      } else if (activeMod === 'nota' && !this.state.minimizedPanels.has('nota')) {
-        nextCtx = 'nota';
       } else if (is3DModule(activeMod) && !this.state.minimizedPanels.has(activeMod)) {
         nextCtx = '3d';
+      } else if (isVideoForeground) {
+        nextCtx = 'video';
+      } else if (isNotaForeground) {
+        nextCtx = 'nota';
+      } else if (is3DHudVisible && hasActive3DCell) {
+        nextCtx = '3d';
       } else if (activeSet.length > 0) {
+        const first3D = activeSet.find((id) => is3DModule(id) && !this.state.minimizedPanels.has(id));
         const firstVisible = activeSet.find((id) => !this.state.minimizedPanels.has(id));
-        if (firstVisible === 'video') nextCtx = 'video';
+        if (first3D && is3DHudVisible) nextCtx = '3d';
+        else if (firstVisible === 'video') nextCtx = 'video';
         else if (firstVisible === 'nota') nextCtx = 'nota';
         else if (is3DModule(firstVisible)) nextCtx = '3d';
       }
@@ -326,6 +409,12 @@
       // Auto-collapse multi-panel drawer when entering video/nota/immersive to maximize content space
       if ((nextCtx === 'video' || nextCtx === 'nota' || isImmersive) && this.state.barExpanded) {
         this.setBarExpanded(false);
+      }
+
+      // Restore Exploded View dock position & visibility immediately whenever 3D cell is active foreground
+      if (nextCtx === '3d' && cqCtrl && typeof cqCtrl.syncExplodedDockForActiveCells === 'function') {
+        const pref = activeMod === 'cellquest-plant' ? 'plant' : (activeMod === 'cellquest-animal' ? 'animal' : cqCtrl.focusedCell);
+        cqCtrl.syncExplodedDockForActiveCells(pref);
       }
 
       this.syncMultiBarLabels();

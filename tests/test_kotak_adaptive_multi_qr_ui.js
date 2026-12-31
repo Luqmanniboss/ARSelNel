@@ -270,7 +270,7 @@ function check(label, cond, detail = '') {
       const msAdd = document.querySelector('#btn-add-scan span:last-child')?.innerText?.trim();
       return { enCount, enAdd, msCount, msAdd, qrCountKept: aui.getActiveCount() };
     })()`);
-    check('TC08: Live BM <-> EN switch updates QR toolbar ("4 Active QR" / "+ Scan" <-> "4 QR Aktif" / "+ Imbas") without losing QRs', /4 Active QR/i.test(i18nRes.enCount) && /\+ Scan/i.test(i18nRes.enAdd) && /4 QR Aktif/i.test(i18nRes.msCount) && /\+ Imbas/i.test(i18nRes.msAdd) && i18nRes.qrCountKept === 4, JSON.stringify(i18nRes));
+    check('TC08: Live BM <-> EN switch updates QR toolbar ("4 Active QR" / "Scan" <-> "4 QR Aktif" / "Imbas") without redundant "+" or losing QRs', /4 Active QR/i.test(i18nRes.enCount) && /^Scan$/i.test(i18nRes.enAdd) && /4 QR Aktif/i.test(i18nRes.msCount) && /^Imbas$/i.test(i18nRes.msAdd) && i18nRes.qrCountKept === 4, JSON.stringify(i18nRes));
 
     // 6. Remove 1 QR & Re-add another QR cleanly
     const remAddRes = await cdp.eval(`(() => {

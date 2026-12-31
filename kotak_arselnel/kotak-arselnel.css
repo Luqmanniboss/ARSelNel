@@ -4327,9 +4327,26 @@ body.cellquest-active #ar-container canvas {
 }
 
 @media (max-width: 480px) {
-  .cq-hud-title-wrap { width: 100% !important; display: flex !important; justify-content: center !important; }
-  .cq-hud-badge { display: block !important; max-width: 100% !important; padding: 4px 7px !important; font-size: 11px !important; }
-  #cq-hud-cell-name { display: block !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+  .cq-hud-title-wrap {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .cq-hud-badge {
+    display: block !important;
+    max-width: 100% !important;
+    padding: 4px 7px !important;
+    font-size: 11px !important;
+  }
+
+  #cq-hud-cell-name {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
   .cellquest-selection-grid {
     grid-template-columns: 1fr;
   }
@@ -4822,14 +4839,14 @@ body.cellquest-active #ar-container canvas {
 }
 
 .cellquest-ar-hud.pov-setup-active .cq-hint-pill,
-#cq-pov-setup-banner:not(.hidden) ~ .cq-hint-pill,
+#cq-pov-setup-banner:not(.hidden)~.cq-hint-pill,
 body.has-pov-setup .cq-hint-pill,
 .cellquest-ar-hud.pov-setup-active .cq-hud-header,
-#cq-pov-setup-banner:not(.hidden) ~ .cq-hud-header,
+#cq-pov-setup-banner:not(.hidden)~.cq-hud-header,
 body.has-pov-setup .cq-hud-header,
-.cellquest-ar-hud.pov-setup-active ~ #pov-offscreen-pointer,
+.cellquest-ar-hud.pov-setup-active~#pov-offscreen-pointer,
 body.has-pov-setup #pov-offscreen-pointer,
-#cq-pov-setup-banner:not(.hidden) ~ #pov-offscreen-pointer {
+#cq-pov-setup-banner:not(.hidden)~#pov-offscreen-pointer {
   display: none !important;
 }
 
@@ -5260,7 +5277,7 @@ body.has-pov-setup #pov-offscreen-pointer,
   }
 
   body.has-multi-bar .cq-hud-header,
-  #ar-multi-panel-bar:not(.hidden) ~ #cellquest-ar-hud .cq-hud-header {
+  #ar-multi-panel-bar:not(.hidden)~#cellquest-ar-hud .cq-hud-header {
     margin-top: calc(54px + env(safe-area-inset-top, 0px)) !important;
   }
 
@@ -9608,6 +9625,7 @@ button.hidden,
   font-weight: 700 !important;
   transform: scale(1.03) !important;
 }
+
 .pill-lock-icon {
   font-size: 11px !important;
   margin-left: 2px !important;
@@ -9626,6 +9644,7 @@ button.hidden,
   border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
   font-weight: 700 !important;
 }
+
 .btn-global-cam-toggle.is-cam-off {
   background: linear-gradient(135deg, #0284c7, #0891b2) !important;
   color: #ffffff !important;
@@ -9639,6 +9658,7 @@ button.hidden,
   color: #0369a1 !important;
   border: 1px solid #7dd3fc !important;
 }
+
 .multi-pill.pill-cellquest-plant {
   background: #dcfce7 !important;
   color: #15803d !important;
@@ -9698,13 +9718,14 @@ button.hidden,
     justify-content: flex-start !important;
     gap: 6px !important;
   }
+
   .ar-multi-panel-bar::-webkit-scrollbar {
     display: none !important;
   }
 
   /* Compact CellQuest Mobile Header — sits cleanly at TOP, above Multi-Panel Bar */
   body.has-multi-bar .cq-hud-header,
-  #ar-multi-panel-bar:not(.hidden) ~ #cellquest-ar-hud .cq-hud-header {
+  #ar-multi-panel-bar:not(.hidden)~#cellquest-ar-hud .cq-hud-header {
     margin-top: 0 !important;
   }
 
@@ -9764,7 +9785,7 @@ button.hidden,
   }
 
   #pov-offscreen-pointer.at-bottom {
-    bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(var(--ars-ptr-bottom-offset, 168px) + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   #pov-offscreen-pointer.at-top {
@@ -9776,13 +9797,16 @@ button.hidden,
   .ar-top-hud #back-hud-text {
     display: none !important;
   }
+
   .ar-top-hud .ar-hud-btn {
     padding: 6px 8px !important;
     font-size: 11px !important;
   }
+
   .cq-hud-btn.btn-pov-mode .cq-pov-always-label {
     font-size: 10.5px !important;
   }
+
   .cq-hud-badge {
     font-size: 10.5px !important;
     padding: 4px 8px !important;
@@ -9882,11 +9906,13 @@ button.hidden,
   .cq-hud-tracking-status .cq-status-text {
     display: none !important;
   }
+
   .cq-hud-tracking-status {
     width: 32px !important;
     padding: 0 !important;
     justify-content: center !important;
   }
+
   .cq-hud-btn,
   #cq-btn-pov,
   #cq-btn-toggle-cam,
@@ -9897,38 +9923,46 @@ button.hidden,
 }
 
 /* Mobile Portrait & Short Landscape (<= 768px or max-height: 460px) */
-@media (max-width: 768px), (max-height: 460px) {
+@media (max-width: 768px),
+(max-height: 460px) {
   .cq-hud-header {
     padding: max(6px, env(safe-area-inset-top, 6px)) 8px 4px 8px !important;
     min-height: 46px !important;
     max-height: 50px !important;
     gap: 5px !important;
   }
+
   .cq-hud-tracking-status {
     display: none !important;
   }
+
   #cq-hud-btn-back .cq-btn-label,
   #cq-btn-toggle-cam .cq-btn-label {
     display: none !important;
   }
+
   #cq-hud-btn-back,
   #cq-btn-toggle-cam {
     width: 36px !important;
     padding: 0 !important;
     justify-content: center !important;
   }
+
   #cq-btn-pov {
     padding: 0 10px !important;
     font-size: 11.5px !important;
   }
+
   #cq-btn-pov .cq-pov-always-label {
     display: inline !important;
     font-size: 11px !important;
   }
+
   .cq-hud-badge {
     font-size: 11.5px !important;
     padding: 4px 9px !important;
   }
+
   .ar-multi-panel-bar {
     top: calc(56px + env(safe-area-inset-top, 0px)) !important;
     width: calc(100vw - 16px) !important;
@@ -9961,19 +9995,24 @@ body.cellquest-active .ar-top-hud,
   border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
   color: #e0f2fe !important;
 }
+
 #cq-btn-drag.is-dragging {
   background: #0284c7 !important;
   border-color: #38bdf8 !important;
   color: #ffffff !important;
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35) !important;
 }
+
 body.cq-drag-mode canvas {
   cursor: move !important;
 }
-@media (max-width: 768px), (max-height: 460px) {
+
+@media (max-width: 768px),
+(max-height: 460px) {
   #cq-btn-drag .cq-btn-label {
     display: none !important;
   }
+
   #cq-btn-drag {
     width: 36px !important;
     padding: 0 !important;
@@ -9982,24 +10021,78 @@ body.cq-drag-mode canvas {
 }
 
 @media (max-width: 1080px) {
-  .cq-hud-tracking-status { display: none !important; }
-  .cq-hud-badge { max-width: 100% !important; min-width: 0 !important; flex-shrink: 1 !important; }
+  .cq-hud-tracking-status {
+    display: none !important;
+  }
+
+  .cq-hud-badge {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
 }
+
 @media (max-width: 480px) {
-  .cq-hud-badge .cq-pulse-icon { display: none !important; }
-  #cq-btn-pov { padding: 0 8px !important; font-size: 11px !important; }
+  .cq-hud-badge .cq-pulse-icon {
+    display: none !important;
+  }
+
+  #cq-btn-pov {
+    padding: 0 8px !important;
+    font-size: 11px !important;
+  }
 }
 
-.cq-hud-left, .cq-hud-center, .cq-hud-right { position: static !important; transform: none !important; left: auto !important; right: auto !important; }
+.cq-hud-left,
+.cq-hud-center,
+.cq-hud-right {
+  position: static !important;
+  transform: none !important;
+  left: auto !important;
+  right: auto !important;
+}
 
 @media (max-width: 480px) {
-  .cq-hud-title-wrap { width: 100% !important; min-width: 0 !important; display: flex !important; justify-content: center !important; overflow: hidden !important; }
-  .cq-hud-badge { display: block !important; max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; padding: 4px 7px !important; font-size: 11px !important; box-sizing: border-box !important; }
-  #cq-hud-cell-name { display: block !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+  .cq-hud-title-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  .cq-hud-badge {
+    display: block !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding: 4px 7px !important;
+    font-size: 11px !important;
+    box-sizing: border-box !important;
+  }
+
+  #cq-hud-cell-name {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
 }
 
-.cq-hud-title-wrap { max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; }
-.cq-hud-badge { max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; box-sizing: border-box !important; }
+.cq-hud-title-wrap {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.cq-hud-badge {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
 
 /* ============================================================================
    PHASE 2.6: ZERO-CLIPPING FULL-VIEWPORT HUD, BOTTOM POV DOCK, RESPONSIVE
@@ -10052,7 +10145,7 @@ body.cq-drag-mode canvas {
   z-index: 9996 !important;
 }
 
-#cellquest-ar-hud .cq-hud-header > * {
+#cellquest-ar-hud .cq-hud-header>* {
   pointer-events: auto !important;
 }
 
@@ -10512,11 +10605,13 @@ body.has-pov-setup #cq-hint-pill {
     padding: 8px 10px !important;
     gap: 6px !important;
   }
+
   #cq-bottom-pov-dock .cq-dock-btn,
   #cq-bottom-pov-dock #cq-btn-drag .cq-btn-label,
   #cq-bottom-pov-dock #cq-btn-pov .cq-btn-label {
     font-size: 11.5px !important;
   }
+
   #cq-pov-setup-banner .cq-pov-btn {
     font-size: 11.5px !important;
     padding: 8px 6px !important;
@@ -10530,16 +10625,19 @@ body.has-pov-setup #cq-hint-pill {
     gap: 5px !important;
     width: min(calc(100vw - 24px), 520px) !important;
   }
+
   #cq-bottom-pov-dock .cq-dock-btn {
     min-height: 36px !important;
     padding: 5px 10px !important;
   }
+
   #cq-hint-pill,
   .cq-hint-pill {
     bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important;
     padding: 4px 12px !important;
     font-size: 11px !important;
   }
+
   #cq-organelle-card,
   .cq-organelle-card {
     max-height: min(72dvh, 300px) !important;
@@ -10598,6 +10696,7 @@ body.cellquest-active #ar-toast {
 }
 
 @media (max-height: 520px) {
+
   .floating-card-container,
   #pov-card-container,
   #pov-nota-card-container {
@@ -11205,6 +11304,7 @@ body.cellquest-active #ar-toast {
     width: 96px;
     min-width: 92px;
   }
+
   .ar-video-lib-title {
     font-size: 12.5px;
   }
@@ -11801,6 +11901,7 @@ body {
   .btn-spatial-util span:not(.material-symbols-outlined) {
     display: none;
   }
+
   .ar-spatial-global-bar {
     flex-wrap: nowrap !important;
     padding: 4px 7px !important;
@@ -11809,20 +11910,24 @@ body {
     max-width: calc(100vw - 12px) !important;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   }
+
   .spatial-global-actions {
     flex-wrap: nowrap !important;
     gap: 4px !important;
   }
+
   .spatial-global-pill {
     font-size: 10px !important;
     padding: 3px 7px !important;
   }
+
   .btn-spatial-global {
     min-height: 28px !important;
     padding: 4px 7px !important;
     font-size: 10.5px !important;
     border-radius: 999px !important;
   }
+
   .btn-spatial-global span:not(.material-symbols-outlined) {
     display: none;
   }
@@ -11925,6 +12030,7 @@ body {
   .kotak-lang-segmented {
     display: none !important;
   }
+
   .kotak-lang-mobile-btn {
     display: inline-flex !important;
   }
@@ -11942,9 +12048,11 @@ body {
     box-sizing: border-box !important;
     overflow-x: clip !important;
   }
+
   #btn-back-dashboard #back-hud-text {
     display: none !important;
   }
+
   #btn-back-dashboard {
     flex: 0 0 36px !important;
     width: 36px !important;
@@ -11952,6 +12060,7 @@ body {
     padding: 0 !important;
     min-height: 36px !important;
   }
+
   .ar-hud-right-group {
     display: flex !important;
     flex-wrap: nowrap !important;
@@ -11961,6 +12070,7 @@ body {
     flex: 1 1 auto !important;
     min-width: 0 !important;
   }
+
   .ar-hud-right-group .ar-hud-btn,
   .ar-hud-right-group .btn-global-cam-toggle {
     width: auto !important;
@@ -11972,6 +12082,7 @@ body {
     white-space: nowrap !important;
     flex: 0 0 auto !important;
   }
+
   .ar-hud-right-group .kotak-lang-mobile-btn {
     padding: 6px 7px !important;
   }
@@ -11982,15 +12093,18 @@ body {
     gap: 4px !important;
     padding: calc(6px + env(safe-area-inset-top, 0px)) 6px 6px !important;
   }
+
   #btn-back-dashboard {
     flex: 0 0 34px !important;
     width: 34px !important;
     min-width: 34px !important;
     min-height: 36px !important;
   }
+
   .ar-hud-right-group {
     gap: 4px !important;
   }
+
   .ar-hud-right-group .ar-hud-btn,
   .ar-hud-right-group .btn-global-cam-toggle {
     min-height: 36px !important;
@@ -11998,6 +12112,7 @@ body {
     font-size: 10px !important;
     gap: 3px !important;
   }
+
   .ar-hud-right-group .kotak-lang-mobile-btn {
     padding: 5px 6px !important;
   }
@@ -12018,6 +12133,7 @@ body {
   border: 1px solid rgba(59, 130, 246, 0.35);
   line-height: 1.3;
 }
+
 .kotak-bm-content-badge.hidden {
   display: none !important;
 }
@@ -12037,7 +12153,7 @@ body #ar-multi-panel-bar.ar-multi-panel-bar {
   z-index: 350 !important;
 }
 
-.ar-multi-panel-bar > * {
+.ar-multi-panel-bar>* {
   flex-shrink: 0 !important;
 }
 
@@ -12334,6 +12450,19 @@ body.ars-ctx-immersive #ar-multi-panel-bar.ars-compact-bar:not(.is-expanded) {
   white-space: nowrap !important;
 }
 
+/* Collision-Aware Bottom Safe Clearance for Directional Pointer (.at-bottom) & Organelle Hint Pill */
+.pov-offscreen-pointer.ars-ptr-compact.at-bottom {
+  top: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: calc(var(--ars-ptr-bottom-offset, 168px) + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%) !important;
+}
+
+body.cellquest-active.ars-exp-dock-visible #cq-hint-pill:not(.hidden) {
+  bottom: calc(var(--ars-hint-bottom-offset, 168px) + env(safe-area-inset-bottom, 0px)) !important;
+}
+
 /* Collision-Aware Bottom Safe Dock when Video or Notes learning panel is active (0px overlap even when expanded!) */
 .pov-offscreen-pointer.ars-ptr-compact.ars-ptr-bottom-safe.at-left {
   top: auto !important;
@@ -12381,28 +12510,25 @@ body.ars-ctx-immersive:not(.ars-ctx-3d) .ars-exp-dock.ars-exp-ctx-kotak {
 }
 
 /* Protected Content Region: always stays strictly below top HUD + Multi-QR bar and above bottom safe pointer lane */
-body.ars-ctx-video #floating-ar-anchor:not(.hidden),
-body.ars-ctx-nota #floating-ar-anchor:not(.hidden),
+body.ars-ctx-video #floating-anchor:not(.hidden),
+body.ars-ctx-nota #floating-anchor:not(.hidden),
 body.ars-ctx-video .spatial-panel-wrapper.is-active,
 body.ars-ctx-nota .spatial-panel-wrapper.is-active {
-  top: calc(var(--ars-hud-top-reserve, 114px) + env(safe-area-inset-top, 0px)) !important;
+  top: calc(var(--ars-hud-top-reserve, 116px) + env(safe-area-inset-top, 0px)) !important;
   bottom: auto !important;
-  left: 0 !important;
-  right: 0 !important;
   margin-top: 0 !important;
   padding-top: 0 !important;
-  transform: none !important;
+  transform: translateX(-50%) !important;
   align-items: flex-start !important;
-  justify-content: center !important;
 }
 
-body.has-multi-bar.ars-ctx-video #floating-card-container,
-body.has-multi-bar.ars-ctx-nota #floating-card-container {
-  top: 0 !important;
-  margin: 0 auto !important;
+body.ars-ctx-video #floating-card-container,
+body.ars-ctx-nota #floating-card-container {
+  margin-top: 0 !important;
 }
 
 @media (max-width: 768px) {
+
   #floating-card-container,
   #pov-card-container,
   #pov-nota-card-container,
@@ -12421,6 +12547,7 @@ body.has-multi-bar.ars-ctx-nota #floating-card-container {
     top: calc(var(--ars-hud-header-h, 46px) + 4px) !important;
     padding: 3px 8px !important;
   }
+
   .floating-card-container {
     max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)) !important;
     overflow-y: auto !important;
