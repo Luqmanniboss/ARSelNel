@@ -15,6 +15,63 @@
   'use strict';
 
   const IMG_BASE = '../assets/manual/cellquest_guide/';
+  const VID_BASE = '../assets/manual/videos/';
+
+  const MICRO_VIDEOS = {
+    basics: {
+      file: 'cq_01_rotate_zoom.mp4',
+      poster: 'cq_01_rotate_zoom_poster.webp',
+      dur: '0:10',
+      ms: { title: 'Video Mikro: Putar 360° & Zum Model 3D', desc: 'Tonton cara menyeret untuk memusing model sel dan mengezum masuk/keluar.' },
+      en: { title: 'Micro Video: Rotate 360° & Zoom 3D Model', desc: 'Watch how to drag to rotate the 3D cell model and zoom in or out smoothly.' },
+      cues: [
+        { from: 0, to: 2, ms: 'Lihat model 3D Sel Haiwan pada pentas interaktif.', en: 'View the 3D Animal Cell model on the interactive stage.' },
+        { from: 2, to: 5, ms: 'Seret untuk memusing model 360°.', en: 'Drag smoothly to rotate the 3D model 360°.' },
+        { from: 5, to: 8, ms: 'Zum masuk dan keluar untuk melihat lebih dekat.', en: 'Zoom in and out to see organelles up close.' },
+        { from: 8, to: 11, ms: 'Sudut pandangan 3D sedia untuk diterokai.', en: 'Your 3D view is ready to explore.' }
+      ]
+    },
+    exploded: {
+      file: 'cq_02_exploded_view.mp4',
+      poster: 'cq_02_exploded_view_poster.webp',
+      dur: '0:10',
+      ms: { title: 'Video Mikro: Exploded View 0%–100%', desc: 'Tonton cara menyeret slider Exploded View untuk memisahkan organel dari 0% hingga 100%.' },
+      en: { title: 'Micro Video: Exploded View 0%–100%', desc: 'Watch how to drag the Exploded View slider to separate organelles from 0% to 100%.' },
+      cues: [
+        { from: 0, to: 2, ms: 'Model sel bermula dalam keadaan normal (0%).', en: 'The cell model starts in Normal View (0%).' },
+        { from: 2, to: 4, ms: 'Cari slider Exploded View di bawah model 3D.', en: 'Locate the Exploded View slider below the 3D model.' },
+        { from: 4, to: 8, ms: 'Gerakkan slider untuk memisahkan organel (0% → 100%).', en: 'Drag the slider to separate organelles (0% → 100%).' },
+        { from: 8, to: 11, ms: 'Semua organel dipisahkan dengan label dinamik yang jelas.', en: 'All organelles are clearly separated with dynamic labels.' }
+      ]
+    },
+    inspect: {
+      file: 'cq_03_explore_organelle.mp4',
+      poster: 'cq_03_explore_organelle_poster.webp',
+      dur: '0:10',
+      ms: { title: 'Video Mikro: Pilih & Terokai Organel 360°', desc: 'Tonton cara memilih Nukleus, menekan Terokai Organel dan melihat struktur dalaman.' },
+      en: { title: 'Micro Video: Select & Explore Organelle 360°', desc: 'Watch how to select the Nucleus, press Explore Organelle, and inspect internal detail.' },
+      cues: [
+        { from: 0, to: 2, ms: 'Lihat model sel dan senarai organel di sebelah kanan.', en: 'View the cell model and organelle list on the right.' },
+        { from: 2, to: 4, ms: 'Pilih organel — contohnya Nukleus.', en: 'Select an organelle — for example, the Nucleus.' },
+        { from: 4, to: 6, ms: 'Tekan butang Terokai Organel.', en: 'Press the Explore Organelle button.' },
+        { from: 6, to: 8, ms: 'Model organel individu difokuskan secara dekat.', en: 'The individual organelle is framed up close.' },
+        { from: 8, to: 11, ms: 'Perhatikan struktur dalaman keratan rentas dengan jelas.', en: 'Inspect the internal cross-section detail clearly.' }
+      ]
+    },
+    living: {
+      file: 'cq_04_living_cell.mp4',
+      poster: 'cq_04_living_cell_poster.webp',
+      dur: '0:10',
+      ms: { title: 'Video Mikro: Living Cell & Animasi Fungsi', desc: 'Tonton cara menekan Lihat Fungsi dan menggunakan butang Seterusnya untuk melihat fungsi organel.' },
+      en: { title: 'Micro Video: Living Cell Functional Animation', desc: 'Watch how to press See Function and use Next to step through organelle functions.' },
+      cues: [
+        { from: 0, to: 2, ms: 'Organel sedang difokuskan pada Panel Fokus Organel.', en: 'The organelle is focused in the Organelle Focus panel.' },
+        { from: 2, to: 4, ms: 'Tekan butang Lihat Fungsi untuk memulakan Living Cell.', en: 'Press See Function to launch Living Cell.' },
+        { from: 4, to: 8, ms: 'Lihat bagaimana organel berfungsi dan tekan Seterusnya.', en: 'Watch how the organelle works and press Next.' },
+        { from: 8, to: 11, ms: 'Baca penerangan langkah dan perhatikan label serta anak panah 3D.', en: 'Read the step explanation and follow the 3D labels and arrows.' }
+      ]
+    }
+  };
 
   function getLang() {
     if (global.ArselnelI18n && typeof global.ArselnelI18n.getLang === 'function') {
@@ -31,6 +88,21 @@
     ms: {
       modalTitle: 'Panduan Lengkap CellQuest 3D',
       modalSub: 'Pilih topik panduan atau mulakan jelajah interaktif mengikut keadaan paparan anda.',
+      chooserTitle: 'Pilih Kaedah Panduan CellQuest 3D',
+      chooserSub: 'Gunakan Jelajah Interaktif terus pada halaman atau buka Panduan Lengkap bergambar & video mikro.',
+      choiceATitle: 'A. Jelajah Interaktif',
+      choiceABadge: 'SPOTLIGHT HALAMAN',
+      choiceADesc: 'Panduan spotlight terus pada elemen sebenar halaman CellQuest (seperti Dashboard) — lengkap dengan langkah, Seterusnya, Kembali, Langkau & Jangan tunjuk lagi.',
+      choiceABtn: '🎯 Mula Jelajah Interaktif',
+      choiceBTitle: 'B. Panduan Lengkap',
+      choiceBBadge: 'BERGAMBAR & VIDEO MIKRO',
+      choiceBDesc: 'Panduan tersusun 5 tab (Asas, Exploded View, Terokai Organel, Living Cell, Panduan Lengkap) beserta tangkapan skrin sebenar & 4 video demonstrasi mikro (< 10 saat).',
+      choiceBBtn: '📖 Buka Panduan Lengkap',
+      vidPlay: '▶ Main',
+      vidPause: '❚❚ Jeda',
+      vidReplay: '↺ Ulang',
+      vidFull: '⛶ Skrin Penuh',
+      vidBadge: 'VIDEO MIKRO',
       closeAria: 'Tutup Panduan CellQuest 3D',
       closeBtn: 'Tutup',
       zoomHint: 'Ketik gambar untuk besarkan',
@@ -211,6 +283,21 @@
     en: {
       modalTitle: 'Complete CellQuest 3D Guide',
       modalSub: 'Choose a guide topic or start a contextual interactive tour matching your current view.',
+      chooserTitle: 'Choose CellQuest 3D Guide Mode',
+      chooserSub: 'Start the live Spotlight Interactive Tour or open the Complete Guide with screenshots & micro videos.',
+      choiceATitle: 'A. Interactive Tour',
+      choiceABadge: 'PAGE SPOTLIGHT',
+      choiceADesc: 'Live spotlight guide directly on CellQuest page controls (same as Dashboard) — with step progress, Next, Back, Skip & Don\'t show again.',
+      choiceABtn: '🎯 Start Interactive Tour',
+      choiceBTitle: 'B. Complete Guide',
+      choiceBBadge: 'VISUAL & MICRO VIDEOS',
+      choiceBDesc: '5-tab illustrated guide (Basics, Exploded View, Explore Organelle, Living Cell, Complete Guide) with real screenshots & 4 micro video demos (< 10s).',
+      choiceBBtn: '📖 Open Complete Guide',
+      vidPlay: '▶ Play',
+      vidPause: '❚❚ Pause',
+      vidReplay: '↺ Replay',
+      vidFull: '⛶ Fullscreen',
+      vidBadge: 'MICRO VIDEO',
       closeAria: 'Close CellQuest 3D Guide',
       closeBtn: 'Close',
       zoomHint: 'Tap image to zoom',
@@ -447,6 +534,44 @@
       .cq-gh-lb img{max-width:min(96vw,1120px);max-height:78dvh;border-radius:14px;border:2px solid rgba(255,255,255,.28);box-shadow:0 18px 48px rgba(0,0,0,.6)}
       .cq-gh-lb p{margin:0;color:#f8fafc;font:800 13.5px 'Nunito',sans-serif;text-align:center;max-width:720px}
       .cq-gh-lb button{min-height:44px;padding:8px 20px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;font:900 13px 'Nunito',sans-serif;cursor:pointer}
+      /* Phase 5.2.8.7: 2-Choice Page Guide Chooser & Contextual Micro Video Cards */
+      .cq-gc-modal{width:min(680px,100%);background:#fff;color:#0f172a;border-radius:24px;border:1.5px solid rgba(139,92,246,.35);box-shadow:0 24px 64px rgba(15,23,42,.42);overflow:hidden;font-family:'Nunito','Inter',system-ui,sans-serif;box-sizing:border-box}
+      .cq-gc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 20px}
+      .cq-gc-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px;border-radius:18px;border:1.5px solid #e2e8f0;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);box-shadow:0 4px 14px rgba(15,23,42,.05);transition:border-color .15s,transform .15s}
+      .cq-gc-card:hover{border-color:#8b5cf6;transform:translateY(-2px)}
+      .cq-gc-badge{display:inline-block;align-self:flex-start;font-size:10px;font-weight:900;letter-spacing:.06em;padding:3px 9px;border-radius:999px;background:#ede9fe;color:#5b21b6}
+      .cq-gc-card.is-hub .cq-gc-badge{background:#cffafe;color:#0e7490}
+      .cq-gc-card h3{margin:6px 0 4px;font-size:16.5px;font-weight:900;color:#1e1b4b}
+      .cq-gc-card p{margin:0;font-size:13px;font-weight:700;color:#475569;line-height:1.55}
+      .cq-gc-btn{width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:none;font:900 13.5px 'Nunito',sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 5px 14px rgba(109,40,217,.26)}
+      .cq-gc-card.is-hub .cq-gc-btn{background:linear-gradient(135deg,#0891b2,#0d9488);box-shadow:0 5px 14px rgba(8,145,178,.26)}
+      .cq-vid-card{padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#f8fafc 0%,#f5f3ff 100%);border:1.5px solid #ddd6fe;display:flex;flex-direction:column;gap:10px}
+      .cq-vid-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+      .cq-vid-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .cq-vid-pill{font-size:10px;font-weight:900;letter-spacing:.05em;padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff}
+      .cq-vid-dur{font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:#0f172a;color:#fff;font-variant-numeric:tabular-nums}
+      .cq-vid-card h4{margin:0;font-size:15px;font-weight:900;color:#1e1b4b}
+      .cq-vid-card p{margin:0;font-size:13px;font-weight:700;color:#475569;line-height:1.45}
+      .cq-vid-stage{position:relative;border-radius:13px;overflow:hidden;border:1.5px solid #cbd5e1;background:#0f172a;aspect-ratio:16/9}
+      .cq-vid-stage video{display:block;width:100%;height:100%;object-fit:cover}
+      .cq-vid-play-overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,23,42,.26);border:none;cursor:pointer;transition:background .15s}
+      .cq-vid-play-overlay:hover{background:rgba(15,23,42,.38)}
+      .cq-vid-play-circle{width:62px;height:62px;border-radius:50%;background:rgba(124,58,237,.92);color:#fff;font-size:24px;display:grid;place-items:center;box-shadow:0 8px 24px rgba(15,23,42,.42);border:2.5px solid #fff;padding-left:4px}
+      .cq-vid-stage.is-playing .cq-vid-play-overlay{display:none}
+      .cq-vid-ctrls{display:flex;flex-wrap:wrap;gap:8px}
+      .cq-vid-caption{padding:8px 12px;border-radius:10px;background:#ffffff;border:1px solid #ddd6fe;border-left:4px solid #7c3aed;color:#1e1b4b;font-size:13px;font-weight:800;line-height:1.45;min-height:22px}
+      .ars-dark .cq-vid-caption{background:#111b2b;border-color:#334966;border-left-color:#8b5cf6;color:#f1f5f9}
+      .cq-vid-btn{min-height:40px;min-width:44px;padding:7px 13px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;font:800 12.5px 'Nunito',sans-serif;cursor:pointer}
+      .cq-vid-btn.primary{background:linear-gradient(135deg,#7c3aed,#4f46e5);border-color:transparent;color:#fff}
+      .ars-dark .cq-gc-modal{background:#162235;color:#f1f5f9;border-color:#3b4f69}
+      .ars-dark .cq-gc-card,.ars-dark .cq-vid-card{background:#1b2a41;border-color:#334966}
+      .ars-dark .cq-gc-card h3,.ars-dark .cq-vid-card h4{color:#f8fafc}
+      .ars-dark .cq-gc-card p,.ars-dark .cq-vid-card p{color:#cbd5e1}
+      .ars-dark .cq-vid-btn:not(.primary){background:#162235;border-color:#3b4f69;color:#e2e8f0}
+      @media(max-width:760px){
+        .cq-gc-grid{grid-template-columns:1fr;padding:14px 12px}
+        .cq-vid-btn{min-height:44px;flex:1 1 auto}
+      }
       .ars-dark .cq-gh-modal{background:#162235;color:#f1f5f9;border-color:#3b4f69}
       .ars-dark .cq-gh-tabs,.ars-dark .cq-gh-foot{background:#111b2b;border-color:#26374f}
       .ars-dark .cq-gh-tab,.ars-dark .cq-gh-card,.ars-dark .cq-gh-compare-box,.ars-dark .cq-gh-ctrl-item,.ars-dark .cq-gh-fig,.ars-dark .cq-gh-foot-close{background:#1b2a41;border-color:#334966;color:#e2e8f0}
@@ -472,6 +597,8 @@
   class CellQuestGuideHub {
     constructor() {
       this.activeTab = 'basics';
+      this.chooserEl = null;
+      this.chooserOpen = false;
       this.backdropEl = null;
       this.lightboxEl = null;
       this.isOpen = false;
@@ -552,6 +679,92 @@
       `;
       document.body.appendChild(lb);
       this.lightboxEl = lb;
+
+      // Two-Choice Page Guide Chooser (A. Interactive Spotlight Tour vs B. Complete Guide)
+      const ch = document.createElement('div');
+      ch.id = 'cq-guide-chooser';
+      ch.className = 'cq-gh-backdrop';
+      ch.hidden = true;
+      ch.setAttribute('role', 'dialog');
+      ch.setAttribute('aria-modal', 'true');
+      ch.setAttribute('aria-labelledby', 'cq-gc-title');
+      ch.innerHTML = `
+        <div class="cq-gc-modal">
+          <header class="cq-gh-head">
+            <div class="cq-gh-head-copy">
+              <h2 id="cq-gc-title"></h2>
+              <p id="cq-gc-sub"></p>
+            </div>
+            <button type="button" class="cq-gh-close" id="cq-gc-close-x" aria-label="Tutup">✕</button>
+          </header>
+          <div class="cq-gc-grid">
+            <article class="cq-gc-card is-tour">
+              <div>
+                <span class="cq-gc-badge" id="cq-gc-a-badge"></span>
+                <h3 id="cq-gc-a-title"></h3>
+                <p id="cq-gc-a-desc"></p>
+              </div>
+              <button type="button" class="cq-gc-btn" id="cq-gc-btn-tour"></button>
+            </article>
+            <article class="cq-gc-card is-hub">
+              <div>
+                <span class="cq-gc-badge" id="cq-gc-b-badge"></span>
+                <h3 id="cq-gc-b-title"></h3>
+                <p id="cq-gc-b-desc"></p>
+              </div>
+              <button type="button" class="cq-gc-btn" id="cq-gc-btn-hub"></button>
+            </article>
+          </div>
+          <footer class="cq-gh-foot">
+            <label class="cq-gh-dont" for="cq-gc-dont-show">
+              <input type="checkbox" id="cq-gc-dont-show" />
+              <span id="cq-gc-dont-label"></span>
+            </label>
+            <button type="button" class="cq-gh-foot-close" id="cq-gc-close-btn"></button>
+          </footer>
+        </div>
+      `;
+      document.body.appendChild(ch);
+      this.chooserEl = ch;
+    }
+
+    _renderVideoCardHTML(secKey, copy, lang) {
+      const mv = MICRO_VIDEOS[secKey];
+      if (!mv) return '';
+      const txt = mv[lang] || mv.ms;
+      return `
+        <article class="cq-vid-card" data-vid-card="${secKey}">
+          <div class="cq-vid-top">
+            <div class="cq-vid-title-wrap">
+              <span class="cq-vid-pill">${copy.vidBadge}</span>
+              <h4>${txt.title}</h4>
+            </div>
+            <span class="cq-vid-dur">${mv.dur}</span>
+          </div>
+          <p>${txt.desc}</p>
+          <div class="cq-vid-stage">
+            <video preload="none" playsinline muted poster="${VID_BASE}${mv.poster}" data-video-src="${VID_BASE}${mv.file}" data-vid-key="${secKey}" aria-label="${txt.title.replace(/"/g, '&quot;')}"></video>
+            <button type="button" class="cq-vid-play-overlay" data-vid-action="toggle" aria-label="${copy.vidPlay}">
+              <span class="cq-vid-play-circle">▶</span>
+            </button>
+          </div>
+          <div class="cq-vid-caption" data-vid-caption aria-live="polite">${mv.cues && mv.cues[0] ? (mv.cues[0][lang] || mv.cues[0].ms) : txt.desc}</div>
+          <div class="cq-vid-ctrls">
+            <button type="button" class="cq-vid-btn primary" data-vid-action="toggle">${copy.vidPlay}</button>
+            <button type="button" class="cq-vid-btn" data-vid-action="replay">${copy.vidReplay}</button>
+            <button type="button" class="cq-vid-btn" data-vid-action="fullscreen">${copy.vidFull}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    _stopAllVideos() {
+      if (!this.backdropEl) return;
+      this.backdropEl.querySelectorAll('video').forEach((v) => {
+        try { v.pause(); v.currentTime = 0; } catch (_) {}
+        const stage = v.closest('.cq-vid-stage');
+        if (stage) stage.classList.remove('is-playing');
+      });
     }
 
     _isContextTargetVisible(tabKey) {
@@ -622,6 +835,8 @@
         `;
       }).join('');
 
+      const lang = getLang();
+      const videoHtml = this._renderVideoCardHTML(secKey, copy, lang);
       return `
         <section class="cq-gh-sec" data-sec="${secKey}">
           <div class="cq-gh-sec-head">
@@ -634,6 +849,7 @@
           </div>
           <div class="cq-gh-ctx-pill">${ctxMsg}</div>
           ${sec.eduNote ? `<div class="cq-gh-edu-note">💡 ${sec.eduNote}</div>` : ''}
+          ${videoHtml}
           ${cardsHtml}
         </section>
       `;
@@ -666,7 +882,44 @@
       bodyEl.scrollTop = 0;
     }
 
+    renderChooser() {
+      const lang = getLang();
+      const copy = GUIDE_COPY[lang] || GUIDE_COPY.ms;
+      this.chooserEl.querySelector('#cq-gc-title').textContent = copy.chooserTitle;
+      this.chooserEl.querySelector('#cq-gc-sub').textContent = copy.chooserSub;
+      this.chooserEl.querySelector('#cq-gc-close-x').setAttribute('aria-label', copy.closeAria);
+      this.chooserEl.querySelector('#cq-gc-close-btn').textContent = copy.closeBtn;
+      this.chooserEl.querySelector('#cq-gc-a-badge').textContent = copy.choiceABadge;
+      this.chooserEl.querySelector('#cq-gc-a-title').textContent = copy.choiceATitle;
+      this.chooserEl.querySelector('#cq-gc-a-desc').textContent = copy.choiceADesc;
+      this.chooserEl.querySelector('#cq-gc-btn-tour').textContent = copy.choiceABtn;
+      this.chooserEl.querySelector('#cq-gc-b-badge').textContent = copy.choiceBBadge;
+      this.chooserEl.querySelector('#cq-gc-b-title').textContent = copy.choiceBTitle;
+      this.chooserEl.querySelector('#cq-gc-b-desc').textContent = copy.choiceBDesc;
+      this.chooserEl.querySelector('#cq-gc-btn-hub').textContent = copy.choiceBBtn;
+      this.chooserEl.querySelector('#cq-gc-dont-label').textContent = copy.dontShow;
+      this.chooserEl.querySelector('#cq-gc-dont-show').checked = this._getTourDontShow();
+    }
+
+    openChooser() {
+      this.renderChooser();
+      this._prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      this.chooserEl.hidden = false;
+      this.chooserOpen = true;
+      const btn = this.chooserEl.querySelector('#cq-gc-btn-tour');
+      if (btn) btn.focus();
+    }
+
+    closeChooser() {
+      if (!this.chooserOpen) return;
+      this.chooserEl.hidden = true;
+      if (!this.isOpen) document.body.style.overflow = this._prevOverflow || '';
+      this.chooserOpen = false;
+    }
+
     open(tab) {
+      this.closeChooser();
       if (tab && ['basics', 'exploded', 'inspect', 'living', 'all'].includes(tab)) {
         this.activeTab = tab;
       }
@@ -681,6 +934,7 @@
 
     close() {
       if (!this.isOpen) return;
+      this._stopAllVideos();
       this.closeLightbox();
       this.backdropEl.hidden = true;
       document.body.style.overflow = this._prevOverflow || '';
@@ -699,7 +953,7 @@
     }
 
     _bindEvents() {
-      // Intercept Panduan Halaman button ONLY on CellQuest page (capture phase)
+      // Intercept Panduan Halaman button ONLY on CellQuest page (capture phase) -> show 2-choice chooser
       document.addEventListener('click', (e) => {
         const trigger = e.target.closest('[data-ars-tour], .ars-tour-help-btn, .ars-tour-replay-trigger, .ars-tour-btn-replay');
         if (!trigger) return;
@@ -707,15 +961,88 @@
         if (!path.includes('cellquest') || path.includes('adventure')) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        this.open();
+        this.openChooser();
       }, true);
+
+      // Chooser events
+      this.chooserEl.addEventListener('click', (e) => {
+        if (e.target === this.chooserEl) { this.closeChooser(); }
+      });
+      this.chooserEl.querySelector('#cq-gc-close-x').addEventListener('click', () => this.closeChooser());
+      this.chooserEl.querySelector('#cq-gc-close-btn').addEventListener('click', () => this.closeChooser());
+      this.chooserEl.querySelector('#cq-gc-btn-tour').addEventListener('click', () => {
+        this.closeChooser();
+        if (global.ArselnelTour && typeof global.ArselnelTour.startTour === 'function') {
+          global.ArselnelTour.startTour('cellquest', true);
+        }
+      });
+      this.chooserEl.querySelector('#cq-gc-btn-hub').addEventListener('click', () => {
+        this.open('basics');
+      });
+      this.chooserEl.querySelector('#cq-gc-dont-show').addEventListener('change', (e) => {
+        this._setTourDontShow(e.target.checked);
+      });
 
       this.backdropEl.addEventListener('click', (e) => {
         if (e.target === this.backdropEl) { this.close(); return; }
         const tabBtn = e.target.closest('[data-gh-tab]');
         if (tabBtn) {
+          this._stopAllVideos();
           this.activeTab = tabBtn.getAttribute('data-gh-tab');
           this.render();
+          return;
+        }
+        const vidActionEl = e.target.closest('[data-vid-action]');
+        if (vidActionEl) {
+          const card = vidActionEl.closest('.cq-vid-card');
+          const video = card && card.querySelector('video');
+          const stage = card && card.querySelector('.cq-vid-stage');
+          const toggleBtn = card && card.querySelector('.cq-vid-ctrls [data-vid-action="toggle"]');
+          const act = vidActionEl.getAttribute('data-vid-action');
+          const copy = GUIDE_COPY[getLang()] || GUIDE_COPY.ms;
+          if (!video) return;
+          // Lazy source assignment: video file is NEVER requested until user clicks Play/Replay!
+          if (!video.getAttribute('src') && video.dataset.videoSrc) {
+            video.setAttribute('src', video.dataset.videoSrc);
+            try { video.load(); } catch (_) {}
+            const capEl = card && card.querySelector('[data-vid-caption]');
+            const vKey = video.getAttribute('data-vid-key');
+            const mvDef = vKey ? MICRO_VIDEOS[vKey] : null;
+            video.ontimeupdate = () => {
+              if (!capEl || !mvDef || !mvDef.cues) return;
+              const t = video.currentTime || 0;
+              const curLang = getLang();
+              const cue = mvDef.cues.find(c => t >= c.from && t < c.to) || mvDef.cues[mvDef.cues.length - 1];
+              if (cue) capEl.textContent = cue[curLang] || cue.ms;
+            };
+            video.onended = () => {
+              if (stage) stage.classList.remove('is-playing');
+              if (toggleBtn) toggleBtn.textContent = (GUIDE_COPY[getLang()] || GUIDE_COPY.ms).vidPlay;
+            };
+          }
+          if (act === 'toggle') {
+            if (video.paused) {
+              this._stopAllVideos();
+              video.play().then(() => {
+                if (stage) stage.classList.add('is-playing');
+                if (toggleBtn) toggleBtn.textContent = copy.vidPause;
+              }).catch(() => {});
+            } else {
+              video.pause();
+              if (stage) stage.classList.remove('is-playing');
+              if (toggleBtn) toggleBtn.textContent = copy.vidPlay;
+            }
+          } else if (act === 'replay') {
+            this._stopAllVideos();
+            video.currentTime = 0;
+            video.play().then(() => {
+              if (stage) stage.classList.add('is-playing');
+              if (toggleBtn) toggleBtn.textContent = copy.vidPause;
+            }).catch(() => {});
+          } else if (act === 'fullscreen') {
+            if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
+            else if (video.webkitEnterFullscreen) { try { video.webkitEnterFullscreen(); } catch (_) {} }
+          }
           return;
         }
         const tourBtn = e.target.closest('[data-launch-tour]');
@@ -752,10 +1079,14 @@
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         if (this.lightboxEl && !this.lightboxEl.hidden) { this.closeLightbox(); return; }
+        if (this.chooserOpen) { this.closeChooser(); return; }
         if (this.isOpen) this.close();
       });
 
-      const onLang = () => { if (this.isOpen) this.render(); };
+      const onLang = () => {
+        if (this.chooserOpen) this.renderChooser();
+        if (this.isOpen) this.render();
+      };
       global.addEventListener('arselnel:language-changed', onLang);
       global.addEventListener('arselnel:langchange', onLang);
     }

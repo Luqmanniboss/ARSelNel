@@ -150,9 +150,13 @@
         transition: opacity 0.2s ease;
         pointer-events: auto;
       }
-      /* Automatic UI state coordination: never compete with organelle info card or POV setup */
+      /* Automatic UI state coordination: never compete with organelle info card, POV setup, Video/Nota panels, or Scanning */
       body.cq-organelle-open .ars-exp-dock.ars-exp-ctx-kotak,
       body.has-pov-setup .ars-exp-dock.ars-exp-ctx-kotak,
+      body.ars-ctx-video .ars-exp-dock.ars-exp-ctx-kotak,
+      body.ars-ctx-nota .ars-exp-dock.ars-exp-ctx-kotak,
+      body.ars-ctx-scanning .ars-exp-dock.ars-exp-ctx-kotak,
+      body.ars-ctx-immersive:not(.ars-ctx-3d) .ars-exp-dock.ars-exp-ctx-kotak,
       .ars-exp-dock.ars-exp-hidden,
       .ars-exp-dock.ars-exp-suspended {
         display: none !important;

@@ -12093,3 +12093,336 @@ body.ars-modal-active #cq-organelle-card {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* ========================================================================== */
+/* ADAPTIVE MOBILE WEBAR UI/UX & MULTI-QR PANEL MANAGEMENT                    */
+/* ========================================================================== */
+
+:root {
+  --ars-hud-header-h: 54px;
+  --ars-hud-top-reserve: 108px;
+  --ars-hud-bottom-reserve: 16px;
+}
+
+/* 1. Compact Collapsible Multi-QR Toolbar ("4 QR Aktif | + Imbas | v") */
+#ar-multi-panel-bar.ars-compact-bar {
+  position: fixed !important;
+  top: calc(var(--ars-hud-header-h, 54px) + 6px + env(safe-area-inset-top, 0px)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(420px, calc(100vw - 16px)) !important;
+  max-width: calc(100vw - 16px) !important;
+  padding: 5px 8px !important;
+  border-radius: 16px !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.34) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  transition: max-height 0.22s ease, opacity 0.2s ease !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar.hidden {
+  display: none !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .ars-bar-main-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-height: 32px !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .multi-panel-badge-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 6px !important;
+  white-space: nowrap !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .ars-bar-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(148, 163, 184, 0.35);
+  flex-shrink: 0;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .multi-bar-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .btn-multi-add {
+  padding: 5px 11px !important;
+  min-height: 32px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  gap: 4px !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .btn-multi-add .material-symbols-outlined {
+  font-size: 16px !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .ars-bar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background 0.18s ease;
+}
+
+#ar-multi-panel-bar.ars-compact-bar.is-expanded .ars-bar-toggle-btn {
+  transform: rotate(180deg);
+  background: rgba(56, 189, 248, 0.22);
+  color: #38bdf8;
+}
+
+/* Collapsible QR pills drawer */
+#ar-multi-panel-bar.ars-compact-bar .multi-bar-right {
+  display: none !important;
+  width: 100% !important;
+  padding-top: 7px !important;
+  margin-top: 6px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.2) !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar.is-expanded .multi-bar-right {
+  display: flex !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .multi-panel-tags-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .multi-pill {
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  font-size: 11.5px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+#ar-multi-panel-bar.ars-compact-bar .multi-pill.is-minimized {
+  opacity: 0.72 !important;
+  border-style: dashed !important;
+}
+
+.pill-min-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.14);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+/* Immersive mode minimizes the multi-QR toolbar to a tiny unobtrusive top pill */
+body.ars-ctx-immersive #ar-multi-panel-bar.ars-compact-bar:not(.is-expanded) {
+  width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  opacity: 0.84 !important;
+}
+
+/* 2. Compact Edge-Aligned Directional Navigation Indicator (NEVER obstructs video/notes) */
+.pov-offscreen-pointer.ars-ptr-compact {
+  pointer-events: auto !important;
+  width: auto !important;
+  max-width: min(210px, calc(100vw - 24px)) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact.at-left {
+  left: max(4px, env(safe-area-inset-left, 4px)) !important;
+  right: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact.at-right {
+  right: max(4px, env(safe-area-inset-right, 4px)) !important;
+  left: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact .pointer-content {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 6px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.86) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.65) !important;
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.35) !important;
+  cursor: pointer !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact .pointer-arrow {
+  font-size: 18px !important;
+  color: #38bdf8 !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact .pointer-deg-pill {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  letter-spacing: 0.01em;
+}
+
+/* Hide verbose label & bearing card by default; reveal cleanly when tapped (.is-expanded) */
+.pov-offscreen-pointer.ars-ptr-compact:not(.is-expanded) .pointer-text-box {
+  display: none !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact.is-expanded .pointer-deg-pill {
+  display: none !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact.is-expanded .pointer-text-box {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 4px !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact.is-expanded .pointer-label {
+  font-size: 9px !important;
+  letter-spacing: 0.06em !important;
+  opacity: 0.8 !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact.is-expanded .pointer-bearing {
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+/* Collision-Aware Bottom Safe Dock when Video or Notes learning panel is active (0px overlap even when expanded!) */
+.pov-offscreen-pointer.ars-ptr-compact.ars-ptr-bottom-safe.at-left {
+  top: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important;
+  left: max(8px, env(safe-area-inset-left, 8px)) !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+.pov-offscreen-pointer.ars-ptr-compact.ars-ptr-bottom-safe.at-right {
+  top: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important;
+  right: max(8px, env(safe-area-inset-right, 8px)) !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+/* Suppress directional pointer completely in Immersive Focus Mode */
+body.ars-ctx-immersive .pov-offscreen-pointer {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Context-Aware Exploded View Dock Suppression (never blocks Video, Notes, or Scanning) */
+body.ars-ctx-video .ars-exp-dock.ars-exp-ctx-kotak,
+body.ars-ctx-nota .ars-exp-dock.ars-exp-ctx-kotak,
+body.ars-ctx-scanning .ars-exp-dock.ars-exp-ctx-kotak,
+body.ars-ctx-immersive:not(.ars-ctx-3d) .ars-exp-dock.ars-exp-ctx-kotak {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* 3. Responsive Mobile-First Panel Boundaries & Non-Destructive Minimize (preserves iframe DOM & playback state) */
+.ars-panel-minimized {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: fixed !important;
+  left: -9999px !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+/* Protected Content Region: always stays strictly below top HUD + Multi-QR bar and above bottom safe pointer lane */
+body.ars-ctx-video #floating-ar-anchor:not(.hidden),
+body.ars-ctx-nota #floating-ar-anchor:not(.hidden),
+body.ars-ctx-video .spatial-panel-wrapper.is-active,
+body.ars-ctx-nota .spatial-panel-wrapper.is-active {
+  top: calc(var(--ars-hud-top-reserve, 114px) + env(safe-area-inset-top, 0px)) !important;
+  bottom: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  transform: none !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+
+body.has-multi-bar.ars-ctx-video #floating-card-container,
+body.has-multi-bar.ars-ctx-nota #floating-card-container {
+  top: 0 !important;
+  margin: 0 auto !important;
+}
+
+@media (max-width: 768px) {
+  #floating-card-container,
+  #pov-card-container,
+  #pov-nota-card-container,
+  .floating-card-container,
+  .spatial-panel-wrapper .floating-card-container {
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - var(--ars-hud-top-reserve, 110px) - var(--ars-hud-bottom-reserve, 16px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #ar-multi-panel-bar.ars-compact-bar {
+    top: calc(var(--ars-hud-header-h, 46px) + 4px) !important;
+    padding: 3px 8px !important;
+  }
+  .floating-card-container {
+    max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+  }
+}

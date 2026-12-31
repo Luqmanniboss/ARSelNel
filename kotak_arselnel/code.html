@@ -120,26 +120,37 @@
   </header>
 
   <!-- =========================================================================
-       FASA 4E-B.2.1: MULTI-PANEL SPATIAL TOOLBAR (+ TAMBAH IMBASAN BAHARU)
+       FASA 4E-B.2.1 + ADAPTIVE UI: COMPACT COLLAPSIBLE MULTI-QR TOOLBAR
        ========================================================================= -->
-  <aside class="ar-multi-panel-bar hidden" id="ar-multi-panel-bar" aria-label="Pengurusan Multi-Panel Spatial">
-    <div class="multi-bar-left">
-      <button type="button" class="btn-multi-add" id="btn-add-scan"
-        title="Imbas kad AR baharu untuk menambah panel pembelajaran ke dalam ruang AR">
-        <span class="material-symbols-outlined">add_circle</span>
-        <span>+ Tambah Imbasan Baharu</span>
-      </button>
-      <button type="button" class="btn-multi-cancel hidden" id="btn-cancel-scan" title="Batal imbasan tambahan">
-        <span class="material-symbols-outlined">close</span>
-        <span>Batal Imbasan</span>
+  <aside class="ar-multi-panel-bar ars-compact-bar hidden" id="ar-multi-panel-bar" aria-label="Pengurusan Multi-Panel Spatial">
+    <div class="ars-bar-main-row">
+      <div class="multi-panel-badge-count" id="multi-panel-badge-count">
+        <span class="material-symbols-outlined" style="font-size:15px;color:#38bdf8;">qr_code_2</span>
+        <span id="multi-panel-count-text">1 QR Aktif</span>
+      </div>
+
+      <span class="ars-bar-divider" aria-hidden="true"></span>
+
+      <div class="multi-bar-left">
+        <button type="button" class="btn-multi-add" id="btn-add-scan"
+          title="Imbas kad AR baharu untuk menambah panel pembelajaran ke dalam ruang AR">
+          <span class="material-symbols-outlined">add_circle</span>
+          <span>+ Imbas</span>
+        </button>
+        <button type="button" class="btn-multi-cancel hidden" id="btn-cancel-scan" title="Batal imbasan tambahan">
+          <span class="material-symbols-outlined">close</span>
+          <span>Batal</span>
+        </button>
+      </div>
+
+      <button type="button" class="ars-bar-toggle-btn" id="btn-multi-bar-toggle"
+        aria-expanded="false" aria-controls="multi-panel-pills-container"
+        title="Papar atau sembunyikan senarai panel QR aktif" aria-label="Senarai QR aktif">
+        <span class="material-symbols-outlined">expand_more</span>
       </button>
     </div>
 
     <div class="multi-bar-right" id="multi-panel-pills-container">
-      <div class="multi-panel-badge-count" id="multi-panel-badge-count">
-        <span class="material-symbols-outlined" style="font-size:14px;color:#38bdf8;">splitscreen</span>
-        <span id="multi-panel-count-text">1 Panel Aktif</span>
-      </div>
       <div class="multi-panel-tags-list" id="multi-panel-tags-list">
         <!-- Dynamically populated panel pills -->
       </div>
@@ -1286,10 +1297,11 @@
     </div>
   </aside>
 
-  <!-- OFF-SCREEN TARGET POINTER (Pulsing Arrow when user turns away from anchored target) -->
-  <div class="pov-offscreen-pointer hidden" id="pov-offscreen-pointer" title="Arah sasaran panel Kunci Pandangan">
+  <!-- OFF-SCREEN TARGET POINTER (Compact Edge-Aligned Indicator, expands on tap) -->
+  <div class="pov-offscreen-pointer ars-ptr-compact hidden" id="pov-offscreen-pointer" title="Arah sasaran panel Kunci Pandangan">
     <div class="pointer-content">
       <span class="material-symbols-outlined pointer-arrow" id="pov-pointer-arrow">arrow_back</span>
+      <span class="pointer-deg-pill" id="pov-pointer-deg-pill">45°</span>
       <div class="pointer-text-box">
         <span class="pointer-label">SASARAN PANEL TERKUNCI</span>
         <span class="pointer-bearing" id="pov-pointer-bearing">Panel di Kiri (45°)</span>
@@ -1630,6 +1642,7 @@
   <!-- MODULE SCRIPTS -->
   <script src="../assets/js/arselnel-feature-flags.js"></script>
   <script src="../assets/js/organelle-icons.js"></script>
+  <script src="/kotak_arselnel/kotak-adaptive-ui.js"></script>
   <script src="/kotak_arselnel/kotak-arselnel.js"></script>
   <script src="../assets/js/guided-tour-config.js"></script>
   <script src="../assets/js/guided-tour.js"></script>
