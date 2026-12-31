@@ -93,9 +93,44 @@
       this._wireCompactMultiBar();
       this._wireCompactPointer();
       this._wireViewportObservers();
+      this._wireFocusPanelHook();
       this._wireLanguageListener();
       this.syncLayoutMetrics();
       this.syncContext();
+    },
+
+    _wireFocusPanelHook() {
+      const bindHook = () => {
+        if (typeof window.focusPanel === 'function' && !window.focusPanel.__arsAdaptiveWrapped) {
+          const origFocusPanel = window.focusPanel;
+          const wrapped = function (mod) {
+            const ret = origFocusPanel.apply(this, arguments);
+            try {
+              AdaptiveUI.syncContext({ activeModule: mod });
+            } catch (_) {}
+            return ret;
+          };
+          wrapped.__arsAdaptiveWrapped = true;
+          window.focusPanel = wrapped;
+        }
+      };
+      bindHook();
+      window.addEventListener('load', bindHook, { once: true });
+      setTimeout(bindHook, 300);
+    },
+
+    getAuthoritativeSelectedModule(explicitOpt) {
+      if (explicitOpt !== undefined && explicitOpt !== null) return explicitOpt;
+      const kotak = window.KotakARSELNEL;
+      const arState = kotak && kotak.state ? kotak.state : null;
+      if (arState && arState.activeModule) return arState.activeModule;
+      const activePill = document.querySelector('#multi-panel-tags-list .multi-pill.active-focus');
+      if (activePill) {
+        const cls = activePill.className || '';
+        const m = cls.match(/\bpill-(cellquest-animal|cellquest-plant|cellquest|video|nota|kuiz|selbot)\b/);
+        if (m) return m[1];
+      }
+      return null;
     },
 
     _wireCompactMultiBar() {
@@ -109,6 +144,31 @@
           e.stopPropagation();
           this.setBarExpanded(!this.state.barExpanded);
         });
+      }
+
+      // Instant reaction when user selects any module pill in the top Multi-QR bar
+      const tagsList = document.getElementById('multi-panel-tags-list');
+      if (tagsList && !tagsList.dataset.arsPillBound) {
+        tagsList.dataset.arsPillBound = '1';
+        tagsList.addEventListener('click', (e) => {
+          const pill = e.target && e.target.closest ? e.target.closest('.multi-pill') : null;
+          if (!pill) return;
+          const isClose = e.target && e.target.classList && e.target.classList.contains('pill-close-btn');
+          const m = (pill.className || '').match(/\bpill-(cellquest-animal|cellquest-plant|cellquest|video|nota|kuiz|selbot)\b/);
+          const clickedMod = (!isClose && m) ? m[1] : undefined;
+          queueMicrotask(() => {
+            this.syncContext(clickedMod ? { activeModule: clickedMod } : {});
+          });
+        });
+        if (typeof MutationObserver !== 'undefined') {
+          const pillMo = new MutationObserver(() => {
+            if (!this.state._syncingContext) {
+              this.syncContext();
+            }
+          });
+          pillMo.observe(tagsList, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+          this.state.pillMutationObserver = pillMo;
+        }
       }
 
       // Collapse drawer when tapping outside on mobile
@@ -341,7 +401,7 @@
       try {
       const kotak = window.KotakARSELNEL;
       const arState = kotak && kotak.state ? kotak.state : null;
-      const activeMod = opts.activeModule !== undefined ? opts.activeModule : (arState ? arState.activeModule : null);
+      const activeMod = this.getAuthoritativeSelectedModule(opts.activeModule);
       const isScanning = opts.isScanning !== undefined
         ? Boolean(opts.isScanning)
         : Boolean(arState && (arState.isAddScanMode || arState.scanState === 'ADD_PANEL'));
@@ -369,27 +429,23 @@
         });
       });
 
-      // Check actual foreground DOM visibility so registered background Video/Notes NEVER suppress active 3D cells
+      // Authoritative active-module context resolution:
+      // The explicitly selected module in the top Multi-QR bar (Video / Notes / Animal Cell / Plant Cell)
+      // ALWAYS governs Exploded View visibility. Background locked 3D cells NEVER override Video or Notes.
       const cqHud = document.getElementById('cellquest-ar-hud');
       const is3DHudVisible = !!(cqHud && !cqHud.classList.contains('hidden') && getComputedStyle(cqHud).display !== 'none');
       const cqCtrl = window.CellQuestARController || (kotak && kotak.CellQuestARController) || null;
       const hasActive3DCell = !!(cqCtrl && cqCtrl.cells && ((cqCtrl.cells.animal && cqCtrl.cells.animal.isActive) || (cqCtrl.cells.plant && cqCtrl.cells.plant.isActive)));
-      const isElShown = (id) => {
-        const el = document.getElementById(id);
-        return !!(el && !el.classList.contains('hidden') && !el.classList.contains('ars-panel-minimized') && getComputedStyle(el).display !== 'none');
-      };
-      const isVideoForeground = activeMod === 'video' && !this.state.minimizedPanels.has('video') && (isElShown('floating-ar-anchor') || isElShown('pov-anchor') || !is3DHudVisible);
-      const isNotaForeground = activeMod === 'nota' && !this.state.minimizedPanels.has('nota') && (isElShown('floating-ar-anchor') || isElShown('pov-nota-anchor') || !is3DHudVisible);
 
       let nextCtx = 'idle';
       if (isScanning) {
         nextCtx = 'scanning';
+      } else if (activeMod === 'video' && !this.state.minimizedPanels.has('video')) {
+        nextCtx = 'video';
+      } else if (activeMod === 'nota' && !this.state.minimizedPanels.has('nota')) {
+        nextCtx = 'nota';
       } else if (is3DModule(activeMod) && !this.state.minimizedPanels.has(activeMod)) {
         nextCtx = '3d';
-      } else if (isVideoForeground) {
-        nextCtx = 'video';
-      } else if (isNotaForeground) {
-        nextCtx = 'nota';
       } else if (is3DHudVisible && hasActive3DCell) {
         nextCtx = '3d';
       } else if (activeSet.length > 0) {
@@ -420,10 +476,17 @@
         this.setBarExpanded(false);
       }
 
-      // Restore Exploded View dock position & visibility immediately whenever 3D cell is active foreground
-      if (nextCtx === '3d' && cqCtrl && typeof cqCtrl.syncExplodedDockForActiveCells === 'function') {
-        const pref = activeMod === 'cellquest-plant' ? 'plant' : (activeMod === 'cellquest-animal' ? 'animal' : cqCtrl.focusedCell);
-        cqCtrl.syncExplodedDockForActiveCells(pref);
+      // Coordinate Exploded View dock strictly with authoritative selected module (preserving explosion percentages!)
+      if (cqCtrl && cqCtrl.explodedDock) {
+        if (nextCtx === '3d') {
+          cqCtrl.explodedDock.setSuspended('non-3d-module', false);
+          if (typeof cqCtrl.syncExplodedDockForActiveCells === 'function') {
+            const pref = activeMod === 'cellquest-plant' ? 'plant' : (activeMod === 'cellquest-animal' ? 'animal' : cqCtrl.focusedCell);
+            cqCtrl.syncExplodedDockForActiveCells(pref);
+          }
+        } else {
+          cqCtrl.explodedDock.setSuspended('non-3d-module', true);
+        }
       }
 
       this.syncMultiBarLabels();

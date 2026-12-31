@@ -554,11 +554,15 @@
       const cardOpen = document.body.classList.contains('cq-organelle-open') ||
         !!(card && !card.classList.contains('hidden') && global.getComputedStyle(card).display !== 'none' && card.getBoundingClientRect().height > 10);
       const povSetup = document.body.classList.contains('has-pov-setup');
+      const non3DSelected = document.body.classList.contains('ars-ctx-video') ||
+        document.body.classList.contains('ars-ctx-nota') ||
+        document.body.classList.contains('ars-ctx-scanning');
       const inspBar = document.querySelector('.ars-insp-bar');
       const inspActive = document.body.classList.contains('ars-inspect-active') ||
         !!(inspBar && global.getComputedStyle(inspBar).display !== 'none');
       this.setSuspended('organelle-card', cardOpen);
       this.setSuspended('pov-setup', povSetup);
+      this.setSuspended('non-3d-module', non3DSelected);
       if (!inspActive && this.suspendReasons.has('organelle-inspect')) {
         this.setSuspended('organelle-inspect', false);
       }
