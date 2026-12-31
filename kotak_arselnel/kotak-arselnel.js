@@ -8778,7 +8778,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             ARState.pov.deltaPitch = deltaPitch;
           }
 
-          if (isInFront) {
+          const cellVis = (typeof window !== 'undefined' && window.ARS_POV_STABILIZER && typeof window.ARS_POV_STABILIZER.evaluateCellVisibility === 'function')
+            ? window.ARS_POV_STABILIZER.evaluateCellVisibility(type, live && live.vCam ? live.vCam.z : -1, isInFront)
+            : { visible: isInFront };
+          if (cellVis.visible) {
             const posX = ndcX * camHalfW;
             const posY = (ndcY * camHalfH) + safeY;
             cell.rootGroup.position.set(posX, posY, -D);
@@ -10841,11 +10844,13 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           console.log('[KotakAR] 🛡️ Permainan aktif, pengesanan Marker Video diabaikan.');
           return;
         }
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('video', 'TRACKED');
         handleTargetFound(0, 'video');
       };
 
       // Target 0 (Video) Lost Event with Debounce Hysteresis
       ARState.anchorVideo.onTargetLost = () => {
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('video', 'LOST');
         console.log('[KotakAR] ⏳ Marker Video hilang dari pandangan...');
         clearTimeout(ARState.lostTimeout);
         if (ARState.markerCooldown) ARState.markerCooldown['video'] = 0;
@@ -10885,11 +10890,13 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           console.log('[KotakAR] 🛡️ Permainan aktif, pengesanan Marker Nota diabaikan.');
           return;
         }
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('nota', 'TRACKED');
         handleTargetFound(1, 'nota');
       };
 
       // Target 1 (Nota) Lost Event with Debounce Hysteresis
       ARState.anchorNota.onTargetLost = () => {
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('nota', 'LOST');
         console.log('[KotakAR] ⏳ Marker Nota hilang dari pandangan...');
         clearTimeout(ARState.lostTimeout);
         if (ARState.markerCooldown) ARState.markerCooldown['nota'] = 0;
@@ -10933,11 +10940,13 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         if (!ARState.cameraActive || GameSessionManager.isGameActive()) {
           return;
         }
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('animal', 'TRACKED');
         handleTargetFound(3, 'cellquest-animal', 'animal');
       };
 
       // Target 3 (Sel Haiwan 3D) Lost Event with Debounce Hysteresis
       ARState.anchorCellQuestAnimal.onTargetLost = () => {
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('animal', 'LOST');
         console.log('[KotakAR] ⏳ Marker Sel Haiwan hilang dari sasaran langsung...');
         clearTimeout(ARState.lostTimeoutAnimal);
         if (ARState.markerCooldown) {
@@ -10958,11 +10967,13 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         if (!ARState.cameraActive || GameSessionManager.isGameActive()) {
           return;
         }
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('plant', 'TRACKED');
         handleTargetFound(4, 'cellquest-plant', 'plant');
       };
 
       // Target 4 (Sel Tumbuhan 3D) Lost Event with Debounce Hysteresis
       ARState.anchorCellQuestPlant.onTargetLost = () => {
+        if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('plant', 'LOST');
         console.log('[KotakAR] ⏳ Marker Sel Tumbuhan hilang dari sasaran langsung...');
         clearTimeout(ARState.lostTimeoutPlant);
         if (ARState.markerCooldown) {
@@ -12133,7 +12144,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
     // Deadband for tiny sensor noise (< 0.12 deg)
     if (angleDeg > 0.12) {
-      const dt = (Number.isFinite(dtSec) && dtSec > 0) ? Math.min(0.05, Math.max(0.004, dtSec)) : 0.016;
+      const dt = (typeof window !== 'undefined' && window.ARS_POV_STABILIZER && typeof window.ARS_POV_STABILIZER.computeSlerpDt === 'function')
+        ? window.ARS_POV_STABILIZER.computeSlerpDt(dtSec)
+        : ((Number.isFinite(dtSec) && dtSec > 0) ? Math.min(0.05, Math.max(0.004, dtSec)) : 0.016);
+      if (dt <= 0) return;
       // Frame-rate-independent exponential SLERP: snappy on fast turns, smooth on gentle pans (60Hz & 120Hz consistent)
       const lambda = Math.min(36, Math.max(14, angleDeg * 1.6));
       const t = Math.min(0.85, 1 - Math.exp(-lambda * dt));
@@ -12142,16 +12156,24 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   }
 
   function handleDeviceOrientation(e) {
-    if (e.alpha === null || e.alpha === undefined) {
-      return;
-    }
     if (ARState.pov.isSimulated) {
       return;
     }
-
-    const rawA = Number.isFinite(e.alpha) ? e.alpha : 0;
-    const rawB = Number.isFinite(e.beta) ? e.beta : 0;
-    const rawG = Number.isFinite(e.gamma) ? e.gamma : 0;
+    let rawA, rawB, rawG;
+    if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER && typeof window.ARS_POV_STABILIZER.filterOrientationEvent === 'function') {
+      const filtered = window.ARS_POV_STABILIZER.filterOrientationEvent(e);
+      if (!filtered || !filtered.accept) return;
+      rawA = filtered.alpha;
+      rawB = filtered.beta;
+      rawG = filtered.gamma;
+    } else {
+      if (!e || e.alpha === null || e.alpha === undefined || !Number.isFinite(e.alpha) || !Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) {
+        return;
+      }
+      rawA = e.alpha;
+      rawB = e.beta;
+      rawG = e.gamma;
+    }
 
     ARState.pov.hasSensor = true;
     ARState.pov.isSimulated = false;
@@ -12213,6 +12235,12 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
   function setupPOVSensorListeners() {
     if (ARState.pov.listenersAttached) return;
+    if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) {
+      window.ARS_POV_STABILIZER.resetSession();
+      if (ARState.renderer && ARState.renderer.domElement) {
+        window.ARS_POV_STABILIZER.attachWebGLMonitor(ARState.renderer.domElement);
+      }
+    }
 
     window.addEventListener('deviceorientation', handleDeviceOrientation, true);
     if ('ondeviceorientationabsolute' in window) {
@@ -13275,51 +13303,52 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             const isInFront = vCam.z < (isExpandedSpatial ? -0.15 : -0.05);
             let projX, projY, isOffscreen;
 
+            const safeBoundsLock = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
+            const baseCenterY = (safeBoundsLock && Number.isFinite(safeBoundsLock.safeCenterY)) ? safeBoundsLock.safeCenterY : (screenH / 2);
             if (!isInFront) {
-              isOffscreen = true;
               const dirX = vCam.x >= 0 ? 1 : -1;
               const dirY = vCam.y >= 0 ? 1 : -1;
               projX = (screenW / 2) + dirX * (screenW * 0.7);
               projY = (screenH / 2) - dirY * (screenH * 0.7);
-              el.style.opacity = '0';
-              el.style.visibility = 'hidden';
-              el.style.pointerEvents = 'none';
             } else {
               const ndcLimit = isExpandedSpatial ? 3.2 : 2.5;
               const rawNdcX = vCam.x / (-vCam.z * tanHalfFovH);
               const rawNdcY = vCam.y / (-vCam.z * tanHalfFovV);
               const ndcX = Math.max(-ndcLimit, Math.min(ndcLimit, rawNdcX));
               const ndcY = Math.max(-ndcLimit, Math.min(ndcLimit, rawNdcY));
-
-              const safeBoundsLock = typeof getSafeAreaBounds === 'function' ? getSafeAreaBounds(el) : null;
-              const baseCenterY = (safeBoundsLock && Number.isFinite(safeBoundsLock.safeCenterY)) ? safeBoundsLock.safeCenterY : (screenH / 2);
               projX = (screenW / 2) + (ndcX * (screenW / 2)) + (p.dragOffset?.x || 0);
               projY = baseCenterY - (ndcY * (screenH / 2)) + (p.dragOffset?.y || 0);
+            }
 
-              if (isExpandedSpatial) {
-                // Enlarged virtual panel stays visible as long as any region intersects the viewport
-                const leftEdge = projX - halfW;
-                const rightEdge = projX + halfW;
-                const topEdge = projY - halfH;
-                const bottomEdge = projY + halfH;
-                isOffscreen = (rightEdge < -40 || leftEdge > screenW + 40 ||
-                               bottomEdge < -40 || topEdge > screenH + 40 ||
-                               Math.abs(deltaYaw) > 78 || Math.abs(deltaPitch) > 72);
-              } else {
-                isOffscreen = (projX < -120 || projX > screenW + 120 ||
-                               projY < -120 || projY > screenH + 120 ||
-                               Math.abs(deltaYaw) > 38 || Math.abs(deltaPitch) > 38);
-              }
+            if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER && typeof window.ARS_POV_STABILIZER.evaluatePanelVisibility === 'function') {
+              const visRes = window.ARS_POV_STABILIZER.evaluatePanelVisibility({
+                id: p.id, isInFront, vCamZ: vCam.z, deltaYaw, deltaPitch, projX, projY, screenW, screenH, halfW, halfH, isExpandedSpatial
+              });
+              isOffscreen = visRes.isOffscreen;
+            } else if (!isInFront) {
+              isOffscreen = true;
+            } else if (isExpandedSpatial) {
+              const leftEdge = projX - halfW;
+              const rightEdge = projX + halfW;
+              const topEdge = projY - halfH;
+              const bottomEdge = projY + halfH;
+              isOffscreen = (rightEdge < -40 || leftEdge > screenW + 40 ||
+                             bottomEdge < -40 || topEdge > screenH + 40 ||
+                             Math.abs(deltaYaw) > 78 || Math.abs(deltaPitch) > 72);
+            } else {
+              isOffscreen = (projX < -120 || projX > screenW + 120 ||
+                             projY < -120 || projY > screenH + 120 ||
+                             Math.abs(deltaYaw) > 38 || Math.abs(deltaPitch) > 38);
+            }
 
-              if (isOffscreen) {
-                el.style.opacity = '0';
-                el.style.visibility = 'hidden';
-                el.style.pointerEvents = 'none';
-              } else {
-                el.style.opacity = '1';
-                el.style.visibility = 'visible';
-                el.style.pointerEvents = 'auto';
-              }
+            if (isOffscreen) {
+              el.style.opacity = '0';
+              el.style.visibility = 'hidden';
+              el.style.pointerEvents = 'none';
+            } else {
+              el.style.opacity = '1';
+              el.style.visibility = 'visible';
+              el.style.pointerEvents = 'auto';
             }
 
             // Dynamic clamp bounds allow enlarged panels to pan across off-screen regions smoothly
@@ -13384,6 +13413,25 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             CellQuestARController.update(performance.now());
           }
         }
+      }
+
+      // Phase 4.2.12: Report frame telemetry & check prolonged sensor stall
+      if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER && typeof window.ARS_POV_STABILIZER.onRenderFrame === 'function') {
+        const anyCellLocked = typeof CellQuestARController !== 'undefined' && CellQuestARController.cells && (
+          (CellQuestARController.cells.animal && CellQuestARController.cells.animal.spatialMode === 'POV_LOCKED') ||
+          (CellQuestARController.cells.plant && CellQuestARController.cells.plant.spatialMode === 'POV_LOCKED')
+        );
+        window.ARS_POV_STABILIZER.onRenderFrame({
+          yaw: curYaw,
+          pitch: curPitch,
+          roll: Number.isFinite(ARState.pov.currentRoll) ? ARState.pov.currentRoll : 0,
+          anchorYaw: Number.isFinite(ARState.pov.anchorYaw) ? ARState.pov.anchorYaw : 0,
+          anchorPitch: Number.isFinite(ARState.pov.anchorPitch) ? ARState.pov.anchorPitch : 0,
+          deltaYaw: Number.isFinite(ARState.pov.deltaYaw) ? ARState.pov.deltaYaw : 0,
+          deltaPitch: Number.isFinite(ARState.pov.deltaPitch) ? ARState.pov.deltaPitch : 0,
+          anyLocked: anyPanelLocked || anyCellLocked,
+          isSimulated: Boolean(ARState.pov.isSimulated)
+        });
       }
 
       // Update diagnostics drawer if open
