@@ -24,6 +24,10 @@
       remove: 'Buang',
       maxReached: 'Had 4 QR aktif dicapai',
       immersiveExitHint: 'Mod Imersif Aktif',
+      showControls: 'Papar Kawalan',
+      focusModeBtn: 'Mod Fokus',
+      focusModeVideoTitle: 'Tonton video tanpa bingkai (Mod Fokus)',
+      focusModeNotaTitle: 'Baca nota tanpa bingkai (Mod Fokus)',
       labels: {
         video: 'Video',
         nota: 'Nota',
@@ -45,6 +49,10 @@
       remove: 'Remove',
       maxReached: '4 active QR limit reached',
       immersiveExitHint: 'Immersive Mode Active',
+      showControls: 'Show Controls',
+      focusModeBtn: 'Focus Mode',
+      focusModeVideoTitle: 'Watch video frameless (Focus Mode)',
+      focusModeNotaTitle: 'Read notes frameless (Focus Mode)',
       labels: {
         video: 'Video',
         nota: 'Notes',
@@ -76,6 +84,8 @@
     state: {
       context: 'idle',          // 'idle' | 'video' | 'nota' | '3d' | 'scanning'
       immersive: false,
+      contentFocus: null,       // null | 'video' | 'nota'
+      lastFocusExitAt: 0,
       barExpanded: false,
       pointerExpanded: false,
       pointerExpandTimer: null,
@@ -94,6 +104,7 @@
       this._wireCompactPointer();
       this._wireViewportObservers();
       this._wireFocusPanelHook();
+      this._wireContentFocusMode();
       this._wireLanguageListener();
       this.syncLayoutMetrics();
       this.syncContext();
@@ -261,11 +272,238 @@
     _wireLanguageListener() {
       const refresh = () => {
         this.syncMultiBarLabels();
+        this.syncFocusModeLabels();
       };
       window.addEventListener('arselnel:languageChanged', refresh);
       if (window.ArselnelI18n && typeof window.ArselnelI18n.onChange === 'function') {
         window.ArselnelI18n.onChange(refresh);
       }
+    },
+
+    /**
+     * Phase 4.2.11 — Frameless AR Content Focus Mode for Video & Notes.
+     * - Automatically enters frameless Video Focus Mode when YouTube IFrame API reports PLAYING (state === 1)
+     *   or HTML5 <video> fires 'play', without ever reloading, moving, or inspecting cross-origin iframe DOM.
+     * - Provides explicit Focus Mode fallback buttons for Video & Notes + single floating "Papar Kawalan / Show Controls" pill.
+     */
+    _wireContentFocusMode() {
+      const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      if (restoreBtn && !restoreBtn.dataset.arsBound) {
+        restoreBtn.dataset.arsBound = '1';
+        restoreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.exitContentFocus();
+        });
+      }
+
+      // Keyboard Escape safely exits Content Focus Mode
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && this.state.contentFocus) {
+          this.exitContentFocus();
+        }
+      });
+
+      this._injectFocusToggleButtons();
+      this._wireYouTubePlaybackDetection();
+      this.syncFocusModeLabels();
+    },
+
+    _injectFocusToggleButtons() {
+      const makeBtn = (id, type) => {
+        if (document.getElementById(id)) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = id;
+        btn.className = 'ars-btn-enter-focus';
+        btn.dataset.focusTarget = type;
+        btn.innerHTML = `<span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">fullscreen</span><span class="ars-focus-btn-text">${t().focusModeBtn}</span>`;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggleContentFocus(type);
+        });
+        return btn;
+      };
+
+      // Video POV toolbar & floating player view
+      const povVideoActions = document.getElementById('pov-spatial-actions');
+      if (povVideoActions) {
+        const b = makeBtn('ars-btn-focus-video-pov', 'video');
+        if (b) povVideoActions.appendChild(b);
+      }
+      const floatVideoDetails = document.querySelector('#active-player-view .active-video-details');
+      if (floatVideoDetails) {
+        const b = makeBtn('ars-btn-focus-video-float', 'video');
+        if (b) floatVideoDetails.insertBefore(b, floatVideoDetails.firstChild);
+      }
+
+      // Notes POV toolbar & floating notes toolbar
+      const povNotaToolbar = document.querySelector('#pov-active-nota-view .pov-nota-toolbar');
+      if (povNotaToolbar) {
+        const b = makeBtn('ars-btn-focus-nota-pov', 'nota');
+        if (b) povNotaToolbar.appendChild(b);
+      }
+      const floatNotaToolbar = document.querySelector('#active-nota-view .nota-reader-toolbar');
+      if (floatNotaToolbar) {
+        const b = makeBtn('ars-btn-focus-nota-float', 'nota');
+        if (b) floatNotaToolbar.appendChild(b);
+      }
+    },
+
+    _wireYouTubePlaybackDetection() {
+      const subscribeIframe = (iframe) => {
+        if (!iframe || iframe.dataset.arsYtListening) return;
+        const src = iframe.getAttribute('src') || '';
+        if (!/youtube\.com|youtube-nocookie\.com/i.test(src)) return;
+        iframe.dataset.arsYtListening = '1';
+        const sendHandshake = () => {
+          try {
+            if (!iframe.contentWindow) return;
+            iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: iframe.id || 'ars-yt' }), '*');
+            iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
+          } catch (_) {}
+        };
+        iframe.addEventListener('load', sendHandshake);
+        setTimeout(sendHandshake, 400);
+      };
+
+      const bindFrameContainer = (containerId) => {
+        const el = document.getElementById(containerId);
+        if (!el || el.dataset.arsMediaObserved) return;
+        el.dataset.arsMediaObserved = '1';
+        const scan = () => {
+          const iframe = el.querySelector('iframe');
+          if (iframe) subscribeIframe(iframe);
+          const video = el.querySelector('video');
+          if (video && !video.dataset.arsPlayBound) {
+            video.dataset.arsPlayBound = '1';
+            video.addEventListener('play', () => {
+              if (this.state.context === 'video' && Date.now() - this.state.lastFocusExitAt > 1200) {
+                this.enterContentFocus('video', { trigger: 'html5-play' });
+              }
+            }, { passive: true });
+          }
+        };
+        scan();
+        if (typeof MutationObserver !== 'undefined') {
+          const mo = new MutationObserver(scan);
+          mo.observe(el, { childList: true, subtree: true });
+        }
+      };
+
+      bindFrameContainer('ar-player-frame');
+      bindFrameContainer('pov-player-frame');
+
+      // Listen for YouTube IFrame API postMessage state changes (PLAYING === 1)
+      if (!window.__arsYtFocusListenerBound) {
+        window.__arsYtFocusListenerBound = true;
+        window.addEventListener('message', (event) => {
+          if (!event || !event.data) return;
+          const origin = String(event.origin || '');
+          const isYouTubeOrigin = !origin || /youtube\.com$|youtube-nocookie\.com$/i.test(origin) || origin === window.location.origin;
+          if (!isYouTubeOrigin) return;
+
+          let payload = event.data;
+          if (typeof payload === 'string') {
+            if (!payload.startsWith('{')) return;
+            try { payload = JSON.parse(payload); } catch (_) { return; }
+          }
+          if (!payload || typeof payload !== 'object') return;
+
+          let playerState = null;
+          if (payload.event === 'onStateChange' && typeof payload.info === 'number') {
+            playerState = payload.info;
+          } else if (payload.event === 'infoDelivery' && payload.info && typeof payload.info.playerState === 'number') {
+            playerState = payload.info.playerState;
+          }
+
+          if (playerState === 1) {
+            const activeMod = this.getAuthoritativeSelectedModule();
+            const isVideoActive = activeMod === 'video' || this.state.context === 'video';
+            if (isVideoActive && !this.state.contentFocus && (Date.now() - this.state.lastFocusExitAt > 1200)) {
+              this.enterContentFocus('video', { trigger: 'youtube-playing' });
+            }
+          }
+        });
+      }
+    },
+
+    enterContentFocus(type, opts = {}) {
+      if (type !== 'video' && type !== 'nota') return false;
+      // Focus Mode is strictly exclusive to Video & Notes (never overrides 3D cells or Organelle Focus)
+      if (document.body && document.body.classList.contains('ars-inspect-active')) return false;
+      this.state.contentFocus = type;
+
+      const body = document.body;
+      if (body) {
+        body.classList.add('ars-content-focus');
+        body.classList.toggle('ars-focus-video', type === 'video');
+        body.classList.toggle('ars-focus-nota', type === 'nota');
+        body.dataset.arsContentFocus = type;
+      }
+
+      const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      if (restoreBtn) {
+        restoreBtn.classList.remove('hidden');
+      }
+
+      // Collapse multi-QR drawer cleanly without unregistering any QR modules
+      if (this.state.barExpanded) {
+        this.setBarExpanded(false);
+      }
+
+      // Ensure Exploded View stays suspended while in content Focus Mode
+      const cqCtrl = window.CellQuestARController || null;
+      if (cqCtrl && cqCtrl.explodedDock) {
+        cqCtrl.explodedDock.setSuspended('non-3d-module', true);
+      }
+
+      this.syncFocusModeLabels();
+      this.syncLayoutMetrics();
+      return true;
+    },
+
+    exitContentFocus() {
+      if (!this.state.contentFocus) return false;
+      this.state.contentFocus = null;
+      this.state.lastFocusExitAt = Date.now();
+
+      const body = document.body;
+      if (body) {
+        body.classList.remove('ars-content-focus', 'ars-focus-video', 'ars-focus-nota');
+        delete body.dataset.arsContentFocus;
+      }
+
+      const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      if (restoreBtn) {
+        restoreBtn.classList.add('hidden');
+      }
+
+      this.syncLayoutMetrics();
+      return true;
+    },
+
+    toggleContentFocus(type) {
+      if (this.state.contentFocus === type) {
+        this.exitContentFocus();
+        return false;
+      }
+      return this.enterContentFocus(type, { trigger: 'manual-toggle' });
+    },
+
+    syncFocusModeLabels() {
+      const copy = t();
+      const restoreLabel = document.getElementById('ars-focus-restore-label');
+      const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      if (restoreLabel) restoreLabel.textContent = copy.showControls;
+      if (restoreBtn) {
+        restoreBtn.setAttribute('aria-label', copy.showControls);
+        restoreBtn.title = copy.showControls;
+      }
+      document.querySelectorAll('.ars-btn-enter-focus').forEach((btn) => {
+        const span = btn.querySelector('.ars-focus-btn-text');
+        if (span) span.textContent = copy.focusModeBtn;
+        btn.title = btn.dataset.focusTarget === 'nota' ? copy.focusModeNotaTitle : copy.focusModeVideoTitle;
+      });
     },
 
     syncLayoutMetrics() {
@@ -471,6 +709,11 @@
         body.classList.toggle('ars-multi-active', activeSet.length > 1);
       }
 
+      // Exit Content Focus Mode safely if user switched to a 3D cell, scanning, idle, or a different content type
+      if (this.state.contentFocus && this.state.contentFocus !== nextCtx) {
+        this.exitContentFocus();
+      }
+
       // Auto-collapse multi-panel drawer when entering video/nota/immersive to maximize content space
       if ((nextCtx === 'video' || nextCtx === 'nota' || isImmersive) && this.state.barExpanded) {
         this.setBarExpanded(false);
@@ -549,6 +792,7 @@
       return {
         context: this.state.context,
         immersive: this.state.immersive,
+        contentFocus: this.state.contentFocus,
         barExpanded: this.state.barExpanded,
         pointerExpanded: this.state.pointerExpanded,
         activeCount: this.getActiveCount(),

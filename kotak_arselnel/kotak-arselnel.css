@@ -12557,3 +12557,236 @@ body.has-multi-bar.ars-ctx-nota #floating-card-container {
     overflow-y: auto !important;
   }
 }
+
+/* ========================================================================== */
+/* PHASE 4.2.11: FRAMELESS AR CONTENT FOCUS MODE (VIDEO & NOTES)              */
+/* Preserves mounted YouTube iframe, playback timestamp, Notes scroll/zoom,   */
+/* and 3DoF spatial transforms while stripping decorative chrome cleanly.     */
+/* ========================================================================== */
+
+/* Compact Focus Mode trigger button inside Video & Notes toolbars */
+.ars-btn-enter-focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.92));
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.ars-btn-enter-focus:hover,
+.ars-btn-enter-focus:focus-visible {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Single minimal floating recovery pill outside Video/Notes content */
+.ars-focus-restore-btn {
+  position: fixed !important;
+  top: max(12px, env(safe-area-inset-top, 12px)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 10200 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 7px 16px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.45) !important;
+  background: rgba(15, 23, 42, 0.86) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  color: #f8fafc !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.16s ease !important;
+}
+
+.ars-focus-restore-btn.hidden {
+  display: none !important;
+}
+
+.ars-focus-restore-btn:hover,
+.ars-focus-restore-btn:focus-visible {
+  background: rgba(30, 41, 59, 0.96) !important;
+  border-color: #38bdf8 !important;
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+}
+
+/* Hide non-essential global AR chrome during Content Focus Mode (never stops camera/MindAR) */
+body.ars-content-focus .ar-top-hud,
+body.ars-content-focus #ar-multi-panel-bar,
+body.ars-content-focus #pov-offscreen-pointer,
+body.ars-content-focus #pov-fixed-recovery-bar,
+body.ars-content-focus #cellquest-ar-hud,
+body.ars-content-focus .ars-exp-dock,
+body.ars-content-focus .spatial-mini-hud {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* === VIDEO FRAMELESS FOCUS MODE === */
+body.ars-content-focus.ars-focus-video #floating-ar-anchor:not(.hidden),
+body.ars-content-focus.ars-focus-video #pov-panel-video:not(.hidden) {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: auto !important;
+  max-width: calc(100vw - 16px) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 2400 !important;
+}
+
+body.ars-content-focus.ars-focus-video #floating-card-container,
+body.ars-content-focus.ars-focus-video #pov-card-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  width: auto !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+
+body.ars-content-focus.ars-focus-video #floating-card-container .panel-fixed-header,
+body.ars-content-focus.ars-focus-video #pov-card-container .panel-fixed-header,
+body.ars-content-focus.ars-focus-video #floating-card-container .panel-sticky-footer,
+body.ars-content-focus.ars-focus-video #pov-card-container .panel-sticky-footer,
+body.ars-content-focus.ars-focus-video #floating-card-container .player-actions-bar,
+body.ars-content-focus.ars-focus-video #pov-card-container .player-actions-bar,
+body.ars-content-focus.ars-focus-video .pov-telemetry-hud-strip,
+body.ars-content-focus.ars-focus-video .pov-status-banner,
+body.ars-content-focus.ars-focus-video .active-video-details,
+body.ars-content-focus.ars-focus-video .resize-handle,
+body.ars-content-focus.ars-focus-video .panel-drag-handle,
+body.ars-content-focus [class*="resize-handle"],
+body.ars-content-focus [class*="edge-handle"],
+body.ars-content-focus .pov-resize-grip {
+  display: none !important;
+}
+
+body.ars-content-focus.ars-focus-video #floating-card-container .panel-scrollable-body,
+body.ars-content-focus.ars-focus-video #pov-card-container .panel-scrollable-body {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+/* Safe responsive 16:9 fit for portrait & landscape (fixes 150% viewport clipping) */
+body.ars-content-focus.ars-focus-video #ar-player-frame,
+body.ars-content-focus.ars-focus-video #pov-player-frame {
+  width: min(calc(100vw - 16px), calc((100dvh - 108px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 16 / 9)) !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 108px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  aspect-ratio: 16 / 9 !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 20px 54px rgba(2, 6, 23, 0.62) !important;
+  background: #020617 !important;
+}
+
+/* === NOTES FRAMELESS READING FOCUS MODE === */
+body.ars-content-focus.ars-focus-nota #floating-ar-anchor:not(.hidden),
+body.ars-content-focus.ars-focus-nota #pov-panel-nota:not(.hidden) {
+  position: fixed !important;
+  top: calc(60px + env(safe-area-inset-top, 0px)) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(680px, calc(100vw - 16px)) !important;
+  max-width: calc(100vw - 16px) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 2400 !important;
+}
+
+body.ars-content-focus.ars-focus-nota #floating-card-container,
+body.ars-content-focus.ars-focus-nota #pov-nota-card-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  transform: none !important;
+}
+
+body.ars-content-focus.ars-focus-nota #floating-card-container .panel-fixed-header,
+body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-fixed-header,
+body.ars-content-focus.ars-focus-nota #floating-card-container .panel-sticky-footer,
+body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-sticky-footer,
+body.ars-content-focus.ars-focus-nota .pov-telemetry-hud-strip,
+body.ars-content-focus.ars-focus-nota .pov-status-banner,
+body.ars-content-focus.ars-focus-nota .ars-btn-enter-focus,
+body.ars-content-focus.ars-focus-nota .resize-handle,
+body.ars-content-focus.ars-focus-nota .panel-drag-handle {
+  display: none !important;
+}
+
+body.ars-content-focus.ars-focus-nota #floating-card-container .panel-scrollable-body,
+body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-scrollable-body {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* High-contrast readable notes surface over live camera background */
+body.ars-content-focus.ars-focus-nota .nota-content-wrapper,
+body.ars-content-focus.ars-focus-nota #pov-nota-content-wrapper {
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: #0f172a !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  box-shadow: 0 18px 48px rgba(2, 6, 23, 0.5) !important;
+  padding: 14px 16px !important;
+  max-height: calc(100dvh - 134px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+body.ars-content-focus.ars-focus-nota .nota-reader-toolbar,
+body.ars-content-focus.ars-focus-nota .pov-nota-toolbar {
+  margin-bottom: 8px !important;
+  border-radius: 14px !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
