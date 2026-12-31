@@ -1632,12 +1632,23 @@
     </div>
   </div>
 
-  <!-- PHASE 4.2.11: MINIMAL FLOATING RECOVERY CONTROL FOR CONTENT FOCUS MODE -->
-  <button type="button" class="ars-focus-restore-btn hidden" id="ars-focus-restore-btn"
-    aria-label="Papar Kawalan ARSelNel" title="Papar Kawalan ARSelNel">
-    <span class="material-symbols-outlined" aria-hidden="true">tune</span>
-    <span id="ars-focus-restore-label">Papar Kawalan</span>
-  </button>
+  <!-- PHASE 4.2.11: MINIMAL FLOATING RECOVERY & RESIZE BAR FOR CONTENT FOCUS MODE -->
+  <div class="ars-focus-bar hidden" id="ars-focus-bar" role="toolbar" aria-label="Kawalan Mod Fokus">
+    <div class="ars-focus-resize-group" role="group" aria-label="Ubah saiz kandungan">
+      <button type="button" class="ars-focus-size-btn" id="ars-focus-zoom-out" title="Kecilkan saiz" aria-label="Kecilkan saiz">
+        <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+      </button>
+      <span class="ars-focus-scale-text" id="ars-focus-scale-text">100%</span>
+      <button type="button" class="ars-focus-size-btn" id="ars-focus-zoom-in" title="Besarkan saiz" aria-label="Besarkan saiz">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      </button>
+    </div>
+    <button type="button" class="ars-focus-restore-btn hidden" id="ars-focus-restore-btn"
+      aria-label="Papar Kawalan ARSelNel" title="Papar Kawalan ARSelNel">
+      <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+      <span id="ars-focus-restore-label">Papar Kawalan</span>
+    </button>
+  </div>
 
   <!-- LOADING SCREEN OVERLAY -->
   <div class="ar-overlay-screen" id="loading-screen">

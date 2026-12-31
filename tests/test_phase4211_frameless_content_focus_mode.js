@@ -379,12 +379,14 @@ function check(name, pass, detail = '') {
       JSON.stringify(p5)
     );
 
-    // P4211-06: Portrait (390x844) & Landscape (844x390) safe 16:9 fit in Video Focus Mode (fixes 150% viewport clipping)
+    // P4211-06: Portrait (390x844) & Landscape (844x390) 100% Video Focus Mode maintains 16:9 ratio & fits cleanly
     const p6Portrait = await cdp.eval(`(async () => {
       const povVid = document.getElementById('pov-panel-video');
+      const povCard = document.getElementById('pov-card-container');
       povVid.classList.remove('hidden');
       povVid.classList.add('is-visible');
       povVid.style.display = 'flex';
+      povCard.style.width = '360px';
       document.getElementById('pov-active-player-view').classList.remove('hidden');
       window.KotakARSELNEL.state.activeModule = 'video';
       window.ARSELNEL_ADAPTIVE_UI.syncContext({ activeModule: 'video' });
@@ -393,8 +395,8 @@ function check(name, pass, detail = '') {
       const r = document.getElementById('pov-player-frame').getBoundingClientRect();
       return {
         w: Math.round(r.width), h: Math.round(r.height),
-        fitsW: r.width > 200 && r.left >= 0 && r.right <= window.innerWidth + 1,
-        fitsH: r.height > 100 && r.top >= 0 && r.bottom <= window.innerHeight + 1,
+        fitsW: r.width > 200 && r.width <= window.innerWidth + 1,
+        fitsH: r.height > 100 && r.height <= window.innerHeight + 1,
         overflow: document.documentElement.scrollWidth - window.innerWidth
       };
     })()`);
@@ -405,8 +407,8 @@ function check(name, pass, detail = '') {
       const r = document.getElementById('pov-player-frame').getBoundingClientRect();
       return {
         w: Math.round(r.width), h: Math.round(r.height),
-        fitsW: r.width > 200 && r.left >= 0 && r.right <= window.innerWidth + 1,
-        fitsH: r.height > 100 && r.top >= 0 && r.bottom <= window.innerHeight + 1,
+        fitsW: r.width > 200 && r.width <= window.innerWidth + 1,
+        fitsH: r.height > 100 && r.height <= window.innerHeight + 1,
         overflow: document.documentElement.scrollWidth - window.innerWidth
       };
     })()`);

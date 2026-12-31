@@ -12591,8 +12591,8 @@ body.has-multi-bar.ars-ctx-nota #floating-card-container {
   outline-offset: 2px;
 }
 
-/* Single minimal floating recovery pill outside Video/Notes content */
-.ars-focus-restore-btn {
+/* Single minimal screen-fixed recovery & resize pill outside Video/Notes content */
+.ars-focus-bar {
   position: fixed !important;
   top: max(12px, env(safe-area-inset-top, 12px)) !important;
   left: 50% !important;
@@ -12600,23 +12600,78 @@ body.has-multi-bar.ars-ctx-nota #floating-card-container {
   z-index: 10200 !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  min-height: 38px !important;
-  padding: 7px 16px !important;
+  gap: 8px !important;
+  padding: 4px 6px !important;
   border-radius: 999px !important;
-  border: 1.5px solid rgba(148, 163, 184, 0.45) !important;
-  background: rgba(15, 23, 42, 0.86) !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.42) !important;
+  background: rgba(15, 23, 42, 0.88) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.48) !important;
+  pointer-events: auto !important;
+  max-width: calc(100vw - 16px) !important;
+}
+
+.ars-focus-bar.hidden {
+  display: none !important;
+}
+
+.ars-focus-resize-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding-left: 2px !important;
+}
+
+.ars-focus-size-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+}
+
+.ars-focus-size-btn:hover,
+.ars-focus-size-btn:focus-visible {
+  background: rgba(56, 189, 248, 0.25) !important;
+  border-color: #38bdf8 !important;
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 1px !important;
+}
+
+.ars-focus-scale-text {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  color: #bae6fd !important;
+  min-width: 36px !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ars-focus-restore-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 32px !important;
+  padding: 5px 13px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  background: rgba(30, 41, 59, 0.92) !important;
   color: #f8fafc !important;
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
-  font-size: 12.5px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.01em !important;
-  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45) !important;
   cursor: pointer !important;
   pointer-events: auto !important;
-  transition: opacity 0.2s ease, transform 0.2s ease, background 0.16s ease !important;
+  white-space: nowrap !important;
 }
 
 .ars-focus-restore-btn.hidden {
@@ -12625,17 +12680,18 @@ body.has-multi-bar.ars-ctx-nota #floating-card-container {
 
 .ars-focus-restore-btn:hover,
 .ars-focus-restore-btn:focus-visible {
-  background: rgba(30, 41, 59, 0.96) !important;
-  border-color: #38bdf8 !important;
+  background: #0284c7 !important;
+  border-color: #7dd3fc !important;
   outline: 2px solid #38bdf8 !important;
   outline-offset: 2px !important;
 }
 
-/* Hide non-essential global AR chrome during Content Focus Mode (never stops camera/MindAR) */
+/* Hide non-essential global AR chrome during Content Focus Mode (never stops camera/MindAR or 3DoF transforms) */
 body.ars-content-focus .ar-top-hud,
 body.ars-content-focus #ar-multi-panel-bar,
 body.ars-content-focus #pov-offscreen-pointer,
 body.ars-content-focus #pov-fixed-recovery-bar,
+body.ars-content-focus #ar-spatial-global-bar,
 body.ars-content-focus #cellquest-ar-hud,
 body.ars-content-focus .ars-exp-dock,
 body.ars-content-focus .spatial-mini-hud {
@@ -12643,38 +12699,23 @@ body.ars-content-focus .spatial-mini-hud {
   pointer-events: none !important;
 }
 
-/* === VIDEO FRAMELESS FOCUS MODE === */
-body.ars-content-focus.ars-focus-video #floating-ar-anchor:not(.hidden),
-body.ars-content-focus.ars-focus-video #pov-panel-video:not(.hidden) {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  transform: translate(-50%, -50%) !important;
-  width: auto !important;
-  max-width: calc(100vw - 16px) !important;
-  background: transparent !important;
-  padding: 0 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  z-index: 2400 !important;
-}
-
-body.ars-content-focus.ars-focus-video #floating-card-container,
-body.ars-content-focus.ars-focus-video #pov-card-container {
+/* === VIDEO FRAMELESS FOCUS MODE (VISUAL PRESENTATION ONLY — PRESERVES 3DoF SPATIAL ANCHOR & USER SCALE!) === */
+body.ars-content-focus.ars-focus-video #pov-panel-video #pov-card-container,
+body.ars-content-focus.ars-focus-video #pov-panel-video .floating-card-container,
+body.ars-content-focus.ars-focus-video #pov-panel-video .pov-card-theme,
+body.ars-content-focus.ars-focus-video #pov-panel-video .pov-card-video,
+body.ars-content-focus.ars-focus-video #pov-panel-video #pov-card-container.is-spatial-expanded,
+body.ars-content-focus.ars-focus-video #floating-ar-anchor #floating-card-container {
   background: transparent !important;
   border: none !important;
+  border-color: transparent !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   padding: 0 !important;
-  margin: 0 auto !important;
-  width: auto !important;
-  max-width: calc(100vw - 16px) !important;
-  max-height: calc(100dvh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  height: auto !important;
+  min-height: 0 !important;
   overflow: visible !important;
-  transform: none !important;
 }
 
 body.ars-content-focus.ars-focus-video #floating-card-container .panel-fixed-header,
@@ -12686,11 +12727,8 @@ body.ars-content-focus.ars-focus-video #pov-card-container .player-actions-bar,
 body.ars-content-focus.ars-focus-video .pov-telemetry-hud-strip,
 body.ars-content-focus.ars-focus-video .pov-status-banner,
 body.ars-content-focus.ars-focus-video .active-video-details,
-body.ars-content-focus.ars-focus-video .resize-handle,
 body.ars-content-focus.ars-focus-video .panel-drag-handle,
-body.ars-content-focus [class*="resize-handle"],
-body.ars-content-focus [class*="edge-handle"],
-body.ars-content-focus .pov-resize-grip {
+body.ars-content-focus.ars-focus-video .edge-resize-handle {
   display: none !important;
 }
 
@@ -12698,55 +12736,48 @@ body.ars-content-focus.ars-focus-video #floating-card-container .panel-scrollabl
 body.ars-content-focus.ars-focus-video #pov-card-container .panel-scrollable-body {
   padding: 0 !important;
   margin: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
   overflow: visible !important;
   background: transparent !important;
 }
 
-/* Safe responsive 16:9 fit for portrait & landscape (fixes 150% viewport clipping) */
+/* Tightly wrap the 16:9 video player at the user's chosen scale with zero orange border or empty white box */
 body.ars-content-focus.ars-focus-video #ar-player-frame,
 body.ars-content-focus.ars-focus-video #pov-player-frame {
-  width: min(calc(100vw - 16px), calc((100dvh - 108px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 16 / 9)) !important;
-  max-width: calc(100vw - 16px) !important;
-  max-height: calc(100dvh - 108px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  width: 100% !important;
   aspect-ratio: 16 / 9 !important;
-  border-radius: 18px !important;
+  height: auto !important;
+  border-radius: 16px !important;
   overflow: hidden !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow: 0 20px 54px rgba(2, 6, 23, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 18px 48px rgba(2, 6, 23, 0.58) !important;
   background: #020617 !important;
 }
 
-/* === NOTES FRAMELESS READING FOCUS MODE === */
-body.ars-content-focus.ars-focus-nota #floating-ar-anchor:not(.hidden),
-body.ars-content-focus.ars-focus-nota #pov-panel-nota:not(.hidden) {
-  position: fixed !important;
-  top: calc(60px + env(safe-area-inset-top, 0px)) !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  transform: translateX(-50%) !important;
-  width: min(680px, calc(100vw - 16px)) !important;
-  max-width: calc(100vw - 16px) !important;
-  background: transparent !important;
-  padding: 0 !important;
+/* Keep corner resize handle subtle & usable outside the iframe */
+body.ars-content-focus .corner-resize-handle {
+  opacity: 0.45 !important;
+}
+body.ars-content-focus .corner-resize-handle:hover,
+body.ars-content-focus .corner-resize-handle:active {
   opacity: 1 !important;
-  visibility: visible !important;
-  z-index: 2400 !important;
 }
 
-body.ars-content-focus.ars-focus-nota #floating-card-container,
-body.ars-content-focus.ars-focus-nota #pov-nota-card-container {
+/* === NOTES FRAMELESS READING FOCUS MODE (VISUAL PRESENTATION ONLY — PRESERVES 3DoF & FULL PDF RENDERING!) === */
+body.ars-content-focus.ars-focus-nota #pov-panel-nota #pov-nota-card-container,
+body.ars-content-focus.ars-focus-nota #pov-panel-nota .floating-card-container,
+body.ars-content-focus.ars-focus-nota #pov-panel-nota .pov-card-theme,
+body.ars-content-focus.ars-focus-nota #pov-panel-nota .pov-card-nota,
+body.ars-content-focus.ars-focus-nota #floating-ar-anchor #floating-card-container {
   background: transparent !important;
   border: none !important;
+  border-color: transparent !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   padding: 0 !important;
-  margin: 0 auto !important;
-  width: 100% !important;
-  max-width: calc(100vw - 16px) !important;
-  max-height: calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
-  transform: none !important;
 }
 
 body.ars-content-focus.ars-focus-nota #floating-card-container .panel-fixed-header,
@@ -12756,8 +12787,8 @@ body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-sticky-foo
 body.ars-content-focus.ars-focus-nota .pov-telemetry-hud-strip,
 body.ars-content-focus.ars-focus-nota .pov-status-banner,
 body.ars-content-focus.ars-focus-nota .ars-btn-enter-focus,
-body.ars-content-focus.ars-focus-nota .resize-handle,
-body.ars-content-focus.ars-focus-nota .panel-drag-handle {
+body.ars-content-focus.ars-focus-nota .panel-drag-handle,
+body.ars-content-focus.ars-focus-nota .edge-resize-handle {
   display: none !important;
 }
 
@@ -12765,28 +12796,72 @@ body.ars-content-focus.ars-focus-nota #floating-card-container .panel-scrollable
 body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-scrollable-body {
   padding: 0 !important;
   background: transparent !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
 }
 
-/* High-contrast readable notes surface over live camera background */
+body.ars-content-focus.ars-focus-nota #pov-active-nota-view:not(.hidden),
+body.ars-content-focus.ars-focus-nota #active-nota-view:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+/* High-contrast readable notes surface + guaranteed full PDF canvas visibility */
 body.ars-content-focus.ars-focus-nota .nota-content-wrapper,
 body.ars-content-focus.ars-focus-nota #pov-nota-content-wrapper {
   background: rgba(255, 255, 255, 0.97) !important;
   color: #0f172a !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
-  box-shadow: 0 18px 48px rgba(2, 6, 23, 0.5) !important;
-  padding: 14px 16px !important;
-  max-height: calc(100dvh - 134px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  box-shadow: 0 18px 48px rgba(2, 6, 23, 0.48) !important;
+  padding: 12px 14px !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
+  flex: 1 1 auto !important;
+  min-height: 260px !important;
+}
+
+body.ars-content-focus.ars-focus-nota #pov-nota-pdf-container:not(.hidden),
+body.ars-content-focus.ars-focus-nota #nota-pdf-container:not(.hidden) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 200px !important;
+  flex-shrink: 0 !important;
+}
+
+body.ars-content-focus.ars-focus-nota .nota-pdf-canvas-wrap {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+}
+
+body.ars-content-focus.ars-focus-nota .nota-pdf-canvas {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 0 auto !important;
 }
 
 body.ars-content-focus.ars-focus-nota .nota-reader-toolbar,
 body.ars-content-focus.ars-focus-nota .pov-nota-toolbar {
   margin-bottom: 8px !important;
   border-radius: 14px !important;
-  background: rgba(15, 23, 42, 0.88) !important;
+  background: rgba(15, 23, 42, 0.90) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  flex-shrink: 0 !important;
 }

@@ -296,6 +296,24 @@
         });
       }
 
+      const zoomOutBtn = document.getElementById('ars-focus-zoom-out');
+      if (zoomOutBtn && !zoomOutBtn.dataset.arsBound) {
+        zoomOutBtn.dataset.arsBound = '1';
+        zoomOutBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.adjustContentFocusScale(-0.2);
+        });
+      }
+
+      const zoomInBtn = document.getElementById('ars-focus-zoom-in');
+      if (zoomInBtn && !zoomInBtn.dataset.arsBound) {
+        zoomInBtn.dataset.arsBound = '1';
+        zoomInBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.adjustContentFocusScale(0.2);
+        });
+      }
+
       // Keyboard Escape safely exits Content Focus Mode
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && this.state.contentFocus) {
@@ -427,10 +445,72 @@
       }
     },
 
+    _getActiveFocusCardEl(type) {
+      const target = type || this.state.contentFocus;
+      if (target === 'video') {
+        const povPanel = document.getElementById('pov-panel-video');
+        if (povPanel && !povPanel.classList.contains('hidden')) {
+          return document.getElementById('pov-card-container');
+        }
+        return document.getElementById('floating-card-container');
+      }
+      if (target === 'nota') {
+        const povPanel = document.getElementById('pov-panel-nota');
+        if (povPanel && !povPanel.classList.contains('hidden')) {
+          return document.getElementById('pov-nota-card-container');
+        }
+        return document.getElementById('floating-card-container');
+      }
+      return null;
+    },
+
+    _syncFocusScaleReadout() {
+      const label = document.getElementById('ars-focus-scale-text');
+      if (!label) return;
+      const card = this._getActiveFocusCardEl();
+      const baseW = Math.min(480, Math.max(280, (window.innerWidth || 390) - 24));
+      const curW = card ? (card.getBoundingClientRect().width || parseFloat(card.style.width) || baseW) : baseW;
+      const pct = Math.max(60, Math.min(250, Math.round((curW / baseW) * 100)));
+      label.textContent = `${pct}%`;
+    },
+
+    adjustContentFocusScale(deltaRatio) {
+      const type = this.state.contentFocus;
+      if (!type) return false;
+      const card = this._getActiveFocusCardEl(type);
+      if (!card) return false;
+
+      const baseW = Math.min(480, Math.max(280, (window.innerWidth || 390) - 24));
+      const curW = card.getBoundingClientRect().width || parseFloat(card.style.width) || baseW;
+      const minW = Math.round(baseW * 0.65);
+      const maxW = Math.round(Math.max(window.innerWidth || 390, 420) * 2.2);
+      const nextW = Math.max(minW, Math.min(maxW, Math.round(curW + baseW * deltaRatio)));
+
+      card.style.setProperty('--ar-spatial-w', `${nextW}px`);
+      card.style.width = `${nextW}px`;
+      if (nextW > (window.innerWidth || 390) - 16) {
+        card.style.maxWidth = 'none';
+      }
+      this._syncFocusScaleReadout();
+      return true;
+    },
+
     enterContentFocus(type, opts = {}) {
       if (type !== 'video' && type !== 'nota') return false;
       // Focus Mode is strictly exclusive to Video & Notes (never overrides 3D cells or Organelle Focus)
       if (document.body && document.body.classList.contains('ars-inspect-active')) return false;
+
+      // Snapshot pre-focus inline width/maxWidth so exit restores the exact previous size cleanly
+      const card = this._getActiveFocusCardEl(type);
+      if (card && !this.state._preFocusSizeSnapshot) {
+        this.state._preFocusSizeSnapshot = {
+          el: card,
+          width: card.style.width,
+          maxWidth: card.style.maxWidth,
+          spatialW: card.style.getPropertyValue('--ar-spatial-w')
+        };
+      }
+
       this.state.contentFocus = type;
 
       const body = document.body;
@@ -441,10 +521,10 @@
         body.dataset.arsContentFocus = type;
       }
 
+      const focusBar = document.getElementById('ars-focus-bar');
       const restoreBtn = document.getElementById('ars-focus-restore-btn');
-      if (restoreBtn) {
-        restoreBtn.classList.remove('hidden');
-      }
+      if (focusBar) focusBar.classList.remove('hidden');
+      if (restoreBtn) restoreBtn.classList.remove('hidden');
 
       // Collapse multi-QR drawer cleanly without unregistering any QR modules
       if (this.state.barExpanded) {
@@ -455,6 +535,20 @@
       const cqCtrl = window.CellQuestARController || null;
       if (cqCtrl && cqCtrl.explodedDock) {
         cqCtrl.explodedDock.setSuspended('non-3d-module', true);
+      }
+
+      // For Notes PDFs, ensure PDF container & canvas remain visible and non-destructively refreshed if needed
+      if (type === 'nota') {
+        requestAnimationFrame(() => {
+          const pdfCanvas = document.getElementById('pov-nota-pdf-canvas') || document.getElementById('nota-pdf-canvas');
+          const pdfContainer = pdfCanvas ? pdfCanvas.closest('.nota-pdf-container') : null;
+          if (pdfContainer && !pdfContainer.classList.contains('hidden') && pdfCanvas && (pdfCanvas.width === 0 || pdfCanvas.height === 0)) {
+            try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+          }
+          this._syncFocusScaleReadout();
+        });
+      } else {
+        requestAnimationFrame(() => this._syncFocusScaleReadout());
       }
 
       this.syncFocusModeLabels();
@@ -473,10 +567,20 @@
         delete body.dataset.arsContentFocus;
       }
 
-      const restoreBtn = document.getElementById('ars-focus-restore-btn');
-      if (restoreBtn) {
-        restoreBtn.classList.add('hidden');
+      // Restore user's exact pre-focus width if Focus Mode resize adjusted it
+      const snap = this.state._preFocusSizeSnapshot;
+      if (snap && snap.el) {
+        snap.el.style.width = snap.width;
+        snap.el.style.maxWidth = snap.maxWidth;
+        if (snap.spatialW) snap.el.style.setProperty('--ar-spatial-w', snap.spatialW);
+        else snap.el.style.removeProperty('--ar-spatial-w');
       }
+      this.state._preFocusSizeSnapshot = null;
+
+      const focusBar = document.getElementById('ars-focus-bar');
+      const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      if (focusBar) focusBar.classList.add('hidden');
+      if (restoreBtn) restoreBtn.classList.add('hidden');
 
       this.syncLayoutMetrics();
       return true;
