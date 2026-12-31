@@ -28,6 +28,11 @@
       focusModeBtn: 'Mod Fokus',
       focusModeVideoTitle: 'Tonton video tanpa bingkai (Mod Fokus)',
       focusModeNotaTitle: 'Baca nota tanpa bingkai (Mod Fokus)',
+      chooseVideo: 'Pilih Video',
+      chooseNota: 'Pilih Nota',
+      selectVideoFirst: 'Sila pilih video dahulu sebelum masuk ke Mod Fokus.',
+      selectNotaFirst: 'Sila pilih nota dahulu sebelum masuk ke Mod Fokus.',
+      switchQrTitle: 'Tukar atau urus modul QR aktif',
       labels: {
         video: 'Video',
         nota: 'Nota',
@@ -53,6 +58,11 @@
       focusModeBtn: 'Focus Mode',
       focusModeVideoTitle: 'Watch video frameless (Focus Mode)',
       focusModeNotaTitle: 'Read notes frameless (Focus Mode)',
+      chooseVideo: 'Choose Video',
+      chooseNota: 'Choose Notes',
+      selectVideoFirst: 'Please choose a video first before entering Focus Mode.',
+      selectNotaFirst: 'Please choose notes first before entering Focus Mode.',
+      switchQrTitle: 'Switch or manage active QR modules',
       labels: {
         video: 'Video',
         nota: 'Notes',
@@ -84,8 +94,12 @@
     state: {
       context: 'idle',          // 'idle' | 'video' | 'nota' | '3d' | 'scanning'
       immersive: false,
-      contentFocus: null,       // null | 'video' | 'nota'
+      contentFocus: null,       // Active foreground focused module: null | 'video' | 'nota'
+      focusedModules: { video: false, nota: false },
+      _preFocusSnapshots: { video: null, nota: null },
       lastFocusExitAt: 0,
+      lastFocusExitAtByType: { video: 0, nota: 0 },
+      focusQrOpen: false,
       barExpanded: false,
       pointerExpanded: false,
       pointerExpandTimer: null,
@@ -105,6 +119,7 @@
       this._wireViewportObservers();
       this._wireFocusPanelHook();
       this._wireContentFocusMode();
+      this._wireCatalogueEnhancer();
       this._wireLanguageListener();
       this.syncLayoutMetrics();
       this.syncContext();
@@ -292,7 +307,24 @@
         restoreBtn.dataset.arsBound = '1';
         restoreBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this.exitContentFocus();
+          this.exitContentFocus(this.state.contentFocus || undefined);
+        });
+      }
+
+      const qrBtn = document.getElementById('ars-focus-qr-btn');
+      if (qrBtn && !qrBtn.dataset.arsBound) {
+        qrBtn.dataset.arsBound = '1';
+        qrBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.state.focusQrOpen = !this.state.focusQrOpen;
+          if (document.body) {
+            document.body.classList.toggle('ars-focus-qr-open', this.state.focusQrOpen);
+          }
+          if (this.state.focusQrOpen) {
+            this.setBarExpanded(true);
+          } else {
+            this.setBarExpanded(false);
+          }
         });
       }
 
@@ -343,7 +375,7 @@
       }
       if (typeof MutationObserver !== 'undefined') {
         const pageMo = new MutationObserver(() => {
-          if (this.state.contentFocus === 'nota') this._syncFocusNotaNav();
+          if (this.state.focusedModules.nota) this._syncFocusNotaNav();
         });
         ['pov-nota-page-indicator', 'nota-page-indicator', 'pov-nota-pdf-container', 'nota-pdf-container'].forEach((id) => {
           const el = document.getElementById(id);
@@ -352,10 +384,10 @@
         this.state.notaPageObserver = pageMo;
       }
 
-      // Keyboard Escape safely exits Content Focus Mode
+      // Keyboard Escape safely exits the currently active foreground Focus Mode module
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && this.state.contentFocus) {
-          this.exitContentFocus();
+          this.exitContentFocus(this.state.contentFocus);
         }
       });
 
@@ -392,17 +424,124 @@
         if (b) floatVideoDetails.insertBefore(b, floatVideoDetails.firstChild);
       }
 
-      // Notes POV toolbar & floating notes toolbar
-      const povNotaToolbar = document.querySelector('#pov-active-nota-view .pov-nota-toolbar');
-      if (povNotaToolbar) {
+      // Notes POV top toolbar (same consistent position as Video's #pov-spatial-actions — NOT inside PDF pagination bar!)
+      const povNotaActions = document.getElementById('pov-nota-spatial-actions');
+      if (povNotaActions) {
         const b = makeBtn('ars-btn-focus-nota-pov', 'nota');
-        if (b) povNotaToolbar.appendChild(b);
+        if (b) povNotaActions.appendChild(b);
       }
-      const floatNotaToolbar = document.querySelector('#active-nota-view .nota-reader-toolbar');
-      if (floatNotaToolbar) {
+      // Floating Notes view (unlocked fallback): place above PDF toolbar so PDF controls never clip
+      const floatNotaView = document.getElementById('active-nota-view');
+      if (floatNotaView && !document.getElementById('ars-btn-focus-nota-float')) {
         const b = makeBtn('ars-btn-focus-nota-float', 'nota');
-        if (b) floatNotaToolbar.appendChild(b);
+        if (b) {
+          const floatBar = floatNotaView.querySelector('.nota-reader-toolbar');
+          if (floatBar && floatBar.parentNode) {
+            const wrap = document.createElement('div');
+            wrap.className = 'ars-float-focus-row';
+            wrap.appendChild(b);
+            floatBar.parentNode.insertBefore(wrap, floatBar);
+          } else {
+            floatNotaView.insertBefore(b, floatNotaView.firstChild);
+          }
+        }
       }
+    },
+
+    /**
+     * Phase 4.2.13 — Explicit accessible selection buttons ("Pilih Video / Choose Video" & "Pilih Nota / Choose Notes")
+     * on every dynamically rendered Video & Notes catalogue card, reusing existing card click handlers.
+     */
+    _wireCatalogueEnhancer() {
+      const enhance = () => this.enhanceCatalogueCards();
+      enhance();
+      if (typeof MutationObserver !== 'undefined') {
+        const mo = new MutationObserver(enhance);
+        ['video-cards-scroll', 'pov-video-cards-scroll', 'nota-cards-scroll', 'pov-nota-cards-scroll'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) mo.observe(el, { childList: true, subtree: true });
+        });
+        this.state.catalogueObserver = mo;
+      }
+    },
+
+    enhanceCatalogueCards() {
+      if (this.state._enhancingCatalogues) return;
+      this.state._enhancingCatalogues = true;
+      try {
+      const copy = t();
+      document.querySelectorAll('.ar-video-lib-card').forEach((card) => {
+        let btn = card.querySelector('.ars-select-video-btn');
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ars-catalogue-select-btn ars-select-video-btn';
+          btn.innerHTML = `<span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">play_circle</span><span class="ars-cat-btn-text">${copy.chooseVideo}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            card.click();
+          });
+          const info = card.querySelector('.ar-video-lib-info') || card;
+          info.appendChild(btn);
+        } else {
+          const txt = btn.querySelector('.ars-cat-btn-text');
+          if (txt && txt.textContent !== copy.chooseVideo) txt.textContent = copy.chooseVideo;
+        }
+        const vidId = card.getAttribute('data-video-id') || '';
+        if (vidId && btn.getAttribute('data-select-video-id') !== vidId) {
+          btn.setAttribute('data-select-video-id', vidId);
+        }
+      });
+
+      document.querySelectorAll('.ar-note-lib-card').forEach((card) => {
+        let btn = card.querySelector('.ars-catalogue-select-btn.ars-select-nota-btn');
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ars-catalogue-select-btn ars-select-nota-btn';
+          btn.innerHTML = `<span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">menu_book</span><span class="ars-cat-btn-text">${copy.chooseNota}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            card.click();
+          });
+          const body = card.querySelector('.ar-note-lib-body') || card;
+          body.appendChild(btn);
+        } else {
+          const txt = btn.querySelector('.ars-cat-btn-text');
+          if (txt && txt.textContent !== copy.chooseNota) txt.textContent = copy.chooseNota;
+        }
+        const noteId = card.getAttribute('data-note-id') || '';
+        if (noteId && btn.getAttribute('data-select-note-id') !== noteId) {
+          btn.setAttribute('data-select-note-id', noteId);
+        }
+      });
+      } finally {
+        this.state._enhancingCatalogues = false;
+      }
+    },
+
+    _hasSelectableContentReady(type) {
+      if (type === 'video') {
+        const povPanel = document.getElementById('pov-panel-video');
+        const usePov = !!(povPanel && !povPanel.classList.contains('hidden'));
+        const selView = document.getElementById(usePov ? 'pov-video-selection-view' : 'video-selection-view');
+        const actView = document.getElementById(usePov ? 'pov-active-player-view' : 'active-player-view');
+        const selVisible = !!(selView && !selView.classList.contains('hidden') && getComputedStyle(selView).display !== 'none');
+        const actHidden = !!(actView && (actView.classList.contains('hidden') || getComputedStyle(actView).display === 'none'));
+        if (selVisible && actHidden) return false;
+        return true;
+      }
+      if (type === 'nota') {
+        const povPanel = document.getElementById('pov-panel-nota');
+        const usePov = !!(povPanel && !povPanel.classList.contains('hidden'));
+        const selView = document.getElementById(usePov ? 'pov-nota-selection-view' : 'nota-selection-view');
+        const actView = document.getElementById(usePov ? 'pov-active-nota-view' : 'active-nota-view');
+        const selVisible = !!(selView && !selView.classList.contains('hidden') && getComputedStyle(selView).display !== 'none');
+        const actHidden = !!(actView && (actView.classList.contains('hidden') || getComputedStyle(actView).display === 'none'));
+        if (selVisible && actHidden) return false;
+        return true;
+      }
+      return false;
     },
 
     _wireYouTubePlaybackDetection() {
@@ -475,7 +614,8 @@
           if (playerState === 1) {
             const activeMod = this.getAuthoritativeSelectedModule();
             const isVideoActive = activeMod === 'video' || this.state.context === 'video';
-            if (isVideoActive && !this.state.contentFocus && (Date.now() - this.state.lastFocusExitAt > 1200)) {
+            const lastVidExit = this.state.lastFocusExitAtByType.video || 0;
+            if (isVideoActive && !this.state.focusedModules.video && (Date.now() - lastVidExit > 1200)) {
               this.enterContentFocus('video', { trigger: 'youtube-playing' });
             }
           }
@@ -541,19 +681,21 @@
       const body = document.body;
       if (!nav || !body) return;
 
-      const isNotaFocus = this.state.contentFocus === 'nota';
-      if (!isNotaFocus) {
-        nav.classList.add('hidden');
-        body.classList.remove('ars-nota-has-pdf');
-        return;
-      }
-
+      const isNotaFocused = Boolean(this.state.focusedModules.nota);
+      const isNotaForeground = this.state.contentFocus === 'nota';
       const povPanel = document.getElementById('pov-panel-nota');
       const usePov = !!(povPanel && !povPanel.classList.contains('hidden'));
       const pdfCont = document.getElementById(usePov ? 'pov-nota-pdf-container' : 'nota-pdf-container');
       const pdfCanvas = document.getElementById(usePov ? 'pov-nota-pdf-canvas' : 'nota-pdf-canvas');
-      const hasPdf = !!(pdfCont && !pdfCont.classList.contains('hidden'));
+      const hasPdf = isNotaFocused && !!(pdfCont && !pdfCont.classList.contains('hidden'));
+
       body.classList.toggle('ars-nota-has-pdf', hasPdf);
+      if (povPanel) povPanel.classList.toggle('ars-nota-has-pdf', hasPdf);
+
+      if (!isNotaForeground) {
+        nav.classList.add('hidden');
+        return;
+      }
 
       // Sync compact page label ("2 / 21") and prev/next disabled states from existing controls
       const srcIndicator = document.getElementById(usePov ? 'pov-nota-page-indicator' : 'nota-page-indicator');
@@ -596,15 +738,95 @@
       nav.style.bottom = 'max(16px, env(safe-area-inset-bottom, 16px))';
     },
 
+    /**
+     * Synchronize independent per-module Focus Mode DOM classes & foreground recovery bar.
+     * Video and Notes maintain completely independent focused states (both can be frameless simultaneously).
+     */
+    _syncIndependentFocusDOM() {
+      const vidFocused = Boolean(this.state.focusedModules.video);
+      const notaFocused = Boolean(this.state.focusedModules.nota);
+      const ctx = this.state.context;
+
+      // Foreground focused module = the currently selected module IF it is focused
+      let fgFocus = null;
+      if (ctx === 'video' && vidFocused) fgFocus = 'video';
+      else if (ctx === 'nota' && notaFocused) fgFocus = 'nota';
+      this.state.contentFocus = fgFocus;
+
+      // Module-scoped presentation classes on the panels themselves (independent!)
+      const povVid = document.getElementById('pov-panel-video');
+      const povNota = document.getElementById('pov-panel-nota');
+      const floatAnchor = document.getElementById('floating-ar-anchor');
+      if (povVid) {
+        povVid.classList.toggle('ars-module-focused', vidFocused);
+        povVid.setAttribute('data-ars-focused', vidFocused ? 'true' : 'false');
+      }
+      if (povNota) {
+        povNota.classList.toggle('ars-module-focused', notaFocused);
+        povNota.setAttribute('data-ars-focused', notaFocused ? 'true' : 'false');
+      }
+      if (floatAnchor) {
+        floatAnchor.classList.toggle('ars-module-focused-video', vidFocused && ctx === 'video');
+        floatAnchor.classList.toggle('ars-module-focused-nota', notaFocused && ctx === 'nota');
+      }
+
+      const body = document.body;
+      if (body) {
+        body.classList.toggle('ars-focus-video', vidFocused);
+        body.classList.toggle('ars-focus-nota', notaFocused);
+        body.classList.toggle('ars-content-focus', Boolean(fgFocus));
+        if (fgFocus) {
+          body.dataset.arsContentFocus = fgFocus;
+        } else {
+          delete body.dataset.arsContentFocus;
+          if (this.state.focusQrOpen) {
+            this.state.focusQrOpen = false;
+            body.classList.remove('ars-focus-qr-open');
+          }
+        }
+      }
+
+      const focusBar = document.getElementById('ars-focus-bar');
+      const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      const qrBtn = document.getElementById('ars-focus-qr-btn');
+      const qrLabel = document.getElementById('ars-focus-qr-label');
+      if (focusBar) focusBar.classList.toggle('hidden', !fgFocus);
+      if (restoreBtn) restoreBtn.classList.toggle('hidden', !fgFocus);
+      if (qrBtn) {
+        const count = this.getActiveCount();
+        qrBtn.classList.toggle('hidden', !fgFocus || count <= 1);
+        if (qrLabel) qrLabel.textContent = `${count} QR`;
+      }
+
+      this._syncFocusNotaNav();
+      if (fgFocus) {
+        this._syncFocusScaleReadout();
+      }
+      this.syncFocusModeLabels();
+    },
+
+    isModuleFocused(type) {
+      return Boolean(type && this.state.focusedModules[type]);
+    },
+
     enterContentFocus(type, opts = {}) {
       if (type !== 'video' && type !== 'nota') return false;
       // Focus Mode is strictly exclusive to Video & Notes (never overrides 3D cells or Organelle Focus)
       if (document.body && document.body.classList.contains('ars-inspect-active')) return false;
 
-      // Snapshot pre-focus inline width/maxWidth so exit restores the exact previous size cleanly
+      // Prevent entering an empty Focus Mode when catalogue is open & no active content is shown
+      if (!opts.skipEmptyCheck && !this._hasSelectableContentReady(type)) {
+        const copy = t();
+        if (typeof window.showToast === 'function') {
+          window.showToast(type === 'video' ? copy.selectVideoFirst : copy.selectNotaFirst, 2600);
+        }
+        return false;
+      }
+
+      // Snapshot pre-focus inline width/maxWidth per module so exit restores that module's exact previous size
       const card = this._getActiveFocusCardEl(type);
-      if (card && !this.state._preFocusSizeSnapshot) {
-        this.state._preFocusSizeSnapshot = {
+      if (card && !this.state._preFocusSnapshots[type]) {
+        this.state._preFocusSnapshots[type] = {
           el: card,
           width: card.style.width,
           maxWidth: card.style.maxWidth,
@@ -612,35 +834,27 @@
         };
       }
 
-      this.state.contentFocus = type;
-
-      const body = document.body;
-      if (body) {
-        body.classList.add('ars-content-focus');
-        body.classList.toggle('ars-focus-video', type === 'video');
-        body.classList.toggle('ars-focus-nota', type === 'nota');
-        body.dataset.arsContentFocus = type;
+      this.state.focusedModules[type] = true;
+      // If user explicitly enters Focus Mode for a module while its context isn't set yet, align foreground context
+      if (this.state.context !== type && (opts.trigger === 'manual-toggle' || opts.trigger === 'youtube-playing' || opts.trigger === 'html5-play')) {
+        this.state.context = type;
       }
-
-      const focusBar = document.getElementById('ars-focus-bar');
-      const restoreBtn = document.getElementById('ars-focus-restore-btn');
-      if (focusBar) focusBar.classList.remove('hidden');
-      if (restoreBtn) restoreBtn.classList.remove('hidden');
 
       // Collapse multi-QR drawer cleanly without unregistering any QR modules
       if (this.state.barExpanded) {
         this.setBarExpanded(false);
       }
 
-      // Ensure Exploded View stays suspended while in content Focus Mode
+      // Ensure Exploded View stays suspended while foreground is a content module
       const cqCtrl = window.CellQuestARController || null;
-      if (cqCtrl && cqCtrl.explodedDock) {
+      if (cqCtrl && cqCtrl.explodedDock && this.state.context !== '3d') {
         cqCtrl.explodedDock.setSuspended('non-3d-module', true);
       }
 
+      this._syncIndependentFocusDOM();
+
       // For Notes PDFs, ensure PDF container & canvas remain visible and sync compact nav pill
       if (type === 'nota') {
-        this._syncFocusNotaNav();
         requestAnimationFrame(() => {
           const pdfCanvas = document.getElementById('pov-nota-pdf-canvas') || document.getElementById('nota-pdf-canvas');
           const pdfContainer = pdfCanvas ? pdfCanvas.closest('.nota-pdf-container') : null;
@@ -654,46 +868,40 @@
         requestAnimationFrame(() => this._syncFocusScaleReadout());
       }
 
-      this.syncFocusModeLabels();
       this.syncLayoutMetrics();
       return true;
     },
 
-    exitContentFocus() {
-      if (!this.state.contentFocus) return false;
-      this.state.contentFocus = null;
-      this.state.lastFocusExitAt = Date.now();
+    exitContentFocus(targetType) {
+      // Exit ONLY the specified module (or currently active foreground focused module), NEVER other focused modules!
+      const type = (targetType === 'video' || targetType === 'nota')
+        ? targetType
+        : (this.state.contentFocus || (this.state.focusedModules.video ? 'video' : (this.state.focusedModules.nota ? 'nota' : null)));
+      if (!type || !this.state.focusedModules[type]) return false;
 
-      const body = document.body;
-      if (body) {
-        body.classList.remove('ars-content-focus', 'ars-focus-video', 'ars-focus-nota', 'ars-nota-has-pdf');
-        delete body.dataset.arsContentFocus;
-      }
+      this.state.focusedModules[type] = false;
+      const now = Date.now();
+      this.state.lastFocusExitAt = now;
+      this.state.lastFocusExitAtByType[type] = now;
 
-      // Restore user's exact pre-focus width if Focus Mode resize adjusted it
-      const snap = this.state._preFocusSizeSnapshot;
+      // Restore ONLY this module's exact pre-focus width if Focus Mode resize adjusted it
+      const snap = this.state._preFocusSnapshots[type];
       if (snap && snap.el) {
         snap.el.style.width = snap.width;
         snap.el.style.maxWidth = snap.maxWidth;
         if (snap.spatialW) snap.el.style.setProperty('--ar-spatial-w', snap.spatialW);
         else snap.el.style.removeProperty('--ar-spatial-w');
       }
-      this.state._preFocusSizeSnapshot = null;
+      this.state._preFocusSnapshots[type] = null;
 
-      const focusBar = document.getElementById('ars-focus-bar');
-      const restoreBtn = document.getElementById('ars-focus-restore-btn');
-      const notaNav = document.getElementById('ars-focus-nota-nav');
-      if (focusBar) focusBar.classList.add('hidden');
-      if (restoreBtn) restoreBtn.classList.add('hidden');
-      if (notaNav) notaNav.classList.add('hidden');
-
+      this._syncIndependentFocusDOM();
       this.syncLayoutMetrics();
       return true;
     },
 
     toggleContentFocus(type) {
-      if (this.state.contentFocus === type) {
-        this.exitContentFocus();
+      if (this.state.focusedModules[type]) {
+        this.exitContentFocus(type);
         return false;
       }
       return this.enterContentFocus(type, { trigger: 'manual-toggle' });
@@ -703,16 +911,24 @@
       const copy = t();
       const restoreLabel = document.getElementById('ars-focus-restore-label');
       const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      const qrBtn = document.getElementById('ars-focus-qr-btn');
       if (restoreLabel) restoreLabel.textContent = copy.showControls;
       if (restoreBtn) {
-        restoreBtn.setAttribute('aria-label', copy.showControls);
-        restoreBtn.title = copy.showControls;
+        const modName = this.state.contentFocus ? (copy.labels[this.state.contentFocus] || '') : '';
+        const fullTitle = modName ? `${copy.showControls} (${modName})` : copy.showControls;
+        restoreBtn.setAttribute('aria-label', fullTitle);
+        restoreBtn.title = fullTitle;
+      }
+      if (qrBtn) {
+        qrBtn.setAttribute('aria-label', copy.switchQrTitle);
+        qrBtn.title = copy.switchQrTitle;
       }
       document.querySelectorAll('.ars-btn-enter-focus').forEach((btn) => {
         const span = btn.querySelector('.ars-focus-btn-text');
         if (span) span.textContent = copy.focusModeBtn;
         btn.title = btn.dataset.focusTarget === 'nota' ? copy.focusModeNotaTitle : copy.focusModeVideoTitle;
       });
+      this.enhanceCatalogueCards();
     },
 
     syncLayoutMetrics() {
@@ -865,6 +1081,11 @@
         if (!activeIds.has(existingId)) {
           this.state.registeredPanels.delete(existingId);
           this.state.minimizedPanels.delete(existingId);
+          // Closing/removing a module clears ONLY that module's focus state (never affects other modules!)
+          if (existingId === 'video' || existingId === 'nota') {
+            this.state.focusedModules[existingId] = false;
+            this.state._preFocusSnapshots[existingId] = null;
+          }
         }
       }
       activeSet.forEach((id) => {
@@ -921,13 +1142,11 @@
         body.classList.toggle('ars-multi-active', activeSet.length > 1);
       }
 
-      // Exit Content Focus Mode safely if user switched to a 3D cell, scanning, idle, or a different content type
-      if (this.state.contentFocus && this.state.contentFocus !== nextCtx) {
-        this.exitContentFocus();
-      }
+      // Independent per-module Focus Mode sync: switching Multi-QR modules NEVER resets other modules' focus states!
+      this._syncIndependentFocusDOM();
 
       // Auto-collapse multi-panel drawer when entering video/nota/immersive to maximize content space
-      if ((nextCtx === 'video' || nextCtx === 'nota' || isImmersive) && this.state.barExpanded) {
+      if ((nextCtx === 'video' || nextCtx === 'nota' || isImmersive) && this.state.barExpanded && !this.state.focusQrOpen) {
         this.setBarExpanded(false);
       }
 
@@ -1005,6 +1224,10 @@
         context: this.state.context,
         immersive: this.state.immersive,
         contentFocus: this.state.contentFocus,
+        focusedModules: {
+          video: Boolean(this.state.focusedModules.video),
+          nota: Boolean(this.state.focusedModules.nota)
+        },
         barExpanded: this.state.barExpanded,
         pointerExpanded: this.state.pointerExpanded,
         activeCount: this.getActiveCount(),

@@ -12686,9 +12686,9 @@ body.has-multi-bar.ars-ctx-nota #floating-card-container {
   outline-offset: 2px !important;
 }
 
-/* Hide non-essential global AR chrome during Content Focus Mode (never stops camera/MindAR or 3DoF transforms) */
+/* Hide non-essential global AR chrome during foreground Content Focus Mode (never stops camera/MindAR or 3DoF transforms) */
 body.ars-content-focus .ar-top-hud,
-body.ars-content-focus #ar-multi-panel-bar,
+body.ars-content-focus:not(.ars-focus-qr-open) #ar-multi-panel-bar,
 body.ars-content-focus #pov-offscreen-pointer,
 body.ars-content-focus #pov-fixed-recovery-bar,
 body.ars-content-focus #ar-spatial-global-bar,
@@ -12699,13 +12699,34 @@ body.ars-content-focus .spatial-mini-hud {
   pointer-events: none !important;
 }
 
-/* === VIDEO FRAMELESS FOCUS MODE (VISUAL PRESENTATION ONLY — PRESERVES 3DoF SPATIAL ANCHOR & USER SCALE!) === */
-body.ars-content-focus.ars-focus-video #pov-panel-video #pov-card-container,
-body.ars-content-focus.ars-focus-video #pov-panel-video .floating-card-container,
-body.ars-content-focus.ars-focus-video #pov-panel-video .pov-card-theme,
-body.ars-content-focus.ars-focus-video #pov-panel-video .pov-card-video,
-body.ars-content-focus.ars-focus-video #pov-panel-video #pov-card-container.is-spatial-expanded,
-body.ars-content-focus.ars-focus-video #floating-ar-anchor #floating-card-container {
+.ars-focus-qr-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 36px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.42) !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45) !important;
+}
+.ars-focus-qr-btn.hidden {
+  display: none !important;
+}
+
+/* === VIDEO FRAMELESS FOCUS MODE (MODULE-SCOPED — INDEPENDENT OF NOTES FOCUS MODE!) === */
+#pov-panel-video.ars-module-focused #pov-card-container,
+#pov-panel-video.ars-module-focused .floating-card-container,
+#pov-panel-video.ars-module-focused .pov-card-theme,
+#pov-panel-video.ars-module-focused .pov-card-video,
+#pov-panel-video.ars-module-focused #pov-card-container.is-spatial-expanded,
+#floating-ar-anchor.ars-module-focused-video #floating-card-container {
   background: transparent !important;
   border: none !important;
   border-color: transparent !important;
@@ -12718,22 +12739,23 @@ body.ars-content-focus.ars-focus-video #floating-ar-anchor #floating-card-contai
   overflow: visible !important;
 }
 
-body.ars-content-focus.ars-focus-video #floating-card-container .panel-fixed-header,
-body.ars-content-focus.ars-focus-video #pov-card-container .panel-fixed-header,
-body.ars-content-focus.ars-focus-video #floating-card-container .panel-sticky-footer,
-body.ars-content-focus.ars-focus-video #pov-card-container .panel-sticky-footer,
-body.ars-content-focus.ars-focus-video #floating-card-container .player-actions-bar,
-body.ars-content-focus.ars-focus-video #pov-card-container .player-actions-bar,
-body.ars-content-focus.ars-focus-video .pov-telemetry-hud-strip,
-body.ars-content-focus.ars-focus-video .pov-status-banner,
-body.ars-content-focus.ars-focus-video .active-video-details,
-body.ars-content-focus.ars-focus-video .panel-drag-handle,
-body.ars-content-focus.ars-focus-video .edge-resize-handle {
+#floating-ar-anchor.ars-module-focused-video #floating-card-container .panel-fixed-header,
+#pov-panel-video.ars-module-focused #pov-card-container .panel-fixed-header,
+#floating-ar-anchor.ars-module-focused-video #floating-card-container .panel-sticky-footer,
+#pov-panel-video.ars-module-focused #pov-card-container .panel-sticky-footer,
+#floating-ar-anchor.ars-module-focused-video #floating-card-container .player-actions-bar,
+#pov-panel-video.ars-module-focused #pov-card-container .player-actions-bar,
+#pov-panel-video.ars-module-focused .pov-telemetry-hud-strip,
+#pov-panel-video.ars-module-focused .pov-status-banner,
+#pov-panel-video.ars-module-focused .active-video-details,
+#floating-ar-anchor.ars-module-focused-video .active-video-details,
+#pov-panel-video.ars-module-focused .panel-drag-handle,
+#pov-panel-video.ars-module-focused .edge-resize-handle {
   display: none !important;
 }
 
-body.ars-content-focus.ars-focus-video #floating-card-container .panel-scrollable-body,
-body.ars-content-focus.ars-focus-video #pov-card-container .panel-scrollable-body {
+#floating-ar-anchor.ars-module-focused-video #floating-card-container .panel-scrollable-body,
+#pov-panel-video.ars-module-focused #pov-card-container .panel-scrollable-body {
   padding: 0 !important;
   margin: 0 !important;
   height: auto !important;
@@ -12744,8 +12766,8 @@ body.ars-content-focus.ars-focus-video #pov-card-container .panel-scrollable-bod
 }
 
 /* Tightly wrap the 16:9 video player at the user's chosen scale with zero orange border or empty white box */
-body.ars-content-focus.ars-focus-video #ar-player-frame,
-body.ars-content-focus.ars-focus-video #pov-player-frame {
+#floating-ar-anchor.ars-module-focused-video #ar-player-frame,
+#pov-panel-video.ars-module-focused #pov-player-frame {
   width: 100% !important;
   aspect-ratio: 16 / 9 !important;
   height: auto !important;
@@ -12757,21 +12779,21 @@ body.ars-content-focus.ars-focus-video #pov-player-frame {
 }
 
 /* Keep corner resize handle subtle & usable outside the iframe */
-body.ars-content-focus .corner-resize-handle {
+.ars-module-focused .corner-resize-handle {
   opacity: 0.45 !important;
 }
-body.ars-content-focus .corner-resize-handle:hover,
-body.ars-content-focus .corner-resize-handle:active {
+.ars-module-focused .corner-resize-handle:hover,
+.ars-module-focused .corner-resize-handle:active {
   opacity: 1 !important;
 }
 
-/* === NOTES FRAMELESS READING FOCUS MODE (VISUAL PRESENTATION ONLY — PRESERVES 3DoF & FULL PDF RENDERING!) === */
-body.ars-content-focus.ars-focus-nota #pov-panel-nota #pov-nota-card-container,
-body.ars-content-focus.ars-focus-nota #pov-panel-nota .floating-card-container,
-body.ars-content-focus.ars-focus-nota #pov-panel-nota .pov-card-theme,
-body.ars-content-focus.ars-focus-nota #pov-panel-nota .pov-card-nota,
-body.ars-content-focus.ars-focus-nota #pov-panel-nota #pov-nota-card-container.is-spatial-expanded,
-body.ars-content-focus.ars-focus-nota #floating-ar-anchor #floating-card-container {
+/* === NOTES FRAMELESS READING FOCUS MODE (MODULE-SCOPED — INDEPENDENT OF VIDEO FOCUS MODE!) === */
+#pov-panel-nota.ars-module-focused #pov-nota-card-container,
+#pov-panel-nota.ars-module-focused .floating-card-container,
+#pov-panel-nota.ars-module-focused .pov-card-theme,
+#pov-panel-nota.ars-module-focused .pov-card-nota,
+#pov-panel-nota.ars-module-focused #pov-nota-card-container.is-spatial-expanded,
+#floating-ar-anchor.ars-module-focused-nota #floating-card-container {
   background: transparent !important;
   border: none !important;
   border-color: transparent !important;
@@ -12785,25 +12807,27 @@ body.ars-content-focus.ars-focus-nota #floating-ar-anchor #floating-card-contain
 }
 
 /* Hide decorative chrome, metadata header (chapter/PDF badge/duration/title), and bulky toolbar in Notes Focus Mode */
-body.ars-content-focus.ars-focus-nota #floating-card-container .panel-fixed-header,
-body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-fixed-header,
-body.ars-content-focus.ars-focus-nota #floating-card-container .panel-sticky-footer,
-body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-sticky-footer,
-body.ars-content-focus.ars-focus-nota .pov-telemetry-hud-strip,
-body.ars-content-focus.ars-focus-nota .pov-status-banner,
-body.ars-content-focus.ars-focus-nota .ars-btn-enter-focus,
-body.ars-content-focus.ars-focus-nota .panel-drag-handle,
-body.ars-content-focus.ars-focus-nota .edge-resize-handle,
-body.ars-content-focus.ars-focus-nota .nota-content-header,
-body.ars-content-focus.ars-focus-nota #pov-nota-content-header,
-body.ars-content-focus.ars-focus-nota #nota-content-header,
-body.ars-content-focus.ars-focus-nota .nota-reader-toolbar,
-body.ars-content-focus.ars-focus-nota .pov-nota-toolbar {
+#floating-ar-anchor.ars-module-focused-nota #floating-card-container .panel-fixed-header,
+#pov-panel-nota.ars-module-focused #pov-nota-card-container .panel-fixed-header,
+#floating-ar-anchor.ars-module-focused-nota #floating-card-container .panel-sticky-footer,
+#pov-panel-nota.ars-module-focused #pov-nota-card-container .panel-sticky-footer,
+#pov-panel-nota.ars-module-focused .pov-telemetry-hud-strip,
+#pov-panel-nota.ars-module-focused .pov-status-banner,
+#pov-panel-nota.ars-module-focused .ars-btn-enter-focus,
+#floating-ar-anchor.ars-module-focused-nota .ars-float-focus-row,
+#pov-panel-nota.ars-module-focused .panel-drag-handle,
+#pov-panel-nota.ars-module-focused .edge-resize-handle,
+#pov-panel-nota.ars-module-focused .nota-content-header,
+#pov-panel-nota.ars-module-focused #pov-nota-content-header,
+#floating-ar-anchor.ars-module-focused-nota #nota-content-header,
+#pov-panel-nota.ars-module-focused .nota-reader-toolbar,
+#pov-panel-nota.ars-module-focused .pov-nota-toolbar,
+#floating-ar-anchor.ars-module-focused-nota .nota-reader-toolbar {
   display: none !important;
 }
 
-body.ars-content-focus.ars-focus-nota #floating-card-container .panel-scrollable-body,
-body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-scrollable-body {
+#floating-ar-anchor.ars-module-focused-nota #floating-card-container .panel-scrollable-body,
+#pov-panel-nota.ars-module-focused #pov-nota-card-container .panel-scrollable-body {
   padding: 0 !important;
   margin: 0 !important;
   background: transparent !important;
@@ -12813,16 +12837,16 @@ body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-scrollable
   overflow: visible !important;
 }
 
-body.ars-content-focus.ars-focus-nota #pov-active-nota-view:not(.hidden),
-body.ars-content-focus.ars-focus-nota #active-nota-view:not(.hidden) {
+#pov-panel-nota.ars-module-focused #pov-active-nota-view:not(.hidden),
+#floating-ar-anchor.ars-module-focused-nota #active-nota-view:not(.hidden) {
   display: block !important;
   height: auto !important;
   min-height: 0 !important;
 }
 
 /* Fallback HTML/Markdown notes keep high-contrast readable white card */
-body.ars-content-focus.ars-focus-nota:not(.ars-nota-has-pdf) .nota-content-wrapper,
-body.ars-content-focus.ars-focus-nota:not(.ars-nota-has-pdf) #pov-nota-content-wrapper {
+#pov-panel-nota.ars-module-focused:not(.ars-nota-has-pdf) #pov-nota-content-wrapper,
+#floating-ar-anchor.ars-module-focused-nota:not(.ars-nota-has-pdf) .nota-content-wrapper {
   background: rgba(255, 255, 255, 0.97) !important;
   color: #0f172a !important;
   border-radius: 16px !important;
@@ -12834,8 +12858,8 @@ body.ars-content-focus.ars-focus-nota:not(.ars-nota-has-pdf) #pov-nota-content-w
 }
 
 /* TRUE FRAMELESS PDF SURFACE: tightly wraps rendered PDF page with zero outer white card or excess blank space */
-body.ars-content-focus.ars-focus-nota.ars-nota-has-pdf .nota-content-wrapper,
-body.ars-content-focus.ars-focus-nota.ars-nota-has-pdf #pov-nota-content-wrapper {
+#pov-panel-nota.ars-module-focused.ars-nota-has-pdf #pov-nota-content-wrapper,
+#floating-ar-anchor.ars-module-focused-nota.ars-nota-has-pdf .nota-content-wrapper {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -12846,8 +12870,8 @@ body.ars-content-focus.ars-focus-nota.ars-nota-has-pdf #pov-nota-content-wrapper
   overflow: visible !important;
 }
 
-body.ars-content-focus.ars-focus-nota #pov-nota-pdf-container:not(.hidden),
-body.ars-content-focus.ars-focus-nota #nota-pdf-container:not(.hidden) {
+#pov-panel-nota.ars-module-focused #pov-nota-pdf-container:not(.hidden),
+#floating-ar-anchor.ars-module-focused-nota #nota-pdf-container:not(.hidden) {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -12859,7 +12883,8 @@ body.ars-content-focus.ars-focus-nota #nota-pdf-container:not(.hidden) {
   background: transparent !important;
 }
 
-body.ars-content-focus.ars-focus-nota .nota-pdf-canvas-wrap {
+#pov-panel-nota.ars-module-focused .nota-pdf-canvas-wrap,
+#floating-ar-anchor.ars-module-focused-nota .nota-pdf-canvas-wrap {
   display: block !important;
   width: 100% !important;
   height: auto !important;
@@ -12871,7 +12896,8 @@ body.ars-content-focus.ars-focus-nota .nota-pdf-canvas-wrap {
   box-shadow: 0 18px 48px rgba(2, 6, 23, 0.52) !important;
 }
 
-body.ars-content-focus.ars-focus-nota .nota-pdf-canvas {
+#pov-panel-nota.ars-module-focused .nota-pdf-canvas,
+#floating-ar-anchor.ars-module-focused-nota .nota-pdf-canvas {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -12881,6 +12907,303 @@ body.ars-content-focus.ars-focus-nota .nota-pdf-canvas {
   margin: 0 !important;
   border-radius: 14px !important;
   box-shadow: none !important;
+}
+
+/* ============================================================================
+   PHASE 4.2.13 — PDF TOOLBAR ZERO-CLIPPING & MODULE COLOUR IDENTITY
+   ============================================================================ */
+
+/* 1. Responsive PDF Toolbar (Zero clipping of #pov-btn-nota-open-full across 320-430px & landscape) */
+#pov-panel-nota .nota-reader-toolbar,
+#floating-card-container .nota-reader-toolbar,
+.nota-reader-toolbar.pov-nota-toolbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 8px !important;
+  padding: 8px 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+.nota-reader-toolbar .nota-pagination-control,
+.nota-reader-toolbar .nota-zoom-control {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0 !important;
+  max-width: 100% !important;
+}
+
+.nota-reader-toolbar .btn-nota-nav {
+  padding: 5px 9px !important;
+  font-size: 12px !important;
+  min-height: 32px !important;
+  white-space: nowrap !important;
+}
+
+.nota-reader-toolbar .nota-page-indicator {
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 360px) {
+  #pov-panel-nota .nota-reader-toolbar,
+  #floating-card-container .nota-reader-toolbar,
+  .nota-reader-toolbar.pov-nota-toolbar {
+    padding: 6px 6px !important;
+    gap: 5px !important;
+  }
+  .nota-reader-toolbar .nota-pagination-control {
+    gap: 3px !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  .nota-reader-toolbar .nota-zoom-control {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .nota-reader-toolbar .btn-nota-nav {
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+    gap: 2px !important;
+  }
+  .nota-reader-toolbar .nota-page-indicator {
+    font-size: 11px !important;
+  }
+}
+
+.nota-reader-toolbar .btn-zoom,
+.nota-reader-toolbar .btn-zoom-reset,
+.nota-reader-toolbar .btn-nota-open-full {
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 4px 7px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.ars-float-focus-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+/* 2. Explicit Catalogue Selection Buttons ("Pilih Video / Choose Video" & "Pilih Nota / Choose Notes") */
+.ars-catalogue-select-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin-top: 8px !important;
+  padding: 6px 12px !important;
+  min-height: 32px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  border: 1.5px solid transparent !important;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+  align-self: flex-start !important;
+}
+
+.ars-catalogue-select-btn:active {
+  transform: scale(0.97);
+}
+
+/* 3. Video Catalogue — ARSelNel Orange Identity (Zero Green Borders!) */
+#pov-video-selection-view .ar-lib-chapter-section,
+#video-selection-view .ar-lib-chapter-section,
+#pov-video-selection-view .ar-lib-chapter-heading,
+#video-selection-view .ar-lib-chapter-heading,
+#pov-video-selection-view .ar-video-lib-card,
+#video-selection-view .ar-video-lib-card,
+#pov-video-lib-controls,
+#video-lib-controls {
+  --ch-primary: #EA580C;
+  --ch-dark: #9A3412;
+  --ch-light: #FFF7ED;
+  --ch-border: #FDBA74;
+}
+
+#pov-video-selection-view .ar-lib-chapter-heading,
+#video-selection-view .ar-lib-chapter-heading {
+  background: #FFF7ED !important;
+  border: 1.5px solid #FDBA74 !important;
+  border-left: 4px solid #EA580C !important;
+}
+
+#pov-video-selection-view .ar-lib-chapter-code,
+#video-selection-view .ar-lib-chapter-code {
+  background: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+#pov-video-selection-view .ar-video-lib-card,
+#video-selection-view .ar-video-lib-card {
+  border: 1.5px solid #FDBA74 !important;
+  border-left: 4px solid #F97316 !important;
+  background: #FFFFFF !important;
+}
+
+#pov-video-selection-view .ar-video-lib-card:hover,
+#video-selection-view .ar-video-lib-card:hover,
+#pov-video-selection-view .ar-video-lib-card.is-active,
+#video-selection-view .ar-video-lib-card.is-active {
+  background: #FFF7ED !important;
+  border-color: #EA580C !important;
+  box-shadow: 0 0 0 1px #EA580C, 0 4px 12px rgba(234, 88, 12, 0.14) !important;
+}
+
+#pov-video-selection-view .ar-ch-pill,
+#video-selection-view .ar-ch-pill {
+  background: #FFF7ED !important;
+  border: 1px solid #FDBA74 !important;
+  color: #9A3412 !important;
+}
+
+#pov-video-selection-view .ar-active-pill,
+#video-selection-view .ar-active-pill {
+  background: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+.ars-select-video-btn {
+  background: linear-gradient(135deg, #F97316, #EA580C) !important;
+  color: #FFFFFF !important;
+  border-color: #C2410C !important;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28) !important;
+}
+
+.ars-select-video-btn:hover,
+.ars-select-video-btn:focus-visible {
+  filter: brightness(1.06);
+  outline: 2px solid #F97316 !important;
+  outline-offset: 2px !important;
+}
+
+/* 4. Notes Catalogue — ARSelNel Yellow/Gold Identity (Zero Green Borders, High-Contrast Dark Text!) */
+#pov-nota-selection-view .ar-lib-chapter-section,
+#nota-selection-view .ar-lib-chapter-section,
+#pov-nota-selection-view .ar-lib-chapter-heading,
+#nota-selection-view .ar-lib-chapter-heading,
+#pov-nota-selection-view .ar-note-lib-card,
+#nota-selection-view .ar-note-lib-card,
+#pov-nota-lib-controls,
+#nota-lib-controls {
+  --ch-primary: #CA8A04;
+  --ch-dark: #854D0E;
+  --ch-light: #FEFCE8;
+  --ch-border: #FDE047;
+}
+
+#pov-nota-selection-view .ar-lib-chapter-heading,
+#nota-selection-view .ar-lib-chapter-heading {
+  background: #FEFCE8 !important;
+  border: 1.5px solid #FDE047 !important;
+  border-left: 4px solid #CA8A04 !important;
+}
+
+#pov-nota-selection-view .ar-lib-chapter-code,
+#nota-selection-view .ar-lib-chapter-code {
+  background: #EAB308 !important;
+  color: #1E293B !important;
+}
+
+#pov-nota-selection-view .ar-note-lib-card,
+#nota-selection-view .ar-note-lib-card {
+  border: 1.5px solid #FDE047 !important;
+  border-left: 4px solid #EAB308 !important;
+  background: #FFFFFF !important;
+}
+
+#pov-nota-selection-view .ar-note-lib-card:hover,
+#nota-selection-view .ar-note-lib-card:hover,
+#pov-nota-selection-view .ar-note-lib-card.is-active,
+#nota-selection-view .ar-note-lib-card.is-active {
+  background: #FEFCE8 !important;
+  border-color: #CA8A04 !important;
+  box-shadow: 0 0 0 1px #CA8A04, 0 4px 12px rgba(202, 138, 4, 0.16) !important;
+}
+
+#pov-nota-selection-view .ar-note-lib-icon,
+#nota-selection-view .ar-note-lib-icon {
+  background: #FEF9C3 !important;
+  border-color: #FDE047 !important;
+  color: #854D0E !important;
+}
+
+#pov-nota-selection-view .ar-note-lib-card.is-active .ar-note-lib-icon,
+#nota-selection-view .ar-note-lib-card.is-active .ar-note-lib-icon {
+  background: #EAB308 !important;
+  border-color: #CA8A04 !important;
+  color: #1E293B !important;
+}
+
+#pov-nota-selection-view .ar-ch-pill,
+#nota-selection-view .ar-ch-pill {
+  background: #FEF9C3 !important;
+  border: 1px solid #FDE047 !important;
+  color: #854D0E !important;
+}
+
+#pov-nota-selection-view .ar-active-pill,
+#nota-selection-view .ar-active-pill {
+  background: #EAB308 !important;
+  color: #1E293B !important;
+}
+
+.ars-select-nota-btn {
+  background: linear-gradient(135deg, #FACC15, #EAB308) !important;
+  color: #1E293B !important;
+  border-color: #CA8A04 !important;
+  box-shadow: 0 2px 8px rgba(202, 138, 4, 0.25) !important;
+}
+
+.ars-select-nota-btn:hover,
+.ars-select-nota-btn:focus-visible {
+  filter: brightness(1.04);
+  outline: 2px solid #CA8A04 !important;
+  outline-offset: 2px !important;
+}
+
+/* Filter chips in Video (Orange) & Notes (Yellow/Gold) controls — zero green accents */
+#pov-video-lib-controls .ar-lib-chip:not(.is-active),
+#video-lib-controls .ar-lib-chip:not(.is-active),
+#pov-video-lib-controls button[data-chapter]:not(.is-active),
+#video-lib-controls button[data-chapter]:not(.is-active) {
+  border-color: #FDBA74 !important;
+  color: #9A3412 !important;
+  background: #FFF7ED !important;
+}
+#pov-video-lib-controls .ar-lib-chip-dot,
+#video-lib-controls .ar-lib-chip-dot,
+#pov-video-lib-controls .ar-ch-dot,
+#video-lib-controls .ar-ch-dot {
+  background: #EA580C !important;
+}
+
+#pov-nota-lib-controls .ar-lib-chip:not(.is-active),
+#nota-lib-controls .ar-lib-chip:not(.is-active),
+#pov-nota-lib-controls button[data-chapter]:not(.is-active),
+#nota-lib-controls button[data-chapter]:not(.is-active) {
+  border-color: #FDE047 !important;
+  color: #854D0E !important;
+  background: #FEFCE8 !important;
+}
+#pov-nota-lib-controls .ar-lib-chip-dot,
+#nota-lib-controls .ar-lib-chip-dot,
+#pov-nota-lib-controls .ar-ch-dot,
+#nota-lib-controls .ar-ch-dot {
+  background: #CA8A04 !important;
 }
 
 /* Compact Floating PDF Page Navigation Pill (‹  2 / 21  ›) — Notes Focus Mode only */
