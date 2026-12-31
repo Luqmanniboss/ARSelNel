@@ -314,6 +314,44 @@
         });
       }
 
+      // Phase 4.2.11 Final Refinement: Compact PDF page navigation pill (delegates to existing prev/next buttons)
+      const notaPrev = document.getElementById('ars-focus-nota-prev');
+      if (notaPrev && !notaPrev.dataset.arsBound) {
+        notaPrev.dataset.arsBound = '1';
+        notaPrev.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const povPanel = document.getElementById('pov-panel-nota');
+          const targetBtn = (povPanel && !povPanel.classList.contains('hidden'))
+            ? document.getElementById('pov-btn-nota-prev')
+            : document.getElementById('btn-nota-prev');
+          if (targetBtn) targetBtn.click();
+          setTimeout(() => this._syncFocusNotaNav(), 60);
+        });
+      }
+      const notaNext = document.getElementById('ars-focus-nota-next');
+      if (notaNext && !notaNext.dataset.arsBound) {
+        notaNext.dataset.arsBound = '1';
+        notaNext.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const povPanel = document.getElementById('pov-panel-nota');
+          const targetBtn = (povPanel && !povPanel.classList.contains('hidden'))
+            ? document.getElementById('pov-btn-nota-next')
+            : document.getElementById('btn-nota-next');
+          if (targetBtn) targetBtn.click();
+          setTimeout(() => this._syncFocusNotaNav(), 60);
+        });
+      }
+      if (typeof MutationObserver !== 'undefined') {
+        const pageMo = new MutationObserver(() => {
+          if (this.state.contentFocus === 'nota') this._syncFocusNotaNav();
+        });
+        ['pov-nota-page-indicator', 'nota-page-indicator', 'pov-nota-pdf-container', 'nota-pdf-container'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) pageMo.observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        });
+        this.state.notaPageObserver = pageMo;
+      }
+
       // Keyboard Escape safely exits Content Focus Mode
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && this.state.contentFocus) {
@@ -492,7 +530,70 @@
         card.style.maxWidth = 'none';
       }
       this._syncFocusScaleReadout();
+      if (type === 'nota') {
+        requestAnimationFrame(() => this._syncFocusNotaNav());
+      }
       return true;
+    },
+
+    _syncFocusNotaNav() {
+      const nav = document.getElementById('ars-focus-nota-nav');
+      const body = document.body;
+      if (!nav || !body) return;
+
+      const isNotaFocus = this.state.contentFocus === 'nota';
+      if (!isNotaFocus) {
+        nav.classList.add('hidden');
+        body.classList.remove('ars-nota-has-pdf');
+        return;
+      }
+
+      const povPanel = document.getElementById('pov-panel-nota');
+      const usePov = !!(povPanel && !povPanel.classList.contains('hidden'));
+      const pdfCont = document.getElementById(usePov ? 'pov-nota-pdf-container' : 'nota-pdf-container');
+      const pdfCanvas = document.getElementById(usePov ? 'pov-nota-pdf-canvas' : 'nota-pdf-canvas');
+      const hasPdf = !!(pdfCont && !pdfCont.classList.contains('hidden'));
+      body.classList.toggle('ars-nota-has-pdf', hasPdf);
+
+      // Sync compact page label ("2 / 21") and prev/next disabled states from existing controls
+      const srcIndicator = document.getElementById(usePov ? 'pov-nota-page-indicator' : 'nota-page-indicator');
+      const srcPrev = document.getElementById(usePov ? 'pov-btn-nota-prev' : 'btn-nota-prev');
+      const srcNext = document.getElementById(usePov ? 'pov-btn-nota-next' : 'btn-nota-next');
+      const pageEl = document.getElementById('ars-focus-nota-page');
+      const prevBtn = document.getElementById('ars-focus-nota-prev');
+      const nextBtn = document.getElementById('ars-focus-nota-next');
+
+      if (pageEl && srcIndicator) {
+        const rawTxt = (srcIndicator.textContent || '').trim();
+        const m = rawTxt.match(/(\d+)\s*\/\s*(\d+)/);
+        pageEl.textContent = m ? `${m[1]} / ${m[2]}` : rawTxt;
+      }
+      if (prevBtn && srcPrev) prevBtn.disabled = !!srcPrev.disabled;
+      if (nextBtn && srcNext) nextBtn.disabled = !!srcNext.disabled;
+
+      nav.classList.remove('hidden');
+
+      // Collision-aware placement: sit 10px directly below the visible PDF/Notes surface when space permits,
+      // otherwise dock cleanly at bottom safe-area so it NEVER overlaps PDF content or top #ars-focus-bar.
+      const winH = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
+      const topBar = document.getElementById('ars-focus-bar');
+      const topBarBottom = topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 54;
+      const surface = (hasPdf && pdfCanvas && pdfCanvas.getBoundingClientRect().height > 20)
+        ? pdfCanvas
+        : document.getElementById(usePov ? 'pov-nota-content-wrapper' : 'nota-content-wrapper');
+      const navH = nav.getBoundingClientRect().height || 40;
+
+      if (surface) {
+        const sR = surface.getBoundingClientRect();
+        const idealTop = Math.round(sR.bottom + 10);
+        if (sR.height > 20 && idealTop >= topBarBottom + 12 && (idealTop + navH) <= (winH - 12)) {
+          nav.style.top = `${idealTop}px`;
+          nav.style.bottom = 'auto';
+          return;
+        }
+      }
+      nav.style.top = 'auto';
+      nav.style.bottom = 'max(16px, env(safe-area-inset-bottom, 16px))';
     },
 
     enterContentFocus(type, opts = {}) {
@@ -537,8 +638,9 @@
         cqCtrl.explodedDock.setSuspended('non-3d-module', true);
       }
 
-      // For Notes PDFs, ensure PDF container & canvas remain visible and non-destructively refreshed if needed
+      // For Notes PDFs, ensure PDF container & canvas remain visible and sync compact nav pill
       if (type === 'nota') {
+        this._syncFocusNotaNav();
         requestAnimationFrame(() => {
           const pdfCanvas = document.getElementById('pov-nota-pdf-canvas') || document.getElementById('nota-pdf-canvas');
           const pdfContainer = pdfCanvas ? pdfCanvas.closest('.nota-pdf-container') : null;
@@ -546,6 +648,7 @@
             try { window.dispatchEvent(new Event('resize')); } catch (_) {}
           }
           this._syncFocusScaleReadout();
+          this._syncFocusNotaNav();
         });
       } else {
         requestAnimationFrame(() => this._syncFocusScaleReadout());
@@ -563,7 +666,7 @@
 
       const body = document.body;
       if (body) {
-        body.classList.remove('ars-content-focus', 'ars-focus-video', 'ars-focus-nota');
+        body.classList.remove('ars-content-focus', 'ars-focus-video', 'ars-focus-nota', 'ars-nota-has-pdf');
         delete body.dataset.arsContentFocus;
       }
 
@@ -579,8 +682,10 @@
 
       const focusBar = document.getElementById('ars-focus-bar');
       const restoreBtn = document.getElementById('ars-focus-restore-btn');
+      const notaNav = document.getElementById('ars-focus-nota-nav');
       if (focusBar) focusBar.classList.add('hidden');
       if (restoreBtn) restoreBtn.classList.add('hidden');
+      if (notaNav) notaNav.classList.add('hidden');
 
       this.syncLayoutMetrics();
       return true;
@@ -690,6 +795,9 @@
       root.style.setProperty('--ars-ptr-bottom-offset', `${ptrBottomPx}px`);
 
       this.syncPointerSafeZone();
+      if (this.state.contentFocus === 'nota') {
+        this._syncFocusNotaNav();
+      }
       } finally {
         this.state._syncingLayout = false;
       }

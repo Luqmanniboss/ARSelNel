@@ -292,8 +292,8 @@ function check(name, pass, detail = '') {
       const cR = pdfCanvas.getBoundingClientRect();
       const pixel = ctx.getImageData(60, 160, 1, 1).data;
       const hasDrawnPixels = pixel[1] > 100 && pixel[3] === 255;
-      const navBtn = document.getElementById('pov-btn-nota-next');
-      const navVisible = navBtn && getComputedStyle(navBtn).display !== 'none';
+      const navBtn = document.getElementById('ars-focus-nota-next');
+      const navVisible = navBtn && getComputedStyle(document.getElementById('ars-focus-nota-nav')).display !== 'none';
 
       return {
         transformPreserved: Math.abs(beforeNotaLeft - duringNotaLeft) <= 2,

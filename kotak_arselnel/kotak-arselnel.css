@@ -12770,6 +12770,7 @@ body.ars-content-focus.ars-focus-nota #pov-panel-nota #pov-nota-card-container,
 body.ars-content-focus.ars-focus-nota #pov-panel-nota .floating-card-container,
 body.ars-content-focus.ars-focus-nota #pov-panel-nota .pov-card-theme,
 body.ars-content-focus.ars-focus-nota #pov-panel-nota .pov-card-nota,
+body.ars-content-focus.ars-focus-nota #pov-panel-nota #pov-nota-card-container.is-spatial-expanded,
 body.ars-content-focus.ars-focus-nota #floating-ar-anchor #floating-card-container {
   background: transparent !important;
   border: none !important;
@@ -12778,8 +12779,12 @@ body.ars-content-focus.ars-focus-nota #floating-ar-anchor #floating-card-contain
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
 }
 
+/* Hide decorative chrome, metadata header (chapter/PDF badge/duration/title), and bulky toolbar in Notes Focus Mode */
 body.ars-content-focus.ars-focus-nota #floating-card-container .panel-fixed-header,
 body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-fixed-header,
 body.ars-content-focus.ars-focus-nota #floating-card-container .panel-sticky-footer,
@@ -12788,32 +12793,36 @@ body.ars-content-focus.ars-focus-nota .pov-telemetry-hud-strip,
 body.ars-content-focus.ars-focus-nota .pov-status-banner,
 body.ars-content-focus.ars-focus-nota .ars-btn-enter-focus,
 body.ars-content-focus.ars-focus-nota .panel-drag-handle,
-body.ars-content-focus.ars-focus-nota .edge-resize-handle {
+body.ars-content-focus.ars-focus-nota .edge-resize-handle,
+body.ars-content-focus.ars-focus-nota .nota-content-header,
+body.ars-content-focus.ars-focus-nota #pov-nota-content-header,
+body.ars-content-focus.ars-focus-nota #nota-content-header,
+body.ars-content-focus.ars-focus-nota .nota-reader-toolbar,
+body.ars-content-focus.ars-focus-nota .pov-nota-toolbar {
   display: none !important;
 }
 
 body.ars-content-focus.ars-focus-nota #floating-card-container .panel-scrollable-body,
 body.ars-content-focus.ars-focus-nota #pov-nota-card-container .panel-scrollable-body {
   padding: 0 !important;
+  margin: 0 !important;
   background: transparent !important;
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
+  height: auto !important;
   min-height: 0 !important;
-  overflow-y: auto !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
 }
 
 body.ars-content-focus.ars-focus-nota #pov-active-nota-view:not(.hidden),
 body.ars-content-focus.ars-focus-nota #active-nota-view:not(.hidden) {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
+  display: block !important;
+  height: auto !important;
   min-height: 0 !important;
 }
 
-/* High-contrast readable notes surface + guaranteed full PDF canvas visibility */
-body.ars-content-focus.ars-focus-nota .nota-content-wrapper,
-body.ars-content-focus.ars-focus-nota #pov-nota-content-wrapper {
+/* Fallback HTML/Markdown notes keep high-contrast readable white card */
+body.ars-content-focus.ars-focus-nota:not(.ars-nota-has-pdf) .nota-content-wrapper,
+body.ars-content-focus.ars-focus-nota:not(.ars-nota-has-pdf) #pov-nota-content-wrapper {
   background: rgba(255, 255, 255, 0.97) !important;
   color: #0f172a !important;
   border-radius: 16px !important;
@@ -12822,8 +12831,19 @@ body.ars-content-focus.ars-focus-nota #pov-nota-content-wrapper {
   padding: 12px 14px !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
-  flex: 1 1 auto !important;
-  min-height: 260px !important;
+}
+
+/* TRUE FRAMELESS PDF SURFACE: tightly wraps rendered PDF page with zero outer white card or excess blank space */
+body.ars-content-focus.ars-focus-nota.ars-nota-has-pdf .nota-content-wrapper,
+body.ars-content-focus.ars-focus-nota.ars-nota-has-pdf #pov-nota-content-wrapper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
 }
 
 body.ars-content-focus.ars-focus-nota #pov-nota-pdf-container:not(.hidden),
@@ -12833,16 +12853,22 @@ body.ars-content-focus.ars-focus-nota #nota-pdf-container:not(.hidden) {
   opacity: 1 !important;
   width: 100% !important;
   height: auto !important;
-  min-height: 200px !important;
-  flex-shrink: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
 }
 
 body.ars-content-focus.ars-focus-nota .nota-pdf-canvas-wrap {
   display: block !important;
   width: 100% !important;
   height: auto !important;
-  overflow-x: auto !important;
-  overflow-y: visible !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  box-shadow: 0 18px 48px rgba(2, 6, 23, 0.52) !important;
 }
 
 body.ars-content-focus.ars-focus-nota .nota-pdf-canvas {
@@ -12852,16 +12878,70 @@ body.ars-content-focus.ars-focus-nota .nota-pdf-canvas {
   width: 100% !important;
   max-width: 100% !important;
   height: auto !important;
-  margin: 0 auto !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 
-body.ars-content-focus.ars-focus-nota .nota-reader-toolbar,
-body.ars-content-focus.ars-focus-nota .pov-nota-toolbar {
-  margin-bottom: 8px !important;
-  border-radius: 14px !important;
-  background: rgba(15, 23, 42, 0.90) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+/* Compact Floating PDF Page Navigation Pill (‹  2 / 21  ›) — Notes Focus Mode only */
+.ars-focus-nota-nav {
+  position: fixed !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 10180 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.42) !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.48) !important;
+  pointer-events: auto !important;
+}
+
+.ars-focus-nota-nav.hidden {
+  display: none !important;
+}
+
+.ars-focus-nav-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
-  flex-shrink: 0 !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+}
+
+.ars-focus-nav-btn:disabled {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+}
+
+.ars-focus-nav-btn:hover:not(:disabled),
+.ars-focus-nav-btn:focus-visible {
+  background: rgba(16, 185, 129, 0.3) !important;
+  border-color: #34d399 !important;
+  outline: 2px solid #34d399 !important;
+  outline-offset: 1px !important;
+}
+
+.ars-focus-nav-page {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  min-width: 48px !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums !important;
 }
