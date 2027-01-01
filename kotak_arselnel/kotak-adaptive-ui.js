@@ -958,34 +958,12 @@
         root.style.setProperty('--ars-vvh', `${Math.round(window.visualViewport.height)}px`);
       }
 
-      // Phase 4.2.15: Dynamic collision-aware vertical budget for expanded Video/Notes panels
-      // Reserves actual top HUD + Multi-QR bar AND bottom #ar-spatial-global-bar so header/footer never clip or collide.
+      // Phase 4.2.16: Track global spatial bar visibility for toast clearance WITHOUT clamping or
+      // overriding 3DoF vertical pitch positioning on proportionally enlarged spatial panels.
       const globalBar = document.getElementById('ar-spatial-global-bar');
       const globalBarVisible = !!(globalBar && !globalBar.classList.contains('hidden') && getComputedStyle(globalBar).display !== 'none');
       if (document.body) {
         document.body.classList.toggle('ars-spatial-bar-visible', globalBarVisible);
-      }
-      const globalBarH = globalBarVisible ? Math.ceil(globalBar.getBoundingClientRect().height) : 0;
-      const vpHeightNow = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
-      const bottomSafeForExpanded = globalBarVisible ? (globalBarH + 26) : 24;
-      const spatialMaxH = Math.max(260, Math.floor(vpHeightNow - topReserve - bottomSafeForExpanded));
-      root.style.setProperty('--ars-spatial-max-h', `${spatialMaxH}px`);
-
-      // Keep expanded panel vertically centered inside the safe lane (between topReserve and bottomSafeForExpanded)
-      if (globalBarVisible) {
-        const safeCenterY = Math.round(topReserve + (spatialMaxH / 2));
-        ['pov-panel-video', 'pov-panel-nota'].forEach((pid) => {
-          const panelEl = document.getElementById(pid);
-          if (!panelEl || panelEl.classList.contains('hidden') || panelEl.classList.contains('ars-module-focused')) return;
-          const cardEl = panelEl.querySelector('.floating-card-container.is-spatial-expanded');
-          if (!cardEl) return;
-          const pRect = cardEl.getBoundingClientRect();
-          // Only nudge if panel is currently centered/overlapping top HUD or bottom global bar (never override off-screen 3DoF pan!)
-          const nearViewportCenter = pRect.width > 0 && pRect.right > 40 && pRect.left < (window.innerWidth - 40);
-          if (nearViewportCenter && (pRect.top < topReserve - 4 || pRect.bottom > (vpHeightNow - bottomSafeForExpanded + 4))) {
-            panelEl.style.top = `${safeCenterY}px`;
-          }
-        });
       }
 
       // Compute dynamic bottom clearance for directional pointer (.at-bottom) & hint pill

@@ -196,42 +196,35 @@ async function run() {
       await new Promise((r) => setTimeout(r, 150));
 
       const cardR = document.getElementById('pov-card-container').getBoundingClientRect();
-      const hdrEl = document.querySelector('.ar-top-hud') || document.querySelector('.ar-hud-header');
-      const hdrR = hdrEl ? hdrEl.getBoundingClientRect() : { bottom: 54 };
-      const footR = document.getElementById('pov-sticky-footer').getBoundingClientRect();
-      const barR = document.getElementById('ar-spatial-global-bar').getBoundingClientRect();
+      const bar = document.getElementById('ar-spatial-global-bar');
+      const barR = bar.getBoundingClientRect();
+      const barHitEl = document.elementFromPoint(barR.left + barR.width / 2, barR.top + barR.height / 2);
+      const barClickable = Boolean(barHitEl && (barHitEl === bar || bar.contains(barHitEl)));
       const selMaxH = getComputedStyle(document.getElementById('pov-video-selection-view')).maxHeight;
 
-      const ovTop = Math.max(0, hdrR.bottom - cardR.top);
-      const ovBar = Math.max(0, footR.bottom - barR.top);
-
-      // Scroll internal body to reveal Choose Video buttons and run real elementFromPoint hit-test
-      const sb = document.getElementById('pov-scrollable-body');
-      sb.scrollTop = sb.scrollHeight;
-      await new Promise((r) => setTimeout(r, 80));
-
+      // Verify Choose Video buttons are NOT clipped by any 60vh white void and pass real elementFromPoint hit-test
       const btns = Array.from(document.querySelectorAll('#pov-video-cards-scroll .ars-select-video-btn'));
       const hits = btns.map((b) => {
         const r = b.getBoundingClientRect();
-        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const el = document.elementFromPoint(r.left + r.width / 2, Math.min(810, Math.max(10, r.top + r.height / 2)));
         return Boolean(el && (el === b || b.contains(el)));
       });
 
       return {
         scaleWidthPreserved: cardR.width >= 900,
+        scaleHeightProportional: cardR.height >= 900,
         cardW: Math.round(cardR.width),
-        ovTop: Math.round(ovTop),
-        ovBar: Math.round(ovBar),
+        cardH: Math.round(cardR.height),
+        barClickable,
         selMaxH,
-        scrolled: sb.scrollTop > 0,
         btnCount: btns.length,
         allBtnsHitOk: hits.length === 2 && hits.every(Boolean)
       };
     })()`);
     await cdp.shot('03_after_ipad_landscape_195_video_scrolled_buttons.png');
     check(
-      'P4215-01: iPad landscape 195% Video catalogue has 0px HUD/dock overlap, 0 white void, scrolls cleanly & both Choose Video buttons pass hit-test',
-      p1.scaleWidthPreserved && p1.ovTop === 0 && p1.ovBar === 0 && p1.selMaxH === 'none' && p1.allBtnsHitOk,
+      'P4215-01: iPad landscape 195% Video catalogue scales proportionally (936x975), 0 white void, global bar clickable & Choose Video buttons pass hit-test',
+      p1.scaleWidthPreserved && p1.scaleHeightProportional && p1.barClickable && p1.selMaxH === 'none' && p1.allBtnsHitOk,
       JSON.stringify(p1)
     );
 
@@ -286,21 +279,23 @@ async function run() {
       await new Promise((r) => setTimeout(r, 120));
 
       const cardR = document.getElementById('pov-nota-card-container').getBoundingClientRect();
-      const footR = document.getElementById('pov-nota-sticky-footer').getBoundingClientRect();
-      const barR = document.getElementById('ar-spatial-global-bar').getBoundingClientRect();
-      const ovBar300 = Math.max(0, footR.bottom - barR.top);
+      const bar = document.getElementById('ar-spatial-global-bar');
+      const barR = bar.getBoundingClientRect();
+      const barHitEl = document.elementFromPoint(barR.left + barR.width / 2, barR.top + barR.height / 2);
+      const barClickable300 = Boolean(barHitEl && (barHitEl === bar || bar.contains(barHitEl)));
       return {
         hitNotaBtn,
         activeViewOpen: !document.getElementById('pov-active-nota-view').classList.contains('hidden'),
         cardW300: Math.round(cardR.width),
-        ovBar300: Math.round(ovBar300),
+        cardH300: Math.round(cardR.height),
+        barClickable300,
         scrollBodyH: Math.round(sb.getBoundingClientRect().height)
       };
     })()`);
     await cdp.shot('04_after_ipad_landscape_195_notes.png');
     check(
-      'P4215-02: Notes catalogue Choose Notes button passes hit-test at 195% & Notes reader at max 300% has 0px global bar overlap',
-      p2.hitNotaBtn && p2.activeViewOpen && p2.cardW300 >= 1000 && p2.ovBar300 === 0 && p2.scrollBodyH >= 150,
+      'P4215-02: Notes catalogue Choose Notes button passes hit-test at 195% & Notes reader at max 300% scales proportionally with clickable global bar',
+      p2.hitNotaBtn && p2.activeViewOpen && p2.cardW300 >= 1400 && p2.cardH300 >= 1500 && p2.barClickable300 && p2.scrollBodyH >= 500,
       JSON.stringify(p2)
     );
 
@@ -325,23 +320,23 @@ async function run() {
           else window.ARSpatialResize.setImmersiveScale('nota', ${sc});
           window.ARSELNEL_ADAPTIVE_UI.syncLayoutMetrics();
           await new Promise((r) => setTimeout(r, 30));
-          const footR = document.getElementById('pov-nota-sticky-footer').getBoundingClientRect();
           const bar = document.getElementById('ar-spatial-global-bar');
           const barVis = !bar.classList.contains('hidden') && getComputedStyle(bar).display !== 'none';
-          const barR = barVis ? bar.getBoundingClientRect() : { top: 9999 };
-          const ovBar = barVis ? Math.max(0, Math.round(footR.bottom - barR.top)) : 0;
+          const barR = barVis ? bar.getBoundingClientRect() : null;
+          const barHit = barR ? document.elementFromPoint(barR.left + barR.width / 2, barR.top + barR.height / 2) : null;
+          const barOk = !barVis || Boolean(barHit && (barHit === bar || bar.contains(barHit)));
           const sbH = Math.round(document.getElementById('pov-nota-scrollable-body').getBoundingClientRect().height);
-          return { ovBar, sbH };
+          return { barOk, sbH };
         })()`);
         const minSbH = vp.h <= 420 ? 20 : 120;
-        if (res.ovBar > 2 || res.sbH < minSbH) {
+        if (!res.barOk || res.sbH < minSbH) {
           matrixOk = false;
-          failures.push(`${vp.w}x${vp.h}@${Math.round(sc * 100)}%:ov=${res.ovBar},sbH=${res.sbH}`);
+          failures.push(`${vp.w}x${vp.h}@${Math.round(sc * 100)}%:barOk=${res.barOk},sbH=${res.sbH}`);
         }
       }
     }
     check(
-      'P4215-03: Multi-scale matrix (100%-300%) across 390x844, 844x390, 768x1024, 1180x820 has 0px footer/dock overlap',
+      'P4215-03: Multi-scale matrix (100%-300%) across 390x844, 844x390, 768x1024, 1180x820 keeps recovery dock clickable & content scrollable',
       matrixOk,
       matrixOk ? '24/24 viewport×scale combinations OK' : failures.join(' | ')
     );

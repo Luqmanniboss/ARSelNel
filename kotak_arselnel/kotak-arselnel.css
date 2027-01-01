@@ -13235,11 +13235,16 @@ body.ars-content-focus .spatial-mini-hud {
   padding-bottom: 12px !important;
 }
 
-/* 2. Preserve user custom horizontal scale (125%–300%) while bounding vertical height cleanly between
-      top HUD and bottom #ar-spatial-global-bar so header, catalogue, PDF, and footer NEVER clip or collide */
+/* 2. Phase 4.2.16 — TRUE PROPORTIONAL 2D SPATIAL SCALING (125%–300%):
+      Both width AND height scale proportionally via --ar-spatial-w & --ar-spatial-h.
+      Panels at 195%–300% legitimately extend beyond the camera viewport and are explored via
+      3DoF yaw/pitch head-tilting + smooth internal vertical scrolling (touch-action: pan-y). */
 #pov-panel-video:not(.ars-module-focused) #pov-card-container.is-spatial-expanded,
 #pov-panel-nota:not(.ars-module-focused) #pov-nota-card-container.is-spatial-expanded {
-  max-height: var(--ars-spatial-max-h, calc(100dvh - 148px)) !important;
+  width: var(--ar-spatial-w, auto) !important;
+  height: var(--ar-spatial-h, auto) !important;
+  max-width: none !important;
+  max-height: none !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
@@ -13253,6 +13258,7 @@ body.ars-content-focus .spatial-mini-hud {
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
   padding-bottom: 16px !important;
 }
 
@@ -13274,28 +13280,6 @@ body.ars-content-focus .spatial-mini-hud {
 body.ars-spatial-bar-visible .ar-toast,
 body.ars-spatial-bar-visible #toast-notification {
   bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
-}
-
-/* Compact header/footer on short mobile landscape screens (e.g. 844x390) so scrollable content stays roomy */
-@media (max-height: 460px) {
-  #pov-panel-video:not(.ars-module-focused) #pov-card-container.is-spatial-expanded .panel-fixed-header,
-  #pov-panel-nota:not(.ars-module-focused) #pov-nota-card-container.is-spatial-expanded .panel-fixed-header {
-    padding: 4px 10px !important;
-    gap: 4px !important;
-  }
-  #pov-panel-video:not(.ars-module-focused) #pov-card-container.is-spatial-expanded .pinned-toolbar,
-  #pov-panel-nota:not(.ars-module-focused) #pov-nota-card-container.is-spatial-expanded .pinned-toolbar {
-    padding: 3px 6px !important;
-    gap: 4px !important;
-  }
-  #pov-panel-video:not(.ars-module-focused) #pov-card-container.is-spatial-expanded .panel-sticky-footer,
-  #pov-panel-nota:not(.ars-module-focused) #pov-nota-card-container.is-spatial-expanded .panel-sticky-footer {
-    padding: 5px 10px !important;
-  }
-  #pov-panel-video:not(.ars-module-focused) #pov-card-container.is-spatial-expanded .panel-scrollable-body,
-  #pov-panel-nota:not(.ars-module-focused) #pov-nota-card-container.is-spatial-expanded .panel-scrollable-body {
-    min-height: 0 !important;
-  }
 }
 
 /* Compact Floating PDF Page Navigation Pill (‹  2 / 21  ›) — Notes Focus Mode only */
