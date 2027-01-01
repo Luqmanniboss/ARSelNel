@@ -1183,6 +1183,7 @@
       const rawMode = p.placementMode || 'MARKER_FOLLOW';
       const isLocked = (rawMode === 'POV_LOCKED' || rawMode === 'WORLD_LOCKED');
       const isSetup = (rawMode === 'POV_SETUP');
+      const isWaitingSensor = (rawMode === 'POV_LOCK_WAITING');
 
       let btnStart = null, btnAnchor = null, btnCancel = null, btnExit = null;
       let anchorIcon = null, anchorText = null;
@@ -1240,13 +1241,18 @@
       }
 
       if (isLocked) {
-        // POV_LOCKED: only Exit POV is visible
+        // Phase 4.2.14 POV_LOCKED: Explicit Reposition (Alih Arah) + Unlock View (Buka Kunci)
         if (btnStart) btnStart.classList.add('hidden');
         if (btnAnchor) {
-          btnAnchor.classList.add('hidden', 'is-locked');
+          if (id === 'video' || id === 'nota') {
+            btnAnchor.classList.remove('hidden');
+            btnAnchor.classList.add('is-locked');
+          } else {
+            btnAnchor.classList.add('hidden', 'is-locked');
+          }
         }
-        if (anchorIcon) anchorIcon.textContent = 'refresh';
-        if (anchorText) anchorText.textContent = 'Alih / Letak Semula';
+        if (anchorIcon) anchorIcon.textContent = 'open_with';
+        if (anchorText) anchorText.textContent = 'Alih Arah';
         if (btnCancel) btnCancel.classList.add('hidden');
         if (btnExit) btnExit.classList.remove('hidden');
 
@@ -1261,6 +1267,24 @@
         }
         if (bannerIcon) bannerIcon.textContent = 'lock';
         if (bannerText) bannerText.textContent = 'Pandangan Dikunci! Pusingkan peranti untuk melihat panel dalam ruang 360°.';
+      } else if (isWaitingSensor) {
+        // Honest waiting state while awaiting first valid stabilized sensor sample (never displays false Locked!)
+        if (btnStart) btnStart.classList.add('hidden');
+        if (btnAnchor) btnAnchor.classList.add('hidden');
+        if (btnCancel) btnCancel.classList.remove('hidden');
+        if (btnExit) btnExit.classList.add('hidden');
+
+        if (btnStartSingle) btnStartSingle.classList.add('hidden');
+        if (btnAnchorSingle) btnAnchorSingle.classList.add('hidden');
+        if (btnCancelSingle) btnCancelSingle.classList.remove('hidden');
+        if (btnExitSingle) btnExitSingle.classList.add('hidden');
+
+        if (valStatus) {
+          valStatus.textContent = 'Mengesan sensor orientasi…';
+          valStatus.style.color = '#f59e0b';
+        }
+        if (bannerIcon) bannerIcon.textContent = 'sensors';
+        if (bannerText) bannerText.textContent = 'Mengesan sensor orientasi… Pandangan akan dikunci sebaik sahaja data sensor sah diterima.';
       } else if (isSetup) {
         // POV_SETUP: Anchor and Cancel visible, Start and Exit hidden
         if (btnStart) btnStart.classList.add('hidden');
@@ -1319,7 +1343,75 @@
       }
     },
 
-    async enterPanelPOVSetup(id) {
+    /**
+     * Phase 4.2.14 — One-Tap Immediate POV Lock (UNLOCKED -> LOCKED)
+     * Captures the current valid stabilized orientation immediately without requiring Place Here.
+     * If valid sensor data is not yet available, waits honestly without showing a false Locked state.
+     */
+    async lockPanelImmediate(id) {
+      const p = this.panels.get(id);
+      if (!p) return false;
+      p._repositionBackup = null;
+      await this.enterPanelPOVSetup(id, { silent: true, immediateLock: true });
+
+      const hasValidPose = Boolean(
+        (ARState.pov.hasSensor || ARState.pov.isSimulated) &&
+        ARState.pov.currentQuaternion
+      );
+
+      if (hasValidPose) {
+        p.pendingImmediateLock = false;
+        this.lockPanelPOV(id);
+        return true;
+      }
+
+      // Honest waiting state until first valid stabilized orientation sample arrives
+      p.pendingImmediateLock = true;
+      p.placementMode = 'POV_LOCK_WAITING';
+      p.isLocked = false;
+      const el = p.element || (typeof document !== 'undefined' ? document.getElementById(p.elementId) : null);
+      if (el) el.setAttribute('data-placement-mode', 'POV_LOCK_WAITING');
+      this.syncPanelControlUI(id);
+      showToast('📡 Mengesan sensor orientasi… Pandangan akan dikunci secara automatik.', 2400);
+
+      if (p._waitLockTimer) clearTimeout(p._waitLockTimer);
+      p._waitLockTimer = setTimeout(() => {
+        if (!p.pendingImmediateLock) return;
+        const nowValid = Boolean((ARState.pov.hasSensor || ARState.pov.isSimulated) && ARState.pov.currentQuaternion);
+        if (nowValid) {
+          p.pendingImmediateLock = false;
+          this.lockPanelPOV(id);
+        } else {
+          // Prolonged unavailability: never fake Locked state
+          p.pendingImmediateLock = false;
+          this.exitPanelPOV(id);
+          showToast('⚠️ Sensor orientasi tidak tersedia. Cuba semula atau gunakan Mod Semat Skrin.', 3600);
+        }
+      }, 2800);
+      return false;
+    },
+
+    /**
+     * Phase 4.2.14 — Explicit Reposition Workflow (LOCKED -> REPOSITIONING -> LOCKED)
+     * Preserves previous locked anchor as backup so Cancel restores it cleanly.
+     */
+    startPanelReposition(id) {
+      const p = this.panels.get(id);
+      if (!p || p.placementMode !== 'POV_LOCKED') return false;
+
+      p._repositionBackup = {
+        referenceQuaternion: p.referenceQuaternion ? p.referenceQuaternion.clone() : null,
+        anchorWorldVector: p.anchorWorldVector ? p.anchorWorldVector.clone() : null,
+        anchorYaw: Number.isFinite(p.anchorYaw) ? p.anchorYaw : 0,
+        anchorPitch: Number.isFinite(p.anchorPitch) ? p.anchorPitch : 0,
+        dragOffset: p.dragOffset ? { x: p.dragOffset.x || 0, y: p.dragOffset.y || 0 } : { x: 0, y: 0 }
+      };
+
+      this.unlockPanelPOV(id);
+      return true;
+    },
+
+    async enterPanelPOVSetup(id, opts = {}) {
       const p = this.panels.get(id);
       if (!p) return;
       initThreeHelpers();
@@ -1428,8 +1520,10 @@
         });
       }
 
-      const pNames = { video: 'Video', nota: 'Nota', kuiz: 'Kuiz', selbot: 'SelBot AI' };
-      showToast(`🧭 Mod Kunci Pandangan (${pNames[id] || id}): Halakan peranti ke arah pilihan dan tekan "Letak di Arah Ini".`);
+      if (!opts || !opts.silent) {
+        const pNames = { video: 'Video', nota: 'Nota', kuiz: 'Kuiz', selbot: 'SelBot AI' };
+        showToast(`🧭 Mod Kunci Pandangan (${pNames[id] || id}): Halakan peranti ke arah pilihan dan tekan "Letak di Arah Ini".`);
+      }
     },
 
     pinPanelToScreen(id) {
@@ -1612,6 +1706,9 @@
       }
       p.anchorYaw = Number.isFinite(ARState.pov.currentYaw) ? ARState.pov.currentYaw : 0;
       p.anchorPitch = Number.isFinite(ARState.pov.currentPitch) ? ARState.pov.currentPitch : 0;
+      p.pendingImmediateLock = false;
+      if (p._waitLockTimer) { clearTimeout(p._waitLockTimer); p._waitLockTimer = null; }
+      p._repositionBackup = null;
       p.placementMode = 'POV_LOCKED';
       p.isLocked = true;
       p.isVisible = true;
@@ -1694,6 +1791,9 @@
     exitPanelPOV(id) {
       const p = this.panels.get(id);
       if (!p) return;
+      p.pendingImmediateLock = false;
+      if (p._waitLockTimer) { clearTimeout(p._waitLockTimer); p._waitLockTimer = null; }
+      p._repositionBackup = null;
       p.placementMode = 'MARKER_FOLLOW';
       p.isLocked = false;
       p.referenceQuaternion = null;
@@ -1748,6 +1848,32 @@
     },
 
     cancelPanelPOV(id) {
+      const p = this.panels.get(id);
+      if (p && p._repositionBackup && p._repositionBackup.referenceQuaternion && p._repositionBackup.anchorWorldVector) {
+        const bk = p._repositionBackup;
+        p.referenceQuaternion = bk.referenceQuaternion.clone();
+        p.anchorWorldVector = bk.anchorWorldVector.clone();
+        p.anchorYaw = bk.anchorYaw;
+        p.anchorPitch = bk.anchorPitch;
+        p.dragOffset = bk.dragOffset ? { x: bk.dragOffset.x || 0, y: bk.dragOffset.y || 0 } : { x: 0, y: 0 };
+        p._repositionBackup = null;
+        p.placementMode = 'POV_LOCKED';
+        p.isLocked = true;
+        p.isVisible = true;
+
+        const el = p.element || (typeof document !== 'undefined' ? document.getElementById(p.elementId) : null);
+        if (el) {
+          el.classList.remove('is-centered', 'hidden');
+          el.classList.add('is-visible');
+          el.setAttribute('data-placement-mode', 'POV_LOCKED');
+        }
+        ARState.systemMode = SYSTEM_MODES.POV_LOCKED;
+        this.syncPanelControlUI(id);
+        if (typeof renderSinglePOVFrame === 'function') renderSinglePOVFrame();
+        updateDiagnosticsData();
+        showToast('↩️ Alih arah dibatalkan. Kedudukan kunci asal dikekalkan.', 2000);
+        return;
+      }
       this.exitPanelPOV(id);
     },
 
@@ -11638,10 +11764,16 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (DOM.povNotaSizeL) DOM.povNotaSizeL.addEventListener('click', () => setPOVPanelSize('large', 'nota'));
     if (DOM.povNotaBtnToggleCam) DOM.povNotaBtnToggleCam.addEventListener('click', toggleCameraPower);
     if (DOM.povNotaBtnStartPOV) {
-      DOM.povNotaBtnStartPOV.addEventListener('click', (e) => {
+      DOM.povNotaBtnStartPOV.addEventListener('click', async (e) => {
         e.stopPropagation();
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            const perm = await DeviceOrientationEvent.requestPermission();
+            if (perm === 'granted') ARState.pov.permissionGranted = true;
+          } catch (_) {}
+        }
         if (typeof SpatialPanelManager !== 'undefined') {
-          SpatialPanelManager.enterPanelPOVSetup('nota');
+          SpatialPanelManager.lockPanelImmediate('nota');
         } else {
           startPOVMode();
         }
@@ -11651,7 +11783,12 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       DOM.povNotaBtnAnchor.addEventListener('click', (e) => {
         e.stopPropagation();
         if (typeof SpatialPanelManager !== 'undefined') {
-          SpatialPanelManager.lockPanelPOV('nota');
+          const pNota = SpatialPanelManager.getPanel('nota');
+          if (pNota && pNota.placementMode === 'POV_LOCKED') {
+            SpatialPanelManager.startPanelReposition('nota');
+          } else {
+            SpatialPanelManager.lockPanelPOV('nota');
+          }
         } else {
           anchorPOVAtCurrentHeading();
         }
@@ -12213,6 +12350,16 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       DOM.povSensorPing.style.boxShadow = '0 0 10px #10b981';
     }
 
+    // Phase 4.2.14: Complete any pending one-tap lock immediately once first valid stabilized pose arrives
+    if (typeof SpatialPanelManager !== 'undefined' && ARState.pov.currentQuaternion) {
+      SpatialPanelManager.getAllPanels().forEach((pan) => {
+        if (pan && pan.pendingImmediateLock) {
+          pan.pendingImmediateLock = false;
+          SpatialPanelManager.lockPanelPOV(pan.id);
+        }
+      });
+    }
+
     updateDiagnosticsData();
   }
 
@@ -12285,6 +12432,18 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
             DOM.povSensorPing.style.boxShadow = '0 0 8px #38bdf8';
           }
           if (DOM.povSimController) DOM.povSimController.classList.remove('hidden');
+          if (typeof SpatialPanelManager !== 'undefined') {
+            initThreeHelpers();
+            if (!ARState.pov.currentQuaternion && window.THREE) {
+              ARState.pov.currentQuaternion = new window.THREE.Quaternion();
+            }
+            SpatialPanelManager.getAllPanels().forEach((pan) => {
+              if (pan && pan.pendingImmediateLock) {
+                pan.pendingImmediateLock = false;
+                SpatialPanelManager.lockPanelPOV(pan.id);
+              }
+            });
+          }
           showToast('ℹ️ Komputer riba dikesan. Mod simulasi giroskop diaktifkan.');
         }
       }
@@ -13261,7 +13420,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         // Effective placement mode: if p has specific placementMode use it, otherwise fall back to ARState.systemMode
         const mode = p.placementMode || ARState.systemMode;
 
-        if (mode === 'POV_SETUP') {
+        if (mode === 'POV_SETUP' || mode === 'POV_LOCK_WAITING') {
           if (p.id !== 'cellquest') {
             if (!el.classList.contains('is-centered')) {
               el.classList.add('is-centered');
@@ -14270,7 +14429,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       }
       if (typeof SpatialPanelManager !== 'undefined') {
-        SpatialPanelManager.enterPanelPOVSetup(targetMod);
+        if (targetMod === 'video' || targetMod === 'nota') {
+          SpatialPanelManager.lockPanelImmediate(targetMod);
+        } else {
+          SpatialPanelManager.enterPanelPOVSetup(targetMod);
+        }
       } else {
         startPOVMode();
       }
@@ -14354,7 +14517,12 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       DOM.povBtnAnchor.addEventListener('click', (e) => {
         if (e && e.stopPropagation) e.stopPropagation();
         if (typeof SpatialPanelManager !== 'undefined') {
-          SpatialPanelManager.lockPanelPOV('video');
+          const pVid = SpatialPanelManager.getPanel('video');
+          if (pVid && pVid.placementMode === 'POV_LOCKED') {
+            SpatialPanelManager.startPanelReposition('video');
+          } else {
+            SpatialPanelManager.lockPanelPOV('video');
+          }
         } else {
           anchorPOVAtCurrentHeading();
         }

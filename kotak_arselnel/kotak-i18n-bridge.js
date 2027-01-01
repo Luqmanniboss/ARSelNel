@@ -33,6 +33,8 @@
     ['Keluar Pandangan', 'Unlock View'],
     ['Letak di Arah Ini', 'Place Here'],
     ['Alih Arah', 'Reposition'],
+    ['Batal', 'Cancel'],
+    ['Mengesan sensor orientasi…', 'Detecting orientation sensor…'],
     ['Saiz Bebas', 'Custom Size'],
     ['Mod Imersif', 'Immersive Mode'],
     ['Pusatkan Panel', 'Centre Panel'],
