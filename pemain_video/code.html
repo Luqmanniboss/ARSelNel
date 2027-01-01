@@ -173,6 +173,49 @@
                 width: calc(100% - 32px);
             }
         }
+        /* ARSelNel Learning Studio Watch Page Styles */
+        .studio-surface {
+            background: rgba(255, 252, 247, 0.96);
+            border: 1px solid rgba(251, 146, 60, 0.28);
+            box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(234, 88, 12, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .studio-player-frame {
+            box-shadow: 0 22px 50px -16px rgba(15, 23, 42, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.35);
+        }
+        .studio-topic-card {
+            background: linear-gradient(180deg, #FFFDF9 0%, #FFF7ED 100%);
+            border: 1px solid rgba(251, 146, 60, 0.28);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+        .studio-organelle-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid rgba(251, 146, 60, 0.35);
+            color: #1E293B;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .studio-playlist-card {
+            transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+        }
+        .studio-playlist-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -8px rgba(234, 88, 12, 0.22);
+        }
+        .studio-playlist-card.is-playing {
+            background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+            border-color: #F97316;
+            box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 8px 18px -10px rgba(234, 88, 12, 0.3);
+        }
     </style>
     <link rel="stylesheet" href="../assets/css/student-shell.css"/>
 </head>
@@ -260,99 +303,308 @@
     </div>
   </header>
 
-  <!-- Main Content Wrapper -->
-  <main class="main-container mt-28 space-y-6">
-    <!-- Back to Video Library Button -->
-    <div class="px-margin-mobile">
-      <a href="../perpustakaan_video/code.html" id="btn-back-to-library" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 font-bold text-xs sm:text-sm border border-slate-200 hover:border-orange-300 shadow-xs transition-all duration-200 group">
-        <span class="material-symbols-outlined text-base group-hover:-translate-x-1 transition-transform">arrow_back</span>
-        <span>Kembali ke Senarai Video</span>
+  <!-- Main Content Wrapper — ARSelNel Learning Studio -->
+  <main class="main-container mt-24 pb-12">
+    <!-- Top Studio Navigation Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <a href="../perpustakaan_video/code.html" id="btn-back-to-library" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#FFFDF9]/95 hover:bg-orange-50 text-slate-800 hover:text-orange-700 font-bold text-xs sm:text-sm border border-orange-200/80 hover:border-orange-400 shadow-xs transition-all duration-200 group">
+        <span class="material-symbols-outlined text-base text-orange-600 group-hover:-translate-x-1 transition-transform">arrow_back</span>
+        <span id="studio-back-label">Kembali ke Senarai Video</span>
       </a>
-    </div>
-
-    <!-- Video Player Section -->
-    <section id="player-container" class="relative aspect-video w-full bg-slate-950 group overflow-hidden shadow-lg lg:rounded-3xl flex items-center justify-center border border-slate-800">
-      <!-- Loading Skeleton for Video Player -->
-      <div id="player-loading-skeleton" class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white animate-pulse">
-        <div class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-orange-500/20 border border-orange-400/30 flex items-center justify-center text-orange-400 mb-3 shadow-lg">
-          <span class="material-symbols-outlined !text-4xl animate-spin" style="animation-duration: 2s;">progress_activity</span>
-        </div>
-        <span class="text-xs sm:text-sm font-headline font-bold text-orange-200 tracking-wide">Memuatkan Pemain Video Sains...</span>
-        <span class="text-[11px] text-slate-400 mt-1">Mengambil strim video daripada pelayan</span>
-      </div>
-    </section>
-
-    <!-- Content Area -->
-    <div id="video-content-section" class="px-margin-mobile mt-stack-lg animate-fade-in">
-      <!-- Loading Skeleton for Video Info -->
-      <div id="video-info-skeleton" class="flex flex-col gap-3 animate-pulse">
-        <div class="flex items-center gap-2">
-          <div class="h-6 w-24 bg-orange-100/80 rounded-full"></div>
-          <div class="h-4 w-28 bg-slate-200 rounded"></div>
-        </div>
-        <div class="h-8 w-3/4 sm:w-1/2 bg-slate-200 rounded-lg"></div>
-        <div class="p-5 bg-white rounded-2xl border border-slate-100 space-y-2">
-          <div class="h-3 w-28 bg-slate-200 rounded"></div>
-          <div class="h-4 w-full bg-slate-100 rounded"></div>
-          <div class="h-4 w-4/5 bg-slate-100 rounded"></div>
-        </div>
-      </div>
-
-      <!-- Real Video Meta Container (Injected dynamically) -->
-      <div id="video-info-real" class="hidden flex-col gap-3">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="video-category" class="bg-orange-50 text-orange-700 px-3 py-1 rounded-full text-xs font-bold border border-orange-200/80">Biologi Sel</span>
-          <span class="text-slate-500 text-xs font-semibold">Tingkatan 1 KSSM</span>
-        </div>
-        <h1 id="video-title" class="font-headline text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight"></h1>
-        <div class="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Penerangan Video</h2>
-          <p id="video-description" class="text-sm md:text-base text-slate-700 leading-relaxed whitespace-pre-line break-words"></p>
-        </div>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFDF9]/90 border border-orange-200/75 text-xs font-bold text-slate-700 shadow-xs">
+        <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+        <span id="studio-top-subject">Sains Tingkatan 1 KSSM</span>
       </div>
     </div>
 
-    <!-- Related Videos / Up Next Section -->
-    <section class="mt-12 px-margin-mobile pb-12">
-      <div class="mb-5">
-        <h2 class="font-headline text-xl md:text-2xl font-extrabold text-slate-900">Lagi Untuk Anda</h2>
-        <p class="text-xs md:text-sm text-slate-500 mt-0.5">Pilih video pembelajaran Sains Tingkatan 1 seterusnya untuk ditonton</p>
+    <!-- Balanced Two-Column Watch Layout (~70% Main Studio / ~30% Chapter Playlist) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- MAIN COLUMN (~70% on desktop: lg:col-span-8) -->
+      <div class="lg:col-span-8 flex flex-col gap-5 min-w-0">
+        <!-- Responsive 16:9 Video Player Stage -->
+        <section id="player-container" class="studio-player-frame relative aspect-video w-full bg-slate-950 group overflow-hidden rounded-2xl lg:rounded-3xl flex items-center justify-center border border-slate-800">
+          <!-- Loading Skeleton for Video Player -->
+          <div id="player-loading-skeleton" class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white animate-pulse">
+            <div class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-orange-500/20 border border-orange-400/30 flex items-center justify-center text-orange-400 mb-3 shadow-lg">
+              <span class="material-symbols-outlined !text-4xl animate-spin" style="animation-duration: 2s;">progress_activity</span>
+            </div>
+            <span id="studio-loading-title" class="text-xs sm:text-sm font-headline font-bold text-orange-200 tracking-wide">Memuatkan Pemain Video Sains...</span>
+            <span id="studio-loading-sub" class="text-[11px] text-slate-400 mt-1">Mengambil strim video daripada pelayan</span>
+          </div>
+        </section>
+
+        <!-- Video Title & Structured Learning Summary -->
+        <div id="video-content-section" class="flex flex-col gap-4 min-w-0 animate-fade-in">
+          <!-- Loading Skeleton for Video Info -->
+          <div id="video-info-skeleton" class="studio-surface rounded-2xl lg:rounded-3xl p-5 sm:p-6 flex flex-col gap-3 animate-pulse">
+            <div class="flex items-center gap-2">
+              <div class="h-6 w-24 bg-orange-100 rounded-full"></div>
+              <div class="h-4 w-28 bg-slate-200 rounded"></div>
+            </div>
+            <div class="h-8 w-3/4 sm:w-2/3 bg-slate-200 rounded-lg"></div>
+            <div class="pt-3 border-t border-orange-100 space-y-2.5">
+              <div class="h-3 w-36 bg-slate-200 rounded"></div>
+              <div class="h-4 w-full bg-slate-100 rounded"></div>
+              <div class="h-4 w-4/5 bg-slate-100 rounded"></div>
+            </div>
+          </div>
+
+          <!-- Real Video Meta & Structured Learning Studio Summary (Injected dynamically) -->
+          <div id="video-info-real" class="hidden flex-col gap-4 min-w-0">
+            <!-- Header Card: Chapter/Subject Badges + Video Title -->
+            <div class="studio-surface rounded-2xl lg:rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center gap-2 flex-wrap mb-2.5">
+                <span id="video-category" class="inline-flex items-center gap-1.5 bg-orange-100/90 text-orange-800 px-3 py-1 rounded-full text-xs font-extrabold border border-orange-300/70">Biologi Sel</span>
+                <span id="studio-level-badge" class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full text-xs font-semibold">Tingkatan 1 KSSM</span>
+                <span id="video-instructor-badge" class="hidden inline-flex items-center gap-1 bg-amber-50 text-amber-900 px-2.5 py-1 rounded-full text-xs font-semibold border border-amber-200/80"></span>
+                <span id="video-duration-badge" class="hidden inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full text-xs font-semibold font-mono"></span>
+              </div>
+              <h1 id="video-title" class="font-headline text-xl sm:text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight leading-snug break-words"></h1>
+            </div>
+
+            <!-- Structured Learning Summary Card -->
+            <section class="studio-surface rounded-2xl lg:rounded-3xl p-5 sm:p-6" aria-labelledby="studio-summary-heading">
+              <div class="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-orange-200/60">
+                <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0 border border-orange-200/80">
+                  <span class="material-symbols-outlined text-xl">auto_stories</span>
+                </div>
+                <div class="min-w-0">
+                  <h2 id="studio-summary-heading" class="font-headline text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Ringkasan Pembelajaran</h2>
+                  <p id="studio-summary-subtitle" class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Penerangan kandungan utama daripada video ini</p>
+                </div>
+              </div>
+
+              <!-- Dynamic structured topics container -->
+              <div id="video-structured-summary" class="space-y-3.5"></div>
+
+              <!-- Preserved semantic description container -->
+              <p id="video-description" class="hidden text-sm md:text-base text-slate-700 leading-relaxed whitespace-pre-line break-words"></p>
+            </section>
+          </div>
+        </div>
       </div>
-      <div id="related-videos-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Skeleton for related videos -->
-        <div class="bg-white rounded-2xl overflow-hidden border border-orange-100/90 animate-pulse">
-          <div class="aspect-video w-full bg-slate-200"></div>
-          <div class="p-4 space-y-2">
-            <div class="h-4 bg-slate-200 rounded w-3/4"></div>
-            <div class="h-3 bg-slate-100 rounded w-1/2"></div>
+
+      <!-- RIGHT SIDEBAR COLUMN (~30% on desktop: lg:col-span-4, sticky) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 min-w-0" aria-labelledby="chapter-playlist-heading">
+        <section class="studio-surface rounded-2xl lg:rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-orange-200/60">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <span class="material-symbols-outlined text-xl">playlist_play</span>
+              </div>
+              <div class="min-w-0">
+                <h2 id="chapter-playlist-heading" class="font-headline text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">Video dalam bab ini</h2>
+                <p id="chapter-playlist-sub" class="text-[11px] text-slate-500 mt-0.5">Tukar video pembelajaran dengan mudah</p>
+              </div>
+            </div>
+            <span id="chapter-playlist-count" class="shrink-0 px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-extrabold border border-orange-200/80">0 video</span>
           </div>
-        </div>
-        <div class="hidden sm:block bg-white rounded-2xl overflow-hidden border border-orange-100/90 animate-pulse">
-          <div class="aspect-video w-full bg-slate-200"></div>
-          <div class="p-4 space-y-2">
-            <div class="h-4 bg-slate-200 rounded w-3/4"></div>
-            <div class="h-3 bg-slate-100 rounded w-1/2"></div>
+
+          <div id="related-videos-container" class="flex flex-col gap-3">
+            <!-- Skeleton for chapter videos -->
+            <div class="bg-white rounded-2xl p-2.5 border border-orange-100 animate-pulse flex gap-3">
+              <div class="w-28 aspect-video rounded-xl bg-slate-200 shrink-0"></div>
+              <div class="flex-1 space-y-2 py-1">
+                <div class="h-3.5 bg-slate-200 rounded w-5/6"></div>
+                <div class="h-3 bg-slate-100 rounded w-1/2"></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-2.5 border border-orange-100 animate-pulse flex gap-3">
+              <div class="w-28 aspect-video rounded-xl bg-slate-200 shrink-0"></div>
+              <div class="flex-1 space-y-2 py-1">
+                <div class="h-3.5 bg-slate-200 rounded w-4/5"></div>
+                <div class="h-3 bg-slate-100 rounded w-1/2"></div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="hidden lg:block bg-white rounded-2xl overflow-hidden border border-orange-100/90 animate-pulse">
-          <div class="aspect-video w-full bg-slate-200"></div>
-          <div class="p-4 space-y-2">
-            <div class="h-4 bg-slate-200 rounded w-3/4"></div>
-            <div class="h-3 bg-slate-100 rounded w-1/2"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
+      </aside>
+
+    </div>
   </main>
   <script>
     let activeVideo = null;
     let cachedVideos = [];
     let currentLoadRequestId = 0;
 
+    function getStudioLang() {
+      if (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function') {
+        return window.ArselnelI18n.getLang() === 'en' ? 'en' : 'ms';
+      }
+      return localStorage.getItem('arselnel_lang') === 'en' ? 'en' : 'ms';
+    }
+
+    function getStudioCopy() {
+      const en = getStudioLang() === 'en';
+      return {
+        backLabel: en ? 'Back to Video List' : 'Kembali ke Senarai Video',
+        topSubject: en ? 'Form 1 KSSM Science' : 'Sains Tingkatan 1 KSSM',
+        levelBadge: en ? 'Form 1 KSSM' : 'Tingkatan 1 KSSM',
+        summaryHeading: en ? 'Learning Summary' : 'Ringkasan Pembelajaran',
+        summarySub: en ? 'Key learning points from this video description' : 'Penerangan kandungan utama daripada video ini',
+        playlistHeading: en ? 'Videos in this chapter' : 'Video dalam bab ini',
+        playlistSub: en ? 'Switch between available learning videos' : 'Tukar video pembelajaran dengan mudah',
+        nowPlaying: en ? 'Now Playing' : 'Sedang Ditonton',
+        watch: en ? 'Watch' : 'Tonton',
+        studentOnly: en ? 'Students Only' : 'Khas Pelajar',
+        videoCount: (n) => en ? `${n} ${n === 1 ? 'video' : 'videos'}` : `${n} video`,
+        noDesc: en ? 'No additional description available for this video.' : 'Tiada penerangan tambahan untuk video ini.',
+        noOtherVideos: en ? 'No videos available in this chapter.' : 'Tiada video tersedia dalam bab ini.',
+        topicStructure: en ? 'Cell Structure' : 'Struktur Sel',
+        topicFunctions: en ? 'Organelle Functions' : 'Fungsi Organel',
+        topicComparison: en ? 'Cell Comparison' : 'Perbandingan Sel',
+        topicPoints: en ? 'Key Learning Points' : 'Isi Utama Video'
+      };
+    }
+
+    function applyStudioLanguage() {
+      const c = getStudioCopy();
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt('studio-back-label', c.backLabel);
+      setTxt('studio-top-subject', c.topSubject);
+      setTxt('studio-level-badge', c.levelBadge);
+      setTxt('studio-summary-heading', c.summaryHeading);
+      setTxt('studio-summary-subtitle', c.summarySub);
+      setTxt('chapter-playlist-heading', c.playlistHeading);
+      setTxt('chapter-playlist-sub', c.playlistSub);
+      if (activeVideo) {
+        renderStructuredDescription(activeVideo.description);
+        renderRelatedVideos(cachedVideos, activeVideo);
+      }
+    }
+
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[c]));
+    }
+
+    function renderStructuredDescription(rawDesc) {
+      const structEl = document.getElementById('video-structured-summary');
+      const fallbackEl = document.getElementById('video-description');
+      const c = getStudioCopy();
+      const text = String(rawDesc || '').trim();
+
+      if (fallbackEl) fallbackEl.textContent = text || c.noDesc;
+      if (!structEl) return;
+
+      if (!text) {
+        structEl.innerHTML = `<p class="text-sm text-slate-500 italic">${escapeHtml(c.noDesc)}</p>`;
+        return;
+      }
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const isBullet = (l) => /^[•\-–—*▪▫●]\s*/.test(l);
+      const stripBullet = (l) => l.replace(/^[•\-–—*▪▫●]\s*/, '').trim();
+
+      const introLines = [];
+      const closingLines = [];
+      const groups = {
+        structure: { icon: 'biotech', title: c.topicStructure, lead: '', items: [] },
+        functions: { icon: 'hub', title: c.topicFunctions, lead: '', items: [] },
+        comparison: { icon: 'compare_arrows', title: c.topicComparison, lead: '', items: [] },
+        general: { icon: 'checklist', title: c.topicPoints, lead: '', items: [] }
+      };
+
+      let currentGroupKey = null;
+      let sawBullet = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const lower = line.toLowerCase();
+
+        if (isBullet(line)) {
+          sawBullet = true;
+          const clean = stripBullet(line);
+          const cleanLower = clean.toLowerCase();
+
+          if (/struktur\s+sel|cell\s+structure/i.test(cleanLower) && !/fungsi|function/i.test(cleanLower)) {
+            currentGroupKey = 'structure';
+            groups.structure.items.push(clean);
+          } else if (/fungsi|organel|function/i.test(cleanLower)) {
+            currentGroupKey = 'functions';
+            if (clean.endsWith(':')) groups.functions.lead = clean.replace(/:$/, '').trim();
+            else groups.functions.items.push(clean);
+          } else if (/perbandingan|persamaan|perbezaan|compar/i.test(cleanLower)) {
+            currentGroupKey = 'comparison';
+            if (clean.endsWith(':')) groups.comparison.lead = clean.replace(/:$/, '').trim();
+            else groups.comparison.items.push(clean);
+          } else {
+            currentGroupKey = 'general';
+            groups.general.items.push(clean);
+          }
+          continue;
+        }
+
+        if (sawBullet && (/^semoga\b|^terima kasih|^selamat belajar|^hope\b|^thank/i.test(lower))) {
+          currentGroupKey = null;
+          closingLines.push(line);
+          continue;
+        }
+
+        if (!sawBullet) {
+          introLines.push(line);
+        } else if (currentGroupKey) {
+          groups[currentGroupKey].items.push(line);
+        } else {
+          closingLines.push(line);
+        }
+      }
+
+      const activeGroupKeys = ['structure', 'functions', 'comparison', 'general'].filter(
+        k => groups[k].items.length > 0 || groups[k].lead
+      );
+
+      if (activeGroupKeys.length === 0) {
+        structEl.innerHTML = lines.map(l =>
+          `<p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed break-words">${escapeHtml(l)}</p>`
+        ).join('');
+        return;
+      }
+
+      const parts = [];
+      if (introLines.length > 0) {
+        parts.push(`
+          <div class="text-sm sm:text-[15px] text-slate-700 font-medium leading-relaxed">
+            ${introLines.map(l => `<p class="break-words">${escapeHtml(l)}</p>`).join('')}
+          </div>
+        `);
+      }
+
+      const cardsHtml = activeGroupKeys.map((key) => {
+        const g = groups[key];
+        const useChips = (key === 'functions' && g.items.length >= 3);
+        const bodyHtml = useChips
+          ? `<div class="flex flex-wrap gap-2 mt-2">${g.items.map(it => `<span class="studio-organelle-chip"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>${escapeHtml(it)}</span>`).join('')}</div>`
+          : `<ul class="mt-2 space-y-1.5">${g.items.map(it => `<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-snug"><span class="material-symbols-outlined text-orange-500 text-[16px] mt-0.5 shrink-0">check_circle</span><span class="break-words">${escapeHtml(it)}</span></li>`).join('')}</ul>`;
+
+        return `
+          <div class="studio-topic-card">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-orange-500/15 text-orange-700 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]">${g.icon}</span>
+              </span>
+              <h3 class="font-headline text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight">${escapeHtml(g.title)}</h3>
+            </div>
+            ${g.lead ? `<p class="text-xs text-slate-600 mt-1.5 font-medium">${escapeHtml(g.lead)}</p>` : ''}
+            ${g.items.length > 0 ? bodyHtml : ''}
+          </div>
+        `;
+      }).join('');
+
+      parts.push(`<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHtml}</div>`);
+
+      if (closingLines.length > 0) {
+        parts.push(`
+          <div class="pt-3 border-t border-orange-200/50 flex items-start gap-2 text-xs sm:text-sm text-slate-600">
+            <span class="material-symbols-outlined text-orange-500 text-base shrink-0 mt-0.5">lightbulb</span>
+            <div>${closingLines.map(l => `<p class="break-words">${escapeHtml(l)}</p>`).join('')}</div>
+          </div>
+        `);
+      }
+
+      structEl.innerHTML = parts.join('');
     }
 
     function extractYouTubeId(url) {
@@ -387,24 +639,17 @@
       const relContainer = document.getElementById('related-videos-container');
       if (relContainer) {
         relContainer.innerHTML = `
-          <div class="bg-white rounded-2xl overflow-hidden border border-orange-100/90 animate-pulse">
-            <div class="aspect-video w-full bg-slate-200"></div>
-            <div class="p-4 space-y-2">
-              <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+          <div class="bg-white rounded-2xl p-2.5 border border-orange-100 animate-pulse flex gap-3">
+            <div class="w-28 aspect-video rounded-xl bg-slate-200 shrink-0"></div>
+            <div class="flex-1 space-y-2 py-1">
+              <div class="h-3.5 bg-slate-200 rounded w-5/6"></div>
               <div class="h-3 bg-slate-100 rounded w-1/2"></div>
             </div>
           </div>
-          <div class="hidden sm:block bg-white rounded-2xl overflow-hidden border border-orange-100/90 animate-pulse">
-            <div class="aspect-video w-full bg-slate-200"></div>
-            <div class="p-4 space-y-2">
-              <div class="h-4 bg-slate-200 rounded w-3/4"></div>
-              <div class="h-3 bg-slate-100 rounded w-1/2"></div>
-            </div>
-          </div>
-          <div class="hidden lg:block bg-white rounded-2xl overflow-hidden border border-orange-100/90 animate-pulse">
-            <div class="aspect-video w-full bg-slate-200"></div>
-            <div class="p-4 space-y-2">
-              <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+          <div class="bg-white rounded-2xl p-2.5 border border-orange-100 animate-pulse flex gap-3">
+            <div class="w-28 aspect-video rounded-xl bg-slate-200 shrink-0"></div>
+            <div class="flex-1 space-y-2 py-1">
+              <div class="h-3.5 bg-slate-200 rounded w-4/5"></div>
               <div class="h-3 bg-slate-100 rounded w-1/2"></div>
             </div>
           </div>
@@ -458,15 +703,33 @@
     function renderVideoMeta(video) {
       const infoSkeleton = document.getElementById('video-info-skeleton');
       const infoReal = document.getElementById('video-info-real');
-      
+
       const catEl = document.getElementById('video-category');
       if (catEl) catEl.textContent = video.category || 'Biologi Sel';
-      
+
       const titleEl = document.getElementById('video-title');
       if (titleEl) titleEl.textContent = video.title;
-      
-      const descEl = document.getElementById('video-description');
-      if (descEl) descEl.textContent = video.description || 'Tiada penerangan tambahan untuk video ini.';
+
+      const instEl = document.getElementById('video-instructor-badge');
+      if (instEl) {
+        if (video.instructor && String(video.instructor).trim()) {
+          instEl.textContent = video.instructor.trim();
+          instEl.classList.remove('hidden');
+        } else {
+          instEl.classList.add('hidden');
+        }
+      }
+      const durEl = document.getElementById('video-duration-badge');
+      if (durEl) {
+        if (video.duration && String(video.duration).trim() && video.duration !== '05:00') {
+          durEl.textContent = video.duration.trim();
+          durEl.classList.remove('hidden');
+        } else {
+          durEl.classList.add('hidden');
+        }
+      }
+
+      renderStructuredDescription(video.description);
 
       if (infoSkeleton) infoSkeleton.classList.add('hidden');
       if (infoReal) {
@@ -511,15 +774,18 @@
 
     function renderRelatedVideos(allVideos, currentVideo) {
       const relContainer = document.getElementById('related-videos-container');
+      const countEl = document.getElementById('chapter-playlist-count');
       if (!relContainer) return;
 
-      const related = allVideos.filter(v => v.id !== currentVideo.id && (v.status === 'published' || v.publicationStatus === 'published' || !v.status));
+      const c = getStudioCopy();
+      const chapterVideos = allVideos.filter(v => (v.status === 'published' || v.publicationStatus === 'published' || !v.status));
+      if (countEl) countEl.textContent = c.videoCount(chapterVideos.length);
 
-      if (related.length === 0) {
+      if (chapterVideos.length === 0) {
         relContainer.innerHTML = `
-          <div class="col-span-full py-8 text-center bg-white rounded-2xl border border-slate-100 p-6">
+          <div class="py-8 text-center bg-white rounded-2xl border border-orange-100 p-5">
             <span class="material-symbols-outlined text-3xl text-slate-300 mb-1">smart_display</span>
-            <p class="text-xs font-semibold text-slate-500">Tiada video cadangan lain pada masa ini.</p>
+            <p class="text-xs font-semibold text-slate-500">${escapeHtml(c.noOtherVideos)}</p>
           </div>
         `;
         return;
@@ -527,7 +793,7 @@
 
       const isGuestUser = window.AuthGuard && window.AuthGuard.isGuest();
 
-      relContainer.innerHTML = related.map((v) => {
+      relContainer.innerHTML = chapterVideos.map((v) => {
         let thumb = (v.thumbnail || '').trim();
         const ytId = extractYouTubeId(v.url);
         if ((!thumb || thumb.includes('images.unsplash.com')) && ytId) {
@@ -537,54 +803,51 @@
           thumb = 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=600';
         }
 
+        const isCurrent = Boolean(currentVideo && v.id === currentVideo.id);
         const videoIndex = allVideos.findIndex(item => item.id === v.id);
-        const isLocked = isGuestUser && (videoIndex > 0);
+        const isLocked = !isCurrent && isGuestUser && (videoIndex > 0);
 
         const durationBadge = (v.duration && v.duration !== '05:00')
-          ? `<span class="absolute bottom-2.5 right-2.5 bg-black/75 text-white text-[11px] font-bold font-mono px-2 py-0.5 rounded-lg backdrop-blur-xs">${escapeHtml(v.duration)}</span>`
+          ? `<span class="absolute bottom-1.5 right-1.5 bg-slate-950/80 text-white text-[10px] font-bold font-mono px-1.5 py-0.5 rounded-md">${escapeHtml(v.duration)}</span>`
           : '';
 
         const lockBadge = isLocked ? `
-          <div class="absolute inset-0 bg-slate-950/65 backdrop-blur-[1px] flex items-center justify-center text-amber-300">
-            <div class="flex items-center gap-1 bg-black/60 px-2.5 py-1 rounded-full border border-amber-400/30 text-[10px] font-bold">
-              <span class="material-symbols-outlined text-xs">lock</span>
-              <span>Khas Pelajar</span>
-            </div>
+          <div class="absolute inset-0 bg-slate-950/65 flex items-center justify-center text-amber-300">
+            <span class="material-symbols-outlined text-base">lock</span>
           </div>
         ` : '';
 
+        const statusChip = isCurrent
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-extrabold"><span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1;">play_arrow</span>${escapeHtml(c.nowPlaying)}</span>`
+          : `<span class="text-[10px] font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200/70">${escapeHtml(v.category || 'Biologi Sel')}</span>`;
+
+        const actionClick = isCurrent ? '' : `onclick="handleRelatedClick('${escapeHtml(v.id)}', '${escapeHtml(v.title)}', ${isLocked})"`;
+
         return `
-          <div onclick="handleRelatedClick('${escapeHtml(v.id)}', '${escapeHtml(v.title)}', ${isLocked})" class="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-orange-200/80 hover:border-orange-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-200 flex flex-col justify-between">
-            <div>
-              <div class="relative aspect-video w-full bg-slate-900 overflow-hidden">
-                <img src="${escapeHtml(thumb)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="${escapeHtml(v.title)}" loading="lazy" />
-                <div class="absolute inset-0 bg-black/20 group-hover:bg-black/35 transition-colors flex items-center justify-center">
-                  <div class="w-12 h-12 bg-white/90 text-orange-600 rounded-full flex items-center justify-center shadow-md group-hover:scale-110 group-active:scale-95 transition-transform">
-                    <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
-                  </div>
+          <button type="button" ${actionClick} aria-current="${isCurrent ? 'true' : 'false'}" class="studio-playlist-card ${isCurrent ? 'is-playing cursor-default' : 'bg-white hover:border-orange-400 cursor-pointer'} w-full text-left rounded-2xl p-2.5 border border-orange-200/75 flex gap-3 items-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">
+            <div class="relative w-28 sm:w-32 lg:w-28 xl:w-32 aspect-video rounded-xl bg-slate-900 overflow-hidden shrink-0">
+              <img src="${escapeHtml(thumb)}" class="w-full h-full object-cover" alt="${escapeHtml(v.title)}" loading="lazy" />
+              <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                <div class="w-8 h-8 ${isCurrent ? 'bg-orange-500 text-white' : 'bg-white/90 text-orange-600'} rounded-full flex items-center justify-center shadow-sm">
+                  <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">${isCurrent ? 'graphic_eq' : 'play_arrow'}</span>
                 </div>
-                ${durationBadge}
-                ${lockBadge}
               </div>
-              <div class="p-4">
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="text-[10px] font-bold text-orange-700 bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200/60 uppercase tracking-wider">
-                    ${escapeHtml(v.category || 'Biologi Sel')}
-                  </span>
-                </div>
-                <h3 class="font-headline font-bold text-sm text-slate-900 group-hover:text-orange-600 transition-colors line-clamp-2 leading-snug">
-                  ${escapeHtml(v.title)}
-                </h3>
+              ${durationBadge}
+              ${lockBadge}
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${statusChip}
+              </div>
+              <h3 class="font-headline font-bold text-xs sm:text-[13px] text-slate-900 line-clamp-2 leading-snug break-words">
+                ${escapeHtml(v.title)}
+              </h3>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 mt-0.5">
+                <span class="truncate font-medium">${escapeHtml(v.instructor || 'Cikgu Sains ARSelNel')}</span>
+                ${!isCurrent ? `<span class="text-orange-600 font-bold shrink-0 inline-flex items-center gap-0.5">${escapeHtml(c.watch)} <span class="material-symbols-outlined text-[13px]">arrow_forward</span></span>` : ''}
               </div>
             </div>
-            <div class="px-4 pb-3.5 pt-1 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-              <span class="font-medium truncate">${escapeHtml(v.instructor || 'Cikgu Sains ARSelNel')}</span>
-              <span class="text-orange-600 font-bold text-[11px] flex items-center gap-0.5 group-hover:underline shrink-0">
-                <span>Tonton</span>
-                <span class="material-symbols-outlined text-xs">arrow_forward</span>
-              </span>
-            </div>
-          </div>
+          </button>
         `;
       }).join('');
     }
@@ -682,7 +945,14 @@
       loadVideoPage();
     });
 
-    window.addEventListener('DOMContentLoaded', loadVideoPage);
+    window.addEventListener('arselnel:languageChanged', applyStudioLanguage);
+    window.addEventListener('DOMContentLoaded', () => {
+      applyStudioLanguage();
+      if (window.ArselnelI18n && typeof window.ArselnelI18n.onChange === 'function') {
+        window.ArselnelI18n.onChange(applyStudioLanguage);
+      }
+      loadVideoPage();
+    });
 </script>
 
   <!-- Desktop Footer -->
