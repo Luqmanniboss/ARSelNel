@@ -3012,15 +3012,26 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (DOM.notaBodyRendered) DOM.notaBodyRendered.classList.add('hidden');
     if (DOM.povNotaBodyRendered) DOM.povNotaBodyRendered.classList.add('hidden');
 
+    const _isEn = Boolean(window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function' && window.ArselnelI18n.getLang() === 'en');
+    const _loadingShort = _isEn ? 'Loading PDF…' : 'Memuatkan PDF…';
+    const _loadingFull = _isEn ? 'Loading PDF document…' : 'Memuatkan dokumen PDF…';
+
     // Neutral loading indicator (never show misleading 1 / 2 while real PDF is loading!)
-    if (DOM.notaPageIndicator) DOM.notaPageIndicator.textContent = 'Memuatkan PDF…';
-    if (DOM.povNotaPageIndicator) DOM.povNotaPageIndicator.textContent = 'Memuatkan PDF…';
+    if (DOM.notaPageIndicator) DOM.notaPageIndicator.textContent = _loadingShort;
+    if (DOM.povNotaPageIndicator) DOM.povNotaPageIndicator.textContent = _loadingShort;
     const focusNavPage = document.getElementById('ars-focus-nota-page');
     if (focusNavPage) focusNavPage.textContent = '…';
 
-    const loadingHtml = '<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px;font-weight:700;font-size:13px;color:#0f766e;"><span>Memuatkan dokumen PDF…</span></div>';
-    if (DOM.notaPdfLoading) { DOM.notaPdfLoading.innerHTML = loadingHtml; DOM.notaPdfLoading.classList.remove('hidden'); }
-    if (DOM.povNotaPdfLoading) { DOM.povNotaPdfLoading.innerHTML = loadingHtml; DOM.povNotaPdfLoading.classList.remove('hidden'); }
+    // Ensure borderless PDF class is active even while loading so no giant white frame flashes
+    if (document.body) document.body.classList.add('ars-nota-has-pdf');
+    const _floatAnchorEl = document.getElementById('floating-ar-anchor');
+    const _povNotaEl = document.getElementById('pov-panel-nota');
+    if (_floatAnchorEl) _floatAnchorEl.classList.add('ars-nota-has-pdf');
+    if (_povNotaEl) _povNotaEl.classList.add('ars-nota-has-pdf');
+
+    const loadingHtml = '<span class="material-symbols-outlined spin" style="font-size:18px;color:#2dd4bf;" aria-hidden="true">progress_activity</span><span class="ars-pdf-loading-text">' + _loadingFull + '</span>';
+    if (DOM.notaPdfLoading) { DOM.notaPdfLoading.classList.add('ars-dark-pdf-loading'); DOM.notaPdfLoading.innerHTML = loadingHtml; DOM.notaPdfLoading.classList.remove('hidden'); }
+    if (DOM.povNotaPdfLoading) { DOM.povNotaPdfLoading.classList.add('ars-dark-pdf-loading'); DOM.povNotaPdfLoading.innerHTML = loadingHtml; DOM.povNotaPdfLoading.classList.remove('hidden'); }
 
     _updatePdfDiagnostics({
       noteId: note.id || null,
@@ -3052,15 +3063,28 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       try {
         _updatePdfDiagnostics({ pdfSource: cand.kind, pdfStatus: 'loading' });
         if (!ARState.pdfDoc || ARState.pdfDoc._loadedUrl !== cand.url) {
-          const loadingTask = window.pdfjsLib.getDocument({
-            url: cand.url,
-            disableRange: false,
-            disableStream: false,
-            disableAutoFetch: true
-          });
-          const doc = await loadingTask.promise;
+          let docPromise = null;
+          if (ARState._pdfInFlightUrl === cand.url && ARState._pdfInFlightPromise) {
+            docPromise = ARState._pdfInFlightPromise;
+          } else {
+            const loadingTask = window.pdfjsLib.getDocument({
+              url: cand.url,
+              disableRange: false,
+              disableStream: true,
+              disableAutoFetch: true,
+              rangeChunkSize: 262144
+            });
+            ARState._pdfInFlightUrl = cand.url;
+            docPromise = loadingTask.promise.finally(() => {
+              if (ARState._pdfInFlightUrl === cand.url) {
+                ARState._pdfInFlightUrl = null;
+                ARState._pdfInFlightPromise = null;
+              }
+            });
+            ARState._pdfInFlightPromise = docPromise;
+          }
+          const doc = await docPromise;
           if (ARState._pdfLoadToken !== loadToken) {
-            try { doc.destroy(); } catch (_) {}
             return false;
           }
           ARState.pdfDoc = doc;
@@ -3122,11 +3146,22 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       ARState._pdfRenderTask = null;
     }
 
-    if (DOM.notaPdfCanvas) {
-      await renderSinglePdfCanvas(page, DOM.notaPdfCanvas);
+    const povVisible = Boolean(DOM.povPanelNota && !DOM.povPanelNota.classList.contains('hidden'));
+    const primaryCanvas = povVisible ? (DOM.povNotaPdfCanvas || DOM.notaPdfCanvas) : (DOM.notaPdfCanvas || DOM.povNotaPdfCanvas);
+    const secondaryCanvas = (primaryCanvas === DOM.notaPdfCanvas) ? DOM.povNotaPdfCanvas : DOM.notaPdfCanvas;
+
+    if (primaryCanvas) {
+      await renderSinglePdfCanvas(page, primaryCanvas);
     }
-    if (DOM.povNotaPdfCanvas) {
-      await renderSinglePdfCanvas(page, DOM.povNotaPdfCanvas);
+    if (secondaryCanvas && primaryCanvas && primaryCanvas.width > 0 && primaryCanvas.height > 0) {
+      secondaryCanvas.width = primaryCanvas.width;
+      secondaryCanvas.height = primaryCanvas.height;
+      secondaryCanvas.style.width = primaryCanvas.style.width;
+      secondaryCanvas.style.height = primaryCanvas.style.height;
+      const sCtx = secondaryCanvas.getContext('2d');
+      if (sCtx) sCtx.drawImage(primaryCanvas, 0, 0);
+    } else if (secondaryCanvas) {
+      await renderSinglePdfCanvas(page, secondaryCanvas);
     }
   }
 
@@ -3232,7 +3267,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       DOM.povNotaTypeBadge.className = `nota-type-badge ${cType === 'INTERACTIVE' ? 'type-interactive' : ''}`;
     }
 
-    const pageText = `Halaman ${ARState.currentNotePage} / ${ARState.totalNotePages}`;
+    const _isEnPage = Boolean(window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function' && window.ArselnelI18n.getLang() === 'en');
+    const pageText = `${_isEnPage ? 'Page' : 'Halaman'} ${ARState.currentNotePage} / ${ARState.totalNotePages}`;
     if (DOM.notaPageIndicator) DOM.notaPageIndicator.textContent = pageText;
     if (DOM.povNotaPageIndicator) DOM.povNotaPageIndicator.textContent = pageText;
 
@@ -12112,6 +12148,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       if (typeof ARSpatialResize !== 'undefined') ARSpatialResize.init();
       return;
     }
+    if (handle.dataset.arsCornerBound === '1') return;
+    handle.dataset.arsCornerBound = '1';
 
     let lastTapTime = 0;
 
@@ -12149,6 +12187,35 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
         const dX = ev.clientX - startX;
         const dY = ev.clientY - startY;
+
+        const isNotaOrVideoFocus = ARState.activeModule === 'nota' || ARState.activeModule === 'video' || (document.body && document.body.classList.contains('ars-content-focus'));
+        if (isNotaOrVideoFocus) {
+          const baseW = Math.min(480, Math.max(280, (window.innerWidth || 390) - 24));
+          const minW = Math.round(baseW * 0.5);
+          const maxW = Math.round(baseW * 3.0);
+          const delta = Math.abs(dX) >= Math.abs(dY) ? dX * 2 : dY * 2;
+          const newW = Math.max(minW, Math.min(maxW, Math.round(startW + delta)));
+          const scaleRatio = +(newW / baseW).toFixed(2);
+
+          targetCard.classList.add('is-spatial-expanded', 'is-custom-resized');
+          targetCard.style.setProperty('--ar-spatial-w', `${newW}px`);
+          targetCard.style.width = `${newW}px`;
+          targetCard.style.height = 'auto';
+          targetCard.style.maxWidth = newW > (window.innerWidth || 390) - 16 ? 'none' : '';
+          targetCard.style.maxHeight = 'none';
+          targetCard.setAttribute('data-spatial-mode', scaleRatio > 1.25 ? 'immersive' : 'free');
+          targetCard.setAttribute('data-spatial-scale', scaleRatio.toFixed(2));
+
+          if (window.ARSELNEL_ADAPTIVE_UI) {
+            if (typeof window.ARSELNEL_ADAPTIVE_UI._syncFocusScaleReadout === 'function') {
+              window.ARSELNEL_ADAPTIVE_UI._syncFocusScaleReadout();
+            }
+            if (ARState.activeModule === 'nota' && typeof window.ARSELNEL_ADAPTIVE_UI._syncFocusNotaNav === 'function') {
+              window.ARSELNEL_ADAPTIVE_UI._syncFocusNotaNav();
+            }
+          }
+          return;
+        }
 
         const bounds = getSafeAreaBounds();
         const maxAllowedW = Math.max(300, window.innerWidth - (bounds.leftSafe + bounds.rightSafe));
@@ -15862,6 +15929,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   global.SharedARPanelController = SharedARPanelController;
 
   global.KotakARSELNEL = {
+    ensureNativeFocusResizeReady: (...a) => ensureNativeFocusResizeReady(...a),
     init,
     state: ARState,
     ARState: ARState,
@@ -16087,6 +16155,41 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   global.toggleCameraPower = toggleCameraPower;
   global.startPOVRenderLoop = startPOVRenderLoop;
   global.toggleDiagnosticsDrawer = toggleDiagnosticsDrawer;
+
+  function ensureNativeFocusResizeReady(panelId = 'nota') {
+    if (typeof ARSpatialResize !== 'undefined' && typeof ARSpatialResize.init === 'function') {
+      ARSpatialResize.init();
+    }
+    if (DOM.cornerResizeHandle && DOM.floatingCard) {
+      setupCornerResizeGrip(DOM.cornerResizeHandle, DOM.floatingCard, false);
+    }
+    if (panelId === 'nota' && DOM.povNotaCornerResizeHandle && DOM.povNotaCard) {
+      setupCornerResizeGrip(DOM.povNotaCornerResizeHandle, DOM.povNotaCard, true);
+    }
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '../assets/vendor/pdfjs/pdf.worker.min.js';
+    }
+    return true;
+  }
+
+  global.ensureNativeFocusResizeReady = ensureNativeFocusResizeReady;
+  if (global.KotakARSELNEL) {
+    global.KotakARSELNEL.ensureNativeFocusResizeReady = ensureNativeFocusResizeReady;
+  }
+
+  // Early PDF.js worker path setup (zero PDF bytes preloaded)
+  if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = '../assets/vendor/pdfjs/pdf.worker.min.js';
+  }
+
+  // Live BM/EN sync for Notes page indicator & loading text
+  if (window.ArselnelI18n && typeof window.ArselnelI18n.onChange === 'function') {
+    window.ArselnelI18n.onChange((lang) => {
+      if (ARState.activeNote) updateNoteHeaderAndBadges(ARState.activeNote);
+      const txt = lang === 'en' ? 'Loading PDF document…' : 'Memuatkan dokumen PDF…';
+      document.querySelectorAll('.ars-pdf-loading-text').forEach((el) => { el.textContent = txt; });
+    });
+  }
 
   // Auto boot when DOM is ready
   if (document.readyState === 'loading') {

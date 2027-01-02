@@ -12778,13 +12778,32 @@ body.ars-content-focus .spatial-mini-hud {
   background: #020617 !important;
 }
 
-/* Keep corner resize handle subtle & usable outside the iframe */
-.ars-module-focused .corner-resize-handle {
-  opacity: 0.45 !important;
+/* Keep corner resize handle visible, touch-friendly & immediately usable in BOTH POV & Floating Focus Mode */
+.ars-module-focused .corner-resize-handle,
+#floating-ar-anchor.ars-module-focused-nota .corner-resize-handle,
+#floating-ar-anchor.ars-module-focused-video .corner-resize-handle {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 0.78 !important;
+  pointer-events: auto !important;
+  touch-action: none !important;
+  z-index: 80 !important;
+  width: 44px !important;
+  height: 44px !important;
+  background: rgba(15, 23, 42, 0.78) !important;
+  color: #5eead4 !important;
+  border: 1px solid rgba(94, 234, 212, 0.45) !important;
+  border-radius: 12px 0 14px 0 !important;
+  backdrop-filter: blur(8px) !important;
 }
 .ars-module-focused .corner-resize-handle:hover,
-.ars-module-focused .corner-resize-handle:active {
+.ars-module-focused .corner-resize-handle:active,
+#floating-ar-anchor.ars-module-focused-nota .corner-resize-handle:hover,
+#floating-ar-anchor.ars-module-focused-nota .corner-resize-handle:active,
+#floating-ar-anchor.ars-module-focused-video .corner-resize-handle:hover,
+#floating-ar-anchor.ars-module-focused-video .corner-resize-handle:active {
   opacity: 1 !important;
+  color: #fb923c !important;
 }
 
 /* === NOTES FRAMELESS READING FOCUS MODE (MODULE-SCOPED — INDEPENDENT OF VIDEO FOCUS MODE!) === */
@@ -12859,7 +12878,8 @@ body.ars-content-focus .spatial-mini-hud {
 
 /* TRUE FRAMELESS PDF SURFACE: tightly wraps rendered PDF page with zero outer white card or excess blank space */
 #pov-panel-nota.ars-module-focused.ars-nota-has-pdf #pov-nota-content-wrapper,
-#floating-ar-anchor.ars-module-focused-nota.ars-nota-has-pdf .nota-content-wrapper {
+#floating-ar-anchor.ars-module-focused-nota.ars-nota-has-pdf .nota-content-wrapper,
+body.ars-nota-has-pdf #floating-ar-anchor.ars-module-focused-nota .nota-content-wrapper {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -12868,6 +12888,38 @@ body.ars-content-focus .spatial-mini-hud {
   height: auto !important;
   min-height: 0 !important;
   overflow: visible !important;
+}
+
+/* Compact dark ARSelNel PDF loading pill (zero giant white loading panel) */
+#pov-panel-nota.ars-module-focused .nota-loading-spinner:not(.hidden),
+#floating-ar-anchor.ars-module-focused-nota .nota-loading-spinner:not(.hidden),
+.nota-loading-spinner.ars-dark-pdf-loading:not(.hidden) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 14px 20px !important;
+  margin: 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: fit-content !important;
+  max-width: min(90vw, 320px) !important;
+  background: rgba(15, 23, 42, 0.90) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(45, 212, 191, 0.48) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+#floating-ar-anchor.ars-module-focused-nota #floating-card-container.is-spatial-expanded,
+#floating-ar-anchor.ars-module-focused-nota #floating-card-container.is-custom-resized {
+  max-width: none !important;
+  max-height: none !important;
+  height: auto !important;
 }
 
 #pov-panel-nota.ars-module-focused #pov-nota-pdf-container:not(.hidden),

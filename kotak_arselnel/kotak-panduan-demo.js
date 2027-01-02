@@ -223,11 +223,11 @@
   function renderStageA(stage) {
     const s = activeStepIndex;
     const markers = [
-      { idx: 0, label: 'Video', img: 'assets/markers/marker-video.png' },
+      { idx: 0, label: 'Video 01', img: 'assets/markers/marker-video-01.png' },
       { idx: 1, label: 'Nota', img: 'assets/markers/marker-nota.png' },
+      { idx: 2, label: 'Video 02', img: 'assets/markers/marker-video-02.png' },
       { idx: 3, label: 'Sel Haiwan', img: 'assets/markers/marker-sel-haiwan.png' },
-      { idx: 4, label: 'Sel Tumbuhan', img: 'assets/markers/marker-sel-tumbuhan.png' },
-      { idx: 5, label: 'Makmal Sel', img: 'assets/markers/marker-jelajah3d.png' }
+      { idx: 4, label: 'Sel Tumbuhan', img: 'assets/markers/marker-sel-tumbuhan.png' }
     ];
 
     stage.innerHTML = `
@@ -260,7 +260,7 @@
             ? '<div class="kpd-cam-off-msg">Kamera ditutup untuk jimat bateri. Modul terkunci kekal aktif!</div>'
             : `
               <div class="kpd-reticle ${demoState.aScanned ? 'is-detected' : ''} ${hl(s === 1)}">
-                <img src="assets/markers/marker-video.png" alt="Kad AR Video" class="kpd-reticle-marker" />
+                <img src="assets/markers/marker-video-01.png" alt="Kad AR Video 01" class="kpd-reticle-marker" />
                 <div class="kpd-reticle-status">
                   ${demoState.aScanned ? '✓ Kad AR Dikesan! Modul sedia dibuka.' : 'Halakan kamera 20–40 cm ke Kad AR'}
                 </div>

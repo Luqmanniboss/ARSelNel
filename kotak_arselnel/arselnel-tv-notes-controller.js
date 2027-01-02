@@ -111,6 +111,9 @@
           requestAnimationFrame(() => {
             try {
               AUI.enterContentFocus('nota', { trigger: 'auto-notes-marker', skipEmptyCheck: true });
+              if (typeof K.ensureNativeFocusResizeReady === 'function') {
+                K.ensureNativeFocusResizeReady('nota');
+              }
             } catch (_) {}
           });
         }

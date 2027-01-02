@@ -193,38 +193,38 @@
   const ACTIVE_MARKERS = [
     {
       index: 0,
-      muka: 'Muka 1',
-      title: 'Video Pembelajaran',
-      img: 'assets/markers/marker-video.png',
-      desc: 'Membuka pustaka dan pemain video Sains Tingkatan 1 mengikut bab.'
+      muka: '1. Video 01',
+      title: 'Video Pembelajaran 01',
+      img: 'assets/markers/marker-video-01.png',
+      desc: 'Memainkan Video 01 (Sel Haiwan & Sel Tumbuhan) secara terus dalam Mod Fokus ARSELNEL TV.'
     },
     {
       index: 1,
-      muka: 'Muka 2',
+      muka: '2. Nota',
       title: 'Nota Interaktif',
       img: 'assets/markers/marker-nota.png',
-      desc: 'Membuka nota interaktif & PDF Bab 1/Bab 2 dengan Saiz Bebas dan Mod Imersif.'
+      desc: 'Membuka nota interaktif & PDF Bab 2 (21 halaman) dengan Saiz Bebas dan Mod Imersif.'
+    },
+    {
+      index: 2,
+      muka: '3. Video 02',
+      title: 'Video Pembelajaran 02',
+      img: 'assets/markers/marker-video-02.png',
+      desc: 'Memainkan Video 02 (Lagu Sel Haiwan & Sel Tumbuhan) secara terus dalam Mod Fokus ARSELNEL TV.'
     },
     {
       index: 3,
-      muka: 'Muka 4',
-      title: 'Sel Haiwan 3D',
+      muka: '4. Sel Haiwan',
+      title: 'Model 3D Sel Haiwan',
       img: 'assets/markers/marker-sel-haiwan.png',
       desc: 'Memunculkan model 3D Sel Haiwan dengan penunjuk biru dan info organel.'
     },
     {
       index: 4,
-      muka: 'Muka 5',
-      title: 'Sel Tumbuhan 3D',
+      muka: '5. Sel Tumbuhan',
+      title: 'Model 3D Sel Tumbuhan',
       img: 'assets/markers/marker-sel-tumbuhan.png',
       desc: 'Memunculkan model 3D Sel Tumbuhan dengan kloroplas, dinding sel dan penunjuk hijau.'
-    },
-    {
-      index: 5,
-      muka: 'Muka 6',
-      title: 'Makmal Eksplorasi 3D Maya',
-      img: 'assets/markers/marker-jelajah3d.png',
-      desc: 'Membuka Makmal Eksplorasi 3D Maya dengan 8 stesen organel, kayu ria, pandangan 360°, kuiz Hantar Jawapan, autosave dan Bilik Teras Sel.'
     }
   ];
 
