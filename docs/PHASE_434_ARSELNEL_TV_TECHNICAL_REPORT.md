@@ -1,14 +1,19 @@
 # ARSelNel Phase 4.3.4 — Kotak ARSELNEL TV Final Technical Architecture & Production Release Report
 
 ## 1. Production Release Metadata
-- **Release Version:** ARSELNEL TV Natural-Image WebAR (`v4.3.4` / `kotak_arselnel.mind` cache `v=4.3.3-tv-cells`)
+- **Release Version:** ARSELNEL TV Natural-Image WebAR + Markerless 3DoF Lab (`v4.3.6` / `kotak_arselnel.mind` cache `v=4.3.3-tv-cells`)
 - **Production Branch:** `main`
-- **Production Merge Commit SHA:** `02242086ea3116520ccd1cc10d450c937751fc4e` (`0224208`)
-- **Release Branch & Commit SHA:** `release/arselnel-tv-natural-image` (`d459b4cd67bec722aa3c38ca2fd0b02d99123ab4`)
-- **Previous Production Backup Reference:** `77e43dd62c5624dc0c52f671e74b490bbc4411e7` (local branch `backup/pre-arselnel-tv-release`, GitHub tag `checkpoint-pre-arselnel-tv-release`)
-- **Vercel Production Deployment ID:** `8gT6SSD8Zq3AY4g6HSDujxUiDMBX`
+- **Production Merge Commit SHA (Phase 4.3.5 + 4.3.6):** `d9a99c8091595e4bfb79225a5be7ecb909dce057` (`d9a99c8`)
+- **Release Branch & Approved Commit SHA:** `hotfix/phase435-marker-notes-focus-parity` (`b9b777992df6dedc657a4db097bbe6fda43c1c5f`)
+- **Previous Production Backup References:**
+  - Pre-4.3.5/4.3.6: `dabb6c7` (`backup/pre-phase435-436-release`, GitHub tag `checkpoint-pre-phase435-436-release`)
+  - Pre-ARSELNEL TV: `77e43dd` (`backup/pre-arselnel-tv-release`, GitHub tag `checkpoint-pre-arselnel-tv-release`)
+- **Vercel Production Deployment ID (Phase 4.3.5 + 4.3.6):** `A2mUu2ZJHTGANDmaK5q44GWrJCzV`
+- **Previous Vercel Production Deployment ID (Phase 4.3.4):** `8gT6SSD8Zq3AY4g6HSDujxUiDMBX`
 - **Deployment Date:** 2027-01-02 (UTC+8)
 - **Official ARSELNEL Website URL:** https://arselnel-seven.vercel.app
+- **Official CellQuest Page URL:** https://arselnel-seven.vercel.app/cellquest/code.html
+- **Official Direct Markerless 3DoF Laboratory URL:** https://arselnel-seven.vercel.app/cellquest/adventure.html?mode=lab3d&from=cellquest
 - **Official Kotak ARSELNEL Scanner URL:** https://arselnel-seven.vercel.app/kotak_arselnel/code.html
 - **Official Marker Printing URL:** https://arselnel-seven.vercel.app/kotak_arselnel/marker-print.html
 
@@ -46,3 +51,18 @@ Three lightweight, modular controllers coordinate the natural-image lifecycle wi
 - **Physical-Device Acceptance:** User-completed physical-device acceptance testing approved the production release. Formal FYP usability evaluation, learning-gain measurement, and student participant testing remain separate academic study phases and are not claimed here.
 - **MindAR `maxTrack: 2` Optical Tracking Limit:** MindAR optically tracks up to **2 physical markers simultaneously** (supporting all 10 pairwise combinations of the 5 active targets). Displaying **3 to 5 modules simultaneously** in one session is achieved by anchoring scanned modules with native **Kunci Pandangan (3DoF POV Lock)** and scanning additional cards.
 - **Physical Print Conditions:** Natural-image tracking performs best when printed at `100%` actual scale on **matte paper** (minimising specular glare) while preserving the `16:9` aspect ratio.
+
+## 6. Phase 4.3.5 & Phase 4.3.6 Production Enhancements (Merged in `d9a99c8`, Deployment `A2mUu2ZJHTGANDmaK5q44GWrJCzV`)
+- **Phase 4.3.5 (Marker Synchronisation, Notes Optimisation, Borderless Focus & Resize Parity):**
+  - Synchronised all active marker interfaces (`cellquest/code.html` Print Modal, `assets/js/kotak-marker-modal.js`, `kotak_arselnel/marker-print.html`, `kotak-panduan.js`, `kotak-panduan-demo.js`) to the exact 5 natural-image 16:9 cards (`Video 01`, `Nota`, `Video 02`, `Sel Haiwan`, `Sel Tumbuhan`) at `160 × 90 mm`.
+  - Added early `PDF.js` worker setup, in-flight request deduplication, `disableStream: true` + `rangeChunkSize: 262144`, single-rasterisation `<1ms` bitmap copy to secondary canvas (reducing cold-cache CDN Page 1 render from `2,964 ms` → `2,056 ms`, `0 ms` warm reuse), and a compact dark ARSelNel loading pill.
+  - Fixed `#floating-ar-anchor` missing `.ars-nota-has-pdf` class for true borderless 16:9 Notes presentation in Automatic Focus Mode.
+  - Implemented immediate native drag-to-resize parity (`50%–300%` proportional scaling, `44×44px` bottom-right handle) upon Automatic Focus Mode entry without requiring `Alih Arah`, plus live `ArselnelI18n.getLang()` BM/EN synchronisation.
+- **Phase 4.3.6 (Direct Markerless 3DoF Laboratory Access):**
+  - Added the **`Makmal Eksplorasi 3D` (`Tanpa Marker • 3DoF`) / `3D Exploration Lab` (`Markerless • 3DoF`)** button directly beneath **Imbas Kotak ARSELNEL** on `cellquest/code.html` and updated the Kotak hero description/pills to match the 5 active natural-image modules.
+  - Enabled direct markerless entry via `cellquest/adventure.html?mode=lab3d&from=cellquest` (and alias `kotak_arselnel/code.html?mode=lab3d` redirecting before MindAR loads), reusing the original 8-station Three.js laboratory and native W3C Quaternion `modAGyro` 3DoF engine with a localized iOS Safari `DeviceOrientationEvent.requestPermission()` gate and honest touch-fallback handling.
+- **Final Automated & Live Production Verification:**
+  - **21/21 regression suites passed (179/179 tests, 0 failures)** including `test_phase435_production_hotfix.js` (`20/20`) and `test_phase436_markerless_3dof_lab.js` (`22/22`).
+  - Live production Chrome smoke test on `https://arselnel-seven.vercel.app` verified CellQuest hero, Direct Markerless 3DoF Lab (`8` stations, `gyroActive: true`, `mindarLoaded: false`), Kotak ARSELNEL Scanner (`1,507` CSS rules, all 4 controllers, `0` JS errors), Marker Print (5 natural-image cards), 7/7 SHA-256 binary parity, and existing platform modules (Homepage, Video Pembelajaran, Nota Pembelajaran, SelBot AI, Kuiz Interaktif).
+  - **Production Evidence Screenshots:** `tests/screenshots/phase436_prod_evidence/01_prod_cellquest_hero.png`, `02_prod_markerless_lab.png`, `03_prod_kotak_scanner.png`, `04_prod_marker_print.png`.
+  - **Remaining Technical Limitations:** Rotational 3DoF only (not positional 6DoF/plane detection); Supabase Storage cross-origin CORS omits `Accept-Ranges` so cold-cache first PDF load transfers the full `47.14 MiB` file unless a web-optimised PDF derivative is authorised separately; automated software tests verify technical functionality and do not constitute formal FYP usability or student learning-effectiveness evaluation.
