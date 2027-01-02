@@ -8697,7 +8697,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           pAlias.isLocked = false;
         }
       }
-      if (!cell.isDetected) {
+      if (!cell.isDetected && cell.trackingState === 'MARKER_LOST') {
         if (cell.rootGroup) cell.rootGroup.visible = false;
         cell.isVisible = false;
         cell.trackingState = 'MARKER_LOST';
@@ -8761,7 +8761,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           pAlias.isLocked = false;
         }
       }
-      if (!cell.isDetected) {
+      if (!cell.isDetected && cell.trackingState === 'MARKER_LOST') {
         if (cell.rootGroup) cell.rootGroup.visible = false;
         cell.isVisible = false;
         cell.trackingState = 'MARKER_LOST';
@@ -9610,6 +9610,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     },
 
     syncExplodedDockForActiveCells(preferredType) {
+      if (this.explodedDock && typeof this.explodedDock.setSuspended === 'function') {
+        this.explodedDock.setSuspended('no-visible-cell', !this.hasAnyEligibleCell());
+      }
       if (!this.explodedDock) return;
       const animalOn = !!(this.cells.animal && this.cells.animal.isActive && this.explodedControllers && this.explodedControllers.animal && this.explodedControllers.animal.getState().attached);
       const plantOn = !!(this.cells.plant && this.cells.plant.isActive && this.explodedControllers && this.explodedControllers.plant && this.explodedControllers.plant.getState().attached);
@@ -10018,7 +10021,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       const type = (cellType === 'plant') ? 'plant' : 'animal';
       const c = this.cells && this.cells[type];
       if (!c) return false;
-      return Boolean(c.isVisible || c.spatialMode === 'POV_LOCKED' || c.spatialMode === 'POV_SETUP' || c.spatialMode === 'SCREEN_PINNED');
+      return Boolean(c.isVisible || c.spatialMode === 'POV_LOCKED' || c.spatialMode === 'POV_SETUP' || c.spatialMode === 'SCREEN_PINNED' || (c.isActive && c.trackingState !== 'MARKER_LOST'));
     },
 
     hasAnyEligibleCell() {

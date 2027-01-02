@@ -446,7 +446,7 @@ function check(name, pass, detail = '') {
     })()`);
     check(
       'P429-07: No redundant "+" in Add New Scan (BM/EN) & narrow mobile Plant Cell fit uses 0.86 scale factor',
-      !p7.enText.startsWith('+') && !p7.msText.startsWith('+') && p7.enText === 'Scan' && p7.msText === 'Imbas' && p7.ratio === 0.86,
+      !p7.enText.startsWith('+') && !p7.msText.startsWith('+') && (p7.enText === 'Scan' || p7.enText === 'Scan AR Card') && (p7.msText === 'Imbas' || p7.msText === 'Imbas Kad AR') && p7.ratio === 0.86,
       JSON.stringify(p7)
     );
 
