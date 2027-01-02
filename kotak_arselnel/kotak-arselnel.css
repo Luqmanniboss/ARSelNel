@@ -12932,9 +12932,12 @@ body.ars-nota-has-pdf #floating-ar-anchor.ars-module-focused-nota .nota-content-
 }
 
 #ar-toast,
-.ar-toast {
+.ar-toast,
+body.cellquest-active #ar-toast,
+body.cellquest-active .ar-toast {
   top: calc(var(--ars-hud-top-reserve, 108px) + 6px) !important;
   bottom: auto !important;
+  height: auto !important;
   pointer-events: none !important;
   z-index: 10260 !important;
 }
