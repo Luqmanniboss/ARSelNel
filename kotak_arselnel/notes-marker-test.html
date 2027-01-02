@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARSELNEL TV — Notes Marker Testing Bench (Dev Only)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 32px;
+      gap: 16px;
+    }
+    .toolbar {
+      width: 100%;
+      max-width: 1200px;
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tb-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #5eead4;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tb-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.is-active {
+      background: #0d9488;
+      border-color: #5eead4;
+      color: #ffffff;
+    }
+    .btn-primary {
+      background: #ea580c;
+      border-color: #fdba74;
+      color: #ffffff;
+    }
+    .size-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: #0f172a;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .stage {
+      width: 100%;
+      max-width: 1360px;
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 12px;
+    }
+    .marker-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .marker-slot.hidden { display: none; }
+    .marker-caption {
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.3px;
+    }
+    /* Strictly clean borderless artwork surface — all labels stay outside! */
+    .marker-artwork {
+      display: block;
+      width: var(--marker-w, 720px);
+      max-width: 94vw;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #ffffff;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+    .stage.is-multi .marker-artwork {
+      width: var(--marker-multi-w, 460px);
+    }
+    .stage.is-triple .marker-artwork {
+      width: var(--marker-triple-w, 380px);
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" id="test-toolbar">
+    <div class="tb-title">
+      <span class="material-symbols-outlined">menu_book</span>
+      <span>ARSELNEL TV • Notes Marker Test Bench (Target 1)</span>
+    </div>
+    <div class="tb-group">
+      <button type="button" class="btn is-active" id="mode-notes" onclick="setLayout('notes')">Notes Only</button>
+      <button type="button" class="btn" id="mode-notes-v1" onclick="setLayout('notes-v1')">Notes + Video 01</button>
+      <button type="button" class="btn" id="mode-notes-v2" onclick="setLayout('notes-v2')">Notes + Video 02</button>
+      <button type="button" class="btn" id="mode-triple" onclick="setLayout('triple')">All 3 (Notes + V1 + V2)</button>
+    </div>
+    <div class="tb-group">
+      <label class="size-ctrl">
+        <span>Saiz:</span>
+        <input type="range" id="size-slider" min="320" max="1100" step="20" value="720" oninput="setMarkerWidth(this.value)" />
+        <span id="size-val">720px</span>
+      </label>
+      <button type="button" class="btn" id="btn-fullscreen" onclick="toggleFullscreen()">
+        <span class="material-symbols-outlined" style="font-size:16px;">fullscreen</span>
+        <span>Skrin Penuh</span>
+      </button>
+      <a class="btn btn-primary" href="assets/markers/marker-nota.png" download="ARSELNEL_TV_Nota_Bab2.png">
+        <span class="material-symbols-outlined" style="font-size:16px;">download</span>
+        <span>Muat Turun PNG</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="stage" id="marker-stage">
+    <div class="marker-slot" id="slot-notes">
+      <span class="marker-caption">TARGET 1 — NOTA INTERAKTIF (Sel Tumbuhan Vs Sel Haiwan • 16:9)</span>
+      <img class="marker-artwork" id="img-notes" src="assets/markers/marker-nota.png" alt="Natural-Image Notes Marker Target 1" />
+    </div>
+    <div class="marker-slot hidden" id="slot-v1">
+      <span class="marker-caption">TARGET 0 — VIDEO 01 (Sel Haiwan &amp; Sel Tumbuhan • 16:9)</span>
+      <img class="marker-artwork" id="img-v1" src="assets/markers/marker-video-01.png" alt="Video 01 Marker Target 0" />
+    </div>
+    <div class="marker-slot hidden" id="slot-v2">
+      <span class="marker-caption">TARGET 2 — VIDEO 02 (Lagu Sel Haiwan &amp; Sel Tumbuhan • 16:9)</span>
+      <img class="marker-artwork" id="img-v2" src="assets/markers/marker-video-02.png" alt="Video 02 Marker Target 2" />
+    </div>
+  </main>
+
+  <script>
+    function setLayout(mode) {
+      const stage = document.getElementById('marker-stage');
+      const sN = document.getElementById('slot-notes');
+      const s1 = document.getElementById('slot-v1');
+      const s2 = document.getElementById('slot-v2');
+
+      stage.classList.remove('is-multi', 'is-triple');
+      sN.classList.remove('hidden');
+      s1.classList.toggle('hidden', mode !== 'notes-v1' && mode !== 'triple');
+      s2.classList.toggle('hidden', mode !== 'notes-v2' && mode !== 'triple');
+
+      if (mode === 'notes-v1' || mode === 'notes-v2') stage.classList.add('is-multi');
+      if (mode === 'triple') stage.classList.add('is-triple');
+
+      ['mode-notes', 'mode-notes-v1', 'mode-notes-v2', 'mode-triple'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('is-active', id === 'mode-' + mode);
+      });
+    }
+
+    function setMarkerWidth(px) {
+      const val = Math.max(320, Math.min(1100, Number(px) || 720));
+      document.documentElement.style.setProperty('--marker-w', val + 'px');
+      document.documentElement.style.setProperty('--marker-multi-w', Math.round(val * 0.65) + 'px');
+      document.documentElement.style.setProperty('--marker-triple-w', Math.round(val * 0.52) + 'px');
+      const lbl = document.getElementById('size-val');
+      if (lbl) lbl.textContent = val + 'px';
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+  </script>
+</body>
+</html>

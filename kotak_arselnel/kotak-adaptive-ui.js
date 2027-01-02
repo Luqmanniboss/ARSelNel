@@ -836,7 +836,7 @@
 
       this.state.focusedModules[type] = true;
       // If user explicitly enters Focus Mode for a module while its context isn't set yet, align foreground context
-      if (this.state.context !== type && (opts.trigger === 'manual-toggle' || opts.trigger === 'youtube-playing' || opts.trigger === 'html5-play')) {
+      if (this.state.context !== type && (opts.trigger === 'manual-toggle' || opts.trigger === 'youtube-playing' || opts.trigger === 'html5-play' || opts.trigger === 'auto-notes-marker')) {
         this.state.context = type;
       }
 

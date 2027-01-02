@@ -13282,6 +13282,311 @@ body.ars-spatial-bar-visible #toast-notification {
   bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
+/* ============================================================================
+   PHASE 4.3.1 — ARSELNEL TV PERSPECTIVE-ALIGNED SPATIAL VIDEO STAGE
+   ============================================================================ */
+.arselnel-tv-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.arselnel-tv-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  border-radius: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+  will-change: transform, opacity;
+  transition: opacity 0.22s ease;
+}
+
+.arselnel-tv-plane.is-revealing {
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arselnel-tv-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: transparent;
+}
+
+.arselnel-tv-tap-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(234, 88, 12, 0.92);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+}
+
+.arselnel-tv-tap-play.hidden {
+  display: none !important;
+}
+
+.arselnel-tv-tap-play .material-symbols-outlined {
+  font-size: 38px;
+}
+
+.arselnel-tv-hud {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10190;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(251, 146, 60, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.48);
+  pointer-events: auto;
+  max-width: calc(100vw - 20px);
+}
+
+/* Phase 4.3.1.2 — Authoritative Scanning UI Suppression during States B, C, D */
+body.ars-tv-suppress-scanner #scanner-overlay,
+body.ars-tv-suppress-scanner #scanner-guide-banner,
+body.ars-tv-suppress-scanner .scanner-frame,
+body.ars-tv-suppress-scanner #ar-instruction-pill,
+body.ars-tv-suppress-scanner #scanner-tips-box {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Subtle non-obstructive loading pill for State B (Video detected & loading) */
+.arselnel-tv-loading-pill {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10185;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.4);
+}
+
+.arselnel-tv-loading-pill.hidden {
+  display: none !important;
+}
+
+.ars-tv-load-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f97316;
+  animation: cq-dot-pulse 1s infinite;
+}
+
+/* Phase 4.3.3 — Minimal Native 3D Cell Focus Mode (keeps 3D WebGL, organelle tap & Exploded View active) */
+body.ars-cell-focus-active #cellquest-hud .cq-hud-top-bar,
+body.ars-cell-focus-active #cellquest-hud .cq-hud-bottom-dock,
+body.ars-cell-focus-active #ar-multi-panel-bar,
+body.ars-cell-focus-active #scanner-overlay {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.ars-cell-focus-restore-btn {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  z-index: 10195;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.45);
+  pointer-events: auto;
+}
+
+.ars-cell-focus-restore-btn.hidden {
+  display: none !important;
+}
+
+.arselnel-tv-hud.hidden {
+  display: none !important;
+}
+
+.ars-tv-badge {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #fdba74;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.ars-tv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ars-tv-btn-sound {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-color: #fdba74;
+  color: #ffffff;
+}
+
+.ars-tv-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* Phase 4.3.1.3 — Compact Dual-Video HUD (ARSELNEL TV • 2 AKTIF) */
+.ars-tv-hud-single {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ars-tv-hud-single.hidden,
+.ars-tv-hud-dual.hidden {
+  display: none !important;
+}
+
+.arselnel-tv-hud.is-dual {
+  border-radius: 18px;
+  padding: 7px 10px;
+}
+
+.ars-tv-hud-dual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ars-tv-dual-badge {
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+}
+
+.ars-tv-dual-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.ars-tv-dual-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.ars-tv-chip-label {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #fde68a;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+
+.ars-tv-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ars-tv-mini-btn .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.ars-tv-mini-sound.is-audible {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-color: #fdba74;
+  color: #ffffff;
+}
+
+@media (max-width: 440px) {
+  .arselnel-tv-hud {
+    gap: 5px;
+    padding: 5px 7px;
+    max-width: calc(100vw - 14px);
+  }
+  .ars-tv-badge {
+    font-size: 10px;
+    padding: 0 3px;
+    letter-spacing: 0.2px;
+  }
+  .ars-tv-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .ars-tv-btn .material-symbols-outlined {
+    font-size: 14px;
+  }
+}
+
 /* Compact Floating PDF Page Navigation Pill (‹  2 / 21  ›) — Notes Focus Mode only */
 .ars-focus-nota-nav {
   position: fixed !important;

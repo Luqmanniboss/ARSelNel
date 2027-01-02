@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARSELNEL TV — Unified 5-Target Dev Testing Bench</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 28px;
+      gap: 14px;
+    }
+    .toolbar {
+      width: 100%;
+      max-width: 1360px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tb-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tb-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fdba74;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tb-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn, select {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.is-active {
+      background: #ea580c;
+      border-color: #fdba74;
+      color: #ffffff;
+    }
+    .ctrl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: #0f172a;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .stage {
+      width: 100%;
+      max-width: 1440px;
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--marker-gap, 24px);
+      padding: 8px;
+    }
+    .marker-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .marker-slot.hidden { display: none; }
+    .marker-caption {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.3px;
+    }
+    .marker-artwork {
+      display: block;
+      width: var(--marker-w, 560px);
+      max-width: 94vw;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #0f172a;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+    }
+    .note-banner {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="tb-row">
+      <div class="tb-title">
+        <span class="material-symbols-outlined">view_in_ar</span>
+        <span>ARSELNEL TV • Unified 5-Target Dev Testing Bench (Phase 4.3.4)</span>
+      </div>
+      <div class="tb-group">
+        <label class="ctrl-pill">
+          <span>Preset Kombinasi:</span>
+          <select id="combo-select" onchange="applyPreset(this.value)">
+            <optgroup label="Single Marker (5)">
+              <option value="v1">Target 0 — Video 01 Only</option>
+              <option value="v2">Target 2 — Video 02 Only</option>
+              <option value="nota">Target 1 — Notes Only</option>
+              <option value="animal">Target 3 — Animal Cell Only</option>
+              <option value="plant">Target 4 — Plant Cell Only</option>
+            </optgroup>
+            <optgroup label="All 10 Pairwise Combinations (Live maxTrack: 2)">
+              <option value="v1,v2">1. Video 01 + Video 02</option>
+              <option value="v1,nota">2. Video 01 + Notes</option>
+              <option value="v1,animal">3. Video 01 + Animal Cell</option>
+              <option value="v1,plant">4. Video 01 + Plant Cell</option>
+              <option value="v2,nota">5. Video 02 + Notes</option>
+              <option value="v2,animal">6. Video 02 + Animal Cell</option>
+              <option value="v2,plant">7. Video 02 + Plant Cell</option>
+              <option value="nota,animal">8. Notes + Animal Cell</option>
+              <option value="nota,plant">9. Notes + Plant Cell</option>
+              <option value="animal,plant" selected>10. Animal Cell (L) + Plant Cell (R)</option>
+            </optgroup>
+            <optgroup label="Multi-Target & Capability (3–5 Targets)">
+              <option value="v1,v2,nota">3-Target: Video 01 + Video 02 + Notes</option>
+              <option value="nota,animal,plant">3-Target: Notes + Animal Cell + Plant Cell</option>
+              <option value="v1,v2,animal,plant">4-Target: Both Videos + Both Cells</option>
+              <option value="v1,nota,v2,animal,plant">All 5 Targets (Capability Bench)</option>
+            </optgroup>
+          </select>
+        </label>
+        <label class="ctrl-pill">
+          <span>Saiz:</span>
+          <input type="range" id="size-slider" min="260" max="960" step="20" value="540" oninput="setWidth(this.value)" />
+          <span id="size-val">540px</span>
+        </label>
+        <label class="ctrl-pill">
+          <span>Jarak:</span>
+          <input type="range" id="gap-slider" min="12" max="80" step="4" value="24" oninput="setGap(this.value)" />
+          <span id="gap-val">24px</span>
+        </label>
+        <button type="button" class="btn" id="btn-fullscreen" onclick="toggleFullscreen()">
+          <span class="material-symbols-outlined" style="font-size:16px;">fullscreen</span>
+          <span>Skrin Penuh</span>
+        </button>
+        <a class="btn" href="marker-print.html">Cetak A4</a>
+      </div>
+    </div>
+    <div class="note-banner">
+      MindAR <code>maxTrack: 2</code> menyokong pengesanan serentak sehingga 2 marker fizikal secara langsung; gunakan <strong>Kunci Pandangan (POV Lock)</strong> untuk mengekalkan 3–5 modul secara serentak dalam sesi AR.
+    </div>
+  </header>
+
+  <main class="stage" id="unified-stage">
+    <div class="marker-slot hidden" id="slot-v1">
+      <span class="marker-caption">TARGET 0 — VIDEO 01 (vid_1792767977048 • 16:9)</span>
+      <img class="marker-artwork" id="img-v1" src="assets/markers/marker-video-01.png" alt="Target 0 Video 01" />
+    </div>
+    <div class="marker-slot hidden" id="slot-nota">
+      <span class="marker-caption">TARGET 1 — NOTA INTERAKTIF (slide_1792769024465 • 16:9)</span>
+      <img class="marker-artwork" id="img-nota" src="assets/markers/marker-nota.png" alt="Target 1 Interactive Notes" />
+    </div>
+    <div class="marker-slot hidden" id="slot-v2">
+      <span class="marker-caption">TARGET 2 — VIDEO 02 (vid_1792768015582 • 16:9)</span>
+      <img class="marker-artwork" id="img-v2" src="assets/markers/marker-video-02.png" alt="Target 2 Video 02" />
+    </div>
+    <div class="marker-slot" id="slot-animal">
+      <span class="marker-caption">TARGET 3 — SEL HAIWAN 3D (animal_cell_final.glb • 16:9)</span>
+      <img class="marker-artwork" id="img-animal" src="assets/markers/marker-sel-haiwan.png" alt="Target 3 Animal Cell" />
+    </div>
+    <div class="marker-slot" id="slot-plant">
+      <span class="marker-caption">TARGET 4 — SEL TUMBUHAN 3D (plant_cell_arselnel.glb • 16:9)</span>
+      <img class="marker-artwork" id="img-plant" src="assets/markers/marker-sel-tumbuhan.png" alt="Target 4 Plant Cell" />
+    </div>
+  </main>
+
+  <script>
+    const ALL_KEYS = ['v1', 'nota', 'v2', 'animal', 'plant'];
+    function applyPreset(csv) {
+      const wanted = new Set(String(csv || '').split(',').map((s) => s.trim()).filter(Boolean));
+      ALL_KEYS.forEach((k) => {
+        document.getElementById('slot-' + k)?.classList.toggle('hidden', !wanted.has(k));
+      });
+      const sel = document.getElementById('combo-select');
+      if (sel && sel.value !== csv) sel.value = csv;
+      // Auto-scale cleanly for 3-5 targets so all fit nicely on a laptop screen
+      if (wanted.size >= 4) setWidth(380);
+      else if (wanted.size === 3) setWidth(420);
+      else if (wanted.size === 2) setWidth(540);
+      else setWidth(720);
+    }
+    function setWidth(px) {
+      const v = Math.max(260, Math.min(960, Number(px) || 540));
+      document.documentElement.style.setProperty('--marker-w', v + 'px');
+      const sl = document.getElementById('size-slider'); if (sl) sl.value = String(v);
+      const lb = document.getElementById('size-val'); if (lb) lb.textContent = v + 'px';
+    }
+    function setGap(px) {
+      const v = Math.max(12, Math.min(80, Number(px) || 24));
+      document.documentElement.style.setProperty('--marker-gap', v + 'px');
+      const lb = document.getElementById('gap-val'); if (lb) lb.textContent = v + 'px';
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+  </script>
+</body>
+</html>

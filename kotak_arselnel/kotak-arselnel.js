@@ -2821,6 +2821,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
         if (Array.isArray(published) && published.length > 0) {
           ARState.notes = published;
+          ARState._cmsNotesSource = 'cms';
+          ARState._cmsNotesStatus = 'loaded';
           console.log('[KotakAR] Loaded notes from CMSAdapter:', published.length);
           renderNoteSelectionList();
           renderPOVNoteCardsList();
@@ -2828,6 +2830,8 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       }
     } catch (err) {
+      ARState._cmsNotesSource = 'offline-seed';
+      ARState._cmsNotesStatus = 'fallback';
       console.warn('[KotakAR] CMSAdapter query for notes failed, falling back to local seeds:', err);
     }
 
@@ -2925,79 +2929,186 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
   }
 
   /**
-   * Render real PDF note using PDF.js onto responsive high-DPI canvas
+   * Render real PDF note using PDF.js onto responsive high-DPI canvas (Phase 4.3.2.3)
+   * - Uses HTTP Range streaming + disableAutoFetch on mobile/HTTPS so 47MB PDFs render Page 1 in <1s
+   * - Automatic Remote Supabase CDN <-> Local Mirror fallback without silently degrading to 2-page intro HTML
+   * - Authoritative pdfDoc.numPages sync across normal header, POV header, and Focus Mode nav pill
    */
-  async function loadAndRenderPdfNote(note, pageNumber = 1) {
-    let pdfUrl = note.sourceUrl || note.storagePath;
-    if (!pdfUrl) return false;
+  const CANONICAL_REMOTE_NOTES_PDF = 'https://kxjhlbudsiojpvzwqwva.supabase.co/storage/v1/object/public/educational_media/slides/1793941556653_sel_tumbuhan_vs_sel_haiwan.pdf';
+  const CANONICAL_LOCAL_NOTES_PDF = '../assets/slides/sel_tumbuhan_vs_sel_haiwan.pdf';
 
-    // Use fast local cached slide copy if available for instant (<100ms) local response
-    if (pdfUrl.includes('sel_tumbuhan_vs_sel_haiwan.pdf')) {
-      pdfUrl = '../assets/slides/sel_tumbuhan_vs_sel_haiwan.pdf';
+  function _updatePdfDiagnostics(patch) {
+    ARState._pdfDiag = Object.assign(ARState._pdfDiag || {
+      targetIndex: 1,
+      noteId: null,
+      noteTitle: null,
+      contentType: null,
+      catalogueSource: 'unknown',
+      cmsStatus: 'pending',
+      pdfSource: 'none',
+      pdfStatus: 'idle',
+      totalPages: 0,
+      currentPage: 0,
+      canvasMain: '0x0',
+      canvasPov: '0x0',
+      renderCompleted: false,
+      lastError: null
+    }, patch || {});
+    try {
+      window.dispatchEvent(new CustomEvent('arselnel:notesPdfDiagUpdated', { detail: ARState._pdfDiag }));
+    } catch (_) {}
+  }
+
+  function _showPdfLoadErrorUI(note, errMsg) {
+    const html = '<div class="nota-pdf-error-box" style="padding:18px;text-align:center;color:#0f172a;background:#fff7ed;border:1.5px solid #fdba74;border-radius:14px;margin:8px;">'
+      + '<div style="font-weight:800;font-size:14px;color:#c2410c;margin-bottom:6px;">Gagal Memuatkan Dokumen PDF / Failed to Load PDF</div>'
+      + '<div style="font-size:12px;color:#475569;margin-bottom:12px;">' + String(errMsg || 'Ralat rangkaian / Network error') + '</div>'
+      + '<button type="button" class="btn-retry-pdf-note" style="padding:8px 16px;border-radius:999px;border:none;background:#ea580c;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;">Cuba Lagi / Retry PDF</button>'
+      + '</div>';
+    [DOM.notaPdfLoading, DOM.povNotaPdfLoading].forEach((el) => {
+      if (!el) return;
+      el.innerHTML = html;
+      el.classList.remove('hidden');
+      const btn = el.querySelector('.btn-retry-pdf-note');
+      if (btn) {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          loadAndRenderPdfNote(note, ARState.currentNotePage || 1);
+        };
+      }
+    });
+  }
+
+  async function loadAndRenderPdfNote(note, pageNumber = 1) {
+    const rawUrl = (note && (note.sourceUrl || note.source_url || note.storagePath || note.storage_path)) || '';
+    if (!rawUrl) return false;
+
+    const loadToken = (ARState._pdfLoadToken || 0) + 1;
+    ARState._pdfLoadToken = loadToken;
+
+    const isLocalhost = typeof location !== 'undefined' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+    const isPrimarySlidesPdf = rawUrl.includes('sel_tumbuhan_vs_sel_haiwan.pdf') || (note && note.id === 'slide_1792769024465');
+
+    // Ordered candidate list: remote HTTPS mobile uses Range-enabled Supabase CDN first (fast <1s), then local mirror;
+    // localhost uses local mirror first, then remote CDN fallback.
+    const candidates = [];
+    if (isPrimarySlidesPdf) {
+      if (isLocalhost) {
+        candidates.push({ kind: 'local-mirror', url: CANONICAL_LOCAL_NOTES_PDF });
+        candidates.push({ kind: 'remote-cdn', url: CANONICAL_REMOTE_NOTES_PDF });
+      } else {
+        candidates.push({ kind: 'remote-cdn', url: CANONICAL_REMOTE_NOTES_PDF });
+        candidates.push({ kind: 'local-mirror', url: CANONICAL_LOCAL_NOTES_PDF });
+      }
+    } else {
+      candidates.push({ kind: rawUrl.startsWith('http') ? 'remote-cdn' : 'local-mirror', url: rawUrl });
     }
 
-    // Show PDF containers & hide others
+    // Show PDF containers & hide introductory HTML overlay so it NEVER replaces or obscures the PDF!
     if (DOM.notaPdfContainer) DOM.notaPdfContainer.classList.remove('hidden');
     if (DOM.povNotaPdfContainer) DOM.povNotaPdfContainer.classList.remove('hidden');
     if (DOM.notaEmbedContainer) DOM.notaEmbedContainer.classList.add('hidden');
     if (DOM.povNotaEmbedContainer) DOM.povNotaEmbedContainer.classList.add('hidden');
+    if (DOM.notaBodyRendered) DOM.notaBodyRendered.classList.add('hidden');
+    if (DOM.povNotaBodyRendered) DOM.povNotaBodyRendered.classList.add('hidden');
 
-    // Immediate slide preview if available so student NEVER sees an empty blank screen
-    if (Array.isArray(note.slides) && note.slides.length > 0 && note.slides[pageNumber - 1]) {
-      const s = note.slides[pageNumber - 1];
-      const previewHtml = s.contentHtml || (s.title ? `<div class="nota-slide-card"><div class="nota-slide-header"><span class="nota-slide-badge">Slaid ${pageNumber} / ${note.slides.length}</span></div><h3>${s.title}</h3><p style="color:#94a3b8;font-size:12px;">${s.subtitle || ''}</p></div>` : '');
-      if (previewHtml) {
-        if (DOM.notaBodyRendered) {
-          DOM.notaBodyRendered.innerHTML = previewHtml;
-          DOM.notaBodyRendered.classList.remove('hidden');
-        }
-        if (DOM.povNotaBodyRendered) {
-          DOM.povNotaBodyRendered.innerHTML = previewHtml;
-          DOM.povNotaBodyRendered.classList.remove('hidden');
-        }
-      }
-    } else {
-      if (DOM.notaBodyRendered) DOM.notaBodyRendered.classList.add('hidden');
-      if (DOM.povNotaBodyRendered) DOM.povNotaBodyRendered.classList.add('hidden');
-    }
+    // Neutral loading indicator (never show misleading 1 / 2 while real PDF is loading!)
+    if (DOM.notaPageIndicator) DOM.notaPageIndicator.textContent = 'Memuatkan PDF…';
+    if (DOM.povNotaPageIndicator) DOM.povNotaPageIndicator.textContent = 'Memuatkan PDF…';
+    const focusNavPage = document.getElementById('ars-focus-nota-page');
+    if (focusNavPage) focusNavPage.textContent = '…';
 
-    if (DOM.notaPdfLoading) DOM.notaPdfLoading.classList.remove('hidden');
-    if (DOM.povNotaPdfLoading) DOM.povNotaPdfLoading.classList.remove('hidden');
+    const loadingHtml = '<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px;font-weight:700;font-size:13px;color:#0f766e;"><span>Memuatkan dokumen PDF…</span></div>';
+    if (DOM.notaPdfLoading) { DOM.notaPdfLoading.innerHTML = loadingHtml; DOM.notaPdfLoading.classList.remove('hidden'); }
+    if (DOM.povNotaPdfLoading) { DOM.povNotaPdfLoading.innerHTML = loadingHtml; DOM.povNotaPdfLoading.classList.remove('hidden'); }
 
-    try {
-      if (!window.pdfjsLib) {
-        console.warn('[KotakAR] pdfjsLib not available, falling back to slides/embed');
-        renderFallbackContent(note);
-        return false;
-      }
+    _updatePdfDiagnostics({
+      noteId: note.id || null,
+      noteTitle: note.title || null,
+      contentType: note.contentType || note.content_type || 'pdf',
+      catalogueSource: ARState._cmsNotesSource || 'unknown',
+      cmsStatus: ARState._cmsNotesStatus || 'pending',
+      pdfSource: candidates[0].kind,
+      pdfStatus: 'loading',
+      currentPage: pageNumber,
+      renderCompleted: false,
+      lastError: null
+    });
 
-      if (window.pdfjsLib.GlobalWorkerOptions) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = '../assets/vendor/pdfjs/pdf.worker.min.js';
-      }
-
-      if (!ARState.pdfDoc || ARState.pdfDoc._loadedUrl !== pdfUrl) {
-        const loadingTask = window.pdfjsLib.getDocument(pdfUrl);
-        ARState.pdfDoc = await loadingTask.promise;
-        ARState.pdfDoc._loadedUrl = pdfUrl;
-        ARState.totalNotePages = ARState.pdfDoc.numPages;
-        console.log('[KotakAR] PDF loaded successfully! Total pages:', ARState.totalNotePages);
-      }
-
-      await renderPdfCanvasPage(ARState.pdfDoc, pageNumber);
-
-      // Successfully drawn PDF canvas: hide preview HTML and loading spinner
-      if (DOM.notaBodyRendered) DOM.notaBodyRendered.classList.add('hidden');
-      if (DOM.povNotaBodyRendered) DOM.povNotaBodyRendered.classList.add('hidden');
-      if (DOM.notaPdfLoading) DOM.notaPdfLoading.classList.add('hidden');
-      if (DOM.povNotaPdfLoading) DOM.povNotaPdfLoading.classList.add('hidden');
-      return true;
-    } catch (err) {
-      console.warn('[KotakAR] PDF.js rendering error, using slide/HTML fallback:', err);
-      if (DOM.notaPdfLoading) DOM.notaPdfLoading.classList.add('hidden');
-      if (DOM.povNotaPdfLoading) DOM.povNotaPdfLoading.classList.add('hidden');
-      renderFallbackContent(note);
+    if (!window.pdfjsLib) {
+      const msg = 'PDF.js library unavailable';
+      _updatePdfDiagnostics({ pdfStatus: 'error', lastError: msg });
+      _showPdfLoadErrorUI(note, msg);
       return false;
     }
+
+    if (window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '../assets/vendor/pdfjs/pdf.worker.min.js';
+    }
+
+    let lastErr = null;
+    for (const cand of candidates) {
+      if (ARState._pdfLoadToken !== loadToken) return false;
+      try {
+        _updatePdfDiagnostics({ pdfSource: cand.kind, pdfStatus: 'loading' });
+        if (!ARState.pdfDoc || ARState.pdfDoc._loadedUrl !== cand.url) {
+          const loadingTask = window.pdfjsLib.getDocument({
+            url: cand.url,
+            disableRange: false,
+            disableStream: false,
+            disableAutoFetch: true
+          });
+          const doc = await loadingTask.promise;
+          if (ARState._pdfLoadToken !== loadToken) {
+            try { doc.destroy(); } catch (_) {}
+            return false;
+          }
+          ARState.pdfDoc = doc;
+          ARState.pdfDoc._loadedUrl = cand.url;
+          ARState.pdfDoc._sourceKind = cand.kind;
+          console.log('[KotakAR] PDF loaded successfully (' + cand.kind + ')! Total pages:', doc.numPages);
+        }
+
+        if (ARState._pdfLoadToken !== loadToken) return false;
+        ARState.totalNotePages = ARState.pdfDoc.numPages;
+        ARState.currentNotePage = Math.max(1, Math.min(ARState.pdfDoc.numPages, pageNumber));
+        updateNoteHeaderAndBadges(note);
+
+        await renderPdfCanvasPage(ARState.pdfDoc, ARState.currentNotePage);
+        if (ARState._pdfLoadToken !== loadToken) return false;
+
+        if (DOM.notaBodyRendered) DOM.notaBodyRendered.classList.add('hidden');
+        if (DOM.povNotaBodyRendered) DOM.povNotaBodyRendered.classList.add('hidden');
+        if (DOM.notaPdfLoading) DOM.notaPdfLoading.classList.add('hidden');
+        if (DOM.povNotaPdfLoading) DOM.povNotaPdfLoading.classList.add('hidden');
+
+        // Sync Focus Mode compact nav pill (1 / 21) immediately!
+        if (window.ARSELNEL_ADAPTIVE_UI && typeof window.ARSELNEL_ADAPTIVE_UI._syncFocusNotaNav === 'function') {
+          window.ARSELNEL_ADAPTIVE_UI._syncFocusNotaNav();
+        }
+
+        _updatePdfDiagnostics({
+          pdfSource: ARState.pdfDoc._sourceKind || cand.kind,
+          pdfStatus: 'ready',
+          totalPages: ARState.pdfDoc.numPages,
+          currentPage: ARState.currentNotePage,
+          canvasMain: DOM.notaPdfCanvas ? (DOM.notaPdfCanvas.width + 'x' + DOM.notaPdfCanvas.height) : '0x0',
+          canvasPov: DOM.povNotaPdfCanvas ? (DOM.povNotaPdfCanvas.width + 'x' + DOM.povNotaPdfCanvas.height) : '0x0',
+          renderCompleted: true,
+          lastError: null
+        });
+        return true;
+      } catch (err) {
+        lastErr = err;
+        console.warn('[KotakAR] PDF source failed (' + cand.kind + '):', err && err.message ? err.message : err);
+      }
+    }
+
+    // Both remote & local mirror failed -> show explicit retryable error (NEVER silently substitute 2-page intro HTML!)
+    const errMsg = lastErr && lastErr.message ? lastErr.message : 'Tidak dapat memuatkan fail PDF';
+    _updatePdfDiagnostics({ pdfStatus: 'error', renderCompleted: false, lastError: errMsg });
+    _showPdfLoadErrorUI(note, errMsg);
+    return false;
   }
 
   async function renderPdfCanvasPage(pdfDoc, pageNumber) {
@@ -3014,7 +3125,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     if (DOM.notaPdfCanvas) {
       await renderSinglePdfCanvas(page, DOM.notaPdfCanvas);
     }
-    if (DOM.povNotaPdfCanvas && DOM.povActiveNotaView && !DOM.povActiveNotaView.classList.contains('hidden')) {
+    if (DOM.povNotaPdfCanvas) {
       await renderSinglePdfCanvas(page, DOM.povNotaPdfCanvas);
     }
   }
@@ -3319,6 +3430,10 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
     }
 
     updateNoteHeaderAndBadges(note);
+    if (window.ARSELNEL_ADAPTIVE_UI && typeof window.ARSELNEL_ADAPTIVE_UI._syncFocusNotaNav === 'function') {
+      window.ARSELNEL_ADAPTIVE_UI._syncFocusNotaNav();
+    }
+    _updatePdfDiagnostics({ currentPage: ARState.currentNotePage, totalPages: ARState.totalNotePages });
 
     requestAnimationFrame(() => {
       clampPanelIntoViewport();
@@ -10615,7 +10730,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
    */
   function getMarkerMindUrl() {
     const loc = window.location;
-    const versionTag = 'v=fasa4f';
+    const versionTag = 'v=4.3.3-tv-cells';
     if (loc.pathname.includes('/kotak_arselnel')) {
       const rootPart = loc.pathname.substring(0, loc.pathname.indexOf('/kotak_arselnel') + '/kotak_arselnel'.length);
       return `${loc.origin}${rootPart}/assets/markers/kotak_arselnel.mind?${versionTag}`;
@@ -10861,7 +10976,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       ARState.mindarThree = new window.MINDAR.IMAGE.MindARThree({
         container: DOM.container,
         imageTargetSrc: markerMindUrl,
-        maxTrack: 1,
+        maxTrack: 2,
         uiLoading: 'no',
         uiScanning: 'no',
         filterMinCF: 0.001,
@@ -10971,12 +11086,22 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           return;
         }
         if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('video', 'TRACKED');
+        if (typeof window !== 'undefined' && window.ARSELNEL_TV && window.ARSELNEL_TV.getState().slots[0] && window.ARSELNEL_TV.getState().slots[0].focusMode) {
+          clearTimeout(ARState.lostTimeout);
+          window.ARSELNEL_TV.onTargetFound(0, ARState.anchorVideo);
+          return;
+        }
         handleTargetFound(0, 'video');
       };
 
       // Target 0 (Video) Lost Event with Debounce Hysteresis
       ARState.anchorVideo.onTargetLost = () => {
         if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('video', 'LOST');
+        if (typeof window !== 'undefined' && window.ARSELNEL_TV && window.ARSELNEL_TV.getState().slots[0] && window.ARSELNEL_TV.getState().slots[0].focusMode) {
+          clearTimeout(ARState.lostTimeout);
+          window.ARSELNEL_TV.onTargetLost(0);
+          return;
+        }
         console.log('[KotakAR] ⏳ Marker Video hilang dari pandangan...');
         clearTimeout(ARState.lostTimeout);
         if (ARState.markerCooldown) ARState.markerCooldown['video'] = 0;
@@ -11018,6 +11143,9 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
         if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('nota', 'TRACKED');
         handleTargetFound(1, 'nota');
+        if (typeof window !== 'undefined' && window.ARSELNEL_TV_NOTES && typeof window.ARSELNEL_TV_NOTES.onNativeNotesTargetFound === 'function') {
+          window.ARSELNEL_TV_NOTES.onNativeNotesTargetFound();
+        }
       };
 
       // Target 1 (Nota) Lost Event with Debounce Hysteresis
@@ -11055,10 +11183,20 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }, ARState.HYSTERESIS_DELAY);
       };
 
-      // FASA PEMBERSIHAN KOTAK ARSELNEL: Target 2 (Kuiz & Permainan) dinyahaktifkan sepenuhnya
+      // Phase 4.3.1 — Target 2: ARSELNEL TV Video 02 (Dual Natural Image Target B)
       if (ARState.anchorKuiz) {
-        ARState.anchorKuiz.onTargetFound = () => { };
-        ARState.anchorKuiz.onTargetLost = () => { };
+        ARState.anchorKuiz.onTargetFound = () => {
+          if (GameSessionManager.isGameActive()) return;
+          if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('video', 'TRACKED');
+          if (typeof window !== 'undefined' && window.ARSELNEL_TV) {
+            window.ARSELNEL_TV.onTargetFound(2, ARState.anchorKuiz);
+          }
+        };
+        ARState.anchorKuiz.onTargetLost = () => {
+          if (typeof window !== 'undefined' && window.ARSELNEL_TV) {
+            window.ARSELNEL_TV.onTargetLost(2);
+          }
+        };
       }
 
       // Target 3 (Sel Haiwan 3D) Found Event
@@ -11068,6 +11206,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
         if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('animal', 'TRACKED');
         handleTargetFound(3, 'cellquest-animal', 'animal');
+        if (typeof window !== 'undefined' && window.ARSELNEL_TV_CELLS) window.ARSELNEL_TV_CELLS.onCellTargetFound('animal');
       };
 
       // Target 3 (Sel Haiwan 3D) Lost Event with Debounce Hysteresis
@@ -11084,6 +11223,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           console.log('[KotakAR] Marker Sel Haiwan hilang disahkan selepas tempoh hysteresis.');
           if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.onCellTargetLost === 'function') {
             CellQuestARController.onCellTargetLost('animal');
+            if (typeof window !== 'undefined' && window.ARSELNEL_TV_CELLS) window.ARSELNEL_TV_CELLS.onCellTargetLost('animal');
           }
         }, ARState.HYSTERESIS_DELAY);
       };
@@ -11095,6 +11235,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
         if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('plant', 'TRACKED');
         handleTargetFound(4, 'cellquest-plant', 'plant');
+        if (typeof window !== 'undefined' && window.ARSELNEL_TV_CELLS) window.ARSELNEL_TV_CELLS.onCellTargetFound('plant');
       };
 
       // Target 4 (Sel Tumbuhan 3D) Lost Event with Debounce Hysteresis
@@ -11111,6 +11252,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           console.log('[KotakAR] Marker Sel Tumbuhan hilang disahkan selepas tempoh hysteresis.');
           if (typeof CellQuestARController !== 'undefined' && typeof CellQuestARController.onCellTargetLost === 'function') {
             CellQuestARController.onCellTargetLost('plant');
+            if (typeof window !== 'undefined' && window.ARSELNEL_TV_CELLS) window.ARSELNEL_TV_CELLS.onCellTargetLost('plant');
           }
         }, ARState.HYSTERESIS_DELAY);
       };
@@ -11589,7 +11731,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       showToast('🔋 Kamera ditutup. Panel terkunci kekal aktif.');
     } else {
       // Kamera dibuka semula: pulihkan paparan imbasan jika tiada panel aktif
-      if (DOM.scannerOverlay && (!ARState.activePanels || ARState.activePanels.size === 0)) {
+      if (DOM.scannerOverlay && (!ARState.activePanels || ARState.activePanels.size === 0) && !(typeof window !== 'undefined' && ((window.ARSELNEL_TV && window.ARSELNEL_TV.isSuppressingScanner()) || (window.ARSELNEL_TV_NOTES && window.ARSELNEL_TV_NOTES.isSuppressingScanner())))) {
         DOM.scannerOverlay.classList.remove('hidden');
       }
 
