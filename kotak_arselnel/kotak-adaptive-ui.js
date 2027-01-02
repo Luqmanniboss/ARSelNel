@@ -14,15 +14,15 @@
 
   const COPY = {
     ms: {
-      qrActive: (n) => `${n} QR Aktif`,
-      addScanShort: 'Imbas',
-      addScanTitle: 'Imbas kad AR baharu untuk menambah panel (maksimum 4 modul serentak)',
+      qrActive: (n) => `${n} Kad AR Aktif`,
+      addScanShort: 'Imbas Kad AR',
+      addScanTitle: 'Imbas kad AR baharu untuk menambah panel',
       cancelScan: 'Batal',
-      toggleExpand: 'Senarai QR aktif',
+      toggleExpand: 'Senarai Kad AR aktif',
       minimize: 'Kecilkan',
       restore: 'Pulihkan',
       remove: 'Buang',
-      maxReached: 'Had 4 QR aktif dicapai',
+      maxReached: 'Had 4 Kad AR aktif dicapai',
       immersiveExitHint: 'Mod Imersif Aktif',
       showControls: 'Papar Kawalan',
       focusModeBtn: 'Mod Fokus',
@@ -32,7 +32,7 @@
       chooseNota: 'Pilih Nota',
       selectVideoFirst: 'Sila pilih video dahulu sebelum masuk ke Mod Fokus.',
       selectNotaFirst: 'Sila pilih nota dahulu sebelum masuk ke Mod Fokus.',
-      switchQrTitle: 'Tukar atau urus modul QR aktif',
+      switchQrTitle: 'Tukar atau urus Kad AR aktif',
       labels: {
         video: 'Video',
         nota: 'Nota',
@@ -44,15 +44,15 @@
       }
     },
     en: {
-      qrActive: (n) => `${n} Active QR`,
-      addScanShort: 'Scan',
-      addScanTitle: 'Scan a new AR card to add a panel (up to 4 modules simultaneously)',
+      qrActive: (n) => n === 1 ? '1 Active AR Card' : `${n} Active AR Cards`,
+      addScanShort: 'Scan AR Card',
+      addScanTitle: 'Scan a new AR card to add a panel',
       cancelScan: 'Cancel',
-      toggleExpand: 'Active QR list',
+      toggleExpand: 'Active AR cards list',
       minimize: 'Minimize',
       restore: 'Restore',
       remove: 'Remove',
-      maxReached: '4 active QR limit reached',
+      maxReached: '4 active AR card limit reached',
       immersiveExitHint: 'Immersive Mode Active',
       showControls: 'Show Controls',
       focusModeBtn: 'Focus Mode',
@@ -62,7 +62,7 @@
       chooseNota: 'Choose Notes',
       selectVideoFirst: 'Please choose a video first before entering Focus Mode.',
       selectNotaFirst: 'Please choose notes first before entering Focus Mode.',
-      switchQrTitle: 'Switch or manage active QR modules',
+      switchQrTitle: 'Switch or manage active AR cards',
       labels: {
         video: 'Video',
         nota: 'Notes',
@@ -799,7 +799,8 @@
       if (qrBtn) {
         const count = this.getActiveCount();
         qrBtn.classList.toggle('hidden', !fgFocus || count <= 1);
-        if (qrLabel) qrLabel.textContent = `${count} QR`;
+        const isEnLang = Boolean(window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function' && window.ArselnelI18n.getLang() === 'en');
+        if (qrLabel) qrLabel.textContent = isEnLang ? `${count} Cards` : `${count} Kad`;
       }
 
       this._syncFocusNotaNav();
@@ -1077,8 +1078,23 @@
     getActiveCount() {
       const kotak = window.KotakARSELNEL;
       if (kotak && kotak.state && kotak.state.activePanels) {
-        if (typeof kotak.state.activePanels.size === 'number') return kotak.state.activePanels.size;
-        if (Array.isArray(kotak.state.activePanels)) return kotak.state.activePanels.length;
+        const list = Array.isArray(kotak.state.activePanels)
+          ? kotak.state.activePanels
+          : Array.from(kotak.state.activePanels);
+        const cq = window.CellQuestARController;
+        const notes = window.ARSELNEL_TV_NOTES;
+        return list.filter((mod) => {
+          if (mod === 'nota' && notes && notes.lifecycleState === 'CONFIRMED_LOST' && !notes.isEligibleForDisplay()) {
+            return false;
+          }
+          if (mod === 'cellquest-animal' && cq && cq.cells && cq.cells.animal && cq.cells.animal.trackingState === 'MARKER_LOST' && typeof cq.isCellEligible === 'function' && !cq.isCellEligible('animal')) {
+            return false;
+          }
+          if (mod === 'cellquest-plant' && cq && cq.cells && cq.cells.plant && cq.cells.plant.trackingState === 'MARKER_LOST' && typeof cq.isCellEligible === 'function' && !cq.isCellEligible('plant')) {
+            return false;
+          }
+          return true;
+        }).length;
       }
       return this.state.registeredPanels.size;
     },

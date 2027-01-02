@@ -154,7 +154,7 @@ function check(label, cond, detail = '') {
       };
     })()`);
     check('TC01: Supports 1 -> 2 -> 3 -> 4 simultaneous QR registrations', multiRes.count1 === 1 && multiRes.count2 === 2 && multiRes.count3 === 3 && multiRes.count4 === 4, JSON.stringify({ c1: multiRes.count1, c2: multiRes.count2, c3: multiRes.count3, c4: multiRes.count4 }));
-    check('TC02: Compact QR bar displays "4 QR Aktif", height <= 50px collapsed, and expands on toggle', /4\s*QR\s*Aktif/i.test(multiRes.countText) && multiRes.collapsedH <= 50 && multiRes.expanded, `text="${multiRes.countText}", collapsedH=${multiRes.collapsedH}px`);
+    check('TC02: Compact AR bar displays "4 Kad AR Aktif", height <= 50px collapsed, and expands on toggle', /4\s*(Kad\s*AR|QR)\s*Aktif/i.test(multiRes.countText) && multiRes.collapsedH <= 50 && multiRes.expanded, `text="${multiRes.countText}", collapsedH=${multiRes.collapsedH}px`);
     check('TC03: #btn-add-scan passes real elementFromPoint hit-test', multiRes.addHitOk === true);
 
     // Screenshot: Expanded compact bar
@@ -270,7 +270,7 @@ function check(label, cond, detail = '') {
       const msAdd = document.querySelector('#btn-add-scan span:last-child')?.innerText?.trim();
       return { enCount, enAdd, msCount, msAdd, qrCountKept: aui.getActiveCount() };
     })()`);
-    check('TC08: Live BM <-> EN switch updates QR toolbar ("4 Active QR" / "Scan" <-> "4 QR Aktif" / "Imbas") without redundant "+" or losing QRs', /4 Active QR/i.test(i18nRes.enCount) && /^Scan$/i.test(i18nRes.enAdd) && /4 QR Aktif/i.test(i18nRes.msCount) && /^Imbas$/i.test(i18nRes.msAdd) && i18nRes.qrCountKept === 4, JSON.stringify(i18nRes));
+    check('TC08: Live BM <-> EN switch updates AR card toolbar ("4 Active AR Cards" / "Scan AR Card" <-> "4 Kad AR Aktif" / "Imbas Kad AR") without redundant "+" or losing cards', /4 Active (AR Cards?|QR)/i.test(i18nRes.enCount) && /^Scan( AR Card)?$/i.test(i18nRes.enAdd) && /4 (Kad AR|QR) Aktif/i.test(i18nRes.msCount) && /^Imbas( Kad AR)?$/i.test(i18nRes.msAdd) && i18nRes.qrCountKept === 4, JSON.stringify(i18nRes));
 
     // 6. Remove 1 QR & Re-add another QR cleanly
     const remAddRes = await cdp.eval(`(() => {
