@@ -3100,6 +3100,11 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
         await renderPdfCanvasPage(ARState.pdfDoc, ARState.currentNotePage);
         if (ARState._pdfLoadToken !== loadToken) return false;
+        if (window.ARSELNEL_TV_NOTES && window.ARSELNEL_TV_NOTES.lifecycleState === 'CONFIRMED_LOST' && !window.ARSELNEL_TV_NOTES.isEligibleForDisplay()) {
+          if (DOM.notaPdfLoading) DOM.notaPdfLoading.classList.add('hidden');
+          if (DOM.povNotaPdfLoading) DOM.povNotaPdfLoading.classList.add('hidden');
+          return false;
+        }
 
         if (DOM.notaBodyRendered) DOM.notaBodyRendered.classList.add('hidden');
         if (DOM.povNotaBodyRendered) DOM.povNotaBodyRendered.classList.add('hidden');
@@ -8692,10 +8697,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           pAlias.isLocked = false;
         }
       }
-      updateMultiPanelUI();
+      if (!cell.isDetected) {
+        if (cell.rootGroup) cell.rootGroup.visible = false;
+        cell.isVisible = false;
+        cell.trackingState = 'MARKER_LOST';
+        if (cell.anchorGroup) cell.anchorGroup.visible = false;
+      }
       this.applyModelPosition();
-      this.updateHUDModeUI();
-      this.syncExplodedDockForActiveCells(type);
+      this.syncVisibilityWithEligibility();
 
       const anyPanelPOV = (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.panels)
         ? Array.from(SpatialPanelManager.panels.values()).some(
@@ -8752,10 +8761,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
           pAlias.isLocked = false;
         }
       }
-      updateMultiPanelUI();
+      if (!cell.isDetected) {
+        if (cell.rootGroup) cell.rootGroup.visible = false;
+        cell.isVisible = false;
+        cell.trackingState = 'MARKER_LOST';
+        if (cell.anchorGroup) cell.anchorGroup.visible = false;
+      }
       this.applyModelPosition();
-      this.updateHUDModeUI();
-      this.syncExplodedDockForActiveCells(type);
+      this.syncVisibilityWithEligibility();
 
       const anyPanelPOV = (typeof SpatialPanelManager !== 'undefined' && SpatialPanelManager.panels)
         ? Array.from(SpatialPanelManager.panels.values()).some(
@@ -9973,7 +9986,14 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
 
       cell.isDetected = true;
       cell.isActive = true;
+      cell.isVisible = true;
       cell.trackingState = 'MARKER_TRACKED';
+      if (DOM.cellquestArHud) DOM.cellquestArHud.classList.remove('hidden');
+      if (DOM.cqBottomPovDock) DOM.cqBottomPovDock.classList.remove('hidden');
+      if (DOM.cqHintPill && !this.selectedOrganelleId) DOM.cqHintPill.classList.remove('hidden');
+      if (this.explodedDock && typeof this.explodedDock.setSuspended === 'function') {
+        this.explodedDock.setSuspended('no-visible-cell', false);
+      }
       this.hasTargetLock = true;
       this.focusedCell = type;
 
@@ -9994,6 +10014,63 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
       updateDiagnosticsData();
     },
 
+    isCellEligible(cellType) {
+      const type = (cellType === 'plant') ? 'plant' : 'animal';
+      const c = this.cells && this.cells[type];
+      if (!c) return false;
+      return Boolean(c.isVisible || c.spatialMode === 'POV_LOCKED' || c.spatialMode === 'POV_SETUP' || c.spatialMode === 'SCREEN_PINNED');
+    },
+
+    hasAnyEligibleCell() {
+      return this.isCellEligible('animal') || this.isCellEligible('plant');
+    },
+
+    syncVisibilityWithEligibility() {
+      const aElig = this.isCellEligible('animal');
+      const pElig = this.isCellEligible('plant');
+      const anyElig = aElig || pElig;
+
+      if (!anyElig) {
+        if (DOM.cellquestArHud) DOM.cellquestArHud.classList.add('hidden');
+        if (DOM.cqBottomPovDock) DOM.cqBottomPovDock.classList.add('hidden');
+        if (DOM.cqBottomControls) DOM.cqBottomControls.classList.add('hidden');
+        if (DOM.cqHintPill) DOM.cqHintPill.classList.add('hidden');
+        if (DOM.cqOrganellePanel) DOM.cqOrganellePanel.classList.add('hidden');
+        if (DOM.cqDockQuickSwitch) DOM.cqDockQuickSwitch.classList.add('hidden');
+        if (this.explodedDock && typeof this.explodedDock.setSuspended === 'function') {
+          this.explodedDock.setSuspended('no-visible-cell', true);
+        }
+        if (typeof updateMultiPanelUI === 'function') updateMultiPanelUI();
+        if (window.ARSELNEL_ADAPTIVE_UI && typeof window.ARSELNEL_ADAPTIVE_UI.syncContext === 'function') {
+          window.ARSELNEL_ADAPTIVE_UI.syncContext();
+        }
+        if (window.ARSELNEL_TV_NOTES && typeof window.ARSELNEL_TV_NOTES._syncScannerOverlayVisibility === 'function') {
+          window.ARSELNEL_TV_NOTES._syncScannerOverlayVisibility();
+        }
+        return false;
+      }
+
+      // At least one cell is eligible: transfer focus if focused cell was lost
+      if (!this.isCellEligible(this.focusedCell)) {
+        this.focusedCell = aElig ? 'animal' : 'plant';
+      }
+      if (DOM.cellquestArHud) DOM.cellquestArHud.classList.remove('hidden');
+      if (DOM.cqBottomPovDock) DOM.cqBottomPovDock.classList.remove('hidden');
+      if (DOM.cqDockQuickSwitch) DOM.cqDockQuickSwitch.classList.toggle('hidden', !(aElig && pElig));
+      if (this.explodedDock && typeof this.explodedDock.setSuspended === 'function') {
+        this.explodedDock.setSuspended('no-visible-cell', false);
+      }
+      this.updateHUDModeUI();
+      if (typeof this.syncExplodedDockForActiveCells === 'function') {
+        this.syncExplodedDockForActiveCells(this.focusedCell);
+      }
+      if (typeof updateMultiPanelUI === 'function') updateMultiPanelUI();
+      if (window.ARSELNEL_ADAPTIVE_UI && typeof window.ARSELNEL_ADAPTIVE_UI.syncContext === 'function') {
+        window.ARSELNEL_ADAPTIVE_UI.syncContext();
+      }
+      return true;
+    },
+
     onCellTargetLost(cellType) {
       const type = (cellType === 'plant') ? 'plant' : 'animal';
       const cell = this.cells[type];
@@ -10009,7 +10086,7 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         // POV_SETUP / POV_LOCKED / SCREEN_PINNED mengekalkan model sel ini aktif walaupun marker tiada
         if (cell.rootGroup) cell.rootGroup.visible = true;
       }
-      this.updateHUDModeUI();
+      this.syncVisibilityWithEligibility();
       updateDiagnosticsData();
     },
 
@@ -11184,39 +11261,15 @@ Kedua-dua sel mempunyai **Nukleus**, **Sitoplasma**, **Membran Sel**, dan **Mito
         }
       };
 
-      // Target 1 (Nota) Lost Event with Debounce Hysteresis
+      // Target 1 (Nota) Lost Event with Authoritative Hysteresis & Full UI Cleanup (Phase 4.3.7)
       ARState.anchorNota.onTargetLost = () => {
         if (typeof window !== 'undefined' && window.ARS_POV_STABILIZER) window.ARS_POV_STABILIZER.reportMarkerState('nota', 'LOST');
         console.log('[KotakAR] ⏳ Marker Nota hilang dari pandangan...');
         clearTimeout(ARState.lostTimeout);
         if (ARState.markerCooldown) ARState.markerCooldown['nota'] = 0;
-
-        ARState.lostTimeout = setTimeout(() => {
-          if (ARState.activeModule === 'nota') {
-            ARState.isTracking = false;
-            console.log('[KotakAR] Marker Nota disahkan hilang.');
-
-            if (ARSessionRecoveryManager && typeof ARSessionRecoveryManager.setState === 'function') {
-              ARSessionRecoveryManager.setState(ARSessionRecoveryManager.State.SCANNING);
-            }
-
-            const pNot = (typeof SpatialPanelManager !== 'undefined') ? SpatialPanelManager.getPanel('nota') : null;
-            const modeNot = pNot ? pNot.placementMode : (ARState.isPinned ? 'SCREEN_PINNED' : 'MARKER_FOLLOW');
-            const isPovActive = (ARState.systemMode === SYSTEM_MODES.POV_SETUP || ARState.systemMode === SYSTEM_MODES.POV_LOCKED || modeNot === 'POV_SETUP' || modeNot === 'POV_LOCKED');
-
-            if (!isPovActive && (modeNot === 'MARKER_FOLLOW' || modeNot === 'MARKER_MODE' || modeNot === 'MARKER')) {
-              hidePostDetectionGuide();
-              if (DOM.povPanelNota) {
-                DOM.povPanelNota.style.opacity = '0';
-                DOM.povPanelNota.style.visibility = 'hidden';
-                DOM.povPanelNota.style.pointerEvents = 'none';
-              }
-              if (DOM.floatingAnchor && ARState.activePanels.size <= 1) DOM.floatingAnchor.classList.remove('is-visible');
-              if (DOM.scannerOverlay && ARState.activePanels.size <= 1) DOM.scannerOverlay.classList.remove('hidden');
-              showToast('Kad AR tidak dikesan. Imbas semula untuk memaparkan panel.', 2400);
-            }
-          }
-        }, ARState.HYSTERESIS_DELAY);
+        if (typeof window !== 'undefined' && window.ARSELNEL_TV_NOTES && typeof window.ARSELNEL_TV_NOTES.onNativeNotesTargetLost === 'function') {
+          window.ARSELNEL_TV_NOTES.onNativeNotesTargetLost(ARState.HYSTERESIS_DELAY);
+        }
       };
 
       // Phase 4.3.1 — Target 2: ARSELNEL TV Video 02 (Dual Natural Image Target B)

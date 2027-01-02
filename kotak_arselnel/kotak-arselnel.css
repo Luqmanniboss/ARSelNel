@@ -12922,6 +12922,23 @@ body.ars-nota-has-pdf #floating-ar-anchor.ars-module-focused-nota .nota-content-
   height: auto !important;
 }
 
+/* Phase 4.3.7: Marker-aligned Notes homography & top safe-lane toast (zero overlap with bottom controls) */
+#floating-ar-anchor.ars-notes-marker-aligned {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  transform-origin: 0 0 !important;
+  will-change: transform;
+}
+
+#ar-toast,
+.ar-toast {
+  top: calc(var(--ars-hud-top-reserve, 108px) + 6px) !important;
+  bottom: auto !important;
+  pointer-events: none !important;
+  z-index: 10260 !important;
+}
+
 #pov-panel-nota.ars-module-focused #pov-nota-pdf-container:not(.hidden),
 #floating-ar-anchor.ars-module-focused-nota #nota-pdf-container:not(.hidden) {
   display: block !important;
