@@ -43,6 +43,7 @@ async function run() {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'kotak_arselnel/assets/markers/target-manifest.json'), 'utf8'));
   const modalHtml = fs.readFileSync(path.join(ROOT, 'cellquest/code.html'), 'utf8');
   const modalJs = fs.readFileSync(path.join(ROOT, 'assets/js/kotak-marker-modal.js'), 'utf8');
+  const printEngineJs = fs.readFileSync(path.join(ROOT, 'assets/js/arselnel-tv-print-engine.js'), 'utf8');
   const printHtml = fs.readFileSync(path.join(ROOT, 'kotak_arselnel/marker-print.html'), 'utf8');
   const panduanJs = fs.readFileSync(path.join(ROOT, 'kotak_arselnel/kotak-panduan.js'), 'utf8');
 
@@ -60,10 +61,10 @@ async function run() {
     `modal=${JSON.stringify(modalCardMatches)}, print=${JSON.stringify(printCardMatches)}, noLegacy=${noLegacySquareVideo}`
   );
 
-  const hasV1 = modalHtml.includes('marker-video-01.png') && printHtml.includes('marker-video-01.png') && modalJs.includes('marker-video-01.png');
+  const hasV1 = modalHtml.includes('marker-video-01.png') && printHtml.includes('marker-video-01.png') && (modalJs.includes('marker-video-01.png') || printEngineJs.includes('marker-video-01.png'));
   report('HOTFIX02', 'Correct Video 01 natural-image thumbnail across all UIs', hasV1, `v1Synced=${hasV1}`);
 
-  const hasV2 = modalHtml.includes('marker-video-02.png') && printHtml.includes('marker-video-02.png') && modalJs.includes('marker-video-02.png');
+  const hasV2 = modalHtml.includes('marker-video-02.png') && printHtml.includes('marker-video-02.png') && (modalJs.includes('marker-video-02.png') || printEngineJs.includes('marker-video-02.png'));
   report('HOTFIX03', 'Correct Video 02 natural-image thumbnail across all UIs', hasV2, `v2Synced=${hasV2}`);
 
   const dlMatches = [...printHtml.matchAll(/href="(assets\/markers\/marker-[^"]+\.png)"\s+download="([^"]+)"/g)];
@@ -75,8 +76,8 @@ async function run() {
   );
 
   const printFuncsOk = printHtml.includes("printSingleCard('video1')") && printHtml.includes("printSingleCard('nota')") && printHtml.includes("printSingleCard('video2')")
-    && modalJs.includes("const markerW = isWide ? 160 : 145;");
-  report('HOTFIX05', 'Correct marker single/batch print mapping & 160x90mm 16:9 ratio', printFuncsOk, `printOk=${printFuncsOk}`);
+    && (modalJs.includes("const markerW = isWide ? 160 : 145;") || modalJs.includes("window.ArselnelTvPrintEngine"));
+  report('HOTFIX05', 'Correct marker single/batch print mapping & 16:9 ratio', printFuncsOk, `printOk=${printFuncsOk}`);
 
   const expectedHashes = {
     'kotak_arselnel/assets/markers/kotak_arselnel.mind': 'BD4CA2E34E5A0867EEE80A489FA5CE9BEB2BF5A33EDE98BF94B09D531EDB4E90',

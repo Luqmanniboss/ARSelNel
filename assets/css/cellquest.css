@@ -729,7 +729,186 @@
 }
 
 /* =============================================================================
-   PRINT STYLESHEET: A4 MULTI-PAGE MARKER PRINTING
+   PHASE 4.3.8: ARSELNEL TV A4 LANDSCAPE PRINT CONFIGURATION PANEL
+   ============================================================================= */
+.tv-print-config-card {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tv-print-config-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tv-print-config-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #0F172A;
+}
+.tv-print-badge-scale {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFEDD5;
+  border: 1px solid #FDBA74;
+  color: #C2410C;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.tv-print-specs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tv-spec-chip {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #334155;
+}
+.tv-spec-chip strong {
+  color: #0F172A;
+  font-weight: 800;
+}
+.tv-spec-chip.tv-spec-live {
+  background: #F0FDFA;
+  border-color: #99F6E4;
+}
+.tv-spec-chip.tv-spec-live strong {
+  color: #0F766E;
+}
+.tv-print-config-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.9fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .tv-print-config-body {
+    grid-template-columns: 1fr;
+  }
+}
+.tv-print-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 520px) {
+  .tv-print-controls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.tv-ctrl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+.tv-ctrl-field input[type="number"] {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 13px;
+  font-weight: 800;
+}
+.tv-ctrl-field input[type="color"] {
+  width: 34px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+.tv-ctrl-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tv-ctrl-inline input[type="number"] {
+  width: 72px;
+}
+.tv-mini-preset {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tv-mini-preset:hover {
+  border-color: #0D9488;
+  color: #0F766E;
+}
+.tv-ctrl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1E293B;
+  cursor: pointer;
+  padding-top: 2px;
+}
+.tv-print-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px;
+}
+.tv-preview-caption {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #475569;
+  text-align: center;
+}
+.tv-cal-btn {
+  width: 100%;
+  justify-content: center;
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+}
+.tv-print-disclosure {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #78350F;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =============================================================================
+   PRINT STYLESHEET: A4 LANDSCAPE ARSELNEL TV MARKER PRINTING (PHASE 4.3.8)
    ============================================================================= */
 #ar-print-sheet {
   display: none;
@@ -737,15 +916,18 @@
 
 @media print {
   @page {
-    size: A4 portrait;
-    margin: 1cm;
+    size: A4 landscape;
+    margin: 0;
   }
 
-  body {
+  html, body {
     background: #FFFFFF !important;
     color: #000000 !important;
     padding: 0 !important;
     margin: 0 !important;
+    width: 297mm !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   body > *:not(#ar-print-sheet) {
@@ -754,25 +936,27 @@
 
   #ar-print-sheet {
     display: block !important;
-    width: 100% !important;
+    width: 297mm !important;
     background: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .ar-print-page {
+  #ar-print-sheet .tv-a4-page {
+    position: relative;
+    width: 297mm;
+    height: 209.6mm;
+    background: #FFFFFF;
+    overflow: hidden;
+    page-break-inside: avoid;
+    break-inside: avoid;
     page-break-after: always;
     break-after: page;
-    width: 100%;
-    min-height: 25.5cm;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-sizing: border-box;
-    padding: 0.5cm 0;
   }
 
-  .ar-print-page:last-child {
-    page-break-after: avoid;
-    break-after: avoid;
+  #ar-print-sheet .tv-a4-page.is-last {
+    page-break-after: auto;
+    break-after: auto;
   }
 
   .ar-print-brand {
