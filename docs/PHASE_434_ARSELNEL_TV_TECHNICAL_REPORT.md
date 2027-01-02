@@ -1,15 +1,16 @@
 # ARSelNel Phase 4.3.4 — Kotak ARSELNEL TV Final Technical Architecture & Production Release Report
 
 ## 1. Production Release Metadata
-- **Release Version:** ARSELNEL TV Natural-Image WebAR + Markerless 3DoF Lab (`v4.3.6` / `kotak_arselnel.mind` cache `v=4.3.3-tv-cells`)
+- **Release Version:** ARSELNEL TV Natural-Image WebAR + Markerless 3DoF Lab + Marker-Aligned Notes & Lifecycle (`v4.3.7` / `kotak_arselnel.mind` cache `v=4.3.3-tv-cells`)
 - **Production Branch:** `main`
-- **Production Merge Commit SHA (Phase 4.3.5 + 4.3.6):** `d9a99c8091595e4bfb79225a5be7ecb909dce057` (`d9a99c8`)
-- **Release Branch & Approved Commit SHA:** `hotfix/phase435-marker-notes-focus-parity` (`b9b777992df6dedc657a4db097bbe6fda43c1c5f`)
+- **Production Merge Commit SHA (Phase 4.3.7):** `cb63a224e528825a778a6d6999d7a93f6a52b578` (`cb63a22`) + Toast CSS Hotfix `498ab61f48f0f5c2e71531309785b14e4872b37a` (`498ab61`)
+- **Release Branch & Approved Commit SHA:** `hotfix/phase437-marker-tracking-lifecycle` (`999e389`)
 - **Previous Production Backup References:**
+  - Pre-4.3.7: `be1bed8` (`backup/pre-phase437-release`, GitHub tag `checkpoint-pre-phase437-release`)
   - Pre-4.3.5/4.3.6: `dabb6c7` (`backup/pre-phase435-436-release`, GitHub tag `checkpoint-pre-phase435-436-release`)
   - Pre-ARSELNEL TV: `77e43dd` (`backup/pre-arselnel-tv-release`, GitHub tag `checkpoint-pre-arselnel-tv-release`)
-- **Vercel Production Deployment ID (Phase 4.3.5 + 4.3.6):** `A2mUu2ZJHTGANDmaK5q44GWrJCzV`
-- **Previous Vercel Production Deployment ID (Phase 4.3.4):** `8gT6SSD8Zq3AY4g6HSDujxUiDMBX`
+- **Vercel Production Deployment ID (Phase 4.3.7):** `Ch7qPbn5ET5NuBkDsVnVaEXJRHiQ` (initial merge: `6bfr7eHuRLgVhj5EfBbHvfdy8VvH`)
+- **Previous Vercel Production Deployment IDs:** `A2mUu2ZJHTGANDmaK5q44GWrJCzV` (Phase 4.3.5 + 4.3.6), `8gT6SSD8Zq3AY4g6HSDujxUiDMBX` (Phase 4.3.4)
 - **Deployment Date:** 2027-01-02 (UTC+8)
 - **Official ARSELNEL Website URL:** https://arselnel-seven.vercel.app
 - **Official CellQuest Page URL:** https://arselnel-seven.vercel.app/cellquest/code.html
@@ -66,3 +67,14 @@ Three lightweight, modular controllers coordinate the natural-image lifecycle wi
   - Live production Chrome smoke test on `https://arselnel-seven.vercel.app` verified CellQuest hero, Direct Markerless 3DoF Lab (`8` stations, `gyroActive: true`, `mindarLoaded: false`), Kotak ARSELNEL Scanner (`1,507` CSS rules, all 4 controllers, `0` JS errors), Marker Print (5 natural-image cards), 7/7 SHA-256 binary parity, and existing platform modules (Homepage, Video Pembelajaran, Nota Pembelajaran, SelBot AI, Kuiz Interaktif).
   - **Production Evidence Screenshots:** `tests/screenshots/phase436_prod_evidence/01_prod_cellquest_hero.png`, `02_prod_markerless_lab.png`, `03_prod_kotak_scanner.png`, `04_prod_marker_print.png`.
   - **Remaining Technical Limitations:** Rotational 3DoF only (not positional 6DoF/plane detection); Supabase Storage cross-origin CORS omits `Accept-Ranges` so cold-cache first PDF load transfers the full `47.14 MiB` file unless a web-optimised PDF derivative is authorised separately; automated software tests verify technical functionality and do not constitute formal FYP usability or student learning-effectiveness evaluation.
+
+## 7. Phase 4.3.7 Production Enhancements (Merged in `cb63a22` + Toast Specificity Fix `498ab61`, Deployment `Ch7qPbn5ET5NuBkDsVnVaEXJRHiQ`)
+- **True Marker-Aligned Notes Homography:** Upgraded `kotak_arselnel/arselnel-tv-notes-controller.js` to project the tracked `16:9` Notes marker (`targetIndex: 1`) directly onto the cover-cropped WebGL canvas rect using CSS `matrix3d(...)` 4-corner perspective homography (matching the proven ARSELNEL TV video alignment), while preserving native `Kunci Pandangan` 3DoF POV Lock, immediate drag-to-resize, and all 21 genuine PDF pages.
+- **Authoritative Per-Module Tracking Lifecycle & Target-Loss Cleanup:** Implemented `MARKER_TRACKED` → `MARKER_LOST` (`550ms` grace) → `POV_LOCKED` state enforcement for Interactive Notes, Animal Cell 3D, and Plant Cell 3D. When a marker is removed while unlocked, the PDF/3D model, `< 1 / 21 >` page nav, `#ars-focus-bar`, Exploded View dock, `SEDANG MENGAWAL`, `Alih Arah`, `Kunci Pandangan`, and touch-capture layers hide cleanly without discarding cached PDF pages or GLB models for instant re-detection.
+- **Native POV Lock Synchronisation:** Locking any module via `Kunci Pandangan` retains the content and controls when the physical card is removed; unlocking when no marker is visible hides the module immediately and returns cleanly to the scanner state.
+- **AR Card Terminology & Top Safe-Lane Notifications:** Replaced legacy `QR Aktif` / `Active QR` labels and `qr_code_2` icons with `Kad AR Aktif` / `Active AR Card(s)` and `Imbas Kad AR` / `Scan AR Card` (`style` icon), excluded confirmed-lost unlocked modules from the active card counter, and moved `#ar-toast` (including `body.cellquest-active #ar-toast`) to the top safe lane (`bottom: auto !important; height: auto !important; pointer-events: none !important`) so notifications never overlap `SEDANG MENGAWAL` or stretch vertically.
+- **Pre-Release Regression & Live Production Verification:**
+  - **22/22 automated regression suites passed (211/211 tests, 0 failures)** including `test_phase437_marker_tracking_lifecycle.js` (`32/32`).
+  - **Live Production Verification (`https://arselnel-seven.vercel.app`, Deployment `Ch7qPbn5ET5NuBkDsVnVaEXJRHiQ`):** 7/7 binary marker & MindAR `.mind` SHA-256 checksums matched byte-for-byte; real-Chrome production smoke test confirmed `projOk: true`, `pdfPages: 21`, `aligned: true`, `notesClean: true`, `cellHidden: true`, `plantPovSurvived: true`, `plantUnlockHidden: true`, `msLabel: "0 Kad AR Aktif"`, `enLabel: "0 Active AR Cards"`, compact top-lane `#ar-toast` (`toastTop: "116px"`, `pointer-events: none`), Markerless 3DoF Lab (`8` stations, `gyroActive: true`, `mindarLoaded: false`), and `0` JS errors.
+  - **Production Evidence Screenshots:** `tests/screenshots/phase437_prod_evidence/01_prod_p437_clean_scanner.png`, `02_prod_p437_lab3d.png`.
+  - **Remaining Technical Limitations:** Automated browser smoke tests verify live production assets, DOM/CSS geometry, PDF rendering, and simulated tracking lifecycles; physical iPhone Safari optical tracking with printed paper markers under real lighting remains a separate physical-device check.
