@@ -156,8 +156,54 @@
 .cq-kotak-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
+}
+
+.cq-kotak-primary-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.cq-kotak-btn.cq-kotak-btn-lab3d {
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 55%, #115E59 100%);
+  border: 1.5px solid rgba(94, 234, 212, 0.55);
+  box-shadow: 0 8px 22px rgba(13, 148, 136, 0.35), 0 0 14px rgba(45, 212, 191, 0.2);
+  padding: 10px 22px;
+  min-height: 52px;
+}
+
+.cq-kotak-btn.cq-kotak-btn-lab3d:hover {
+  background: linear-gradient(135deg, #14B8A6 0%, #0D9488 55%, #0F766E 100%);
+  border-color: rgba(153, 246, 228, 0.85);
+  box-shadow: 0 12px 28px rgba(13, 148, 136, 0.48), 0 0 20px rgba(45, 212, 191, 0.35);
+}
+
+.cq-kotak-btn.cq-kotak-btn-lab3d:focus-visible {
+  outline: 3px solid #5EEAD4;
+  outline-offset: 2px;
+}
+
+.cq-lab3d-btn-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.18;
+  text-align: left;
+}
+
+.cq-lab3d-btn-title {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.cq-lab3d-btn-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #CCFBF1;
+  letter-spacing: 0.02em;
 }
 
 .cq-kotak-btn {
@@ -243,6 +289,9 @@
     flex-direction: column;
     width: 100%;
     gap: 10px;
+  }
+  .cq-kotak-primary-stack {
+    width: 100%;
   }
   .cq-kotak-actions .cq-kotak-btn {
     width: 100%;

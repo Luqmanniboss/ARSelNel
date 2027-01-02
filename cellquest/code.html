@@ -48,40 +48,50 @@
         Kotak ARSELNEL
       </h2>
       <p class="cq-kotak-desc" data-i18n="cq.kotak_desc">
-        Imbas marker pada Kotak ARSELNEL untuk meneroka Video Pembelajaran, Nota Interaktif, Kuiz dan model Sel 3D melalui teknologi Realiti Terimbuh.
+        Imbas gambar pada Kotak ARSELNEL untuk meneroka video pembelajaran, nota interaktif serta model 3D sel haiwan dan sel tumbuhan melalui teknologi Realiti Terimbuh.
       </p>
       
-      <!-- 4-in-1 Marker Guide Pills -->
+      <!-- Active Natural-Image Module Pills (5 Sasaran ARSELNEL TV) -->
       <div class="cq-kotak-pills">
-        <div class="cq-kotak-pill" title="Target 0: Video Pembelajaran Sains KSSM">
+        <div class="cq-kotak-pill" title="Target 0 &amp; 2: Video Pembelajaran Sains KSSM">
           <span class="material-symbols-outlined" style="font-size:15px; color:#38BDF8;">play_circle</span>
           <span data-i18n="cq.pill_video">Video Pembelajaran</span>
         </div>
-        <div class="cq-kotak-pill" title="Target 1: Nota & Infografik Interaktif">
+        <div class="cq-kotak-pill" title="Target 1: Nota &amp; Infografik Interaktif">
           <span class="material-symbols-outlined" style="font-size:15px; color:#2DD4BF;">auto_stories</span>
           <span data-i18n="cq.pill_notes">Nota Interaktif</span>
         </div>
-        <div class="cq-kotak-pill" title="Target 2: Kuiz & Cabaran Minda">
-          <span class="material-symbols-outlined" style="font-size:15px; color:#FACC15;">quiz</span>
-          <span data-i18n="cq.pill_quiz">Kuiz &amp; Cabaran</span>
+        <div class="cq-kotak-pill" title="Target 3: Model 3D Sel Haiwan">
+          <span class="material-symbols-outlined" style="font-size:15px; color:#60A5FA;">biotech</span>
+          <span data-i18n="cq.pill_animal">Sel Haiwan 3D</span>
         </div>
-        <div class="cq-kotak-pill" title="Target 3: Model 3D Sel Spasial POV">
-          <span class="material-symbols-outlined" style="font-size:15px; color:#C084FC;">view_in_ar</span>
-          <span data-i18n="cq.pill_ar">CellQuest 3D AR</span>
+        <div class="cq-kotak-pill" title="Target 4: Model 3D Sel Tumbuhan">
+          <span class="material-symbols-outlined" style="font-size:15px; color:#34D399;">potted_plant</span>
+          <span data-i18n="cq.pill_plant">Sel Tumbuhan 3D</span>
         </div>
       </div>
 
-      <!-- Main Action Buttons (Fasa 4E-G.3: Cetak Kad AR & Imbas Kotak ARSELNEL) -->
+      <!-- Main Action Buttons (Cetak Kad AR, Imbas Kotak ARSELNEL & Direct Markerless Makmal Eksplorasi 3D) -->
       <div class="cq-kotak-actions">
-        <button type="button" class="cq-kotak-btn cq-kotak-btn-secondary" id="btn-open-print-modal" title="Buka Galeri & Cetak Kad AR Kotak ARSELNEL">
+        <button type="button" class="cq-kotak-btn cq-kotak-btn-secondary" id="btn-open-print-modal" title="Buka Galeri &amp; Cetak Kad AR Kotak ARSELNEL">
           <span class="material-symbols-outlined" style="font-size:22px">print</span>
           <span data-i18n="cq.btn_print_cards">Cetak Kad AR</span>
         </button>
-        <a href="../kotak_arselnel/code.html" class="cq-kotak-btn" id="btn-open-kotak-arselnel" title="Buka pengimbas WebAR Kotak ARSELNEL">
-          <span class="material-symbols-outlined" style="font-size:22px">center_focus_strong</span>
-          <span data-i18n="cq.btn_scan_kotak">Imbas Kotak ARSELNEL</span>
-          <span class="material-symbols-outlined btn-arrow" style="font-size:19px">arrow_forward</span>
-        </a>
+        <div class="cq-kotak-primary-stack">
+          <a href="../kotak_arselnel/code.html" class="cq-kotak-btn" id="btn-open-kotak-arselnel" title="Buka pengimbas WebAR Kotak ARSELNEL">
+            <span class="material-symbols-outlined" style="font-size:22px">center_focus_strong</span>
+            <span data-i18n="cq.btn_scan_kotak">Imbas Kotak ARSELNEL</span>
+            <span class="material-symbols-outlined btn-arrow" style="font-size:19px">arrow_forward</span>
+          </a>
+          <a href="adventure.html?mode=lab3d&amp;from=cellquest" class="cq-kotak-btn cq-kotak-btn-lab3d" id="btn-open-lab-3d" title="Buka Makmal Eksplorasi 3D terus tanpa marker (3DoF)">
+            <span class="material-symbols-outlined" style="font-size:22px" aria-hidden="true">deployed_code</span>
+            <span class="cq-lab3d-btn-copy">
+              <span class="cq-lab3d-btn-title" data-i18n="cq.btn_lab3d">Makmal Eksplorasi 3D</span>
+              <span class="cq-lab3d-btn-sub" data-i18n="cq.btn_lab3d_sub">Tanpa Marker • 3DoF</span>
+            </span>
+            <span class="material-symbols-outlined btn-arrow" style="font-size:19px" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
       </div>
     </div>
 

@@ -1270,11 +1270,21 @@
     // Check for an unfinished saved adventure session BEFORE starting fresh
     const savedSession = await loadBestSavedAdventureSession();
 
-    // Check URL search params for direct mode launch (e.g. ?mode=3d, ?mode=camera-ar, ?mode=marker-ar, ?mode=how)
+    // Check URL search params for direct mode launch (e.g. ?mode=lab3d, ?mode=3d, ?mode=how)
     const urlParams = new URLSearchParams(window.location.search);
     const modeParam = urlParams.get('mode');
     if (modeParam === 'how') {
       openHowToPlayDialog();
+    } else if (modeParam === 'lab3d') {
+      launchMode('3d');
+      if (isIOSGesturePermissionRequired() && modAGyro.permissionState === 'prompt') {
+        showDirectLab3DoFPermissionGate();
+      } else if (modAGyro.supported) {
+        initializeOrientation();
+        modAGyro.enabled = true;
+        modAGyro.active = true;
+        bindModADeviceOrientationListenerOnce();
+      }
     } else if (modeParam === '3d' || urlParams.get('from') === 'kotak') {
       launchMode('3d');
     } else {
@@ -8357,6 +8367,161 @@
       DOM.lobbyScreen.style.display = 'none';
     }
   }
+
+  // ==============================================================================
+  // PHASE 4.3.6 — DIRECT MARKERLESS 3DoF LAB PERMISSION GATE & DIAGNOSTIC API
+  // ==============================================================================
+  function _getDirectLabCopy() {
+    const isEn = Boolean(window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function' && window.ArselnelI18n.getLang() === 'en');
+    return isEn ? {
+      badge: 'Markerless • 3DoF',
+      title: '3D Exploration Lab',
+      desc: 'Move your device naturally to look around the 3D laboratory using motion orientation sensors (3DoF). No QR code or printed marker is required.',
+      startBtn: 'Start 3D Lab',
+      sensorBtn: 'Allow Motion Sensor Access',
+      cameraBtn: 'Allow Camera Access',
+      touchBtn: 'Continue with Touch Controls',
+      backBtn: 'Back to CellQuest',
+      deniedNotice: 'Motion sensor permission was declined. Manual touch controls are active (not sensor-based 3DoF).',
+      cameraDeniedNotice: 'Camera access was declined. Continuing in 3D laboratory mode without camera feed.'
+    } : {
+      badge: 'Tanpa Marker • 3DoF',
+      title: 'Makmal Eksplorasi 3D',
+      desc: 'Gerakkan peranti anda secara semula jadi untuk melihat sekeliling makmal 3D menggunakan sensor orientasi (3DoF). Tiada kod QR atau kad marker diperlukan.',
+      startBtn: 'Mulakan Makmal 3D',
+      sensorBtn: 'Benarkan Akses Sensor',
+      cameraBtn: 'Benarkan Akses Kamera',
+      touchBtn: 'Teruskan dengan Kawalan Sentuhan',
+      backBtn: 'Kembali ke CellQuest',
+      deniedNotice: 'Akses sensor orientasi ditolak. Mod kawalan sentuhan manual aktif (bukan 3DoF berasaskan sensor).',
+      cameraDeniedNotice: 'Akses kamera ditolak. Meneruskan dalam mod makmal 3D tanpa paparan kamera.'
+    };
+  }
+
+  function showDirectLab3DoFPermissionGate() {
+    const existing = document.getElementById('ars-direct-lab3d-gate');
+    if (existing) existing.remove();
+    const copy = _getDirectLabCopy();
+    const gate = document.createElement('div');
+    gate.id = 'ars-direct-lab3d-gate';
+    gate.setAttribute('role', 'dialog');
+    gate.setAttribute('aria-modal', 'true');
+    gate.setAttribute('aria-labelledby', 'ars-lab3d-gate-title');
+    gate.style.cssText = 'position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,23,0.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);';
+    gate.innerHTML = `
+      <div style="width:min(92vw,420px);background:rgba(15,23,42,0.96);border:1px solid rgba(45,212,191,0.45);border-radius:22px;padding:24px;color:#f8fafc;box-shadow:0 24px 60px rgba(0,0,0,0.6);text-align:center;">
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(13,148,136,0.22);border:1px solid rgba(94,234,212,0.4);color:#5eead4;font-size:12px;font-weight:800;margin-bottom:12px;">
+          <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">deployed_code</span>
+          <span id="ars-lab3d-gate-badge">${copy.badge}</span>
+        </div>
+        <h2 id="ars-lab3d-gate-title" style="margin:0 0 10px;font-size:21px;font-weight:900;color:#ffffff;">${copy.title}</h2>
+        <p id="ars-lab3d-gate-desc" style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#cbd5e1;">${copy.desc}</p>
+        <div id="ars-lab3d-gate-status" role="status" aria-live="polite" style="display:none;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:12.5px;font-weight:700;"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" id="ars-lab3d-start-btn" style="min-height:48px;border:none;border-radius:14px;background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;">
+            <span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">screen_rotation</span>
+            <span>${copy.startBtn}</span>
+          </button>
+          <button type="button" id="ars-lab3d-touch-btn" style="min-height:42px;border:1px solid rgba(148,163,184,0.35);border-radius:12px;background:rgba(30,41,59,0.75);color:#e2e8f0;font-size:13px;font-weight:700;cursor:pointer;padding:10px 14px;">${copy.touchBtn}</button>
+          <a href="code.html" id="ars-lab3d-back-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;color:#94a3b8;font-size:13px;font-weight:700;text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:17px;" aria-hidden="true">arrow_back</span>
+            <span>${copy.backBtn}</span>
+          </a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(gate);
+
+    const startBtn = document.getElementById('ars-lab3d-start-btn');
+    const touchBtn = document.getElementById('ars-lab3d-touch-btn');
+    const statusEl = document.getElementById('ars-lab3d-gate-status');
+
+    if (startBtn) {
+      startBtn.addEventListener('click', async () => {
+        try {
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const resp = await DeviceOrientationEvent.requestPermission();
+            if (resp === 'granted') {
+              modAGyro.permissionState = 'granted';
+              modAGyro.enabled = true;
+              modAGyro.active = true;
+              modAGyro.touchOnlyChosen = false;
+              initializeOrientation();
+              bindModADeviceOrientationListenerOnce();
+              gate.remove();
+              return;
+            }
+            modAGyro.permissionState = 'denied';
+            modAGyro.enabled = false;
+            modAGyro.active = false;
+            modAGyro.touchOnlyChosen = true;
+            if (statusEl) {
+              statusEl.textContent = _getDirectLabCopy().deniedNotice;
+              statusEl.style.display = 'block';
+            }
+            updateSensorDiagnosticsUI();
+            return;
+          }
+          // Non-iOS path
+          initializeOrientation();
+          modAGyro.enabled = true;
+          modAGyro.active = true;
+          bindModADeviceOrientationListenerOnce();
+          gate.remove();
+        } catch (_) {
+          modAGyro.permissionState = 'denied';
+          modAGyro.enabled = false;
+          modAGyro.active = false;
+          modAGyro.touchOnlyChosen = true;
+          if (statusEl) {
+            statusEl.textContent = _getDirectLabCopy().deniedNotice;
+            statusEl.style.display = 'block';
+          }
+          updateSensorDiagnosticsUI();
+        }
+      });
+    }
+
+    if (touchBtn) {
+      touchBtn.addEventListener('click', () => {
+        modAGyro.touchOnlyChosen = true;
+        modAGyro.active = false;
+        gate.remove();
+        updateSensorDiagnosticsUI();
+      });
+    }
+    return gate;
+  }
+
+  window.__ARSELNEL_LAB3D = {
+    getState() {
+      const p = new URLSearchParams(window.location.search || '');
+      return {
+        modeParam: p.get('mode'),
+        activeMode: State.mode,
+        lobbyActive: isLobbyActive,
+        gyroSupported: modAGyro.supported,
+        gyroPermission: modAGyro.permissionState,
+        gyroActive: modAGyro.active,
+        gyroListenerCount: modAGyro.listenerCount,
+        touchOnlyChosen: modAGyro.touchOnlyChosen,
+        hasRenderer: Boolean(renderer),
+        hasScene: Boolean(scene),
+        stationCount: Array.isArray(stationMeshes) ? stationMeshes.length : 0,
+        mindarLoaded: Boolean(window.MINDAR)
+      };
+    },
+    showDirectGate: showDirectLab3DoFPermissionGate,
+    handleCameraDenial() {
+      const copy = _getDirectLabCopy();
+      if (typeof showToast === 'function') showToast(copy.cameraDeniedNotice);
+      return { handled: true, notice: copy.cameraDeniedNotice, fallbackMode: State.mode };
+    },
+    cleanup() {
+      handleModAPageHide({ persisted: false });
+      return { listenerCount: modAGyro.listenerCount, gyroActive: modAGyro.active, renderLoopActive: isRenderLoopActive };
+    }
+  };
 
   async function launchMode(mode) {
     if (mode === 'lobby') {
