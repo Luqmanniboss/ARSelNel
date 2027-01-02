@@ -20,6 +20,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script defer src="../assets/js/student-shell.js"></script><script defer src="../assets/js/cellquest3d.js"></script><script defer src="../assets/js/cellquest-ar.js"></script><script defer src="../assets/js/cellquest-guide-hub.js"></script>
   <script src="../assets/js/jspdf.umd.min.js"></script>
+  <script src="../assets/js/arselnel-tv-print-engine.js"></script>
   <script defer src="../assets/js/kotak-marker-modal.js"></script>
 </head>
 <body data-page-theme="cellquest">
@@ -295,7 +296,7 @@
           <h3 id="ar-print-modal-title">
             <span>Kad AR Kotak ARSELNEL</span>
           </h3>
-          <p>Pilih, cetak pada kertas A4 atau muat turun fail PDF marker rasmi sebelum mengimbas dengan WebAR.</p>
+          <p id="ar-print-modal-subtitle">Format A4 Melintang (29.7 × 21 cm) khas untuk skrin ARSELNEL TV fizikal (27 × 23 cm).</p>
         </div>
       </div>
       <button type="button" class="ar-modal-close-btn" id="btn-close-print-modal" title="Tutup Paparan" aria-label="Tutup Paparan">
@@ -305,23 +306,74 @@
 
     <!-- Body -->
     <div class="ar-modal-body">
-      <!-- Panduan Murid Tingkatan 1 -->
-      <section class="ar-modal-guide-box" aria-label="Panduan Mencetak dan Mengimbas">
-        <div class="ar-modal-guide-title">
-          <span class="material-symbols-outlined" style="font-size:20px;">help</span>
-          <span>Panduan Penggunaan Marker untuk Murid Tingkatan 1:</span>
+      <!-- Tetapan Cetakan ARSELNEL TV A4 Melintang (Phase 4.3.8) -->
+      <section class="tv-print-config-card" id="tv-print-settings-panel" aria-label="Tetapan Cetakan ARSELNEL TV A4 Melintang">
+        <div class="tv-print-config-header">
+          <div class="tv-print-config-title">
+            <span class="material-symbols-outlined" style="font-size:20px;">tv</span>
+            <span data-tvp="heading">Tetapan Cetakan ARSELNEL TV (A4 Melintang Sahaja)</span>
+          </div>
+          <span class="tv-print-badge-scale" data-tvp="scale_badge">Cetak pada Skala 100%</span>
         </div>
-        <ol class="ar-modal-guide-grid">
-          <li><strong>Pilih Kad:</strong> Pilih kad AR yang ingin digunakan di bawah.</li>
-          <li><strong>Skala A4 100%:</strong> Cetak pada kertas A4 menggunakan saiz sebenar atau skala 100%.</li>
-          <li><strong>Penuh &amp; Jelas:</strong> Pastikan keseluruhan marker jelas dan tidak terpotong.</li>
-          <li><strong>Permukaan Rata:</strong> Letakkan kad pada permukaan rata dengan pencahayaan yang baik.</li>
-          <li><strong>Buka Kamera:</strong> Tekan "Imbas Kotak ARSELNEL" untuk membuka pengimbas.</li>
-          <li><strong>Halakan &amp; Teroka:</strong> Halakan kamera ke kad untuk membuka kandungan AR.</li>
-        </ol>
-        <div class="ar-modal-guide-tip">
-          <span class="material-symbols-outlined" style="font-size:18px;">lightbulb</span>
-          <span><strong>Peringatan:</strong> Untuk hasil terbaik, gunakan imej berwarna, cetakan jelas dan elakkan pantulan cahaya.</span>
+
+        <div class="tv-print-specs-grid">
+          <div class="tv-spec-chip"><span data-tvp="lbl_format">Format Cetakan:</span> <strong data-tvp="val_format">A4 Melintang</strong></div>
+          <div class="tv-spec-chip"><span data-tvp="lbl_tv">Saiz Skrin TV:</span> <strong>27 × 23 cm</strong></div>
+          <div class="tv-spec-chip"><span data-tvp="lbl_paper">Saiz Kertas:</span> <strong>29.7 × 21 cm</strong></div>
+          <div class="tv-spec-chip tv-spec-live"><span data-tvp="lbl_actual">Saiz Cetakan Sebenar:</span> <strong id="tvp-actual-size">270.0 × 200.0 mm</strong></div>
+          <div class="tv-spec-chip tv-spec-live"><span data-tvp="lbl_marker">Saiz Gambar Marker:</span> <strong id="tvp-marker-size">270.0 × 151.9 mm (16:9)</strong></div>
+        </div>
+
+        <div class="tv-print-config-body">
+          <div class="tv-print-controls-grid">
+            <label class="tv-ctrl-field">
+              <span data-tvp="lbl_screen_w">Lebar Skrin (mm)</span>
+              <input type="number" id="tvp-screen-w" min="120" max="297" step="1" value="270" />
+            </label>
+            <label class="tv-ctrl-field">
+              <span data-tvp="lbl_margin">Margin Pencetak (mm)</span>
+              <div class="tv-ctrl-inline">
+                <input type="number" id="tvp-margin" min="0" max="15" step="1" value="5" />
+                <button type="button" class="tv-mini-preset" id="tvp-margin-5" title="Standard 5 mm">5mm</button>
+                <button type="button" class="tv-mini-preset" id="tvp-margin-0" title="Borderless 0 mm (270 × 210 mm)">0mm</button>
+              </div>
+            </label>
+            <label class="tv-ctrl-field">
+              <span data-tvp="lbl_marker_w">Saiz Gambar Marker (Lebar mm, 16:9)</span>
+              <input type="number" id="tvp-marker-w" min="100" max="297" step="1" value="270" />
+            </label>
+            <label class="tv-ctrl-field">
+              <span data-tvp="lbl_bg">Warna Latar TV</span>
+              <div class="tv-ctrl-inline">
+                <input type="color" id="tvp-bg-color" value="#0B1120" />
+                <button type="button" class="tv-mini-preset" data-tvp-bg="#0B1120">Gelap</button>
+                <button type="button" class="tv-mini-preset" data-tvp-bg="#000000">Hitam</button>
+                <button type="button" class="tv-mini-preset" data-tvp-bg="#FFFFFF">Putih</button>
+              </div>
+            </label>
+            <label class="tv-ctrl-check">
+              <input type="checkbox" id="tvp-show-label" checked />
+              <span data-tvp="lbl_mod_label">Label Modul Kecil (luar gambar)</span>
+            </label>
+            <label class="tv-ctrl-check">
+              <input type="checkbox" id="tvp-show-cut" checked />
+              <span data-tvp="lbl_cut">Garisan Potong &amp; Penggelek</span>
+            </label>
+          </div>
+
+          <div class="tv-print-preview-box">
+            <div class="tv-preview-caption" data-tvp="lbl_preview">Pratonton Cetakan (A4 Melintang 297 × 210 mm)</div>
+            <div id="tvp-live-preview"></div>
+            <button type="button" class="ar-btn-action ar-btn-action-secondary tv-cal-btn" id="btn-download-calibration-pdf" title="Muat turun lembaran kalibrasi 100 mm">
+              <span class="material-symbols-outlined" style="font-size:17px;">straighten</span>
+              <span data-tvp="btn_cal">Kalibrasi 100 mm (PDF)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tv-print-disclosure" id="tvp-height-disclosure">
+          <span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0;">info</span>
+          <span data-tvp="disclosure"><strong>Makluman Fizikal (Beza 20 mm):</strong> Tinggi skrin TV ialah 230 mm manakala kertas A4 ialah 210 mm (beza 20 mm sebelum margin pencetak; baki ruang ditutup bingkai TV atau lapik hitam — gambar marker 16:9 tidak diregangkan). Dalam dialog cetakan, pilih <strong>Skala 100% (Actual Size)</strong>, <strong>Melintang (Landscape)</strong>, dan <strong>matikan Header &amp; Footer</strong>.</span>
         </div>
       </section>
 
@@ -329,21 +381,21 @@
       <div class="ar-modal-toolbar">
         <label class="ar-modal-selection-toggle" for="cb-select-all-markers">
           <input type="checkbox" id="cb-select-all-markers" checked />
-          <span>Pilih Semua Kad</span>
+          <span data-tvp="select_all">Pilih Semua Kad</span>
           <span class="ar-modal-selection-badge" id="marker-selected-count">5 daripada 5 kad dipilih</span>
         </label>
         <div class="ar-modal-actions-right">
-          <button type="button" class="ar-btn-action ar-btn-action-primary" id="btn-print-selected" title="Cetak kad AR yang dipilih pada kertas A4">
+          <button type="button" class="ar-btn-action ar-btn-action-primary" id="btn-print-selected" title="Cetak kad AR yang dipilih pada kertas A4 Melintang">
             <span class="material-symbols-outlined" style="font-size:18px;">print</span>
-            <span>Cetak Kad Terpilih</span>
+            <span data-tvp="btn_print_selected">Cetak Kad Terpilih</span>
           </button>
-          <button type="button" class="ar-btn-action ar-btn-action-secondary" id="btn-print-all" title="Cetak semua 5 kad AR rasmi pada kertas A4">
+          <button type="button" class="ar-btn-action ar-btn-action-secondary" id="btn-print-all" title="Cetak semua 5 kad AR rasmi pada kertas A4 Melintang">
             <span class="material-symbols-outlined" style="font-size:18px;">library_books</span>
-            <span>Cetak Semua Kad</span>
+            <span data-tvp="btn_print_all">Cetak Semua Kad</span>
           </button>
-          <button type="button" class="ar-btn-action ar-btn-action-secondary" id="btn-download-pdf" title="Muat turun fail dokumen PDF A4 lengkap untuk dicetak kemudian">
+          <button type="button" class="ar-btn-action ar-btn-action-secondary" id="btn-download-pdf" title="Muat turun fail dokumen PDF A4 Melintang (297 × 210 mm)">
             <span class="material-symbols-outlined" style="font-size:18px;">download</span>
-            <span>Muat Turun PDF</span>
+            <span data-tvp="btn_download_pdf">Muat Turun PDF</span>
           </button>
         </div>
       </div>

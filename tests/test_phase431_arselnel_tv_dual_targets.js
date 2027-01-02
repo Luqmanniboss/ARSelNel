@@ -675,22 +675,24 @@ async function launchChrome(port) {
       `cards=${tv07?.cardCount}, checks=${tv07?.checks}, v1=${tv07?.v1Natural}, v2=${tv07?.v2Natural}`
     );
 
-    // --- TV10: Custom physical TV print dimensions (mm), locked 16:9 ratio & A4 landscape ---
+    // --- TV10: Custom physical TV print dimensions (mm), locked 16:9 ratio & A4 landscape (Phase 4.3.8 A4 Landscape Only) ---
     const tv10 = await cdp.eval(`(() => {
-      const defSummary = document.getElementById('tv-print-summary')?.textContent || '';
-      window.applyTvPrintSize(240);
-      const customSummary = document.getElementById('tv-print-summary')?.textContent || '';
-      const cssW = document.documentElement.style.getPropertyValue('--tv-print-w').trim();
-      const cssH = document.documentElement.style.getPropertyValue('--tv-print-h').trim();
-      const dynCss = document.getElementById('dynamic-print-page-style')?.textContent || '';
-      const orientVal = document.getElementById('tv-print-orient')?.value || '';
+      const e = window.ArselnelTvPrintEngine;
+      const defLayout = e ? e.computeLayout() : null;
+      if (e) { e.setConfig({ markerWidthMm: 240 }); if (typeof syncConfigUI === 'function') syncConfigUI(); }
+      const customLayout = e ? e.computeLayout() : null;
+      const markerText = document.getElementById('mp-marker-size')?.textContent || '';
       const hasMatteNote = (document.getElementById('tv-print-dim-panel')?.textContent || '').toLowerCase().includes('matte');
+      const cssHasLandscape = Array.from(document.styleSheets).some((s) => {
+        try { return Array.from(s.cssRules).some((r) => r.cssText && r.cssText.toLowerCase().includes('a4 landscape')); } catch (_) { return false; }
+      });
       return {
-        defSummary,
-        customSummary,
-        cssW,
-        cssH,
-        isLandscape: orientVal === 'landscape' && dynCss.toLowerCase().includes('a4 landscape'),
+        defW: defLayout?.markerW,
+        defH: defLayout?.markerH,
+        customW: customLayout?.markerW,
+        customH: customLayout?.markerH,
+        markerText,
+        isLandscape: customLayout?.orientation === 'landscape' && cssHasLandscape,
         hasMatteNote
       };
     })()`);
@@ -698,13 +700,13 @@ async function launchChrome(port) {
     await cdp.screenshot(path.join(SHOT_DIR, '03_marker_print_custom_mm_a4_landscape.png'));
 
     check(
-      'TV10: Custom physical print size (240mm -> 135.0mm locked 16:9), auto A4 Landscape & matte paper note',
+      'TV10: Custom physical print size (240mm -> 135.0mm locked 16:9), A4 Landscape & matte paper note',
       Boolean(
-        tv10 && tv10.defSummary.includes('160.0 mm × 90.0 mm') &&
-        tv10.cssW === '240mm' && tv10.cssH === '135mm' &&
+        tv10 && tv10.defW === 270 && tv10.defH === 151.875 &&
+        tv10.customW === 240 && tv10.customH === 135 &&
         tv10.isLandscape && tv10.hasMatteNote
       ),
-      `default="${tv10?.defSummary}", custom="${tv10?.customSummary}", css=${tv10?.cssW}x${tv10?.cssH}`
+      `default=${tv10?.defW}x${tv10?.defH}mm, custom=${tv10?.customW}x${tv10?.customH}mm, text="${tv10?.markerText}"`
     );
 
     // --- TV16: Dedicated dual-video-marker-test.html laptop testing page ---

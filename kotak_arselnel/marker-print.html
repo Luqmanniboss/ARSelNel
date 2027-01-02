@@ -3,25 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marker Kotak ARSELNEL — Cetak & Imbas | Sains Tingkatan 1</title>
+  <title>ARSELNEL TV — Cetakan Kad AR A4 Melintang | Sains Tingkatan 1</title>
   <script src="../assets/js/i18n/arselnel-i18n.js"></script>
   <script src="../assets/js/i18n/locales/common.ms.js"></script>
   <script src="../assets/js/i18n/locales/common.en.js"></script>
   <script src="../assets/js/i18n/locales/kotak.ms.js"></script>
   <script src="../assets/js/i18n/locales/kotak.en.js"></script>
   <script defer src="kotak-i18n-bridge.js"></script>
-  
+  <script src="../assets/js/jspdf.umd.min.js"></script>
+  <script src="../assets/js/arselnel-tv-print-engine.js"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0,0" rel="stylesheet" />
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', sans-serif;
       background: #0b1329;
@@ -32,13 +30,18 @@
       align-items: center;
       padding: 24px 16px 48px;
     }
-    .font-headline {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
     .header-box {
-      max-width: 760px;
+      max-width: 820px;
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+    }
+    .top-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
     .badge {
       display: inline-flex;
@@ -53,44 +56,52 @@
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 12px;
+    }
+    .lang-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
     h1 {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: clamp(22px, 4vw, 32px);
+      font-size: clamp(22px, 4vw, 30px);
       font-weight: 900;
       color: #ffffff;
       margin-bottom: 8px;
     }
     p.desc {
-      font-size: 14px;
+      font-size: 13.5px;
       color: #94a3b8;
       line-height: 1.6;
     }
     .tab-bar {
       display: flex;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.1);
       padding: 6px;
       border-radius: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       max-width: 100%;
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-    .tab-bar::-webkit-scrollbar {
-      display: none;
-    }
+    .tab-bar::-webkit-scrollbar { display: none; }
     .tab-btn {
       flex: 0 0 auto;
-      flex-shrink: 0;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-radius: 12px;
       border: none;
       background: transparent;
@@ -101,53 +112,29 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    .tab-btn.active.tab-video {
-      background: #f97316;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
-    }
-    .tab-btn.active.tab-nota {
-      background: #0d9488;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.4);
-    }
-    .tab-btn.active.tab-kuiz {
-      background: #7c3aed;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
-    }
-    .tab-btn.active.tab-haiwan {
-      background: #2563eb;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-    }
-    .tab-btn.active.tab-tumbuhan {
-      background: #059669;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.4);
-    }
-    .tab-btn.active.tab-selbot {
-      background: #0891b2;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(8, 145, 178, 0.4);
-    }
+    .tab-btn.active.tab-video { background: #f97316; color: #ffffff; }
+    .tab-btn.active.tab-nota { background: #0d9488; color: #ffffff; }
+    .tab-btn.active.tab-haiwan { background: #2563eb; color: #ffffff; }
+    .tab-btn.active.tab-tumbuhan { background: #059669; color: #ffffff; }
+    .tab-btn.active { background: #334155; color: #ffffff; }
+
     .actions-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       justify-content: center;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      min-height: 44px;
-      padding: 8px 20px;
-      border-radius: 14px;
+      min-height: 42px;
+      padding: 8px 18px;
+      border-radius: 12px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
-      font-size: 13.5px;
+      font-size: 13px;
       text-decoration: none;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -156,70 +143,212 @@
     .btn-primary {
       background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
       color: #ffffff;
-      box-shadow: 0 6px 20px rgba(13, 148, 136, 0.4);
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 26px rgba(13, 148, 136, 0.55);
+      box-shadow: 0 6px 20px rgba(13, 148, 136, 0.35);
     }
     .btn-secondary {
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
-    .btn-secondary:hover {
-      background: rgba(51, 65, 85, 0.9);
-      border-color: #2dd4bf;
+    .btn-secondary:hover { border-color: #2dd4bf; }
+
+    /* Phase 4.3.8: A4 Landscape Settings Panel */
+    .print-dim-panel {
+      max-width: 980px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
+    .print-dim-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .print-dim-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: #2dd4bf;
+    }
+    .scale-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.2);
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      color: #fdba74;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .specs-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .spec-chip {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .spec-chip strong { color: #ffffff; font-weight: 800; }
+    .spec-chip.live {
+      border-color: rgba(45, 212, 191, 0.45);
+      background: rgba(13, 148, 136, 0.16);
+    }
+    .spec-chip.live strong { color: #5eead4; }
+
+    .config-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .config-split { grid-template-columns: 1fr; }
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    .ctrl-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .ctrl-field input[type="number"] {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .ctrl-field input[type="color"] {
+      width: 36px;
+      height: 30px;
+      padding: 2px;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      background: #0f172a;
+      cursor: pointer;
+    }
+    .ctrl-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ctrl-inline input[type="number"] { width: 76px; }
+    .mini-preset {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-preset:hover { border-color: #2dd4bf; color: #5eead4; }
+    .ctrl-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      cursor: pointer;
+    }
+    .preview-card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-caption {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .print-dim-note {
+      background: rgba(254, 243, 199, 0.12);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #fef3c7;
+      line-height: 1.55;
+    }
+    .print-dim-note strong { color: #fde047; }
+
     .markers-container {
       display: flex;
       flex-wrap: wrap;
-      gap: 24px;
+      gap: 20px;
       justify-content: center;
       max-width: 1040px;
       width: 100%;
     }
     .marker-frame {
       background: #ffffff;
-      padding: 20px;
-      border-radius: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
       width: 100%;
       max-width: 460px;
       text-align: center;
-      transition: transform 0.2s;
     }
-    .marker-frame.frame-video {
-      border: 3px solid #f97316;
-    }
-    .marker-frame.frame-nota {
-      border: 3px solid #0d9488;
-    }
-    .marker-frame.frame-kuiz {
-      border: 3px solid #8b5cf6;
-    }
-    .marker-frame.frame-haiwan {
-      border: 3px solid #2563eb;
-    }
-    .marker-frame.frame-tumbuhan {
-      border: 3px solid #059669;
-    }
-    .marker-frame.frame-selbot {
-      border: 3px solid #0891b2;
-    }
+    .marker-frame.frame-video { border: 3px solid #f97316; }
+    .marker-frame.frame-nota { border: 3px solid #0d9488; }
+    .marker-frame.frame-haiwan { border: 3px solid #2563eb; }
+    .marker-frame.frame-tumbuhan { border: 3px solid #059669; }
     .marker-frame img {
       width: 100%;
       height: auto;
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      display: block;
-    }
-    .marker-frame.is-wide-16x9 img {
       aspect-ratio: 16 / 9;
-      object-fit: cover;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      background: #0b1120;
+    }
+    .marker-specs {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 12px;
+      gap: 8px;
     }
     .marker-card-controls {
-      margin-top: 12px;
+      margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid #e2e8f0;
       display: flex;
@@ -261,207 +390,52 @@
       border-color: #c2410c;
       color: #ffffff;
     }
-    .marker-specs {
-      margin-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 12px;
-    }
-    .instructions-card {
-      max-width: 760px;
-      width: 100%;
-      background: rgba(30, 41, 59, 0.7);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
-      padding: 20px 24px;
-      margin-top: 28px;
-    }
-    .instructions-card h3 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px;
-      color: #facc15;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .instructions-card ol {
-      padding-left: 20px;
-      font-size: 13.5px;
-      color: #cbd5e1;
-      line-height: 1.8;
-    }
 
-    /* Phase 4.3.1.1 — Custom Physical TV Print Dimensions Panel */
-    .print-dim-panel {
-      max-width: 920px;
-      width: 100%;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(251, 146, 60, 0.35);
-      border-radius: 18px;
-      padding: 16px 20px;
-      margin-bottom: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .print-dim-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .print-dim-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      color: #fdba74;
-    }
-    .print-dim-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .dim-preset-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      background: rgba(30, 41, 59, 0.85);
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .dim-preset-btn.is-active {
-      background: #ea580c;
-      border-color: #fdba74;
-      color: #ffffff;
-    }
-    .dim-input-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #f1f5f9;
-    }
-    .dim-input-group input,
-    .dim-input-group select {
-      background: #0f172a;
-      color: #ffffff;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12.5px;
-      font-weight: 800;
-      width: 74px;
-    }
-    .dim-input-group select {
-      width: auto;
-    }
-    .print-dim-note {
-      font-size: 12px;
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-    .print-dim-note strong {
-      color: #fde68a;
-    }
+    /* Hidden screen-only print sheet rendered dynamically on print */
+    #tv-print-sheet { display: none; }
 
-    /* Print Styles (Phase 2.11 + Phase 4.3.1.1 — Accurate mm Dimensions, Artwork-Only TV Output) */
+    /* Phase 4.3.8: STRICT A4 LANDSCAPE ONLY PRINT STYLESHEET */
     @media print {
       @page {
-        size: A4 portrait;
-        margin: 10mm;
+        size: A4 landscape;
+        margin: 0;
       }
       html, body {
+        width: 297mm !important;
         background: #ffffff !important;
-        color: #0f172a !important;
-        padding: 0 !important;
         margin: 0 !important;
+        padding: 0 !important;
         min-height: auto !important;
         display: block !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      .no-print {
+      body > *:not(#tv-print-sheet) {
         display: none !important;
       }
-      .markers-container {
+      #tv-print-sheet {
         display: block !important;
-        max-width: none !important;
-        width: 100% !important;
-      }
-      .marker-frame {
-        box-shadow: none !important;
-        border: 1.5pt dashed #334155 !important;
-        border-radius: 3mm !important;
-        background: #ffffff !important;
-        max-width: 162mm !important;
-        width: 162mm !important;
-        margin: 12mm auto 0 !important;
-        padding: 8mm !important;
-        page-break-inside: avoid;
-        break-inside: avoid;
-        page-break-after: always;
-        break-after: page;
-      }
-      .marker-frame.is-wide-16x9 {
-        border: none !important;
-        border-radius: 0 !important;
+        width: 297mm !important;
+        margin: 0 !important;
         padding: 0 !important;
-        width: auto !important;
-        max-width: none !important;
-        margin: 8mm auto 0 !important;
-      }
-      .marker-frame.is-last-visible {
-        page-break-after: auto !important;
-        break-after: auto !important;
-      }
-      .marker-frame img {
-        width: 145mm !important;
-        height: 145mm !important;
-        max-width: 145mm !important;
-        max-height: 145mm !important;
-        object-fit: contain !important;
-        margin: 0 auto !important;
-        border-radius: 0 !important;
-      }
-      .marker-frame.is-wide-16x9 img {
-        width: var(--tv-print-w, 160mm) !important;
-        height: var(--tv-print-h, 90mm) !important;
-        max-width: none !important;
-        max-height: none !important;
-        object-fit: contain !important;
-      }
-      .marker-specs,
-      .marker-card-controls {
-        display: none !important;
+        background: #ffffff !important;
       }
     }
   </style>
-  <style id="dynamic-print-page-style"></style>
 </head>
 <body>
 
   <div class="header-box no-print">
-    <div class="badge">
-      <span class="material-symbols-outlined" style="font-size:16px;">view_in_ar</span>
-      <span>Kotak ARSELNEL • Fasa 4C Multi-Marker</span>
+    <div class="top-bar-row">
+      <div class="badge">
+        <span class="material-symbols-outlined" style="font-size:16px;">tv</span>
+        <span data-mp="badge">ARSELNEL TV • Cetakan A4 Melintang (27 × 23 cm)</span>
+      </div>
+      <button type="button" class="lang-toggle-btn" id="btn-toggle-lang" onclick="togglePrintLang()">BM / EN</button>
     </div>
-    <h1>Marker Rasmi Kotak ARSELNEL</h1>
-    <p class="desc">
-      Gunakan marker berkontras tinggi di bawah untuk menguji enjin pengesanan MindAR. Anda boleh mencetaknya untuk diletakkan pada muka kotak fizikal, atau paparkannya pada monitor/tablet untuk diimbas dengan telefon bimbit atau iPad.
+    <h1 data-mp="h1">Cetakan Kad AR ARSELNEL TV (A4 Melintang)</h1>
+    <p class="desc" data-mp="desc">
+      Kesemua 5 marker imej semula jadi dicetak secara mendatar pada kertas A4 Melintang (297 × 210 mm) dengan latar skrin TV yang kemas untuk dimasukkan ke dalam penggelek kayu ARSELNEL TV fizikal.
     </p>
   </div>
 
@@ -489,297 +463,354 @@
     </button>
     <button type="button" class="tab-btn" id="btn-show-all" onclick="showMarker('all')">
       <span class="material-symbols-outlined" style="font-size:18px;">grid_view</span>
-      <span>Papar Semua (5 Sasaran)</span>
+      <span data-mp="tab_all">Papar Semua (5 Kad)</span>
     </button>
   </div>
 
   <div class="actions-bar no-print">
     <button type="button" class="btn btn-primary" id="btn-print-current" onclick="printSelectedOrVisibleMarkers()">
       <span class="material-symbols-outlined">print</span>
-      <span>Cetak Kad Dipilih (A4)</span>
+      <span data-mp="btn_print_selected">Cetak Kad Terpilih</span>
     </button>
 
     <button type="button" class="btn btn-secondary" id="btn-print-all-cards" onclick="printAllMarkers()">
       <span class="material-symbols-outlined">library_books</span>
-      <span>Cetak Semua (5 Sasaran)</span>
+      <span data-mp="btn_print_all">Cetak Semua Kad</span>
     </button>
 
-    <a href="assets/Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" download="Kad_AR_Kotak_ARSELNEL_Rasmi.pdf" class="btn btn-secondary" id="btn-download-pdf-fallback">
+    <button type="button" class="btn btn-secondary" id="btn-download-pdf" onclick="downloadSelectedPdf()">
       <span class="material-symbols-outlined">picture_as_pdf</span>
-      <span>Muat Turun PDF Kad AR</span>
-    </a>
+      <span data-mp="btn_download_pdf">Muat Turun PDF</span>
+    </button>
+
+    <button type="button" class="btn btn-secondary" id="btn-download-calibration" onclick="downloadCalibrationPdf()">
+      <span class="material-symbols-outlined">straighten</span>
+      <span data-mp="btn_cal">Kalibrasi 100 mm (PDF)</span>
+    </button>
 
     <a href="code.html" class="btn btn-secondary">
       <span class="material-symbols-outlined">view_in_ar</span>
-      <span>Buka Pengimbas WebAR</span>
+      <span data-mp="btn_scanner">Buka Pengimbas WebAR</span>
     </a>
   </div>
 
-  <!-- PHASE 4.3.1.1: CUSTOM PHYSICAL TV PRINT DIMENSIONS (MM + A4 LANDSCAPE) -->
-  <div class="print-dim-panel no-print" id="tv-print-dim-panel">
+  <!-- PHASE 4.3.8: A4 LANDSCAPE ONLY CONFIGURATION PANEL -->
+  <section class="print-dim-panel no-print" id="tv-print-dim-panel" aria-label="Tetapan Cetakan A4 Melintang">
     <div class="print-dim-header">
       <div class="print-dim-title">
-        <span class="material-symbols-outlined" style="font-size:18px;">straighten</span>
-        <span>Saiz Cetakan Fizikal ARSELNEL TV (Nisbah 16:9 Terkunci)</span>
+        <span class="material-symbols-outlined" style="font-size:19px;">tune</span>
+        <span data-mp="cfg_title">Tetapan Cetakan ARSELNEL TV (A4 Melintang Sahaja)</span>
       </div>
-      <span id="tv-print-summary" style="font-size:12px;font-weight:800;color:#2dd4bf;">160.0 mm × 90.0 mm • A4 Potret</span>
+      <span class="scale-pill" data-mp="scale_pill">Cetak pada Skala 100%</span>
     </div>
-    <div class="print-dim-row">
-      <button type="button" class="dim-preset-btn" data-w="120" onclick="applyTvPrintSize(120)">120 × 67.5 mm</button>
-      <button type="button" class="dim-preset-btn is-active" data-w="160" onclick="applyTvPrintSize(160)">160 × 90 mm (Lalai)</button>
-      <button type="button" class="dim-preset-btn" data-w="200" onclick="applyTvPrintSize(200)">200 × 112.5 mm (A4 Landskap)</button>
-      <button type="button" class="dim-preset-btn" data-w="240" onclick="applyTvPrintSize(240)">240 × 135 mm (A4 Landskap)</button>
-      <label class="dim-input-group">
-        <span>Lebar (mm):</span>
-        <input type="number" id="tv-print-width-mm" min="60" max="270" step="1" value="160" oninput="applyTvPrintSize(this.value)" />
-        <span>×</span>
-        <span id="tv-print-height-mm">90.0</span>
-        <span>mm</span>
-      </label>
-      <label class="dim-input-group">
-        <span>Kertas:</span>
-        <select id="tv-print-orient" onchange="applyTvPrintOrientation(this.value)">
-          <option value="portrait">A4 Potret</option>
-          <option value="landscape">A4 Landskap</option>
-        </select>
-      </label>
-    </div>
-    <div class="print-dim-note">
-      <strong>Syor Cetakan:</strong> Cetak pada <strong>kertas matte</strong> (elak kilauan/silau) dengan skala <strong>100% (Actual Size)</strong>. Hasil cetakan TV adalah <strong>karya seni sahaja (tanpa bingkai/teks)</strong>. Jika bingkai TV fizikal mempunyai nisbah berbeza, kekalkan imej 16:9 ini dengan jidar putih dan jangan regangkan gambar.
-    </div>
-  </div>
 
-  <!-- THE MARKERS TO BE SCANNED OR PRINTED (5 SASARAN AKTIF PHASE 4.3.1) -->
-  <div class="markers-container" id="markers-container">
-    <!-- TARGET 0: VIDEO 01 (ARSELNEL TV) -->
+    <div class="specs-chips">
+      <div class="spec-chip"><span data-mp="lbl_format">Format Cetakan:</span> <strong data-mp="val_format">A4 Melintang</strong></div>
+      <div class="spec-chip"><span data-mp="lbl_tv">Saiz Skrin TV:</span> <strong>27 × 23 cm</strong></div>
+      <div class="spec-chip"><span data-mp="lbl_paper">Saiz Kertas:</span> <strong>29.7 × 21 cm</strong></div>
+      <div class="spec-chip live"><span data-mp="lbl_actual">Saiz Cetakan Sebenar:</span> <strong id="mp-actual-size">270.0 × 200.0 mm</strong></div>
+      <div class="spec-chip live"><span data-mp="lbl_marker">Saiz Gambar Marker:</span> <strong id="mp-marker-size">270.0 × 151.9 mm (16:9)</strong></div>
+    </div>
+
+    <div class="config-split">
+      <div class="controls-grid">
+        <label class="ctrl-field">
+          <span data-mp="lbl_screen_w">Lebar Skrin (mm)</span>
+          <input type="number" id="mp-screen-w" min="120" max="297" step="1" value="270" />
+        </label>
+        <label class="ctrl-field">
+          <span data-mp="lbl_margin">Margin Pencetak (mm)</span>
+          <div class="ctrl-inline">
+            <input type="number" id="mp-margin" min="0" max="15" step="1" value="5" />
+            <button type="button" class="mini-preset" onclick="setMpMargin(5)">5mm</button>
+            <button type="button" class="mini-preset" onclick="setMpMargin(0)">0mm</button>
+          </div>
+        </label>
+        <label class="ctrl-field">
+          <span data-mp="lbl_marker_w">Saiz Gambar Marker (Lebar mm, 16:9)</span>
+          <input type="number" id="mp-marker-w" min="100" max="297" step="1" value="270" />
+        </label>
+        <label class="ctrl-field">
+          <span data-mp="lbl_bg">Warna Latar TV</span>
+          <div class="ctrl-inline">
+            <input type="color" id="mp-bg-color" value="#0B1120" />
+            <button type="button" class="mini-preset" onclick="setMpBg('#0B1120')">Gelap</button>
+            <button type="button" class="mini-preset" onclick="setMpBg('#000000')">Hitam</button>
+            <button type="button" class="mini-preset" onclick="setMpBg('#FFFFFF')">Putih</button>
+          </div>
+        </label>
+        <label class="ctrl-check">
+          <input type="checkbox" id="mp-show-label" checked />
+          <span data-mp="lbl_mod_label">Label Modul Kecil (luar gambar)</span>
+        </label>
+        <label class="ctrl-check">
+          <input type="checkbox" id="mp-show-cut" checked />
+          <span data-mp="lbl_cut">Garisan Potong &amp; Penggelek</span>
+        </label>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-caption" data-mp="lbl_preview">Pratonton Cetakan (A4 Melintang 297 × 210 mm)</div>
+        <div id="mp-live-preview"></div>
+      </div>
+    </div>
+
+    <div class="print-dim-note" data-mp="disclosure">
+      <strong>Makluman Fizikal (Beza Tinggi 20 mm):</strong> Tinggi skrin TV fizikal ialah <strong>230 mm</strong> manakala kertas A4 ialah <strong>210 mm</strong> (beza 20 mm sebelum margin pencetak; baki ruang ditutup bingkai TV atau lapik hitam — gambar marker 16:9 tidak pernah diregangkan). Semasa mencetak, pilih <strong>Skala 100% (Actual Size)</strong>, orientasi <strong>Melintang (Landscape)</strong>, kertas <strong>matte</strong>, dan <strong>matikan Header &amp; Footer</strong> pelayar.
+    </div>
+  </section>
+
+  <!-- 5 ACTIVE NATURAL-IMAGE AR MARKERS (INDEX 0 -> 4) -->
+  <div class="markers-container no-print" id="markers-container">
+    <!-- TARGET 0: VIDEO 01 -->
     <div class="marker-frame frame-video is-wide-16x9 is-last-visible" id="card-video1" data-marker-id="marker-video-01" data-target-index="0">
       <img src="assets/markers/marker-video-01.png" alt="Video 01 — Tingkatan 1 | Bab 2 | Sel Haiwan &amp; Sel Tumbuhan" decoding="sync" />
       <div class="marker-specs">
-        <span style="color:#f97316;">★ VIDEO 01: Tingkatan 1 | Bab 2 | Sel Haiwan &amp; Sel Tumbuhan</span>
+        <span style="color:#f97316;">01 • VIDEO 01: Sel Haiwan &amp; Sel Tumbuhan</span>
         <span>INDEX 0 • 16:9</span>
       </div>
-      <div class="marker-card-controls no-print">
-        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-video-01" checked /> Pilih Cetak</label>
+      <div class="marker-card-controls">
+        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-video-01" checked /> <span data-mp="cb_pick">Pilih Cetak</span></label>
         <div class="marker-card-btns">
-          <a href="assets/markers/marker-video-01.png" download="ARSELNEL_TV_Video_01.png" class="btn-card-mini">Muat Turun PNG</a>
-          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('video1')">Cetak</button>
+          <a href="assets/markers/marker-video-01.png" download="ARSELNEL_TV_Video_01.png" class="btn-card-mini">PNG</a>
+          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('video1')" data-mp="btn_single">Cetak Kad Ini</button>
         </div>
       </div>
     </div>
 
-    <!-- TARGET 1: NOTA (ARSELNEL TV NATURAL-IMAGE 16:9) -->
+    <!-- TARGET 1: NOTA -->
     <div class="marker-frame frame-nota is-wide-16x9" id="card-nota" data-marker-id="marker-nota" data-target-index="1" style="display:none;">
       <img src="assets/markers/marker-nota.png" alt="Nota Interaktif — Sel Tumbuhan Vs Sel Haiwan (Bab 2 Sains Tingkatan 1)" decoding="sync" />
       <div class="marker-specs">
-        <span style="color:#0d9488;">★ NOTA: Sel Tumbuhan Vs Sel Haiwan</span>
+        <span style="color:#0d9488;">02 • NOTA: Sel Tumbuhan Vs Sel Haiwan</span>
         <span>INDEX 1 • 16:9</span>
       </div>
-      <div class="marker-card-controls no-print">
-        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-nota" checked /> Pilih Cetak</label>
+      <div class="marker-card-controls">
+        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-nota" checked /> <span data-mp="cb_pick">Pilih Cetak</span></label>
         <div class="marker-card-btns">
-          <a href="assets/markers/marker-nota.png" download="ARSELNEL_TV_Nota_Bab2.png" class="btn-card-mini">Muat Turun PNG</a>
-          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('nota')">Cetak</button>
+          <a href="assets/markers/marker-nota.png" download="ARSELNEL_TV_Nota_Bab2.png" class="btn-card-mini">PNG</a>
+          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('nota')" data-mp="btn_single">Cetak Kad Ini</button>
         </div>
       </div>
     </div>
 
-    <!-- TARGET 2: VIDEO 02 (ARSELNEL TV) -->
+    <!-- TARGET 2: VIDEO 02 -->
     <div class="marker-frame frame-video is-wide-16x9" id="card-video2" data-marker-id="marker-video-02" data-target-index="2" style="display:none;">
       <img src="assets/markers/marker-video-02.png" alt="Video 02 — Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan" decoding="sync" />
       <div class="marker-specs">
-        <span style="color:#f97316;">★ VIDEO 02: Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan</span>
+        <span style="color:#f97316;">03 • VIDEO 02: Lagu Bab 2 Sel</span>
         <span>INDEX 2 • 16:9</span>
       </div>
-      <div class="marker-card-controls no-print">
-        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-video-02" checked /> Pilih Cetak</label>
+      <div class="marker-card-controls">
+        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-video-02" checked /> <span data-mp="cb_pick">Pilih Cetak</span></label>
         <div class="marker-card-btns">
-          <a href="assets/markers/marker-video-02.png" download="ARSELNEL_TV_Video_02.png" class="btn-card-mini">Muat Turun PNG</a>
-          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('video2')">Cetak</button>
+          <a href="assets/markers/marker-video-02.png" download="ARSELNEL_TV_Video_02.png" class="btn-card-mini">PNG</a>
+          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('video2')" data-mp="btn_single">Cetak Kad Ini</button>
         </div>
       </div>
     </div>
 
-    <!-- TARGET 3: SEL HAIWAN 3D (ARSELNEL TV NATURAL-IMAGE 16:9) -->
+    <!-- TARGET 3: SEL HAIWAN 3D -->
     <div class="marker-frame frame-haiwan is-wide-16x9" id="card-haiwan" data-marker-id="marker-sel-haiwan" data-target-index="3" style="display:none;">
       <img src="assets/markers/marker-sel-haiwan.png" alt="Sel Haiwan 3D — Natural-Image Marker (Target Index 3)" decoding="sync" />
       <div class="marker-specs">
-        <span style="color:#2563eb;">★ SEL HAIWAN 3D (Animal Cell)</span>
+        <span style="color:#2563eb;">04 • SEL HAIWAN 3D (Animal Cell)</span>
         <span>INDEX 3 • 16:9</span>
       </div>
-      <div class="marker-card-controls no-print">
-        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-sel-haiwan" checked /> Pilih Cetak</label>
+      <div class="marker-card-controls">
+        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-sel-haiwan" checked /> <span data-mp="cb_pick">Pilih Cetak</span></label>
         <div class="marker-card-btns">
-          <a href="assets/markers/marker-sel-haiwan.png" download="ARSELNEL_TV_Sel_Haiwan.png" class="btn-card-mini">Muat Turun PNG</a>
-          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('haiwan')">Cetak</button>
+          <a href="assets/markers/marker-sel-haiwan.png" download="ARSELNEL_TV_Sel_Haiwan.png" class="btn-card-mini">PNG</a>
+          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('haiwan')" data-mp="btn_single">Cetak Kad Ini</button>
         </div>
       </div>
     </div>
 
-    <!-- TARGET 4: SEL TUMBUHAN 3D (ARSELNEL TV NATURAL-IMAGE 16:9) -->
+    <!-- TARGET 4: SEL TUMBUHAN 3D -->
     <div class="marker-frame frame-tumbuhan is-wide-16x9" id="card-tumbuhan" data-marker-id="marker-sel-tumbuhan" data-target-index="4" style="display:none;">
       <img src="assets/markers/marker-sel-tumbuhan.png" alt="Sel Tumbuhan 3D — Natural-Image Marker (Target Index 4)" decoding="sync" />
       <div class="marker-specs">
-        <span style="color:#059669;">★ SEL TUMBUHAN 3D (Plant Cell)</span>
+        <span style="color:#059669;">05 • SEL TUMBUHAN 3D (Plant Cell)</span>
         <span>INDEX 4 • 16:9</span>
       </div>
-      <div class="marker-card-controls no-print">
-        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-sel-tumbuhan" checked /> Pilih Cetak</label>
+      <div class="marker-card-controls">
+        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-sel-tumbuhan" checked /> <span data-mp="cb_pick">Pilih Cetak</span></label>
         <div class="marker-card-btns">
-          <a href="assets/markers/marker-sel-tumbuhan.png" download="ARSELNEL_TV_Sel_Tumbuhan.png" class="btn-card-mini">Muat Turun PNG</a>
-          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('tumbuhan')">Cetak</button>
+          <a href="assets/markers/marker-sel-tumbuhan.png" download="ARSELNEL_TV_Sel_Tumbuhan.png" class="btn-card-mini">PNG</a>
+          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('tumbuhan')" data-mp="btn_single">Cetak Kad Ini</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- HOW TO TEST INSTRUCTIONS -->
-  <div class="instructions-card no-print">
-    <h3>
-      <span class="material-symbols-outlined">lightbulb</span>
-      <span>Panduan Mengimbas Menggunakan iPad / Telefon Pintar:</span>
-    </h3>
-    <ol>
-      <li><strong>Imbas Terus dari Skrin:</strong> Biarkan halaman ini terbuka pada laptop atau monitor. Buka pautan HTTPS di iPad/telefon anda (`https://[IP]:3443/kotak_arselnel/`), benarkan kamera dan halakan kamera ke arah mana-mana marker di atas.</li>
-      <li><strong>Muka 1 (Video - Jingga):</strong> Memaparkan Pemain Video interaktif dan senarai video CMS sains sel.</li>
-      <li><strong>Muka 2 (Nota - Teal):</strong> Memaparkan Panel Nota Interaktif Sains KSSM dengan semakan slaid, kawalan saiz S/M/L, Zoom in/out, Screen-Pinned dan Gyroscope POV Lock!</li>
-      <li><strong>Muka 4 (Sel Haiwan 3D - Biru/Sian):</strong> Memaparkan model 3D Sel Haiwan secara automatik (Target Index 3).</li>
-      <li><strong>Muka 5 (Sel Tumbuhan 3D - Zamrud/Hijau):</strong> Memaparkan model 3D Sel Tumbuhan secara automatik (Target Index 4).</li>
-      <li><strong>Muka 6 (Makmal Eksplorasi 3D):</strong> Memaparkan stesen makmal 3D interaktif sains sel (Target Index 5).</li>
-      <li><strong>Pertukaran Modul &amp; Multi-Panel:</strong> Kamera boleh menambah modul secara bertahap melalui butang `+ Tambah Imbasan Baharu` tanpa meruntuhkan panel lain yang telah dikunci POV.</li>
-    </ol>
-  </div>
+  <!-- A4 LANDSCAPE PRINT SHEET (VISIBLE ONLY IN @media print) -->
+  <div id="tv-print-sheet" aria-hidden="true"></div>
 
   <script>
-    // Phase 4.3.1.1 — Custom Physical TV Print Dimensions (Locked 16:9 + A4 Landscape Support)
-    let _tvPrintWidthMm = 160;
-    let _tvPrintOrient = 'portrait';
+    const engine = window.ArselnelTvPrintEngine;
+    const KEY_TO_ID = {
+      video1: 'marker-video-01',
+      nota: 'marker-nota',
+      video2: 'marker-video-02',
+      haiwan: 'marker-sel-haiwan',
+      tumbuhan: 'marker-sel-tumbuhan'
+    };
 
-    function applyTvPrintOrientation(orient) {
-      _tvPrintOrient = orient === 'landscape' ? 'landscape' : 'portrait';
-      const sel = document.getElementById('tv-print-orient');
-      if (sel) sel.value = _tvPrintOrient;
-      const dynStyle = document.getElementById('dynamic-print-page-style');
-      if (dynStyle) {
-        dynStyle.textContent = `@media print { @page { size: A4 ${_tvPrintOrient}; margin: 10mm; } }`;
+    const MP_I18N = {
+      ms: {
+        badge: 'ARSELNEL TV • Cetakan A4 Melintang (27 × 23 cm)',
+        h1: 'Cetakan Kad AR ARSELNEL TV (A4 Melintang)',
+        desc: 'Kesemua 5 marker imej semula jadi dicetak secara mendatar pada kertas A4 Melintang (297 × 210 mm) dengan latar skrin TV yang kemas untuk dimasukkan ke dalam penggelek kayu ARSELNEL TV fizikal.',
+        tab_all: 'Papar Semua (5 Kad)',
+        btn_print_selected: 'Cetak Kad Terpilih',
+        btn_print_all: 'Cetak Semua Kad',
+        btn_download_pdf: 'Muat Turun PDF',
+        btn_cal: 'Kalibrasi 100 mm (PDF)',
+        btn_scanner: 'Buka Pengimbas WebAR',
+        cfg_title: 'Tetapan Cetakan ARSELNEL TV (A4 Melintang Sahaja)',
+        scale_pill: 'Cetak pada Skala 100%',
+        lbl_format: 'Format Cetakan:',
+        val_format: 'A4 Melintang',
+        lbl_tv: 'Saiz Skrin TV:',
+        lbl_paper: 'Saiz Kertas:',
+        lbl_actual: 'Saiz Cetakan Sebenar:',
+        lbl_marker: 'Saiz Gambar Marker:',
+        lbl_screen_w: 'Lebar Skrin (mm)',
+        lbl_margin: 'Margin Pencetak (mm)',
+        lbl_marker_w: 'Saiz Gambar Marker (Lebar mm, 16:9)',
+        lbl_bg: 'Warna Latar TV',
+        lbl_mod_label: 'Label Modul Kecil (luar gambar)',
+        lbl_cut: 'Garisan Potong & Penggelek',
+        lbl_preview: 'Pratonton Cetakan (A4 Melintang 297 × 210 mm)',
+        cb_pick: 'Pilih Cetak',
+        btn_single: 'Cetak Kad Ini',
+        disclosure: '<strong>Makluman Fizikal (Beza Tinggi 20 mm):</strong> Tinggi skrin TV fizikal ialah <strong>230 mm</strong> manakala kertas A4 ialah <strong>210 mm</strong> (beza 20 mm sebelum margin pencetak; baki ruang ditutup bingkai TV atau lapik hitam — gambar marker 16:9 tidak pernah diregangkan). Semasa mencetak, pilih <strong>Skala 100% (Actual Size)</strong>, orientasi <strong>Melintang (Landscape)</strong>, kertas <strong>matte</strong>, dan <strong>matikan Header &amp; Footer</strong> pelayar.'
+      },
+      en: {
+        badge: 'ARSELNEL TV • A4 Landscape Printing (27 × 23 cm)',
+        h1: 'ARSELNEL TV AR Card Printing (A4 Landscape)',
+        desc: 'All 5 natural-image markers print horizontally on A4 Landscape paper (297 × 210 mm) with a clean TV screen backdrop sized for the physical ARSELNEL TV wooden rollers.',
+        tab_all: 'Show All (5 Cards)',
+        btn_print_selected: 'Print Selected Cards',
+        btn_print_all: 'Print All Cards',
+        btn_download_pdf: 'Download PDF',
+        btn_cal: '100 mm Calibration (PDF)',
+        btn_scanner: 'Open WebAR Scanner',
+        cfg_title: 'ARSELNEL TV Print Settings (A4 Landscape Only)',
+        scale_pill: 'Print at 100% Scale',
+        lbl_format: 'Print Format:',
+        val_format: 'A4 Landscape',
+        lbl_tv: 'TV Screen Size:',
+        lbl_paper: 'Paper Size:',
+        lbl_actual: 'Actual Print Size:',
+        lbl_marker: 'Marker Image Size:',
+        lbl_screen_w: 'Screen Width (mm)',
+        lbl_margin: 'Printer Margin (mm)',
+        lbl_marker_w: 'Marker Image Size (Width mm, 16:9)',
+        lbl_bg: 'TV Background Colour',
+        lbl_mod_label: 'Small Module Label (outside image)',
+        lbl_cut: 'Cutting & Roller Guides',
+        lbl_preview: 'Print Preview (A4 Landscape 297 × 210 mm)',
+        cb_pick: 'Select for Print',
+        btn_single: 'Print This Card',
+        disclosure: '<strong>Physical Fit Disclosure (20 mm Height Difference):</strong> The physical TV screen is <strong>230 mm</strong> tall while A4 paper is <strong>210 mm</strong> tall (20 mm difference before printer margins; remaining space is covered by the TV frame or black backing — the 16:9 marker is never stretched). In the print dialog, choose <strong>100% / Actual Size</strong>, <strong>Landscape</strong> orientation, <strong>matte</strong> paper, and turn <strong>Headers &amp; Footers Off</strong>.'
       }
-      _updateTvPrintSummary();
+    };
+
+    function getLang() {
+      try {
+        if (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function') {
+          return window.ArselnelI18n.getLang() === 'en' ? 'en' : 'ms';
+        }
+      } catch (_) {}
+      return document.documentElement.lang === 'en' ? 'en' : 'ms';
     }
 
-    function applyTvPrintSize(widthVal) {
-      let w = parseFloat(widthVal);
-      if (!Number.isFinite(w)) return;
-      w = Math.max(60, Math.min(270, w));
-      const h = +(w / (16 / 9)).toFixed(1);
-      _tvPrintWidthMm = w;
-
-      document.documentElement.style.setProperty('--tv-print-w', `${w}mm`);
-      document.documentElement.style.setProperty('--tv-print-h', `${h}mm`);
-
-      const inp = document.getElementById('tv-print-width-mm');
-      if (inp && parseFloat(inp.value) !== w) inp.value = String(w);
-      const hEl = document.getElementById('tv-print-height-mm');
-      if (hEl) hEl.textContent = h.toFixed(1);
-
-      // Automatically switch to A4 Landscape if width exceeds A4 portrait printable width (186mm)
-      if (w > 185 && _tvPrintOrient !== 'landscape') {
-        applyTvPrintOrientation('landscape');
-      } else {
-        _updateTvPrintSummary();
-      }
-
-      document.querySelectorAll('.dim-preset-btn').forEach((btn) => {
-        btn.classList.toggle('is-active', parseFloat(btn.getAttribute('data-w')) === w);
+    function applyPageI18n() {
+      const lang = getLang();
+      const copy = MP_I18N[lang] || MP_I18N.ms;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-mp]').forEach((el) => {
+        const key = el.getAttribute('data-mp');
+        if (key === 'disclosure') el.innerHTML = copy.disclosure;
+        else if (copy[key]) el.textContent = copy[key];
       });
+      syncConfigUI();
     }
 
-    function _updateTvPrintSummary() {
-      const h = +(_tvPrintWidthMm / (16 / 9)).toFixed(1);
-      const sum = document.getElementById('tv-print-summary');
-      if (sum) {
-        const orientLabel = _tvPrintOrient === 'landscape' ? 'A4 Landskap' : 'A4 Potret';
-        sum.textContent = `${_tvPrintWidthMm.toFixed(1)} mm × ${h.toFixed(1)} mm • ${orientLabel}`;
-      }
-    }
-
-    function showMarker(type) {
-      const v1 = document.getElementById('card-video1');
-      const v2 = document.getElementById('card-video2');
-      const n = document.getElementById('card-nota');
-      const h = document.getElementById('card-haiwan');
-      const t = document.getElementById('card-tumbuhan');
-      const btnV1 = document.getElementById('btn-show-video1');
-      const btnV2 = document.getElementById('btn-show-video2');
-      const btnN = document.getElementById('btn-show-nota');
-      const btnH = document.getElementById('btn-show-haiwan');
-      const btnT = document.getElementById('btn-show-tumbuhan');
-      const btnA = document.getElementById('btn-show-all');
-
-      if (btnV1) btnV1.className = 'tab-btn tab-video';
-      if (btnV2) btnV2.className = 'tab-btn tab-video';
-      if (btnN) btnN.className = 'tab-btn tab-nota';
-      if (btnH) btnH.className = 'tab-btn tab-haiwan';
-      if (btnT) btnT.className = 'tab-btn tab-tumbuhan';
-      if (btnA) btnA.className = 'tab-btn';
-
-      const cards = { video1: v1, video2: v2, nota: n, haiwan: h, tumbuhan: t };
-      const btns = {
-        video1: [btnV1, 'tab-btn active tab-video'],
-        video2: [btnV2, 'tab-btn active tab-video'],
-        nota: [btnN, 'tab-btn active tab-nota'],
-        haiwan: [btnH, 'tab-btn active tab-haiwan'],
-        tumbuhan: [btnT, 'tab-btn active tab-tumbuhan']
-      };
-
-      if (type !== 'all' && cards[type]) {
-        Object.keys(cards).forEach((key) => {
-          if (cards[key]) cards[key].style.display = key === type ? 'block' : 'none';
-        });
-        const [activeBtn, cls] = btns[type];
-        if (activeBtn) activeBtn.className = cls;
+    function togglePrintLang() {
+      const next = getLang() === 'en' ? 'ms' : 'en';
+      if (window.ArselnelI18n && typeof window.ArselnelI18n.setLang === 'function') {
+        window.ArselnelI18n.setLang(next);
       } else {
-        Object.keys(cards).forEach((key) => {
-          if (cards[key]) cards[key].style.display = 'block';
-        });
-        if (btnA) btnA.className = 'tab-btn active';
+        document.documentElement.lang = next;
       }
-      syncLastVisiblePrintClass();
+      applyPageI18n();
     }
 
-    async function printSingleCard(key) {
-      showMarker(key);
-      await waitVisibleImagesDecoded();
-      window.print();
+    function setMpMargin(val) {
+      if (!engine) return;
+      engine.setConfig({ marginMm: Number(val) });
+      syncConfigUI();
     }
 
-    async function printSelectedOrVisibleMarkers() {
-      const checked = Array.from(document.querySelectorAll('.marker-batch-cb:checked')).map((cb) => cb.value);
-      if (checked.length > 0) {
-        const wanted = new Set(checked);
-        document.querySelectorAll('.marker-frame').forEach((f) => {
-          f.style.display = wanted.has(f.getAttribute('data-marker-id')) ? 'block' : 'none';
-        });
+    function setMpBg(hex) {
+      if (!engine) return;
+      engine.setConfig({ bgColor: hex });
+      syncConfigUI();
+    }
+
+    function syncConfigUI() {
+      if (!engine) return;
+      const layout = engine.computeLayout();
+      const actualEl = document.getElementById('mp-actual-size');
+      const markerEl = document.getElementById('mp-marker-size');
+      const screenWInp = document.getElementById('mp-screen-w');
+      const marginInp = document.getElementById('mp-margin');
+      const markerWInp = document.getElementById('mp-marker-w');
+      const bgInp = document.getElementById('mp-bg-color');
+      const labelCb = document.getElementById('mp-show-label');
+      const cutCb = document.getElementById('mp-show-cut');
+      const previewEl = document.getElementById('mp-live-preview');
+
+      if (actualEl) actualEl.textContent = `${layout.compW.toFixed(1)} × ${layout.compH.toFixed(1)} mm`;
+      if (markerEl) markerEl.textContent = `${layout.markerW.toFixed(1)} × ${layout.markerH.toFixed(1)} mm (16:9)`;
+      if (screenWInp && document.activeElement !== screenWInp) screenWInp.value = String(layout.compW);
+      if (marginInp && document.activeElement !== marginInp) marginInp.value = String(layout.marginMm);
+      if (markerWInp) {
+        markerWInp.max = String(Math.floor(layout.maxMarkerW));
+        if (document.activeElement !== markerWInp) markerWInp.value = String(layout.markerW);
       }
-      syncLastVisiblePrintClass();
-      await waitVisibleImagesDecoded();
-      window.print();
+      if (bgInp) bgInp.value = layout.bgColor;
+      if (labelCb) labelCb.checked = layout.showLabel;
+      if (cutCb) cutCb.checked = layout.showCutGuides;
+
+      const selected = getSelectedMarkers();
+      engine.renderLivePreviewSvg(previewEl, layout, selected[0] || engine.MARKERS[0]);
+      populatePrintSheet(selected.length > 0 ? selected : engine.MARKERS);
     }
 
-    function syncLastVisiblePrintClass() {
-      const frames = Array.from(document.querySelectorAll('.marker-frame'));
-      frames.forEach((f) => f.classList.remove('is-last-visible'));
-      const visible = frames.filter((f) => f.style.display !== 'none');
-      if (visible.length > 0) {
-        visible[visible.length - 1].classList.add('is-last-visible');
-      }
+    function getSelectedMarkers() {
+      if (!engine) return [];
+      const checked = new Set(Array.from(document.querySelectorAll('.marker-batch-cb:checked')).map((cb) => cb.value));
+      return engine.MARKERS.filter((m) => checked.has(m.id));
     }
 
-    async function waitVisibleImagesDecoded() {
-      const visibleImgs = Array.from(document.querySelectorAll('.marker-frame'))
-        .filter((f) => f.style.display !== 'none')
-        .map((f) => f.querySelector('img'))
-        .filter(Boolean);
+    function populatePrintSheet(markerList) {
+      const sheet = document.getElementById('tv-print-sheet');
+      if (!sheet || !engine) return;
+      const html = engine.buildPrintHtml(markerList, engine.getConfig(), { context: 'kotak', lang: getLang() });
+      const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
+      const bodyMatch = html.match(/<body>([\s\S]*?)<\/body>/i);
+      sheet.setAttribute('aria-hidden', 'false');
+      sheet.innerHTML = `${styleMatch ? `<style>@media print { ${styleMatch[1]} }</style>` : ''}${bodyMatch ? bodyMatch[1] : ''}`;
+    }
 
-      await Promise.all(visibleImgs.map((img) => new Promise((resolve) => {
+    async function waitPrintSheetImagesDecoded() {
+      const sheet = document.getElementById('tv-print-sheet');
+      if (!sheet) return;
+      const imgs = Array.from(sheet.querySelectorAll('img'));
+      await Promise.all(imgs.map((img) => new Promise((resolve) => {
         const done = async () => {
           if (typeof img.decode === 'function') {
             try { await img.decode(); } catch (_) {}
@@ -792,43 +823,136 @@
           img.addEventListener('error', resolve, { once: true });
         }
       })));
-
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     }
 
-    async function printVisibleMarkers() {
-      syncLastVisiblePrintClass();
-      await waitVisibleImagesDecoded();
+    function showMarker(type) {
+      const cards = {
+        video1: document.getElementById('card-video1'),
+        nota: document.getElementById('card-nota'),
+        video2: document.getElementById('card-video2'),
+        haiwan: document.getElementById('card-haiwan'),
+        tumbuhan: document.getElementById('card-tumbuhan')
+      };
+      const btns = {
+        video1: [document.getElementById('btn-show-video1'), 'tab-btn active tab-video'],
+        nota: [document.getElementById('btn-show-nota'), 'tab-btn active tab-nota'],
+        video2: [document.getElementById('btn-show-video2'), 'tab-btn active tab-video'],
+        haiwan: [document.getElementById('btn-show-haiwan'), 'tab-btn active tab-haiwan'],
+        tumbuhan: [document.getElementById('btn-show-tumbuhan'), 'tab-btn active tab-tumbuhan']
+      };
+      const btnA = document.getElementById('btn-show-all');
+
+      Object.entries(btns).forEach(([k, [el]]) => {
+        if (el) el.className = `tab-btn ${k === 'video1' || k === 'video2' ? 'tab-video' : (k === 'nota' ? 'tab-nota' : (k === 'haiwan' ? 'tab-haiwan' : 'tab-tumbuhan'))}`;
+      });
+      if (btnA) btnA.className = 'tab-btn';
+
+      if (type !== 'all' && cards[type]) {
+        Object.keys(cards).forEach((k) => {
+          if (cards[k]) cards[k].style.display = k === type ? 'block' : 'none';
+        });
+        const [activeBtn, cls] = btns[type];
+        if (activeBtn) activeBtn.className = cls;
+      } else {
+        Object.keys(cards).forEach((k) => {
+          if (cards[k]) cards[k].style.display = 'block';
+        });
+        if (btnA) btnA.className = 'tab-btn active';
+      }
+    }
+
+    async function printSingleCard(key) {
+      if (!engine) return;
+      showMarker(key);
+      const id = KEY_TO_ID[key];
+      const marker = engine.MARKERS.find((m) => m.id === id);
+      if (!marker) return;
+      populatePrintSheet([marker]);
+      await waitPrintSheetImagesDecoded();
+      window.print();
+    }
+
+    async function printSelectedOrVisibleMarkers() {
+      if (!engine) return;
+      const list = getSelectedMarkers();
+      const targets = list.length > 0 ? list : engine.MARKERS;
+      populatePrintSheet(targets);
+      await waitPrintSheetImagesDecoded();
       window.print();
     }
 
     async function printAllMarkers() {
+      if (!engine) return;
       showMarker('all');
-      await waitVisibleImagesDecoded();
+      populatePrintSheet(engine.MARKERS);
+      await waitPrintSheetImagesDecoded();
       window.print();
     }
 
-    // Support URL query params (?cards=marker-video,marker-nota&autoprint=1) for mobile fallback
+    async function downloadSelectedPdf(options) {
+      if (!engine) return { ok: false };
+      const list = getSelectedMarkers();
+      const targets = list.length > 0 ? list : engine.MARKERS;
+      return await engine.generatePdf(targets, engine.getConfig(), Object.assign({
+        context: 'kotak',
+        lang: getLang()
+      }, options || {}));
+    }
+
+    function downloadCalibrationPdf(options) {
+      if (!engine) return { ok: false };
+      return engine.generateCalibrationPdf(engine.getConfig(), Object.assign({
+        lang: getLang()
+      }, options || {}));
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
       const params = new URLSearchParams(window.location.search);
+
+      // Apply optional query config passed from CellQuest iOS handoff
+      if (engine) {
+        const patch = {};
+        if (params.has('margin')) patch.marginMm = Number(params.get('margin'));
+        if (params.has('screenW')) patch.screenWidthMm = Number(params.get('screenW'));
+        if (params.has('markerW')) patch.markerWidthMm = Number(params.get('markerW'));
+        if (params.has('bg')) patch.bgColor = params.get('bg');
+        if (params.has('label')) patch.showLabel = params.get('label') !== '0';
+        if (params.has('cut')) patch.showCutGuides = params.get('cut') !== '0';
+        if (Object.keys(patch).length > 0) engine.setConfig(patch);
+      }
+
       const cardsParam = params.get('cards');
       if (cardsParam) {
         const wanted = new Set(cardsParam.split(',').map((s) => s.trim()).filter(Boolean));
-        const frames = Array.from(document.querySelectorAll('.marker-frame'));
-        let matched = 0;
-        frames.forEach((f) => {
-          const id = f.getAttribute('data-marker-id');
-          const show = wanted.has(id);
-          f.style.display = show ? 'block' : 'none';
-          if (show) matched++;
+        document.querySelectorAll('.marker-batch-cb').forEach((cb) => {
+          cb.checked = wanted.has(cb.value);
         });
-        if (matched === 0) showMarker('all');
-        syncLastVisiblePrintClass();
-      } else {
-        syncLastVisiblePrintClass();
+        showMarker('all');
       }
+
+      const screenWInp = document.getElementById('mp-screen-w');
+      const marginInp = document.getElementById('mp-margin');
+      const markerWInp = document.getElementById('mp-marker-w');
+      const bgInp = document.getElementById('mp-bg-color');
+      const labelCb = document.getElementById('mp-show-label');
+      const cutCb = document.getElementById('mp-show-cut');
+
+      if (screenWInp) screenWInp.addEventListener('input', () => { engine.setConfig({ screenWidthMm: Number(screenWInp.value) }); syncConfigUI(); });
+      if (marginInp) marginInp.addEventListener('input', () => { engine.setConfig({ marginMm: Number(marginInp.value) }); syncConfigUI(); });
+      if (markerWInp) markerWInp.addEventListener('input', () => { engine.setConfig({ markerWidthMm: Number(markerWInp.value) }); syncConfigUI(); });
+      if (bgInp) bgInp.addEventListener('input', () => { engine.setConfig({ bgColor: bgInp.value }); syncConfigUI(); });
+      if (labelCb) labelCb.addEventListener('change', () => { engine.setConfig({ showLabel: labelCb.checked }); syncConfigUI(); });
+      if (cutCb) cutCb.addEventListener('change', () => { engine.setConfig({ showCutGuides: cutCb.checked }); syncConfigUI(); });
+      document.querySelectorAll('.marker-batch-cb').forEach((cb) => cb.addEventListener('change', syncConfigUI));
+
+      applyPageI18n();
+      if (window.ArselnelI18n && typeof window.ArselnelI18n.onChange === 'function') {
+        window.ArselnelI18n.onChange(() => applyPageI18n());
+      }
+
       if (params.get('autoprint') === '1') {
-        await waitVisibleImagesDecoded();
+        await waitPrintSheetImagesDecoded();
         await new Promise((r) => setTimeout(r, 250));
         window.print();
       }

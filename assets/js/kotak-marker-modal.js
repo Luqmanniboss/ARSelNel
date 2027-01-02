@@ -1,97 +1,109 @@
 /**
- * ARSELNEL — MODAL GALERI & CETAK KAD AR KOTAK ARSELNEL (FASA 4E-G.3 + PHASE 2.11)
- * Pengurusan Paparan Galeri, Pemilihan Marker, Cetakan A4 Terasing & Penjanaan PDF A4
+ * ARSELNEL — MODAL GALERI & CETAK KAD AR KOTAK ARSELNEL (PHASE 4.3.8)
+ * Pengurusan Paparan Galeri, Pemilihan Marker, Cetakan A4 Melintang & Penjanaan PDF A4 Melintang
+ * Menggunakan enjin kongsi `window.ArselnelTvPrintEngine` untuk pariti penuh dengan marker-print.html.
  */
 
 (function () {
   'use strict';
 
-  // Senarai Lengkap 5 Sasaran Aktif MindAR (Phase 4.3.5: Susunan rasmi Index 0 -> 1 -> 2 -> 3 -> 4)
-  const KOTAK_MARKERS = [
-    {
-      id: 'marker-video-01',
-      targetIndex: 0,
-      muka: 'Video Pembelajaran 01',
-      title: 'Tingkatan 1 | Bab 2 | Sel Haiwan & Sel Tumbuhan',
-      category: 'ARSELNEL TV • Video 01',
-      categoryColor: '#EA580C',
-      categoryBg: '#FFEDD5',
-      categoryBorder: '#FDBA74',
-      icon: 'smart_display',
-      image: '../kotak_arselnel/assets/markers/marker-video-01.png',
-      aspectRatio: '16:9',
-      size: '160 × 90 MM (16:9)',
-      description: 'Imbas lakaran gambar video ini dalam ARSELNEL TV untuk memainkan Video 01 secara terus dalam Mod Fokus.'
-    },
-    {
-      id: 'marker-nota',
-      targetIndex: 1,
-      muka: 'Nota Interaktif',
-      title: 'Sel Tumbuhan Vs Sel Haiwan',
-      category: 'ARSELNEL TV • Nota',
-      categoryColor: '#0D9488',
-      categoryBg: '#CCFBF1',
-      categoryBorder: '#5EEAD4',
-      icon: 'auto_stories',
-      image: '../kotak_arselnel/assets/markers/marker-nota.png',
-      aspectRatio: '16:9',
-      size: '160 × 90 MM (16:9)',
-      description: 'Imbas kulit nota interaktif ini dalam ARSELNEL TV untuk membuka buku teks digital Bab 2 (21 halaman PDF) secara terus dalam Mod Fokus.'
-    },
-    {
-      id: 'marker-video-02',
-      targetIndex: 2,
-      muka: 'Video Pembelajaran 02',
-      title: 'Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan & Sel Tumbuhan',
-      category: 'ARSELNEL TV • Video 02',
-      categoryColor: '#EA580C',
-      categoryBg: '#FFEDD5',
-      categoryBorder: '#FDBA74',
-      icon: 'smart_display',
-      image: '../kotak_arselnel/assets/markers/marker-video-02.png',
-      aspectRatio: '16:9',
-      size: '160 × 90 MM (16:9)',
-      description: 'Imbas lakaran gambar video ini dalam ARSELNEL TV untuk memainkan Video 02 secara terus dalam Mod Fokus.'
-    },
-    {
-      id: 'marker-sel-haiwan',
-      targetIndex: 3,
-      muka: 'Model 3D Sel Haiwan',
-      title: 'Model 3D Sel Haiwan (CellQuest)',
-      category: 'ARSELNEL TV • Sel Haiwan 3D',
-      categoryColor: '#2563EB',
-      categoryBg: '#DBEAFE',
-      categoryBorder: '#93C5FD',
-      icon: 'biotech',
-      image: '../kotak_arselnel/assets/markers/marker-sel-haiwan.png',
-      aspectRatio: '16:9',
-      size: '160 × 90 MM (16:9)',
-      description: 'Imbas kulit Sel Haiwan ini dalam ARSELNEL TV untuk memunculkan model 3D Sel Haiwan sebenar terus daripada skrin.'
-    },
-    {
-      id: 'marker-sel-tumbuhan',
-      targetIndex: 4,
-      muka: 'Model 3D Sel Tumbuhan',
-      title: 'Model 3D Sel Tumbuhan (CellQuest)',
-      category: 'ARSELNEL TV • Sel Tumbuhan 3D',
-      categoryColor: '#059669',
-      categoryBg: '#D1FAE5',
-      categoryBorder: '#6EE7B7',
-      icon: 'potted_plant',
-      image: '../kotak_arselnel/assets/markers/marker-sel-tumbuhan.png',
-      aspectRatio: '16:9',
-      size: '160 × 90 MM (16:9)',
-      description: 'Imbas kulit Sel Tumbuhan ini dalam ARSELNEL TV untuk memunculkan model 3D Sel Tumbuhan sebenar dengan kloroplas dan dinding sel.'
-    }
-  ];
+  const engine = window.ArselnelTvPrintEngine;
+
+  // Senarai Lengkap 5 Sasaran Aktif MindAR (Susunan rasmi Index 0 -> 1 -> 2 -> 3 -> 4)
+  const KOTAK_MARKERS = engine ? engine.MARKERS.map((m) => ({
+    id: m.id,
+    shortKey: m.shortKey,
+    targetIndex: m.targetIndex,
+    orderNum: m.orderNum,
+    muka: m.mukaMs,
+    mukaMs: m.mukaMs,
+    mukaEn: m.mukaEn,
+    title: m.titleMs,
+    titleMs: m.titleMs,
+    titleEn: m.titleEn,
+    labelMs: m.labelMs,
+    labelEn: m.labelEn,
+    pdfFile: m.pdfFile,
+    category: m.category,
+    categoryColor: m.categoryColor,
+    categoryBg: m.categoryBg,
+    categoryBorder: m.categoryBorder,
+    icon: m.icon,
+    image: m.relFromCellquest,
+    relFromKotak: m.relFromKotak,
+    relFromCellquest: m.relFromCellquest,
+    aspectRatio: '16:9',
+    size: '270 × 151.9 MM (16:9 A4 Melintang)',
+    description: m.descriptionMs,
+    descriptionMs: m.descriptionMs,
+    descriptionEn: m.descriptionEn
+  })) : [];
 
   const OFFICIAL_PDF_URL = '../kotak_arselnel/assets/Kad_AR_Kotak_ARSELNEL_Rasmi.pdf';
 
-  // State
   const selectedMarkerIds = new Set(KOTAK_MARKERS.map((m) => m.id));
-  const imageCache = new Map();
   let activePrintFrame = null;
   let activePrintCleanupTimer = null;
+
+  const I18N_COPY = {
+    ms: {
+      heading: 'Tetapan Cetakan ARSELNEL TV (A4 Melintang Sahaja)',
+      scale_badge: 'Cetak pada Skala 100%',
+      lbl_format: 'Format Cetakan:',
+      val_format: 'A4 Melintang',
+      lbl_tv: 'Saiz Skrin TV:',
+      lbl_paper: 'Saiz Kertas:',
+      lbl_actual: 'Saiz Cetakan Sebenar:',
+      lbl_marker: 'Saiz Gambar Marker:',
+      lbl_screen_w: 'Lebar Skrin (mm)',
+      lbl_margin: 'Margin Pencetak (mm)',
+      lbl_marker_w: 'Saiz Gambar Marker (Lebar mm, 16:9)',
+      lbl_bg: 'Warna Latar TV',
+      lbl_mod_label: 'Label Modul Kecil (luar gambar)',
+      lbl_cut: 'Garisan Potong & Penggelek',
+      lbl_preview: 'Pratonton Cetakan (A4 Melintang 297 × 210 mm)',
+      btn_cal: 'Kalibrasi 100 mm (PDF)',
+      select_all: 'Pilih Semua Kad',
+      btn_print_selected: 'Cetak Kad Terpilih',
+      btn_print_all: 'Cetak Semua Kad',
+      btn_download_pdf: 'Muat Turun PDF',
+      subtitle: 'Format A4 Melintang (29.7 × 21 cm) khas untuk skrin ARSELNEL TV fizikal (27 × 23 cm).',
+      disclosure: '<strong>Makluman Fizikal (Beza 20 mm):</strong> Tinggi skrin TV ialah 230 mm manakala kertas A4 ialah 210 mm (beza 20 mm sebelum margin pencetak; baki ruang ditutup bingkai TV atau lapik hitam — gambar marker 16:9 tidak diregangkan). Dalam dialog cetakan, pilih <strong>Skala 100% (Actual Size)</strong>, <strong>Melintang (Landscape)</strong>, dan <strong>matikan Header &amp; Footer</strong>.'
+    },
+    en: {
+      heading: 'ARSELNEL TV Print Settings (A4 Landscape Only)',
+      scale_badge: 'Print at 100% Scale',
+      lbl_format: 'Print Format:',
+      val_format: 'A4 Landscape',
+      lbl_tv: 'TV Screen Size:',
+      lbl_paper: 'Paper Size:',
+      lbl_actual: 'Actual Print Size:',
+      lbl_marker: 'Marker Image Size:',
+      lbl_screen_w: 'Screen Width (mm)',
+      lbl_margin: 'Printer Margin (mm)',
+      lbl_marker_w: 'Marker Image Size (Width mm, 16:9)',
+      lbl_bg: 'TV Background Colour',
+      lbl_mod_label: 'Small Module Label (outside image)',
+      lbl_cut: 'Cutting & Roller Guides',
+      lbl_preview: 'Print Preview (A4 Landscape 297 × 210 mm)',
+      btn_cal: '100 mm Calibration (PDF)',
+      select_all: 'Select All Cards',
+      btn_print_selected: 'Print Selected Cards',
+      btn_print_all: 'Print All Cards',
+      btn_download_pdf: 'Download PDF',
+      subtitle: 'A4 Landscape format (29.7 × 21 cm) tailored for the physical ARSELNEL TV screen (27 × 23 cm).',
+      disclosure: '<strong>Physical Fit Disclosure (20 mm Difference):</strong> The physical TV screen is 230 mm tall while A4 paper is 210 mm tall (20 mm difference before printer margins; remaining space is covered by the TV frame or black backing — the 16:9 marker is never stretched). In the print dialog, choose <strong>100% / Actual Size</strong>, <strong>Landscape</strong>, and turn <strong>Headers &amp; Footers Off</strong>.'
+    }
+  };
+
+  function getLang() {
+    try {
+      if (window.ArselnelI18n && typeof window.ArselnelI18n.getLang === 'function') {
+        return window.ArselnelI18n.getLang() === 'en' ? 'en' : 'ms';
+      }
+    } catch (_) {}
+    return 'ms';
+  }
 
   function resolveAssetUrl(relativePath) {
     try {
@@ -99,15 +111,6 @@
     } catch (_) {
       return relativePath;
     }
-  }
-
-  function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 
   function showStatusNotice(message, isError = true) {
@@ -126,52 +129,47 @@
     }
   }
 
-  function preloadImages() {
-    KOTAK_MARKERS.forEach((m) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = resolveAssetUrl(m.image);
-      img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth || 600;
-          canvas.height = img.naturalHeight || 600;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          imageCache.set(m.id, canvas.toDataURL('image/png'));
-        } catch (_) {}
-      };
+  function applyModalI18n() {
+    const lang = getLang();
+    const copy = I18N_COPY[lang] || I18N_COPY.ms;
+    const subEl = document.getElementById('ar-print-modal-subtitle');
+    if (subEl) subEl.textContent = copy.subtitle;
+    document.querySelectorAll('#ar-print-modal [data-tvp]').forEach((el) => {
+      const key = el.getAttribute('data-tvp');
+      if (key === 'disclosure') el.innerHTML = copy.disclosure;
+      else if (copy[key]) el.textContent = copy[key];
     });
+    updateSelectionUI();
+    syncConfigUI();
   }
 
-  function getBase64Image(marker) {
-    if (imageCache.has(marker.id)) {
-      return Promise.resolve(imageCache.get(marker.id));
+  function syncConfigUI() {
+    if (!engine) return;
+    const layout = engine.computeLayout();
+    const actualEl = document.getElementById('tvp-actual-size');
+    const markerEl = document.getElementById('tvp-marker-size');
+    const screenWInp = document.getElementById('tvp-screen-w');
+    const marginInp = document.getElementById('tvp-margin');
+    const markerWInp = document.getElementById('tvp-marker-w');
+    const bgInp = document.getElementById('tvp-bg-color');
+    const labelCb = document.getElementById('tvp-show-label');
+    const cutCb = document.getElementById('tvp-show-cut');
+    const previewEl = document.getElementById('tvp-live-preview');
+
+    if (actualEl) actualEl.textContent = `${layout.compW.toFixed(1)} × ${layout.compH.toFixed(1)} mm`;
+    if (markerEl) markerEl.textContent = `${layout.markerW.toFixed(1)} × ${layout.markerH.toFixed(1)} mm (16:9)`;
+    if (screenWInp && document.activeElement !== screenWInp) screenWInp.value = String(layout.compW);
+    if (marginInp && document.activeElement !== marginInp) marginInp.value = String(layout.marginMm);
+    if (markerWInp) {
+      markerWInp.max = String(Math.floor(layout.maxMarkerW));
+      if (document.activeElement !== markerWInp) markerWInp.value = String(layout.markerW);
     }
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      const resolvedUrl = resolveAssetUrl(marker.image);
-      img.onload = async () => {
-        try {
-          if (typeof img.decode === 'function') {
-            await img.decode().catch(() => {});
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth || 600;
-          canvas.height = img.naturalHeight || 600;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          const dataUrl = canvas.toDataURL('image/png');
-          imageCache.set(marker.id, dataUrl);
-          resolve(dataUrl);
-        } catch (e) {
-          resolve(resolvedUrl);
-        }
-      };
-      img.onerror = () => reject(new Error(`Gagal memuatkan imej marker: ${marker.title}`));
-      img.src = resolvedUrl;
-    });
+    if (bgInp) bgInp.value = layout.bgColor;
+    if (labelCb) labelCb.checked = layout.showLabel;
+    if (cutCb) cutCb.checked = layout.showCutGuides;
+
+    const firstSelected = getSelectedMarkers()[0] || KOTAK_MARKERS[0];
+    engine.renderLivePreviewSvg(previewEl, layout, firstSelected);
   }
 
   function openPrintModal() {
@@ -181,7 +179,7 @@
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     showStatusNotice('');
-    updateSelectionUI();
+    applyModalI18n();
   }
 
   function closePrintModal() {
@@ -203,6 +201,7 @@
     }
     showStatusNotice('');
     updateSelectionUI();
+    syncConfigUI();
   }
 
   function toggleSelectAll(selectAll) {
@@ -213,6 +212,7 @@
     }
     showStatusNotice('');
     updateSelectionUI();
+    syncConfigUI();
   }
 
   function updateSelectionUI() {
@@ -223,9 +223,12 @@
 
     const total = KOTAK_MARKERS.length;
     const selectedCount = selectedMarkerIds.size;
+    const lang = getLang();
 
     if (countEl) {
-      countEl.textContent = `${selectedCount} daripada ${total} kad dipilih`;
+      countEl.textContent = lang === 'en'
+        ? `${selectedCount} of ${total} cards selected`
+        : `${selectedCount} daripada ${total} kad dipilih`;
     }
 
     if (selectAllCb) {
@@ -249,9 +252,7 @@
       const isSelected = selectedMarkerIds.has(m.id);
 
       if (cbEl) cbEl.checked = isSelected;
-      if (cardEl) {
-        cardEl.classList.toggle('selected', isSelected);
-      }
+      if (cardEl) cardEl.classList.toggle('selected', isSelected);
     });
   }
 
@@ -259,188 +260,12 @@
     return KOTAK_MARKERS.filter((m) => selectedMarkerIds.has(m.id));
   }
 
-  /**
-   * Build a clean, isolated A4 portrait HTML document containing ONLY the selected markers.
-   * Uses real <img> elements with resolved absolute URLs so marker images always print even
-   * when browser background graphics printing is disabled.
-   */
-  function buildPrintDocumentHtml(list) {
-    const pagesHtml = list.map((m) => {
-      const imgUrl = resolveAssetUrl(m.image);
-      return `
-        <section class="print-page" data-marker-id="${escapeHtml(m.id)}" data-target-index="${m.targetIndex}">
-          <header class="print-header">
-            <div class="print-brand">ARSELNEL • KOTAK ARSELNEL (KAD MARKER RASMI WEBAR)</div>
-            <h1 class="print-title">${escapeHtml(m.muka)}: ${escapeHtml(m.title)}</h1>
-            <div class="print-meta">
-              <span>Sasaran MindAR: Index ${m.targetIndex}</span>
-              <span>•</span>
-              <span>${escapeHtml(m.category)}</span>
-              <span>•</span>
-              <span>Skala Asal: ${escapeHtml(m.size)}</span>
-            </div>
-          </header>
-
-          <div class="print-cut-zone">
-            <div class="print-cut-label">GARISAN GUNTING KAD MARKER (POTONG MENGIKUT BINGKAI PUTUS-PUTUS)</div>
-            <div class="print-marker-frame ${m.aspectRatio === '16:9' ? 'is-wide-16x9' : ''}">
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(m.title)}" class="print-marker-img ${m.aspectRatio === '16:9' ? 'is-wide-16x9' : ''}" decoding="sync" loading="eager" />
-            </div>
-          </div>
-
-          <footer class="print-footer">
-            <p class="print-desc"><strong>Fungsi Modul:</strong> ${escapeHtml(m.description)}</p>
-            <div class="print-guide">
-              <strong>PANDUAN PENGIMBASAN AR (TINGKATAN 1):</strong>
-              <ol>
-                <li>Cetak pada kertas A4 (100% Actual Size) tanpa memotong atau mengubah nisbah aspek imej marker.</li>
-                <li>Gunting mengikut garisan putus-putus dan lekatkan pada permukaan rata atau kadbod tebal.</li>
-                <li>Buka <strong>ARSELNEL &gt; Imbas Kotak ARSELNEL</strong> pada telefon pintar atau iPad dalam pencahayaan sekata.</li>
-                <li>Halakan kamera tepat ke arah kad marker (jarak 20–40 cm) untuk memaparkan kandungan AR interaktif.</li>
-              </ol>
-            </div>
-          </footer>
-        </section>
-      `;
-    }).join('');
-
-    return `<!DOCTYPE html>
-<html lang="ms">
-<head>
-  <meta charset="utf-8" />
-  <title>Cetak Kad AR Kotak ARSELNEL (A4)</title>
-  <style>
-    @page {
-      size: A4 portrait;
-      margin: 12mm;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    html, body {
-      background: #FFFFFF !important;
-      color: #0F172A !important;
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-      width: 100%;
-      height: auto;
-      overflow: visible !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .print-page {
-      width: 100%;
-      min-height: 268mm;
-      max-height: 272mm;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: #FFFFFF;
-      page-break-after: always;
-      break-after: page;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    .print-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    .print-header {
-      border-bottom: 1.5pt solid #CBD5E1;
-      padding-bottom: 3.5mm;
-    }
-    .print-brand {
-      font-size: 9pt;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: #334155;
-      margin-bottom: 1.5mm;
-    }
-    .print-title {
-      font-size: 16pt;
-      font-weight: 900;
-      color: #0F172A;
-      margin-bottom: 1.5mm;
-      line-height: 1.2;
-    }
-    .print-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6pt;
-      font-size: 8.5pt;
-      font-weight: 700;
-      color: #475569;
-    }
-    .print-cut-zone {
-      border: 1.5pt dashed #334155;
-      border-radius: 3mm;
-      padding: 4.5mm;
-      margin: 4mm auto;
-      text-align: center;
-      background: #FFFFFF;
-      width: 162mm;
-    }
-    .print-cut-label {
-      font-size: 7.5pt;
-      font-weight: 800;
-      color: #475569;
-      letter-spacing: 0.35px;
-      margin-bottom: 3mm;
-    }
-    .print-marker-frame {
-      width: 145mm;
-      height: 145mm;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #FFFFFF;
-    }
-    .print-marker-frame.is-wide-16x9 {
-      width: 160mm;
-      height: 90mm;
-    }
-    .print-marker-img {
-      width: 145mm;
-      height: 145mm;
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    .print-marker-img.is-wide-16x9 {
-      width: 160mm;
-      height: 90mm;
-    }
-    .print-footer {
-      border: 1pt solid #CBD5E1;
-      border-radius: 2.5mm;
-      padding: 4mm 5mm;
-      background: #FFFFFF;
-    }
-    .print-desc {
-      font-size: 9pt;
-      line-height: 1.45;
-      color: #1E293B;
-      margin-bottom: 2.5mm;
-    }
-    .print-guide {
-      font-size: 8.5pt;
-      line-height: 1.45;
-      color: #334155;
-    }
-    .print-guide ol {
-      margin-top: 1.5mm;
-      padding-left: 5mm;
-    }
-    .print-guide li {
-      margin-bottom: 1mm;
-    }
-  </style>
-</head>
-<body>${pagesHtml}</body>
-</html>`;
+  function buildPrintDocumentHtml(list, customConfig) {
+    if (!engine) return '';
+    return engine.buildPrintHtml(list, customConfig || engine.getConfig(), {
+      context: 'cellquest',
+      lang: getLang()
+    });
   }
 
   function cleanupPrintFrame() {
@@ -470,9 +295,8 @@
           resolve();
         }
       };
-      if (img.complete) {
-        done();
-      } else {
+      if (img.complete) done();
+      else {
         img.addEventListener('load', done, { once: true });
         img.addEventListener('error', () => {
           failedUrls.push(img.src);
@@ -481,7 +305,6 @@
       }
     })));
 
-    // Wait two animation frames so print layout and dimensions settle cleanly
     await new Promise((resolve) => {
       const raf = iframeWin && iframeWin.requestAnimationFrame ? iframeWin.requestAnimationFrame.bind(iframeWin) : requestAnimationFrame;
       raf(() => raf(resolve));
@@ -497,48 +320,41 @@
 
   function populateParentPrintSheet(markerList) {
     const sheet = document.getElementById('ar-print-sheet');
-    if (!sheet) return;
+    if (!sheet || !engine) return;
+    const html = buildPrintDocumentHtml(markerList);
+    const bodyMatch = html.match(/<body>([\s\S]*?)<\/body>/i);
+    const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
     sheet.setAttribute('aria-hidden', 'false');
-    sheet.innerHTML = markerList.map((m, idx) => {
-      const imgUrl = resolveAssetUrl(m.image);
-      const isLast = idx === markerList.length - 1;
-      return `
-        <section class="ar-print-page" style="page-break-after:${isLast ? 'auto' : 'always'};break-after:${isLast ? 'auto' : 'page'};padding:10mm;background:#fff;color:#0f172a;text-align:center;">
-          <div style="font-weight:800;font-size:15pt;margin-bottom:4mm;">${m.muka}: ${m.title}</div>
-          <div style="font-size:9pt;color:#475569;margin-bottom:6mm;">ARSelNel • Kotak ARSelNel • Index ${m.targetIndex} • ${m.size}</div>
-          <div style="width:${m.aspectRatio === '16:9' ? '168mm' : '155mm'};height:${m.aspectRatio === '16:9' ? '98mm' : '155mm'};margin:0 auto;border:1.5pt dashed #334155;display:flex;align-items:center;justify-content:center;padding:4mm;background:#fff;">
-            <img src="${imgUrl}" alt="${m.muka}: ${m.title}" decoding="sync" style="width:${m.aspectRatio === '16:9' ? '160mm' : '145mm'};height:${m.aspectRatio === '16:9' ? '90mm' : '145mm'};object-fit:contain;display:block;" />
-          </div>
-          <p style="margin-top:5mm;font-size:9pt;color:#334155;">Cetak pada skala 100% (Actual Size) di atas kertas A4 dan imbas melalui Kotak ARSelNel.</p>
-        </section>
-      `;
-    }).join('');
+    sheet.innerHTML = `${styleMatch ? `<style>@media print { ${styleMatch[1]} }</style>` : ''}${bodyMatch ? bodyMatch[1] : ''}`;
   }
 
-  /**
-   * Reliable isolated print flow (Phase 5.2.8.2 iOS Safari Blank-Page Fix):
-   * - On iOS/iPadOS Safari, iframe.contentWindow.print() prints the parent document
-   *   instead of the hidden iframe, causing a blank A4 page. Therefore iOS Safari
-   *   routes directly to the standalone print-ready page `kotak_arselnel/marker-print.html`
-   *   with selected card IDs + `autoprint=1`.
-   * - On desktop/Android, populates #ar-print-sheet as belt-and-suspenders protection
-   *   AND prints from the isolated A4 iframe after all marker images decode.
-   */
   async function printMarkers(markerList, options = {}) {
     const list = Array.isArray(markerList) ? markerList : getSelectedMarkers();
     if (list.length === 0) {
-      showStatusNotice('Sila pilih sekurang-kurangnya satu kad AR untuk dicetak.', true);
+      showStatusNotice(getLang() === 'en'
+        ? 'Please select at least one AR card to print.'
+        : 'Sila pilih sekurang-kurangnya satu kad AR untuk dicetak.', true);
       return { ok: false, reason: 'empty-selection' };
     }
 
-    // Belt-and-suspenders: never leave #ar-print-sheet empty if browser prints parent document
     populateParentPrintSheet(list);
 
-    // iOS / iPadOS Safari standalone A4 print page (eliminates WebKit hidden-iframe blank page bug)
     if (isIOSBrowser() && !options.skipPrintDialog && !options.forceIframe) {
-      const ids = list.map((m) => m.id).join(',');
-      const standaloneUrl = `../kotak_arselnel/marker-print.html?cards=${encodeURIComponent(ids)}&autoprint=1`;
-      showStatusNotice('Membuka halaman cetakan A4 sedia Safari...', false);
+      const cfg = engine ? engine.getConfig() : {};
+      const params = new URLSearchParams({
+        cards: list.map((m) => m.id).join(','),
+        margin: String(cfg.marginMm ?? 5),
+        screenW: String(cfg.screenWidthMm ?? 270),
+        markerW: String(cfg.markerWidthMm ?? 270),
+        bg: String(cfg.bgColor || '#0B1120'),
+        label: cfg.showLabel === false ? '0' : '1',
+        cut: cfg.showCutGuides === false ? '0' : '1',
+        autoprint: '1'
+      });
+      const standaloneUrl = `../kotak_arselnel/marker-print.html?${params.toString()}`;
+      showStatusNotice(getLang() === 'en'
+        ? 'Opening Safari-ready A4 Landscape print page...'
+        : 'Membuka halaman cetakan A4 Melintang sedia Safari...', false);
       if (typeof options.onNavigate === 'function') {
         options.onNavigate(standaloneUrl);
       } else {
@@ -547,20 +363,22 @@
       return { ok: true, mode: 'ios-standalone-print-page', url: standaloneUrl, count: list.length };
     }
 
-    showStatusNotice('Menyediakan paparan cetakan A4...', false);
+    showStatusNotice(getLang() === 'en'
+      ? 'Preparing A4 Landscape print view...'
+      : 'Menyediakan paparan cetakan A4 Melintang...', false);
     cleanupPrintFrame();
 
-    const html = buildPrintDocumentHtml(list);
+    const html = buildPrintDocumentHtml(list, options.config);
 
     const iframe = document.createElement('iframe');
     iframe.id = 'ar-isolated-print-frame';
-    iframe.setAttribute('title', 'Dokumen Cetakan Kad AR A4');
+    iframe.setAttribute('title', 'Dokumen Cetakan Kad ARSELNEL TV A4 Melintang');
     iframe.setAttribute('aria-hidden', 'true');
     iframe.style.position = 'fixed';
     iframe.style.right = '0';
     iframe.style.bottom = '0';
-    iframe.style.width = '210mm';
-    iframe.style.height = '297mm';
+    iframe.style.width = '297mm';
+    iframe.style.height = '210mm';
     iframe.style.border = '0';
     iframe.style.opacity = '0';
     iframe.style.pointerEvents = 'none';
@@ -579,7 +397,7 @@
       const imgStatus = await waitForIframeImagesAndLayout(iframeDoc, iframeWin);
       if (imgStatus.failedUrls.length > 0) {
         cleanupPrintFrame();
-        showStatusNotice('Sebahagian imej kad AR gagal dimuatkan. Sila semak sambungan atau gunakan Muat Turun PDF.', true);
+        showStatusNotice('Sebahagian imej kad AR gagal dimuatkan. Sila gunakan Muat Turun PDF.', true);
         return { ok: false, reason: 'image-load-failed', failedUrls: imgStatus.failedUrls };
       }
 
@@ -599,7 +417,7 @@
 
       return {
         ok: true,
-        mode: 'isolated-iframe',
+        mode: 'isolated-iframe-a4-landscape',
         count: list.length,
         imagesDecoded: imgStatus.total,
         iframe
@@ -607,7 +425,7 @@
     } catch (err) {
       console.error('[KotakMarkerModal] Ralat cetakan terasing:', err);
       cleanupPrintFrame();
-      showStatusNotice('Gagal membuka dialog cetakan. Anda boleh menggunakan butang Muat Turun PDF.', true);
+      showStatusNotice('Gagal membuka dialog cetakan. Sila gunakan butang Muat Turun PDF.', true);
       return { ok: false, reason: 'print-error', error: err.message };
     }
   }
@@ -619,7 +437,7 @@
   function triggerStaticPdfDownload() {
     const a = document.createElement('a');
     a.href = resolveAssetUrl(OFFICIAL_PDF_URL);
-    a.download = 'Kad_AR_Kotak_ARSELNEL_Rasmi.pdf';
+    a.download = 'ARSelNel_TV_All_5_Markers_A4_Landscape.pdf';
     a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
@@ -629,142 +447,36 @@
   async function generateA4Pdf(markerList, options = {}) {
     const list = Array.isArray(markerList) ? markerList : getSelectedMarkers();
     if (list.length === 0) {
-      showStatusNotice('Sila pilih sekurang-kurangnya satu kad AR untuk dimuat turun sebagai PDF.', true);
+      showStatusNotice(getLang() === 'en'
+        ? 'Please select at least one AR card to download as PDF.'
+        : 'Sila pilih sekurang-kurangnya satu kad AR untuk dimuat turun sebagai PDF.', true);
       return { ok: false, reason: 'empty-selection' };
     }
 
     const btnPdf = document.getElementById('btn-download-pdf');
-    const originalText = btnPdf ? btnPdf.innerHTML : '';
+    const originalHtml = btnPdf ? btnPdf.innerHTML : '';
     if (btnPdf) {
       btnPdf.disabled = true;
-      btnPdf.innerHTML = `
-        <span class="material-symbols-outlined" style="animation: spin 1s infinite linear;">refresh</span>
-        <span>Menjana PDF...</span>
-      `;
+      btnPdf.innerHTML = `<span class="material-symbols-outlined">refresh</span><span>${getLang() === 'en' ? 'Generating PDF...' : 'Menjana PDF...'}</span>`;
     }
     showStatusNotice('');
 
     try {
-      const jsPdfClass = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
-      if (!jsPdfClass) {
+      if (!engine || !(window.jspdf && window.jspdf.jsPDF)) {
         if (list.length === KOTAK_MARKERS.length) {
           triggerStaticPdfDownload();
           return { ok: true, mode: 'static-pdf-fallback', pageCount: list.length };
         }
-        throw new Error('Pustaka jsPDF tidak ditemui.');
+        throw new Error('ArselnelTvPrintEngine atau jsPDF tidak ditemui.');
       }
 
-      const doc = new jsPdfClass({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-        compress: true
+      return await engine.generatePdf(list, options.config || engine.getConfig(), {
+        context: 'cellquest',
+        lang: getLang(),
+        skipSave: Boolean(options.skipSave),
+        returnBuffer: Boolean(options.returnBuffer),
+        filename: options.filename
       });
-
-      const pageWidth = 210;
-
-      for (let i = 0; i < list.length; i++) {
-        const m = list[i];
-        if (i > 0) doc.addPage('a4', 'portrait');
-
-        // Clean white paper background
-        doc.setFillColor(255, 255, 255);
-        doc.rect(0, 0, 210, 297, 'F');
-
-        // Minimal high-contrast header
-        doc.setDrawColor(203, 213, 225);
-        doc.setLineWidth(0.5);
-        doc.line(12, 30, 198, 30);
-
-        doc.setTextColor(51, 65, 85);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.text('ARSELNEL  •  KOTAK ARSELNEL (KAD MARKER RASMI WEBAR)', 12, 14);
-
-        doc.setTextColor(15, 23, 42);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(15);
-        doc.text(`${m.muka}: ${m.title}`, 12, 22);
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text(`Sasaran MindAR: Index ${m.targetIndex}  •  ${m.category}  •  Skala Asal: ${m.size}`, 12, 27.5);
-
-        // Marker Cutout Box (160mm x 90mm for 16:9 natural-image targets, 145mm x 145mm for legacy 1:1)
-        const isWide = m.aspectRatio === '16:9';
-        const markerW = isWide ? 160 : 145;
-        const markerH = isWide ? 90 : 145;
-        const markerX = (pageWidth - markerW) / 2;
-        const markerY = 44;
-
-        doc.setDrawColor(51, 65, 85);
-        doc.setLineDashPattern([2.5, 2], 0);
-        doc.setLineWidth(0.6);
-        doc.rect(markerX - 4, markerY - 4, markerW + 8, markerH + 8, 'S');
-        doc.setLineDashPattern([], 0);
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text('GARISAN GUNTING KAD MARKER (POTONG MENGIKUT BINGKAI PUTUS-PUTUS)', markerX - 4, markerY - 6);
-
-        const base64Data = await getBase64Image(m);
-        doc.addImage(base64Data, 'PNG', markerX, markerY, markerW, markerH, undefined, 'FAST');
-
-        // Clean instruction box
-        const footerY = markerY + markerH + 14;
-        doc.setDrawColor(203, 213, 225);
-        doc.setLineWidth(0.4);
-        doc.rect(12, footerY, 186, 76, 'S');
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9.5);
-        doc.setTextColor(15, 23, 42);
-        doc.text('Fungsi Modul:', 16, footerY + 7);
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.5);
-        doc.setTextColor(51, 65, 85);
-        const splitDesc = doc.splitTextToSize(m.description, 178);
-        doc.text(splitDesc, 16, footerY + 12.5);
-
-        const guideY = footerY + 25;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.setTextColor(15, 23, 42);
-        doc.text('PANDUAN PENGIMBASAN AR (TINGKATAN 1):', 16, guideY);
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.2);
-        doc.setTextColor(51, 65, 85);
-        const steps = [
-          '1. Cetak dokumen ini pada kertas A4 dengan skala 100% (Actual Size) tanpa ubah nisbah aspek.',
-          '2. Gunting mengikut garisan putus-putus dan lekatkan pada kotak atau kadbod tebal.',
-          '3. Pastikan permukaan marker rata, jelas dan tidak terlipat pada kawasan corak imej.',
-          '4. Buka ARSELNEL > Imbas Kotak ARSELNEL pada telefon/iPad dalam pencahayaan sekata.',
-          '5. Halakan kamera tepat ke arah kad marker (jarak 20-40 cm) untuk pengalaman AR interaktif.'
-        ];
-        steps.forEach((st, idx) => {
-          doc.text(st, 16, guideY + 6 + (idx * 5.2));
-        });
-      }
-
-      const filename = list.length === 1
-        ? `Kad_AR_${list[0].id}.pdf`
-        : 'Kad_AR_Kotak_ARSELNEL.pdf';
-
-      if (!options.skipSave) {
-        doc.save(filename);
-      }
-
-      return {
-        ok: true,
-        mode: 'jspdf',
-        filename,
-        pageCount: doc.getNumberOfPages(),
-        arrayBuffer: options.returnBuffer ? doc.output('arraybuffer') : null
-      };
     } catch (err) {
       console.error('[KotakMarkerModal] Ralat muat turun PDF:', err);
       if (list.length === KOTAK_MARKERS.length) {
@@ -776,9 +488,89 @@
     } finally {
       if (btnPdf) {
         btnPdf.disabled = false;
-        btnPdf.innerHTML = originalText;
+        btnPdf.innerHTML = originalHtml;
         updateSelectionUI();
       }
+    }
+  }
+
+  function generateCalibrationPdf(options = {}) {
+    if (!engine) return { ok: false, reason: 'no-engine' };
+    return engine.generateCalibrationPdf(options.config || engine.getConfig(), {
+      lang: getLang(),
+      skipSave: Boolean(options.skipSave),
+      returnBuffer: Boolean(options.returnBuffer)
+    });
+  }
+
+  function bindConfigControls() {
+    if (!engine) return;
+    const screenWInp = document.getElementById('tvp-screen-w');
+    const marginInp = document.getElementById('tvp-margin');
+    const markerWInp = document.getElementById('tvp-marker-w');
+    const bgInp = document.getElementById('tvp-bg-color');
+    const labelCb = document.getElementById('tvp-show-label');
+    const cutCb = document.getElementById('tvp-show-cut');
+
+    if (screenWInp) {
+      screenWInp.addEventListener('input', () => {
+        engine.setConfig({ screenWidthMm: Number(screenWInp.value) });
+        syncConfigUI();
+      });
+    }
+    if (marginInp) {
+      marginInp.addEventListener('input', () => {
+        engine.setConfig({ marginMm: Number(marginInp.value) });
+        syncConfigUI();
+      });
+    }
+    const btnM5 = document.getElementById('tvp-margin-5');
+    if (btnM5) {
+      btnM5.addEventListener('click', () => {
+        engine.setConfig({ marginMm: 5 });
+        syncConfigUI();
+      });
+    }
+    const btnM0 = document.getElementById('tvp-margin-0');
+    if (btnM0) {
+      btnM0.addEventListener('click', () => {
+        engine.setConfig({ marginMm: 0 });
+        syncConfigUI();
+      });
+    }
+    if (markerWInp) {
+      markerWInp.addEventListener('input', () => {
+        engine.setConfig({ markerWidthMm: Number(markerWInp.value) });
+        syncConfigUI();
+      });
+    }
+    if (bgInp) {
+      bgInp.addEventListener('input', () => {
+        engine.setConfig({ bgColor: bgInp.value });
+        syncConfigUI();
+      });
+    }
+    document.querySelectorAll('[data-tvp-bg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        engine.setConfig({ bgColor: btn.getAttribute('data-tvp-bg') });
+        syncConfigUI();
+      });
+    });
+    if (labelCb) {
+      labelCb.addEventListener('change', () => {
+        engine.setConfig({ showLabel: labelCb.checked });
+        syncConfigUI();
+      });
+    }
+    if (cutCb) {
+      cutCb.addEventListener('change', () => {
+        engine.setConfig({ showCutGuides: cutCb.checked });
+        syncConfigUI();
+      });
+    }
+    const btnCal = document.getElementById('btn-download-calibration-pdf');
+    if (btnCal) {
+      btnCal.addEventListener('click', () => generateCalibrationPdf());
     }
   }
 
@@ -810,9 +602,7 @@
 
     const cbSelectAll = document.getElementById('cb-select-all-markers');
     if (cbSelectAll) {
-      cbSelectAll.addEventListener('change', (e) => {
-        toggleSelectAll(e.target.checked);
-      });
+      cbSelectAll.addEventListener('change', (e) => toggleSelectAll(e.target.checked));
     }
 
     const btnPrintSelected = document.getElementById('btn-print-selected');
@@ -843,9 +633,7 @@
       }
 
       if (cb) {
-        cb.addEventListener('change', (e) => {
-          toggleMarkerSelection(m.id, e.target.checked);
-        });
+        cb.addEventListener('change', (e) => toggleMarkerSelection(m.id, e.target.checked));
       }
 
       if (btnSinglePrint) {
@@ -856,7 +644,13 @@
       }
     });
 
-    preloadImages();
+    bindConfigControls();
+    applyModalI18n();
+
+    // Re-localise modal live when user switches BM/EN
+    if (window.ArselnelI18n && typeof window.ArselnelI18n.onChange === 'function') {
+      window.ArselnelI18n.onChange(() => applyModalI18n());
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -873,11 +667,19 @@
     toggleMarker: toggleMarkerSelection,
     toggleAll: toggleSelectAll,
     getSelected: getSelectedMarkers,
+    getConfig: () => (engine ? engine.getConfig() : null),
+    setConfig: (partial) => {
+      if (!engine) return null;
+      const cfg = engine.setConfig(partial);
+      syncConfigUI();
+      return cfg;
+    },
     buildPrintDocumentHtml,
     print: printMarkers,
     printAll: printAllMarkers,
     cleanupPrintFrame,
-    generatePdf: generateA4Pdf
+    generatePdf: generateA4Pdf,
+    generateCalibrationPdf
   };
 
 })();
