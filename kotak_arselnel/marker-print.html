@@ -471,13 +471,13 @@
       <span class="material-symbols-outlined" style="font-size:18px;">smart_display</span>
       <span>1. Video 01</span>
     </button>
-    <button type="button" class="tab-btn tab-video" id="btn-show-video2" onclick="showMarker('video2')">
-      <span class="material-symbols-outlined" style="font-size:18px;">smart_display</span>
-      <span>2. Video 02</span>
-    </button>
     <button type="button" class="tab-btn tab-nota" id="btn-show-nota" onclick="showMarker('nota')">
       <span class="material-symbols-outlined" style="font-size:18px;">auto_stories</span>
-      <span>3. Nota</span>
+      <span>2. Nota</span>
+    </button>
+    <button type="button" class="tab-btn tab-video" id="btn-show-video2" onclick="showMarker('video2')">
+      <span class="material-symbols-outlined" style="font-size:18px;">smart_display</span>
+      <span>3. Video 02</span>
     </button>
     <button type="button" class="tab-btn tab-haiwan" id="btn-show-haiwan" onclick="showMarker('haiwan')">
       <span class="material-symbols-outlined" style="font-size:18px;">biotech</span>
@@ -567,22 +567,6 @@
       </div>
     </div>
 
-    <!-- TARGET 2: VIDEO 02 (ARSELNEL TV) -->
-    <div class="marker-frame frame-video is-wide-16x9" id="card-video2" data-marker-id="marker-video-02" data-target-index="2" style="display:none;">
-      <img src="assets/markers/marker-video-02.png" alt="Video 02 — Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan" decoding="sync" />
-      <div class="marker-specs">
-        <span style="color:#f97316;">★ VIDEO 02: Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan</span>
-        <span>INDEX 2 • 16:9</span>
-      </div>
-      <div class="marker-card-controls no-print">
-        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-video-02" checked /> Pilih Cetak</label>
-        <div class="marker-card-btns">
-          <a href="assets/markers/marker-video-02.png" download="ARSELNEL_TV_Video_02.png" class="btn-card-mini">Muat Turun PNG</a>
-          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('video2')">Cetak</button>
-        </div>
-      </div>
-    </div>
-
     <!-- TARGET 1: NOTA (ARSELNEL TV NATURAL-IMAGE 16:9) -->
     <div class="marker-frame frame-nota is-wide-16x9" id="card-nota" data-marker-id="marker-nota" data-target-index="1" style="display:none;">
       <img src="assets/markers/marker-nota.png" alt="Nota Interaktif — Sel Tumbuhan Vs Sel Haiwan (Bab 2 Sains Tingkatan 1)" decoding="sync" />
@@ -595,6 +579,22 @@
         <div class="marker-card-btns">
           <a href="assets/markers/marker-nota.png" download="ARSELNEL_TV_Nota_Bab2.png" class="btn-card-mini">Muat Turun PNG</a>
           <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('nota')">Cetak</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TARGET 2: VIDEO 02 (ARSELNEL TV) -->
+    <div class="marker-frame frame-video is-wide-16x9" id="card-video2" data-marker-id="marker-video-02" data-target-index="2" style="display:none;">
+      <img src="assets/markers/marker-video-02.png" alt="Video 02 — Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan" decoding="sync" />
+      <div class="marker-specs">
+        <span style="color:#f97316;">★ VIDEO 02: Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan</span>
+        <span>INDEX 2 • 16:9</span>
+      </div>
+      <div class="marker-card-controls no-print">
+        <label class="marker-check-label"><input type="checkbox" class="marker-batch-cb" value="marker-video-02" checked /> Pilih Cetak</label>
+        <div class="marker-card-btns">
+          <a href="assets/markers/marker-video-02.png" download="ARSELNEL_TV_Video_02.png" class="btn-card-mini">Muat Turun PNG</a>
+          <button type="button" class="btn-card-mini btn-card-print" onclick="printSingleCard('video2')">Cetak</button>
         </div>
       </div>
     </div>

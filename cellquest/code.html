@@ -48,40 +48,50 @@
         Kotak ARSELNEL
       </h2>
       <p class="cq-kotak-desc" data-i18n="cq.kotak_desc">
-        Imbas marker pada Kotak ARSELNEL untuk meneroka Video Pembelajaran, Nota Interaktif, Kuiz dan model Sel 3D melalui teknologi Realiti Terimbuh.
+        Imbas gambar pada Kotak ARSELNEL untuk meneroka video pembelajaran, nota interaktif serta model 3D sel haiwan dan sel tumbuhan melalui teknologi Realiti Terimbuh.
       </p>
       
-      <!-- 4-in-1 Marker Guide Pills -->
+      <!-- Active Natural-Image Module Pills (5 Sasaran ARSELNEL TV) -->
       <div class="cq-kotak-pills">
-        <div class="cq-kotak-pill" title="Target 0: Video Pembelajaran Sains KSSM">
+        <div class="cq-kotak-pill" title="Target 0 &amp; 2: Video Pembelajaran Sains KSSM">
           <span class="material-symbols-outlined" style="font-size:15px; color:#38BDF8;">play_circle</span>
           <span data-i18n="cq.pill_video">Video Pembelajaran</span>
         </div>
-        <div class="cq-kotak-pill" title="Target 1: Nota & Infografik Interaktif">
+        <div class="cq-kotak-pill" title="Target 1: Nota &amp; Infografik Interaktif">
           <span class="material-symbols-outlined" style="font-size:15px; color:#2DD4BF;">auto_stories</span>
           <span data-i18n="cq.pill_notes">Nota Interaktif</span>
         </div>
-        <div class="cq-kotak-pill" title="Target 2: Kuiz & Cabaran Minda">
-          <span class="material-symbols-outlined" style="font-size:15px; color:#FACC15;">quiz</span>
-          <span data-i18n="cq.pill_quiz">Kuiz &amp; Cabaran</span>
+        <div class="cq-kotak-pill" title="Target 3: Model 3D Sel Haiwan">
+          <span class="material-symbols-outlined" style="font-size:15px; color:#60A5FA;">biotech</span>
+          <span data-i18n="cq.pill_animal">Sel Haiwan 3D</span>
         </div>
-        <div class="cq-kotak-pill" title="Target 3: Model 3D Sel Spasial POV">
-          <span class="material-symbols-outlined" style="font-size:15px; color:#C084FC;">view_in_ar</span>
-          <span data-i18n="cq.pill_ar">CellQuest 3D AR</span>
+        <div class="cq-kotak-pill" title="Target 4: Model 3D Sel Tumbuhan">
+          <span class="material-symbols-outlined" style="font-size:15px; color:#34D399;">potted_plant</span>
+          <span data-i18n="cq.pill_plant">Sel Tumbuhan 3D</span>
         </div>
       </div>
 
-      <!-- Main Action Buttons (Fasa 4E-G.3: Cetak Kad AR & Imbas Kotak ARSELNEL) -->
+      <!-- Main Action Buttons (Cetak Kad AR, Imbas Kotak ARSELNEL & Direct Markerless Makmal Eksplorasi 3D) -->
       <div class="cq-kotak-actions">
-        <button type="button" class="cq-kotak-btn cq-kotak-btn-secondary" id="btn-open-print-modal" title="Buka Galeri & Cetak Kad AR Kotak ARSELNEL">
+        <button type="button" class="cq-kotak-btn cq-kotak-btn-secondary" id="btn-open-print-modal" title="Buka Galeri &amp; Cetak Kad AR Kotak ARSELNEL">
           <span class="material-symbols-outlined" style="font-size:22px">print</span>
           <span data-i18n="cq.btn_print_cards">Cetak Kad AR</span>
         </button>
-        <a href="../kotak_arselnel/code.html" class="cq-kotak-btn" id="btn-open-kotak-arselnel" title="Buka pengimbas WebAR Kotak ARSELNEL">
-          <span class="material-symbols-outlined" style="font-size:22px">center_focus_strong</span>
-          <span data-i18n="cq.btn_scan_kotak">Imbas Kotak ARSELNEL</span>
-          <span class="material-symbols-outlined btn-arrow" style="font-size:19px">arrow_forward</span>
-        </a>
+        <div class="cq-kotak-primary-stack">
+          <a href="../kotak_arselnel/code.html" class="cq-kotak-btn" id="btn-open-kotak-arselnel" title="Buka pengimbas WebAR Kotak ARSELNEL">
+            <span class="material-symbols-outlined" style="font-size:22px">center_focus_strong</span>
+            <span data-i18n="cq.btn_scan_kotak">Imbas Kotak ARSELNEL</span>
+            <span class="material-symbols-outlined btn-arrow" style="font-size:19px">arrow_forward</span>
+          </a>
+          <a href="adventure.html?mode=lab3d&amp;from=cellquest" class="cq-kotak-btn cq-kotak-btn-lab3d" id="btn-open-lab-3d" title="Buka Makmal Eksplorasi 3D terus tanpa marker (3DoF)">
+            <span class="material-symbols-outlined" style="font-size:22px" aria-hidden="true">deployed_code</span>
+            <span class="cq-lab3d-btn-copy">
+              <span class="cq-lab3d-btn-title" data-i18n="cq.btn_lab3d">Makmal Eksplorasi 3D</span>
+              <span class="cq-lab3d-btn-sub" data-i18n="cq.btn_lab3d_sub">Tanpa Marker • 3DoF</span>
+            </span>
+            <span class="material-symbols-outlined btn-arrow" style="font-size:19px" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -339,45 +349,45 @@
       </div>
       <div id="ar-print-status-notice" role="status" aria-live="polite" style="display:none;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:13px;font-weight:700;"></div>
 
-      <!-- Galeri 6 Marker Rasmi MindAR -->
+      <!-- Galeri 5 Marker Rasmi ARSELNEL TV (16:9 Natural-Image MindAR) -->
       <div class="ar-marker-grid" id="ar-marker-gallery">
-        <!-- Target 0: Video -->
-        <article class="ar-marker-card selected" id="card-marker-video" data-marker-id="marker-video">
+        <!-- 1. Target 0: Video Pembelajaran 01 -->
+        <article class="ar-marker-card selected" id="card-marker-video-01" data-marker-id="marker-video-01" data-target-index="0">
           <div class="ar-marker-card-top">
-            <label class="ar-marker-checkbox-label" for="cb-marker-video">
-              <input type="checkbox" id="cb-marker-video" checked />
-              <span style="font-weight:800; font-size:13px; color:#1E293B;">Muka 1</span>
+            <label class="ar-marker-checkbox-label" for="cb-marker-video-01">
+              <input type="checkbox" id="cb-marker-video-01" checked />
+              <span style="font-weight:800; font-size:13px; color:#1E293B;">1. Video 01</span>
             </label>
-            <span class="ar-marker-target-badge" style="background:#FFEDD5; color:#EA580C; border:1px solid #FDBA74;">INDEX 0 • VIDEO</span>
+            <span class="ar-marker-target-badge" style="background:#FFEDD5; color:#EA580C; border:1px solid #FDBA74;">INDEX 0 • 16:9</span>
           </div>
-          <div class="ar-marker-img-wrapper">
-            <img src="../kotak_arselnel/assets/markers/marker-video.png" alt="Marker Muka 1 - Video Pembelajaran Sains KSSM" class="ar-marker-img" loading="lazy" />
+          <div class="ar-marker-img-wrapper" style="aspect-ratio:16/9;">
+            <img src="../kotak_arselnel/assets/markers/marker-video-01.png" alt="Video Pembelajaran 01 — Tingkatan 1 | Bab 2 | Sel Haiwan &amp; Sel Tumbuhan" class="ar-marker-img" style="width:100%;height:100%;object-fit:contain;" loading="lazy" />
           </div>
           <div class="ar-marker-info">
-            <h4 class="ar-marker-title">Video Pembelajaran Sains</h4>
-            <p class="ar-marker-desc">Imbas untuk memainkan video penerangan konsep sel, struktur sel hidup, dan fungsi organel secara interaktif.</p>
-            <button type="button" class="ar-marker-btn-single" id="btn-print-single-marker-video" title="Cetak kad ini sahaja">
+            <h4 class="ar-marker-title">Video Pembelajaran 01</h4>
+            <p class="ar-marker-desc">Tingkatan 1 | Bab 2 | Sel Haiwan &amp; Sel Tumbuhan — imbas untuk memainkan Video 01 secara terus dalam Mod Fokus ARSELNEL TV.</p>
+            <button type="button" class="ar-marker-btn-single" id="btn-print-single-marker-video-01" title="Cetak kad ini sahaja">
               <span class="material-symbols-outlined" style="font-size:16px;">print</span>
               <span>Cetak Kad Ini</span>
             </button>
           </div>
         </article>
 
-        <!-- Target 1: Nota -->
-        <article class="ar-marker-card selected" id="card-marker-nota" data-marker-id="marker-nota">
+        <!-- 2. Target 1: Nota Interaktif -->
+        <article class="ar-marker-card selected" id="card-marker-nota" data-marker-id="marker-nota" data-target-index="1">
           <div class="ar-marker-card-top">
             <label class="ar-marker-checkbox-label" for="cb-marker-nota">
               <input type="checkbox" id="cb-marker-nota" checked />
-              <span style="font-weight:800; font-size:13px; color:#1E293B;">Muka 2</span>
+              <span style="font-weight:800; font-size:13px; color:#1E293B;">2. Nota</span>
             </label>
-            <span class="ar-marker-target-badge" style="background:#CCFBF1; color:#0D9488; border:1px solid #5EEAD4;">INDEX 1 • NOTA</span>
+            <span class="ar-marker-target-badge" style="background:#CCFBF1; color:#0D9488; border:1px solid #5EEAD4;">INDEX 1 • 16:9</span>
           </div>
-          <div class="ar-marker-img-wrapper">
-            <img src="../kotak_arselnel/assets/markers/marker-nota.png" alt="Marker Muka 2 - Nota & Infografik Interaktif" class="ar-marker-img" loading="lazy" />
+          <div class="ar-marker-img-wrapper" style="aspect-ratio:16/9;">
+            <img src="../kotak_arselnel/assets/markers/marker-nota.png" alt="Nota Interaktif — Sel Tumbuhan Vs Sel Haiwan" class="ar-marker-img" style="width:100%;height:100%;object-fit:contain;" loading="lazy" />
           </div>
           <div class="ar-marker-info">
-            <h4 class="ar-marker-title">Nota &amp; Infografik Interaktif</h4>
-            <p class="ar-marker-desc">Imbas untuk membaca nota sains KSSM Bab 2, ringkasan perbandingan sel, serta slaid maya beranimasi.</p>
+            <h4 class="ar-marker-title">Nota Interaktif</h4>
+            <p class="ar-marker-desc">Sel Tumbuhan Vs Sel Haiwan (21 halaman PDF) — imbas untuk membaca buku teks digital Bab 2 secara terus dalam Mod Fokus.</p>
             <button type="button" class="ar-marker-btn-single" id="btn-print-single-marker-nota" title="Cetak kad ini sahaja">
               <span class="material-symbols-outlined" style="font-size:16px;">print</span>
               <span>Cetak Kad Ini</span>
@@ -385,21 +395,43 @@
           </div>
         </article>
 
-        <!-- Target 3: Sel Haiwan 3D -->
-        <article class="ar-marker-card selected" id="card-marker-sel-haiwan" data-marker-id="marker-sel-haiwan">
+        <!-- 3. Target 2: Video Pembelajaran 02 -->
+        <article class="ar-marker-card selected" id="card-marker-video-02" data-marker-id="marker-video-02" data-target-index="2">
+          <div class="ar-marker-card-top">
+            <label class="ar-marker-checkbox-label" for="cb-marker-video-02">
+              <input type="checkbox" id="cb-marker-video-02" checked />
+              <span style="font-weight:800; font-size:13px; color:#1E293B;">3. Video 02</span>
+            </label>
+            <span class="ar-marker-target-badge" style="background:#FFEDD5; color:#EA580C; border:1px solid #FDBA74;">INDEX 2 • 16:9</span>
+          </div>
+          <div class="ar-marker-img-wrapper" style="aspect-ratio:16/9;">
+            <img src="../kotak_arselnel/assets/markers/marker-video-02.png" alt="Video Pembelajaran 02 — Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan" class="ar-marker-img" style="width:100%;height:100%;object-fit:contain;" loading="lazy" />
+          </div>
+          <div class="ar-marker-info">
+            <h4 class="ar-marker-title">Video Pembelajaran 02</h4>
+            <p class="ar-marker-desc">Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan &amp; Sel Tumbuhan — imbas untuk memainkan Video 02 secara terus dalam Mod Fokus ARSELNEL TV.</p>
+            <button type="button" class="ar-marker-btn-single" id="btn-print-single-marker-video-02" title="Cetak kad ini sahaja">
+              <span class="material-symbols-outlined" style="font-size:16px;">print</span>
+              <span>Cetak Kad Ini</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 4. Target 3: Model 3D Sel Haiwan -->
+        <article class="ar-marker-card selected" id="card-marker-sel-haiwan" data-marker-id="marker-sel-haiwan" data-target-index="3">
           <div class="ar-marker-card-top">
             <label class="ar-marker-checkbox-label" for="cb-marker-sel-haiwan">
               <input type="checkbox" id="cb-marker-sel-haiwan" checked />
-              <span style="font-weight:800; font-size:13px; color:#1E293B;">Muka 4</span>
+              <span style="font-weight:800; font-size:13px; color:#1E293B;">4. Sel Haiwan</span>
             </label>
-            <span class="ar-marker-target-badge" style="background:#DBEAFE; color:#2563EB; border:1px solid #93C5FD;">INDEX 3 • HAIWAN</span>
+            <span class="ar-marker-target-badge" style="background:#DBEAFE; color:#2563EB; border:1px solid #93C5FD;">INDEX 3 • 16:9</span>
           </div>
-          <div class="ar-marker-img-wrapper">
-            <img src="../kotak_arselnel/assets/markers/marker-sel-haiwan.png" alt="Marker Muka 4 - Model 3D Sel Haiwan" class="ar-marker-img" loading="lazy" />
+          <div class="ar-marker-img-wrapper" style="aspect-ratio:16/9;">
+            <img src="../kotak_arselnel/assets/markers/marker-sel-haiwan.png" alt="Model 3D Sel Haiwan (CellQuest)" class="ar-marker-img" style="width:100%;height:100%;object-fit:contain;" loading="lazy" />
           </div>
           <div class="ar-marker-info">
-            <h4 class="ar-marker-title">Model 3D Sel Haiwan (AR)</h4>
-            <p class="ar-marker-desc">Imbas untuk memunculkan model 3D hologram Sel Haiwan secara realiti terimbuh dengan keupayaan pusingan POV.</p>
+            <h4 class="ar-marker-title">Model 3D Sel Haiwan</h4>
+            <p class="ar-marker-desc">Imbas untuk memunculkan model 3D hologram Sel Haiwan sebenar terus daripada skrin ARSELNEL TV dengan keupayaan POV 360°.</p>
             <button type="button" class="ar-marker-btn-single" id="btn-print-single-marker-sel-haiwan" title="Cetak kad ini sahaja">
               <span class="material-symbols-outlined" style="font-size:16px;">print</span>
               <span>Cetak Kad Ini</span>
@@ -407,44 +439,22 @@
           </div>
         </article>
 
-        <!-- Target 4: Sel Tumbuhan 3D -->
-        <article class="ar-marker-card selected" id="card-marker-sel-tumbuhan" data-marker-id="marker-sel-tumbuhan">
+        <!-- 5. Target 4: Model 3D Sel Tumbuhan -->
+        <article class="ar-marker-card selected" id="card-marker-sel-tumbuhan" data-marker-id="marker-sel-tumbuhan" data-target-index="4">
           <div class="ar-marker-card-top">
             <label class="ar-marker-checkbox-label" for="cb-marker-sel-tumbuhan">
               <input type="checkbox" id="cb-marker-sel-tumbuhan" checked />
-              <span style="font-weight:800; font-size:13px; color:#1E293B;">Muka 5</span>
+              <span style="font-weight:800; font-size:13px; color:#1E293B;">5. Sel Tumbuhan</span>
             </label>
-            <span class="ar-marker-target-badge" style="background:#D1FAE5; color:#059669; border:1px solid #6EE7B7;">INDEX 4 • TUMBUHAN</span>
+            <span class="ar-marker-target-badge" style="background:#D1FAE5; color:#059669; border:1px solid #6EE7B7;">INDEX 4 • 16:9</span>
           </div>
-          <div class="ar-marker-img-wrapper">
-            <img src="../kotak_arselnel/assets/markers/marker-sel-tumbuhan.png" alt="Marker Muka 5 - Model 3D Sel Tumbuhan" class="ar-marker-img" loading="lazy" />
+          <div class="ar-marker-img-wrapper" style="aspect-ratio:16/9;">
+            <img src="../kotak_arselnel/assets/markers/marker-sel-tumbuhan.png" alt="Model 3D Sel Tumbuhan (CellQuest)" class="ar-marker-img" style="width:100%;height:100%;object-fit:contain;" loading="lazy" />
           </div>
           <div class="ar-marker-info">
-            <h4 class="ar-marker-title">Model 3D Sel Tumbuhan (AR)</h4>
+            <h4 class="ar-marker-title">Model 3D Sel Tumbuhan</h4>
             <p class="ar-marker-desc">Imbas untuk memunculkan model 3D hologram Sel Tumbuhan dengan kloroplas, dinding sel tegar, dan vakuol pusat.</p>
             <button type="button" class="ar-marker-btn-single" id="btn-print-single-marker-sel-tumbuhan" title="Cetak kad ini sahaja">
-              <span class="material-symbols-outlined" style="font-size:16px;">print</span>
-              <span>Cetak Kad Ini</span>
-            </button>
-          </div>
-        </article>
-
-        <!-- Target 5: Jelajah 3D -->
-        <article class="ar-marker-card selected" id="card-marker-jelajah3d" data-marker-id="marker-jelajah3d">
-          <div class="ar-marker-card-top">
-            <label class="ar-marker-checkbox-label" for="cb-marker-jelajah3d">
-              <input type="checkbox" id="cb-marker-jelajah3d" checked />
-              <span style="font-weight:800; font-size:13px; color:#1E293B;">Muka 6</span>
-            </label>
-            <span class="ar-marker-target-badge" style="background:#E0F2FE; color:#0284C7; border:1px solid #7DD3FC;">INDEX 5 • MAKMAL 3D</span>
-          </div>
-          <div class="ar-marker-img-wrapper">
-            <img src="../kotak_arselnel/assets/markers/marker-jelajah3d.png" alt="Marker Muka 6 - Makmal Eksplorasi 3D Maya" class="ar-marker-img" loading="lazy" />
-          </div>
-          <div class="ar-marker-info">
-            <h4 class="ar-marker-title">Makmal Eksplorasi 3D Maya</h4>
-            <p class="ar-marker-desc">Imbas untuk meneroka stesen makmal 3D berinteraktif bagi mengenal pasti instrumen mikroskop dan preparasi slaid sains.</p>
-            <button type="button" class="ar-marker-btn-single" id="btn-print-single-marker-jelajah3d" title="Cetak kad ini sahaja">
               <span class="material-symbols-outlined" style="font-size:16px;">print</span>
               <span>Cetak Kad Ini</span>
             </button>

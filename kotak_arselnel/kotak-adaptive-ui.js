@@ -648,7 +648,7 @@
       const card = this._getActiveFocusCardEl();
       const baseW = Math.min(480, Math.max(280, (window.innerWidth || 390) - 24));
       const curW = card ? (card.getBoundingClientRect().width || parseFloat(card.style.width) || baseW) : baseW;
-      const pct = Math.max(60, Math.min(250, Math.round((curW / baseW) * 100)));
+      const pct = Math.max(50, Math.min(300, Math.round((curW / baseW) * 100)));
       label.textContent = `${pct}%`;
     },
 
@@ -660,15 +660,17 @@
 
       const baseW = Math.min(480, Math.max(280, (window.innerWidth || 390) - 24));
       const curW = card.getBoundingClientRect().width || parseFloat(card.style.width) || baseW;
-      const minW = Math.round(baseW * 0.65);
-      const maxW = Math.round(Math.max(window.innerWidth || 390, 420) * 2.2);
+      const minW = Math.round(baseW * 0.5);
+      const maxW = Math.round(baseW * 3.0);
       const nextW = Math.max(minW, Math.min(maxW, Math.round(curW + baseW * deltaRatio)));
+      const scaleRatio = +(nextW / baseW).toFixed(2);
 
+      card.classList.add('is-spatial-expanded', 'is-custom-resized');
       card.style.setProperty('--ar-spatial-w', `${nextW}px`);
       card.style.width = `${nextW}px`;
-      if (nextW > (window.innerWidth || 390) - 16) {
-        card.style.maxWidth = 'none';
-      }
+      card.style.maxWidth = nextW > (window.innerWidth || 390) - 16 ? 'none' : '';
+      card.setAttribute('data-spatial-scale', scaleRatio.toFixed(2));
+      card.setAttribute('data-spatial-mode', scaleRatio > 1.25 ? 'immersive' : 'free');
       this._syncFocusScaleReadout();
       if (type === 'nota') {
         requestAnimationFrame(() => this._syncFocusNotaNav());
@@ -684,6 +686,7 @@
       const isNotaFocused = Boolean(this.state.focusedModules.nota);
       const isNotaForeground = this.state.contentFocus === 'nota';
       const povPanel = document.getElementById('pov-panel-nota');
+      const floatAnchor = document.getElementById('floating-ar-anchor');
       const usePov = !!(povPanel && !povPanel.classList.contains('hidden'));
       const pdfCont = document.getElementById(usePov ? 'pov-nota-pdf-container' : 'nota-pdf-container');
       const pdfCanvas = document.getElementById(usePov ? 'pov-nota-pdf-canvas' : 'nota-pdf-canvas');
@@ -691,6 +694,7 @@
 
       body.classList.toggle('ars-nota-has-pdf', hasPdf);
       if (povPanel) povPanel.classList.toggle('ars-nota-has-pdf', hasPdf);
+      if (floatAnchor) floatAnchor.classList.toggle('ars-nota-has-pdf', hasPdf);
 
       if (!isNotaForeground) {
         nav.classList.add('hidden');
@@ -853,8 +857,22 @@
 
       this._syncIndependentFocusDOM();
 
-      // For Notes PDFs, ensure PDF container & canvas remain visible and sync compact nav pill
+      // For Notes PDFs, ensure PDF container, borderless class & native spatial resize parity are initialized immediately
       if (type === 'nota') {
+        const floatAnchor = document.getElementById('floating-ar-anchor');
+        const povPanel = document.getElementById('pov-panel-nota');
+        const pdfCont = document.getElementById(
+          (povPanel && !povPanel.classList.contains('hidden')) ? 'pov-nota-pdf-container' : 'nota-pdf-container'
+        );
+        const hasPdfNow = Boolean(pdfCont && !pdfCont.classList.contains('hidden'));
+        if (floatAnchor) floatAnchor.classList.toggle('ars-nota-has-pdf', hasPdfNow);
+        if (povPanel) povPanel.classList.toggle('ars-nota-has-pdf', hasPdfNow);
+        if (document.body) document.body.classList.toggle('ars-nota-has-pdf', hasPdfNow);
+
+        if (window.KotakARSELNEL && typeof window.KotakARSELNEL.ensureNativeFocusResizeReady === 'function') {
+          try { window.KotakARSELNEL.ensureNativeFocusResizeReady('nota'); } catch (_) {}
+        }
+
         requestAnimationFrame(() => {
           const pdfCanvas = document.getElementById('pov-nota-pdf-canvas') || document.getElementById('nota-pdf-canvas');
           const pdfContainer = pdfCanvas ? pdfCanvas.closest('.nota-pdf-container') : null;

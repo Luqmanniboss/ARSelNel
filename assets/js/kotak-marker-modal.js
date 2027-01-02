@@ -6,12 +6,12 @@
 (function () {
   'use strict';
 
-  // Senarai Lengkap 5 Sasaran Aktif MindAR (Phase 4.3.1: Dual Natural-Image Video Targets + Nota + Sel Haiwan + Sel Tumbuhan)
+  // Senarai Lengkap 5 Sasaran Aktif MindAR (Phase 4.3.5: Susunan rasmi Index 0 -> 1 -> 2 -> 3 -> 4)
   const KOTAK_MARKERS = [
     {
       id: 'marker-video-01',
       targetIndex: 0,
-      muka: 'Video 01',
+      muka: 'Video Pembelajaran 01',
       title: 'Tingkatan 1 | Bab 2 | Sel Haiwan & Sel Tumbuhan',
       category: 'ARSELNEL TV • Video 01',
       categoryColor: '#EA580C',
@@ -20,28 +20,13 @@
       icon: 'smart_display',
       image: '../kotak_arselnel/assets/markers/marker-video-01.png',
       aspectRatio: '16:9',
-      size: '16 × 9 CM (16:9)',
+      size: '160 × 90 MM (16:9)',
       description: 'Imbas lakaran gambar video ini dalam ARSELNEL TV untuk memainkan Video 01 secara terus dalam Mod Fokus.'
-    },
-    {
-      id: 'marker-video-02',
-      targetIndex: 2,
-      muka: 'Video 02',
-      title: 'Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan & Sel Tumbuhan',
-      category: 'ARSELNEL TV • Video 02',
-      categoryColor: '#EA580C',
-      categoryBg: '#FFEDD5',
-      categoryBorder: '#FDBA74',
-      icon: 'smart_display',
-      image: '../kotak_arselnel/assets/markers/marker-video-02.png',
-      aspectRatio: '16:9',
-      size: '16 × 9 CM (16:9)',
-      description: 'Imbas lakaran gambar video ini dalam ARSELNEL TV untuk memainkan Video 02 secara terus dalam Mod Fokus.'
     },
     {
       id: 'marker-nota',
       targetIndex: 1,
-      muka: 'Nota TV',
+      muka: 'Nota Interaktif',
       title: 'Sel Tumbuhan Vs Sel Haiwan',
       category: 'ARSELNEL TV • Nota',
       categoryColor: '#0D9488',
@@ -50,13 +35,28 @@
       icon: 'auto_stories',
       image: '../kotak_arselnel/assets/markers/marker-nota.png',
       aspectRatio: '16:9',
-      size: '16 × 9 CM (16:9)',
+      size: '160 × 90 MM (16:9)',
       description: 'Imbas kulit nota interaktif ini dalam ARSELNEL TV untuk membuka buku teks digital Bab 2 (21 halaman PDF) secara terus dalam Mod Fokus.'
+    },
+    {
+      id: 'marker-video-02',
+      targetIndex: 2,
+      muka: 'Video Pembelajaran 02',
+      title: 'Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan & Sel Tumbuhan',
+      category: 'ARSELNEL TV • Video 02',
+      categoryColor: '#EA580C',
+      categoryBg: '#FFEDD5',
+      categoryBorder: '#FDBA74',
+      icon: 'smart_display',
+      image: '../kotak_arselnel/assets/markers/marker-video-02.png',
+      aspectRatio: '16:9',
+      size: '160 × 90 MM (16:9)',
+      description: 'Imbas lakaran gambar video ini dalam ARSELNEL TV untuk memainkan Video 02 secara terus dalam Mod Fokus.'
     },
     {
       id: 'marker-sel-haiwan',
       targetIndex: 3,
-      muka: 'Sel Haiwan TV',
+      muka: 'Model 3D Sel Haiwan',
       title: 'Model 3D Sel Haiwan (CellQuest)',
       category: 'ARSELNEL TV • Sel Haiwan 3D',
       categoryColor: '#2563EB',
@@ -65,13 +65,13 @@
       icon: 'biotech',
       image: '../kotak_arselnel/assets/markers/marker-sel-haiwan.png',
       aspectRatio: '16:9',
-      size: '16 × 9 CM (16:9)',
+      size: '160 × 90 MM (16:9)',
       description: 'Imbas kulit Sel Haiwan ini dalam ARSELNEL TV untuk memunculkan model 3D Sel Haiwan sebenar terus daripada skrin.'
     },
     {
       id: 'marker-sel-tumbuhan',
       targetIndex: 4,
-      muka: 'Sel Tumbuhan TV',
+      muka: 'Model 3D Sel Tumbuhan',
       title: 'Model 3D Sel Tumbuhan (CellQuest)',
       category: 'ARSELNEL TV • Sel Tumbuhan 3D',
       categoryColor: '#059669',
@@ -80,7 +80,7 @@
       icon: 'potted_plant',
       image: '../kotak_arselnel/assets/markers/marker-sel-tumbuhan.png',
       aspectRatio: '16:9',
-      size: '16 × 9 CM (16:9)',
+      size: '160 × 90 MM (16:9)',
       description: 'Imbas kulit Sel Tumbuhan ini dalam ARSELNEL TV untuk memunculkan model 3D Sel Tumbuhan sebenar dengan kloroplas dan dinding sel.'
     }
   ];
@@ -506,8 +506,8 @@
         <section class="ar-print-page" style="page-break-after:${isLast ? 'auto' : 'always'};break-after:${isLast ? 'auto' : 'page'};padding:10mm;background:#fff;color:#0f172a;text-align:center;">
           <div style="font-weight:800;font-size:15pt;margin-bottom:4mm;">${m.muka}: ${m.title}</div>
           <div style="font-size:9pt;color:#475569;margin-bottom:6mm;">ARSelNel • Kotak ARSelNel • Index ${m.targetIndex} • ${m.size}</div>
-          <div style="width:155mm;height:155mm;margin:0 auto;border:1.5pt dashed #334155;display:flex;align-items:center;justify-content:center;padding:5mm;background:#fff;">
-            <img src="${imgUrl}" alt="${m.muka}: ${m.title}" decoding="sync" style="width:145mm;height:145mm;object-fit:contain;display:block;" />
+          <div style="width:${m.aspectRatio === '16:9' ? '168mm' : '155mm'};height:${m.aspectRatio === '16:9' ? '98mm' : '155mm'};margin:0 auto;border:1.5pt dashed #334155;display:flex;align-items:center;justify-content:center;padding:4mm;background:#fff;">
+            <img src="${imgUrl}" alt="${m.muka}: ${m.title}" decoding="sync" style="width:${m.aspectRatio === '16:9' ? '160mm' : '145mm'};height:${m.aspectRatio === '16:9' ? '90mm' : '145mm'};object-fit:contain;display:block;" />
           </div>
           <p style="margin-top:5mm;font-size:9pt;color:#334155;">Cetak pada skala 100% (Actual Size) di atas kertas A4 dan imbas melalui Kotak ARSelNel.</p>
         </section>
@@ -691,15 +691,17 @@
         doc.setTextColor(71, 85, 105);
         doc.text(`Sasaran MindAR: Index ${m.targetIndex}  •  ${m.category}  •  Skala Asal: ${m.size}`, 12, 27.5);
 
-        // Marker Cutout Box (145mm x 145mm original 1:1 square)
-        const markerSize = 145;
-        const markerX = (pageWidth - markerSize) / 2;
-        const markerY = 40;
+        // Marker Cutout Box (160mm x 90mm for 16:9 natural-image targets, 145mm x 145mm for legacy 1:1)
+        const isWide = m.aspectRatio === '16:9';
+        const markerW = isWide ? 160 : 145;
+        const markerH = isWide ? 90 : 145;
+        const markerX = (pageWidth - markerW) / 2;
+        const markerY = 44;
 
         doc.setDrawColor(51, 65, 85);
         doc.setLineDashPattern([2.5, 2], 0);
         doc.setLineWidth(0.6);
-        doc.rect(markerX - 4, markerY - 4, markerSize + 8, markerSize + 8, 'S');
+        doc.rect(markerX - 4, markerY - 4, markerW + 8, markerH + 8, 'S');
         doc.setLineDashPattern([], 0);
 
         doc.setFont('helvetica', 'bold');
@@ -708,10 +710,10 @@
         doc.text('GARISAN GUNTING KAD MARKER (POTONG MENGIKUT BINGKAI PUTUS-PUTUS)', markerX - 4, markerY - 6);
 
         const base64Data = await getBase64Image(m);
-        doc.addImage(base64Data, 'PNG', markerX, markerY, markerSize, markerSize, undefined, 'FAST');
+        doc.addImage(base64Data, 'PNG', markerX, markerY, markerW, markerH, undefined, 'FAST');
 
         // Clean instruction box
-        const footerY = markerY + markerSize + 12;
+        const footerY = markerY + markerH + 14;
         doc.setDrawColor(203, 213, 225);
         doc.setLineWidth(0.4);
         doc.rect(12, footerY, 186, 76, 'S');

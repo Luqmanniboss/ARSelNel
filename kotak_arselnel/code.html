@@ -6,6 +6,15 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no" />
   <title>Kotak ARSELNEL — Imbas & Belajar | Sains Tingkatan 1</title>
+  <script>
+    // Phase 4.3.6: Direct markerless 3DoF laboratory route (?mode=lab3d) bypasses MindAR scanner completely
+    try {
+      var _p436 = new URLSearchParams(window.location.search || '');
+      if (_p436.get('mode') === 'lab3d') {
+        window.location.replace('../cellquest/adventure.html?mode=lab3d&from=cellquest');
+      }
+    } catch (_) {}
+  </script>
   <base href="/kotak_arselnel/" />
   <script src="../assets/js/i18n/arselnel-i18n.js"></script>
   <script src="../assets/js/bilingual-content-resolver.js"></script>
