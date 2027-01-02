@@ -129,7 +129,7 @@ async function main() {
   await sendCDP(ws, 'Page.navigate', { url: `http://127.0.0.1:${PORT}/compiler-test` }, msgId++);
   await new Promise(r => setTimeout(r, 2500));
 
-  console.log('Compiling 8 multi-marker targets (0: Video, 1: Nota, 2: Kuiz, 3: Sel Haiwan, 4: Sel Tumbuhan, 5: Jelajah 3D, 6: Orientasi Dunia, 7: SelBot AI) with MindAR Compiler...');
+  console.log('Compiling 6 Phase 4.3.1 targets (0: Video 01, 1: Nota, 2: Video 02, 3: Sel Haiwan, 4: Sel Tumbuhan, 5: Jelajah 3D) with MindAR Compiler...');
 
   const compileScript = `
     (async () => {
@@ -146,45 +146,30 @@ async function main() {
           img.src = src;
         });
 
-        console.log('Loading marker-video.png (Target 0)...');
-        const img0 = await loadImage('/kotak_arselnel/assets/markers/marker-video.png');
-        console.log('Target 0 loaded:', img0.width, 'x', img0.height);
+        const sources = [
+          { idx: 0, label: 'Video 01 (Target A)', src: '/kotak_arselnel/assets/markers/marker-video-01.png' },
+          { idx: 1, label: 'Interactive Notes', src: '/kotak_arselnel/assets/markers/marker-nota.png' },
+          { idx: 2, label: 'Video 02 (Target B)', src: '/kotak_arselnel/assets/markers/marker-video-02.png' },
+          { idx: 3, label: 'Animal Cell 3D', src: '/kotak_arselnel/assets/markers/marker-cellquest.png' },
+          { idx: 4, label: 'Plant Cell 3D', src: '/kotak_arselnel/assets/markers/marker-sel-tumbuhan.png' },
+          { idx: 5, label: 'Makmal Eksplorasi 3D', src: '/kotak_arselnel/assets/markers/marker-jelajah3d.png' }
+        ];
 
-        console.log('Loading marker-nota.png (Target 1)...');
-        const img1 = await loadImage('/kotak_arselnel/assets/markers/marker-nota.png');
-        console.log('Target 1 loaded:', img1.width, 'x', img1.height);
+        const imgs = [];
+        for (const s of sources) {
+          console.log('Loading Target ' + s.idx + ' (' + s.label + '): ' + s.src);
+          const im = await loadImage(s.src);
+          console.log('Target ' + s.idx + ' loaded:', im.width, 'x', im.height);
+          imgs.push(im);
+        }
 
-        console.log('Loading marker-kuiz.png (Target 2)...');
-        const img2 = await loadImage('/kotak_arselnel/assets/markers/marker-kuiz.png');
-        console.log('Target 2 loaded:', img2.width, 'x', img2.height);
-
-        console.log('Loading marker-cellquest.png (Target 3 - Sel Haiwan / Original Box Face 4)...');
-        const img3 = await loadImage('/kotak_arselnel/assets/markers/marker-cellquest.png');
-        console.log('Target 3 loaded:', img3.width, 'x', img3.height);
-
-        console.log('Loading marker-sel-tumbuhan.png (Target 4)...');
-        const img4 = await loadImage('/kotak_arselnel/assets/markers/marker-sel-tumbuhan.png');
-        console.log('Target 4 loaded:', img4.width, 'x', img4.height);
-
-        console.log('Loading marker-jelajah3d.png (Target 5 - Jelajah 3D)...');
-        const img5 = await loadImage('/kotak_arselnel/assets/markers/marker-jelajah3d.png');
-        console.log('Target 5 loaded:', img5.width, 'x', img5.height);
-
-        console.log('Loading marker-orientasi-dunia.png (Target 6 - AR Orientasi Dunia)...');
-        const img6 = await loadImage('/kotak_arselnel/assets/markers/marker-orientasi-dunia.png');
-        console.log('Target 6 loaded:', img6.width, 'x', img6.height);
-
-        console.log('Loading marker-selbot.png (Target 7 - SelBot AI)...');
-        const img7 = await loadImage('/kotak_arselnel/assets/markers/marker-selbot.png');
-        console.log('Target 7 loaded:', img7.width, 'x', img7.height);
-
-        console.log('Compiling 8-target array [0: Video, 1: Nota, 2: Kuiz, 3: Sel Haiwan, 4: Sel Tumbuhan, 5: Jelajah 3D, 6: AR Orientasi Dunia, 7: SelBot AI]...');
-        const dataList = await compiler.compileImageTargets([img0, img1, img2, img3, img4, img5, img6, img7], (progress) => {
+        console.log('Compiling 6-target array [0: Video 01, 1: Nota, 2: Video 02, 3: Sel Haiwan, 4: Sel Tumbuhan, 5: Jelajah 3D]...');
+        const dataList = await compiler.compileImageTargets(imgs, (progress) => {
           console.log('Compilation progress: ' + Math.round(progress) + '%');
         });
 
-        if (!Array.isArray(dataList) || dataList.length !== 8) {
-          throw new Error('Expected 8 compiled targets, got: ' + (dataList ? dataList.length : 0));
+        if (!Array.isArray(dataList) || dataList.length !== 6) {
+          throw new Error('Expected 6 compiled targets, got: ' + (dataList ? dataList.length : 0));
         }
 
         dataList.forEach((t, idx) => {

@@ -1,0 +1,72 @@
+{
+  "version": "4.3.3",
+  "compiledMindFile": "assets/markers/kotak_arselnel.mind",
+  "cacheBust": "v=4.3.3-tv-cells",
+  "targets": [
+    {
+      "index": 0,
+      "id": "video-01",
+      "module": "video",
+      "videoId": "vid_1792767977048",
+      "youtubeId": "i9tUHVUb7zs",
+      "title": "Tingkatan 1 | Bab 2 | Sel Haiwan & Sel Tumbuhan",
+      "image": "assets/markers/marker-video-01.png",
+      "aspectRatio": "16:9",
+      "autoFocusMode": true
+    },
+    {
+      "index": 1,
+      "id": "nota",
+      "module": "nota",
+      "noteId": "slide_1792769024465",
+      "title": "Sel Tumbuhan Vs Sel Haiwan",
+      "chapter": "Bab 2: Sel Sebagai Unit Asas Hidupan",
+      "pdfAsset": "assets/slides/sel_tumbuhan_vs_sel_haiwan.pdf",
+      "image": "assets/markers/marker-nota.png",
+      "aspectRatio": "16:9",
+      "autoFocusMode": true
+    },
+    {
+      "index": 2,
+      "id": "video-02",
+      "module": "video",
+      "videoId": "vid_1792768015582",
+      "youtubeId": "Rji_upVpeAM",
+      "title": "Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan & Sel Tumbuhan",
+      "image": "assets/markers/marker-video-02.png",
+      "aspectRatio": "16:9",
+      "autoFocusMode": true
+    },
+    {
+      "index": 3,
+      "id": "cellquest-animal",
+      "module": "cellquest-animal",
+      "cellType": "animal",
+      "modelUrl": "/models/animal_cell_final.glb",
+      "title": "Model 3D Sel Haiwan (CellQuest)",
+      "image": "assets/markers/marker-sel-haiwan.png",
+      "aspectRatio": "16:9",
+      "autoFocusMode": true
+    },
+    {
+      "index": 4,
+      "id": "cellquest-plant",
+      "module": "cellquest-plant",
+      "cellType": "plant",
+      "modelUrl": "/models/plant_cell_arselnel.glb",
+      "title": "Model 3D Sel Tumbuhan (CellQuest)",
+      "image": "assets/markers/marker-sel-tumbuhan.png",
+      "aspectRatio": "16:9",
+      "autoFocusMode": true
+    },
+    {
+      "index": 5,
+      "id": "jelajah3d",
+      "module": "jelajah3d",
+      "title": "Makmal Eksplorasi 3D Maya",
+      "image": "assets/markers/marker-jelajah3d.png",
+      "aspectRatio": "1:1",
+      "autoFocusMode": false
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARSELNEL TV — Ujian Dwi-Marker Video Serentak</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    .toolbar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #f97316;
+    }
+    .toolbar-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fdba74;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.is-active {
+      background: #ea580c;
+      border-color: #fdba74;
+      color: #ffffff;
+    }
+    .slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .slider-group input[type="range"] {
+      width: 78px;
+      accent-color: #f97316;
+    }
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 56px;
+      padding: 36px 40px;
+      flex-wrap: nowrap;
+      overflow: auto;
+    }
+    .stage.is-swapped {
+      flex-direction: row-reverse;
+    }
+    .marker-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .marker-slot.hidden {
+      display: none !important;
+    }
+    .marker-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      user-select: none;
+    }
+    .marker-artwork {
+      display: block;
+      width: var(--slot-w, 42vw);
+      max-width: 720px;
+      min-width: 220px;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      object-fit: contain;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" id="dual-test-toolbar">
+    <div class="toolbar-title">
+      <span class="material-symbols-outlined" style="font-size:18px;">live_tv</span>
+      <span>ARSELNEL TV • Ujian Dwi-Marker Video (Sasaran 0 &amp; 2)</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn is-active" id="btn-mode-both" onclick="setViewMode('both')">Kedua-dua (2 TV)</button>
+      <button type="button" class="btn" id="btn-mode-v1" onclick="setViewMode('v1')">Video 01 Sahaja</button>
+      <button type="button" class="btn" id="btn-mode-v2" onclick="setViewMode('v2')">Video 02 Sahaja</button>
+      <button type="button" class="btn" id="btn-swap-sides" onclick="toggleSwapSides()">
+        <span class="material-symbols-outlined" style="font-size:15px;">swap_horiz</span>
+        <span>Tukar Kiri ↔ Kanan</span>
+      </button>
+      <label class="slider-group">
+        <span>TV 01:</span>
+        <input type="range" id="size-v1" min="24" max="80" value="42" oninput="setSlotSize('v1', this.value)" />
+        <span id="size-v1-val">42%</span>
+      </label>
+      <label class="slider-group">
+        <span>TV 02:</span>
+        <input type="range" id="size-v2" min="24" max="80" value="42" oninput="setSlotSize('v2', this.value)" />
+        <span id="size-v2-val">42%</span>
+      </label>
+      <button type="button" class="btn" id="btn-fullscreen" onclick="toggleFullscreen()">
+        <span class="material-symbols-outlined" style="font-size:15px;">fullscreen</span>
+        <span>Skrin Penuh</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="dual-marker-stage">
+    <section class="marker-slot" id="slot-video-01" data-target-index="0">
+      <img class="marker-artwork" id="img-marker-video-01" src="assets/markers/marker-video-01.png" alt="Video 01 — Target Index 0" />
+      <div class="marker-label">VIDEO 01 • INDEX 0 (16:9)</div>
+    </section>
+
+    <section class="marker-slot" id="slot-video-02" data-target-index="2">
+      <img class="marker-artwork" id="img-marker-video-02" src="assets/markers/marker-video-02.png" alt="Video 02 — Target Index 2" />
+      <div class="marker-label">VIDEO 02 • INDEX 2 (16:9)</div>
+    </section>
+  </main>
+
+  <script>
+    function setViewMode(mode) {
+      const s1 = document.getElementById('slot-video-01');
+      const s2 = document.getElementById('slot-video-02');
+      if (s1) s1.classList.toggle('hidden', mode === 'v2');
+      if (s2) s2.classList.toggle('hidden', mode === 'v1');
+      document.getElementById('btn-mode-both')?.classList.toggle('is-active', mode === 'both');
+      document.getElementById('btn-mode-v1')?.classList.toggle('is-active', mode === 'v1');
+      document.getElementById('btn-mode-v2')?.classList.toggle('is-active', mode === 'v2');
+    }
+
+    function toggleSwapSides() {
+      const stage = document.getElementById('dual-marker-stage');
+      const btn = document.getElementById('btn-swap-sides');
+      if (!stage) return;
+      const swapped = stage.classList.toggle('is-swapped');
+      if (btn) btn.classList.toggle('is-active', swapped);
+    }
+
+    function setSlotSize(key, vwPercent) {
+      const img = document.getElementById(key === 'v1' ? 'img-marker-video-01' : 'img-marker-video-02');
+      const label = document.getElementById(key === 'v1' ? 'size-v1-val' : 'size-v2-val');
+      if (img) img.style.setProperty('--slot-w', vwPercent + 'vw');
+      if (label) label.textContent = vwPercent + '%';
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+  </script>
+</body>
+</html>

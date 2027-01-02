@@ -6,77 +6,82 @@
 (function () {
   'use strict';
 
-  // Senarai Lengkap 5 Marker Aktif MindAR (Target Index 0, 1, 3, 4, 5)
+  // Senarai Lengkap 5 Sasaran Aktif MindAR (Phase 4.3.1: Dual Natural-Image Video Targets + Nota + Sel Haiwan + Sel Tumbuhan)
   const KOTAK_MARKERS = [
     {
-      id: 'marker-video',
+      id: 'marker-video-01',
       targetIndex: 0,
-      muka: 'Muka 1',
-      title: 'Video Pembelajaran Sains KSSM',
-      category: 'Video Interaktif',
+      muka: 'Video 01',
+      title: 'Tingkatan 1 | Bab 2 | Sel Haiwan & Sel Tumbuhan',
+      category: 'ARSELNEL TV • Video 01',
       categoryColor: '#EA580C',
       categoryBg: '#FFEDD5',
       categoryBorder: '#FDBA74',
       icon: 'smart_display',
-      image: '../kotak_arselnel/assets/markers/marker-video.png',
-      size: '20 × 20 CM',
-      description: 'Imbas untuk memainkan video penerangan konsep sel, struktur sel hidup, dan fungsi organel secara interaktif.'
+      image: '../kotak_arselnel/assets/markers/marker-video-01.png',
+      aspectRatio: '16:9',
+      size: '16 × 9 CM (16:9)',
+      description: 'Imbas lakaran gambar video ini dalam ARSELNEL TV untuk memainkan Video 01 secara terus dalam Mod Fokus.'
+    },
+    {
+      id: 'marker-video-02',
+      targetIndex: 2,
+      muka: 'Video 02',
+      title: 'Lagu Tentang Tingkatan 1 Bab 2 : Sel Haiwan & Sel Tumbuhan',
+      category: 'ARSELNEL TV • Video 02',
+      categoryColor: '#EA580C',
+      categoryBg: '#FFEDD5',
+      categoryBorder: '#FDBA74',
+      icon: 'smart_display',
+      image: '../kotak_arselnel/assets/markers/marker-video-02.png',
+      aspectRatio: '16:9',
+      size: '16 × 9 CM (16:9)',
+      description: 'Imbas lakaran gambar video ini dalam ARSELNEL TV untuk memainkan Video 02 secara terus dalam Mod Fokus.'
     },
     {
       id: 'marker-nota',
       targetIndex: 1,
-      muka: 'Muka 2',
-      title: 'Nota & Infografik Interaktif',
-      category: 'Nota & Slaid',
+      muka: 'Nota TV',
+      title: 'Sel Tumbuhan Vs Sel Haiwan',
+      category: 'ARSELNEL TV • Nota',
       categoryColor: '#0D9488',
       categoryBg: '#CCFBF1',
       categoryBorder: '#5EEAD4',
       icon: 'auto_stories',
       image: '../kotak_arselnel/assets/markers/marker-nota.png',
-      size: '20 × 20 CM',
-      description: 'Imbas untuk membaca nota sains KSSM Bab 2, ringkasan perbandingan sel, serta slaid maya beranimasi.'
+      aspectRatio: '16:9',
+      size: '16 × 9 CM (16:9)',
+      description: 'Imbas kulit nota interaktif ini dalam ARSELNEL TV untuk membuka buku teks digital Bab 2 (21 halaman PDF) secara terus dalam Mod Fokus.'
     },
     {
       id: 'marker-sel-haiwan',
       targetIndex: 3,
-      muka: 'Muka 4',
+      muka: 'Sel Haiwan TV',
       title: 'Model 3D Sel Haiwan (CellQuest)',
-      category: 'Model 3D AR',
+      category: 'ARSELNEL TV • Sel Haiwan 3D',
       categoryColor: '#2563EB',
       categoryBg: '#DBEAFE',
       categoryBorder: '#93C5FD',
       icon: 'biotech',
       image: '../kotak_arselnel/assets/markers/marker-sel-haiwan.png',
-      size: '20 × 20 CM',
-      description: 'Imbas untuk memunculkan model 3D hologram Sel Haiwan secara realiti terimbuh dengan keupayaan pusingan POV dan ketik organel.'
+      aspectRatio: '16:9',
+      size: '16 × 9 CM (16:9)',
+      description: 'Imbas kulit Sel Haiwan ini dalam ARSELNEL TV untuk memunculkan model 3D Sel Haiwan sebenar terus daripada skrin.'
     },
     {
       id: 'marker-sel-tumbuhan',
       targetIndex: 4,
-      muka: 'Muka 5',
+      muka: 'Sel Tumbuhan TV',
       title: 'Model 3D Sel Tumbuhan (CellQuest)',
-      category: 'Model 3D AR',
+      category: 'ARSELNEL TV • Sel Tumbuhan 3D',
       categoryColor: '#059669',
       categoryBg: '#D1FAE5',
       categoryBorder: '#6EE7B7',
       icon: 'potted_plant',
       image: '../kotak_arselnel/assets/markers/marker-sel-tumbuhan.png',
-      size: '20 × 20 CM',
-      description: 'Imbas untuk memunculkan model 3D hologram Sel Tumbuhan dengan kloroplas, dinding sel tegar, dan vakuol pusat besar.'
-    },
-    {
-      id: 'marker-jelajah3d',
-      targetIndex: 5,
-      muka: 'Muka 6',
-      title: 'Makmal Eksplorasi 3D Maya',
-      category: 'Makmal Sel',
-      categoryColor: '#0284C7',
-      categoryBg: '#E0F2FE',
-      categoryBorder: '#7DD3FC',
-      icon: 'explore',
-      image: '../kotak_arselnel/assets/markers/marker-jelajah3d.png',
-      size: '20 × 20 CM',
-      description: 'Imbas untuk meneroka stesen makmal 3D berinteraktif bagi mengenal pasti instrumen mikroskop dan preparasi slaid sains.'
+      aspectRatio: '16:9',
+      size: '16 × 9 CM (16:9)',
+      description: 'Imbas kulit Sel Tumbuhan ini dalam ARSELNEL TV untuk memunculkan model 3D Sel Tumbuhan sebenar dengan kloroplas dan dinding sel.'
     }
   ];
 
@@ -278,8 +283,8 @@
 
           <div class="print-cut-zone">
             <div class="print-cut-label">GARISAN GUNTING KAD MARKER (POTONG MENGIKUT BINGKAI PUTUS-PUTUS)</div>
-            <div class="print-marker-frame">
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(m.title)}" class="print-marker-img" decoding="sync" loading="eager" />
+            <div class="print-marker-frame ${m.aspectRatio === '16:9' ? 'is-wide-16x9' : ''}">
+              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(m.title)}" class="print-marker-img ${m.aspectRatio === '16:9' ? 'is-wide-16x9' : ''}" decoding="sync" loading="eager" />
             </div>
           </div>
 
@@ -392,6 +397,10 @@
       justify-content: center;
       background: #FFFFFF;
     }
+    .print-marker-frame.is-wide-16x9 {
+      width: 160mm;
+      height: 90mm;
+    }
     .print-marker-img {
       width: 145mm;
       height: 145mm;
@@ -399,6 +408,10 @@
       max-height: 100%;
       object-fit: contain;
       display: block;
+    }
+    .print-marker-img.is-wide-16x9 {
+      width: 160mm;
+      height: 90mm;
     }
     .print-footer {
       border: 1pt solid #CBD5E1;
